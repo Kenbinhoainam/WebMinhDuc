@@ -1,21 +1,26 @@
-import {useRef, useState, useSyncExternalStore} from 'react';
-import {useNavigate} from 'react-router-dom';
-import {blankArticle, getPublishedSource, getCmsServerSnapshot, getCmsSnapshot, saveCmsDraft, subscribeCms,
+import {useId, useRef, useState, useSyncExternalStore} from 'react';
+import {useLocation, useNavigate} from 'react-router-dom';
+import {articleSlug, blankArticle, getPublishedSource, getCmsServerSnapshot, getCmsSnapshot, saveCmsDraft, subscribeCms,
   type ArticleContent, type CmsEntity} from '../cms-demo-store';
 import {GuardedLink, useEditorGuard} from './EditorGuard';
-import {adminUrl} from './Overview';
+import {adminUrl, articleEditorUrl} from './Overview';
 
 type Section = 'content' | 'jobs' | 'media' | 'ai';
 const draftLabels = {published: 'Đã xuất bản mẫu', draft: 'Nháp', review: 'Chờ kiểm tra'};
 
 /** Small working draft surface for W1; the full editorial panel takes its slot at W2. */
-function DraftForm({id, initial}: {id: string | null; initial: ArticleContent}) {
+function DraftForm({id, initial, slugLocked = false}: {id: string | null; initial: ArticleContent; slugLocked?: boolean}) {
   const [content, setContent] = useState(initial);
   const [baseline, setBaseline] = useState(initial);
   const [error, setError] = useState<{field: string; message: string} | null>(null);
   const [saved, setSaved] = useState(false);
   const form = useRef<HTMLFormElement>(null);
   const errorField = useRef('');
+  const errorId = useId();
+  function fieldError(name: string) {
+    const invalid = error?.field.split('.')[0] === name;
+    return {'aria-invalid': invalid, 'aria-describedby': invalid ? errorId : undefined};
+  }
   const navigate = useNavigate();
   function focusError() {
     const field = errorField.current.split('.')[0];
@@ -36,7 +41,7 @@ function DraftForm({id, initial}: {id: string | null; initial: ArticleContent}) 
     setBaseline(savedContent);
     setError(null);
     setSaved(true);
-    return result.value.id;
+    return result.value;
   }
   const dirty = JSON.stringify(content) !== JSON.stringify(baseline);
   useEditorGuard({dirty, saveDraft: () => save() !== null, focusError,
@@ -56,21 +61,23 @@ function DraftForm({id, initial}: {id: string | null; initial: ArticleContent}) 
     <h2>{id ? 'Chỉnh sửa bài viết' : 'Tạo bài viết mới'}</h2>
     <form ref={form} noValidate onSubmit={event => {
       event.preventDefault();
-      const nextId = save();
-      if (!nextId) requestAnimationFrame(focusError);
-      else if (!id) void navigate(adminUrl('content', {tab: 'articles', edit: nextId}), {replace: true});
+      const entity = save();
+      if (!entity) requestAnimationFrame(focusError);
+      else if (!id || initial.slug !== entity.draftVersion.slug) void navigate(articleEditorUrl(entity), {replace: true});
     }}>
-      <label>Tiêu đề<input name="title" value={content.title} required aria-invalid={error?.field === 'title'}
+      <label>Tiêu đề<input name="title" value={content.title} required {...fieldError('title')}
         onChange={event => change({title: event.target.value})}/></label>
-      <label>Tóm tắt<textarea name="excerpt" value={content.excerpt} required aria-invalid={error?.field === 'excerpt'}
+      <label>Đường dẫn (slug)<input name="slug" value={content.slug} readOnly={slugLocked}
+        placeholder={articleSlug(content.title)} {...fieldError('slug')} onChange={event => change({slug: event.target.value})}/></label>
+      <label>Tóm tắt<textarea name="excerpt" value={content.excerpt} required {...fieldError('excerpt')}
         onChange={event => change({excerpt: event.target.value})}/></label>
       {content.sections[0] && <fieldset><legend>Mục nội dung đầu tiên</legend>
         <label>Tiêu đề mục<input name="sections" value={content.sections[0].heading}
-          aria-invalid={error?.field === 'sections'} onChange={event => updateFirstSection('heading', event.target.value)}/></label>
+          {...fieldError('sections')} onChange={event => updateFirstSection('heading', event.target.value)}/></label>
         <label>Đoạn văn<textarea value={content.sections[0].paragraphs[0] || ''}
           onChange={event => updateFirstSection('paragraphs', event.target.value)}/></label>
       </fieldset>}
-      {error && <p role="alert" tabIndex={-1}>{error.message}</p>}
+      {error && <p id={errorId} role="alert" tabIndex={-1}>{error.message}</p>}
       <div className="admin-editor-actions"><button type="submit">Lưu bản nháp</button>
         <span role="status">{dirty ? 'Có thay đổi chưa lưu' : saved ? 'Đã lưu bản nháp' : ''}</span>
       </div>
@@ -78,19 +85,28 @@ function DraftForm({id, initial}: {id: string | null; initial: ArticleContent}) 
   </article>;
 }
 
-function Articles({entities, edit}: {entities: CmsEntity[]; edit: string | null}) {
-  if (edit === 'new') return <DraftForm key="new" id={null} initial={blankArticle()}/>;
+function Articles({entities, params}: {entities: CmsEntity[]; params: URLSearchParams}) {
+  const edit = params.get('edit');
+  const identity = edit === 'new' ? params.get('entity') : null;
+  const {key} = useLocation();
+  const last = useRef<{key: string; id: string} | null>(null);
+  if (edit === 'new' && !identity) return <DraftForm key="create" id={null} initial={blankArticle()}/>;
   if (edit) {
-    const entity = entities.find(row => row.id === edit || row.draftVersion.slug === edit);
+    // A slug can change on save. Keep the same editor mounted until the URL replacement commits.
+    const entity = identity ? entities.find(row => row.id === identity) :
+      entities.find(row => row.draftVersion.slug === edit) ??
+      entities.find(row => row.id === edit) ??
+      (last.current?.key === key ? entities.find(row => row.id === last.current?.id) : undefined);
+    if (entity) last.current = {key, id: entity.id};
     if (entity?.draftVersion.kind === 'article') {
-      return <DraftForm key={entity.id} id={entity.id} initial={entity.draftVersion}/>;
+      return <DraftForm key={entity.id} id={entity.id} initial={entity.draftVersion} slugLocked={Boolean(entity.publishedVersion)}/>;
     }
     return <p role="status">Không tìm thấy bài viết trong phiên này.</p>;
   }
   return <section className="admin-card"><div className="admin-card-head"><h2>Bài viết</h2>
     <GuardedLink to={adminUrl('content', {tab: 'articles', edit: 'new'})}>Tạo bài viết mới</GuardedLink></div>
     <ul className="admin-worklist">{entities.map(entity => <li key={entity.id}>
-      <GuardedLink to={adminUrl('content', {tab: 'articles', edit: entity.id})}>
+      <GuardedLink to={articleEditorUrl(entity)}>
         <span>{entity.draftVersion.title}</span><small>{draftLabels[entity.status]}</small>
       </GuardedLink></li>)}</ul>
   </section>;
@@ -109,13 +125,13 @@ export function SessionPanel({section, params}: {section: Section; params: URLSe
       {blocks ? <section className="admin-card"><h2>Khối nội dung trang</h2><ul className="admin-worklist">
         {entities.filter(row => row.draftVersion.kind === 'block').map(row => <li key={row.id}>
           <div><span>{row.draftVersion.title}</span><small>{draftLabels[row.status]}</small></div></li>)}
-      </ul></section> : <Articles entities={entities.filter(row => row.draftVersion.kind === 'article')} edit={params.get('edit')}/>}
+      </ul></section> : <Articles entities={entities.filter(row => row.draftVersion.kind === 'article')} params={params}/>}
     </>;
   }
   if (section === 'media') return <section className="admin-card"><h2>Ảnh trong thư viện</h2>
     <ul className="admin-media-grid">{Object.values(cms.media).map(asset => <li key={asset.id}>
       <img src={asset.src} alt={asset.defaultAlt} width={asset.width} height={asset.height} loading="lazy"/>
-      <span>{asset.defaultCaption || asset.defaultAlt}</span></li>)}</ul></section>;
+      <span>{asset.defaultCaption || asset.defaultAlt}</span><small>{asset.origin === 'company' ? 'Ảnh thật Minh Đức' : 'Ảnh minh họa'}</small></li>)}</ul></section>;
   if (section === 'jobs') {
     const education = params.get('tab') === 'education';
     return <section className="admin-card"><h2>Trạng thái đang hiển thị trên website</h2>

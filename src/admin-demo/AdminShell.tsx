@@ -25,6 +25,7 @@ export function AdminShell({leads}: {leads: ReactNode}) {
   const [drawer, setDrawer] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
   const [generation, setGeneration] = useState(0);
+  const [resetMessage, setResetMessage] = useState('');
   useEffect(() => {
     if (raw !== section) {
       const canonical = new URLSearchParams(params);
@@ -44,13 +45,14 @@ export function AdminShell({leads}: {leads: ReactNode}) {
     resetCmsSession();
     setConfirmReset(false);
     setGeneration(value => value + 1);
+    setResetMessage('Đã khôi phục dữ liệu mẫu về trạng thái ban đầu.');
     void navigate(adminUrl('overview'), {replace: true});
   }
   const navigation = <nav className="admin-menu" aria-label="Menu quản trị">
     {Object.entries(sections).map(([id, label]) => <GuardedLink key={id} to={adminUrl(id)}
       aria-current={section === id ? 'page' : undefined} onClick={() => setDrawer(false)}>{label}</GuardedLink>)}
   </nav>;
-  return <EditorGuard key={generation}><div className="admin-demo" lang="vi">
+  return <EditorGuard onPrompt={() => { setDrawer(false); setConfirmReset(false); }}><div className="admin-demo" lang="vi">
     <aside className="admin-side"><div className="admin-brand">MINH ĐỨC VINA</div>{navigation}</aside>
     <div className="admin-main">
       <header className="admin-top">
@@ -60,10 +62,11 @@ export function AdminShell({leads}: {leads: ReactNode}) {
         <span className="admin-role">ADMIN mô phỏng</span>
         <GuardedLink to="/">Xem website mẫu</GuardedLink>
         <button type="button" aria-haspopup="dialog"
-          onClick={event => { event.currentTarget.focus(); setConfirmReset(true); }}>Khôi phục mẫu</button>
+          onClick={event => { event.currentTarget.focus(); setResetMessage(''); setConfirmReset(true); }}>Khôi phục mẫu</button>
       </header>
       <div className="admin-notice">Không gian quản trị mẫu. Dữ liệu chỉ lưu trong bộ nhớ phiên này và không gửi ra ngoài. Vai trò ADMIN được mô phỏng.</div>
-      <section id="admin-panel" aria-labelledby="admin-title">
+      <div className="admin-reset-status" role="status">{resetMessage}</div>
+      <section key={generation} id="admin-panel" aria-labelledby="admin-title">
         {section === 'overview' ? <Overview/> : section === 'leads' ? leads : <SessionPanel section={section} params={params}/>}
       </section>
     </div>

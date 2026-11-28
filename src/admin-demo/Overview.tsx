@@ -1,11 +1,19 @@
 import {useSyncExternalStore} from 'react';
 import {duplicates} from '../admin-demo-data';
 import {getSubmissionsSnapshot, getSubmissionsServerSnapshot, subscribeSubmissions} from '../demo-submissions';
-import {getCmsSnapshot, getCmsServerSnapshot, subscribeCms} from '../cms-demo-store';
+import {getCmsSnapshot, getCmsServerSnapshot, subscribeCms, type CmsEntity} from '../cms-demo-store';
 import {GuardedLink} from './EditorGuard';
 
 export function adminUrl(section: string, extra?: Record<string, string>) {
   return '/admin-demo?' + new URLSearchParams({section, ...extra}).toString();
+}
+
+/** The immutable ID distinguishes an article whose valid public slug is literally "new". */
+export function articleEditorUrl(entity: CmsEntity) {
+  const slug = entity.draftVersion.slug;
+  return adminUrl('content', slug === 'new'
+    ? {tab: 'articles', edit: slug, entity: entity.id}
+    : {tab: 'articles', edit: slug});
 }
 
 export function Overview() {
@@ -21,7 +29,7 @@ export function Overview() {
   const drafts = articles.filter(entity => entity.status !== 'published');
   const aiDrafts = cms.socialDrafts.length + articles.filter(entity => entity.sourceRef).length;
   const cards = [
-    {label: 'Hồ sơ F01–F06', count: records.length, detail: newRecords.length + ' hồ sơ Mới cần xử lý', section: 'leads'},
+    {label: 'Hồ sơ F01–F06', count: records.length, detail: newRecords.length + ' hồ sơ Mới · ' + records.filter(row => row.status === 'Đang xử lý').length + ' Đang xử lý', section: 'leads'},
     {label: 'Nội dung website', count: sources.length, detail: drafts.length + ' bản nháp / chờ kiểm tra', section: 'content'},
     {label: 'Việc làm & Tuyển sinh', count: openJobs.length + '/' + jobs.length, detail: 'Đang tuyển · ' + programs.length + ' chương trình', section: 'jobs'},
     {label: 'Bản nháp AI phiên này', count: aiDrafts, detail: 'Đã lưu trong phiên', section: 'ai'},
@@ -35,13 +43,13 @@ export function Overview() {
   });
   const revisions = drafts.map(entity => ({label: entity.draftVersion.title,
     note: entity.status === 'review' ? 'Chờ kiểm tra' : 'Bài viết nháp',
-    url: adminUrl('content', {tab: 'articles', edit: entity.id})}));
+    url: articleEditorUrl(entity)}));
   const translations = sources.filter(entity => {
     const locales = entity.draftVersion.translations;
     return !locales.en || locales.en.status !== 'approved' || locales['zh-Hans']?.status !== 'approved' ||
       locales.ko?.status !== 'approved' || locales.ja?.status !== 'approved';
   }).map(entity => ({label: entity.draftVersion.title, note: 'Bản dịch chưa duyệt',
-    url: adminUrl('content', {tab: 'articles', edit: entity.id})}));
+    url: articleEditorUrl(entity)}));
   // Reserve room for each pending kind before filling the remaining slots.
   const candidates = [leads[0], leads.find(item => item.note === 'Kiểm tra số mẫu trùng'),
     revisions[0], translations[0], ...leads, ...revisions, ...translations].filter(item => item !== undefined);

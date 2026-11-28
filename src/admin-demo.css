@@ -111,3 +111,5 @@
 .admin-tabs { display: flex; flex-wrap: wrap; gap: 16px; margin-bottom: 12px; }
 .admin-tabs a { display: inline-flex; align-items: center; min-height: 44px; color: var(--md-blue); }
 .admin-tabs a[aria-current="page"] { font-weight: 700; text-decoration-thickness: 2px; }
+.admin-reset-status:not(:empty) { margin: 12px clamp(12px, 2.4vw, 40px); color: var(--md-ink); font-weight: 600; }
+.admin-media-grid small { color: var(--md-muted); }

@@ -19,7 +19,7 @@ if(!process.argv.includes('--case')) {
   assert.equal(localeFromPath('/zh/jobs'),'zh');
   assert.equal(languageSwitchUrl('/ko/jobs','?q=kho','#details','ja'),'/ja/jobs?q=kho#details');
   await build({entryPoints:['src/main.tsx'],bundle:true,platform:'node',format:'esm',outfile:`${temp}/client.mjs`,packages:'external',loader:{'.css':'empty'},logLevel:'silent'});
-  for(const url of ['/','/about-us','/services','/careers','/consultation','/jobs','/saved-jobs','/jobs?q=kho','/testimonials','/partners','/news','/en/news/chon-cong-viec-phu-hop','/en','/zh','/ko','/ja','/en/jobs','/zh/jobs','/ko/jobs','/ja/jobs','/en/consultation','/zh/consultation','/ko/consultation','/ja/consultation']) {
+  for(const url of ['/','/about-us','/services','/careers','/consultation','/jobs','/saved-jobs','/jobs?q=kho','/testimonials','/partners','/news','/en/news/chon-cong-viec-phu-hop','/en','/zh','/ko','/ja','/en/jobs','/zh/jobs','/ko/jobs','/ja/jobs','/en/consultation','/zh/consultation','/ko/consultation','/ja/consultation', '/en/admin-demo', '/ja/admin-demo']) {
    const result=spawnSync(process.execPath,[process.argv[1],'--case',url],{encoding:'utf8',timeout:60000});
    assert.equal(result.status,0,`${url}: ${result.stdout}\n${result.stderr}`);process.stdout.write(result.stdout);
   }
@@ -39,43 +39,81 @@ if(!process.argv.includes('--case')) {
  assert.equal(window.document.querySelector('.cookie-notice'),null,'pre-rendered page omits the storage notice');
  const errors=[]; const original=console.error;console.error=(...args)=>{errors.push(args.map(String).join(' '));original(...args)};
  const initialHeading=window.document.querySelector('h1');assert.ok(initialHeading);
+ if (path.endsWith('/admin-demo')) {
+   assert.equal(window.document.documentElement.lang, 'vi', 'prerendered ADMIN language');
+   assert.equal(initialHeading.textContent.trim(), 'Tổng quan');
+ }
  await import(pathToFileURL(`${process.cwd()}/${temp}/client.mjs`).href);
- // SSR is allowed to say zero until the client has read the seeded storage.
- // A slow CI worker can still be booting when a fixed-duration sleep expires.
- await new Promise((resolve,reject)=>{
-   const root=window.document.getElementById('root');
-   const observer=new window.MutationObserver(check);
-   const timeout=setTimeout(()=>{
-     observer.disconnect();
-     reject(new Error(`Client state did not hydrate on ${route}`));
-   },20000);
-   function check() {
-     const headerReady=/2/.test(root.querySelector('.header-saved')?.getAttribute('aria-label')||'');
-     const listReady=path!=='/saved-jobs' || root.querySelectorAll('.jobs-saved-directory .job-card').length===2;
-     const heading=root.querySelector('h1');
-     const routeReady=heading?.textContent && (!(route.includes('?') || path==='/testimonials') || heading!==initialHeading);
-     if (!headerReady || !listReady || !routeReady) return;
-     clearTimeout(timeout);
-     observer.disconnect();
-     resolve();
-   }
-   observer.observe(root,{subtree:true,childList:true,attributes:true,attributeFilter:['aria-label']});
-   check();
- });
- assert.equal(errors.length,0,`React errors: ${errors.join('\n')}`);
- assert.ok(window.document.querySelector('h1')?.textContent, 'client content missing');
- assert.equal(window.document.querySelector('.cookie-notice'),null,'first visit omits the storage notice');
- assert.ok(window.document.querySelector('footer a[href$="/privacy-policy"]'),'privacy policy remains accessible from the footer');
- assert.match(window.document.title,/Minh Đức Vina/);
- const locale=/^\/(en|zh|ko|ja)(?:\/|$)/.exec(path)?.[1]||'vi';
- assert.equal(window.document.querySelector('.language-trigger')?.getAttribute('data-locale'),locale);
- assert.equal(window.document.documentElement.lang,locale==='zh'?'zh-Hans':locale);
- if(locale!=='vi') assert.ok(window.document.querySelector('.brand')?.getAttribute('href')?.startsWith(sitePath('/'+locale)));
- assert.match(window.document.querySelector('.header-saved')?.getAttribute('aria-label')||'',/2/);
- if(!route.includes('?') && path!=='/testimonials') assert.equal(window.document.querySelector('h1'),initialHeading,'pre-rendered heading was replaced');
- if(path==='/saved-jobs') {assert.equal(window.document.querySelectorAll('.job-card').length,2);assert.match(window.document.querySelector('.jobs-result-bar')?.textContent||'',/2/);}
- if(route.includes('?') || path==='/testimonials') assert.notEqual(window.document.querySelector('h1'),initialHeading,'fallback should render fresh');
- if(route.includes('?')) {assert.equal(window.document.querySelector('#jobs-query')?.value,'kho');assert.equal(window.document.querySelectorAll('.job-card').length,2);}
- if(path==='/testimonials') assert.match(window.document.querySelector('link[rel="canonical"]')?.href||'',/\/partners$/);
+ if (path.endsWith('/admin-demo')) {
+   const {document} = window;
+   const locale = path.split('/')[1];
+   const button = [...document.querySelectorAll('button')].find(el => el.textContent.trim() === 'Khôi phục mẫu');
+   assert.ok(button, 'Vietnamese reset action');
+   button.focus();
+   // Locale chunks load asynchronously. Opening the same dialog is idempotent.
+   await waitFor(() => {
+     if (document.querySelector('[role="dialog"]')) return true;
+     button.click();
+     return false;
+   }, 'interactive reset');
+   assert.equal(document.querySelector('h1'), initialHeading, 'server heading survives hydration');
+   assert.equal(document.querySelector('footer, .language-trigger'), null);
+   document.dispatchEvent(new window.KeyboardEvent('keydown', {key: 'Escape', bubbles: true}));
+   await waitFor(() => !document.querySelector('[role="dialog"]'), 'reset canceled by Escape');
+   assert.equal(document.activeElement, button);
+   const website = [...document.querySelectorAll('a')].find(el => el.textContent.trim() === 'Xem website mẫu');
+   assert.ok(website);
+   website.click();
+   await waitFor(() => document.querySelector('.language-trigger')?.dataset.locale === locale &&
+     document.documentElement.lang === locale, 'SPA return to public locale');
+   assert.equal(window.location.pathname.replace(/\/$/, ''), sitePath('/' + locale));
+   assert.equal(errors.length, 0, errors.join('\n'));
+ } else {
+  // SSR is allowed to say zero until the client has read the seeded storage.
+  // A slow CI worker can still be booting when a fixed-duration sleep expires.
+  await new Promise((resolve,reject)=>{
+    const root=window.document.getElementById('root');
+    const observer=new window.MutationObserver(check);
+    const timeout=setTimeout(()=>{
+      observer.disconnect();
+      reject(new Error(`Client state did not hydrate on ${route}`));
+    },20000);
+    function check() {
+      const headerReady=/2/.test(root.querySelector('.header-saved')?.getAttribute('aria-label')||'');
+      const listReady=path!=='/saved-jobs' || root.querySelectorAll('.jobs-saved-directory .job-card').length===2;
+      const heading=root.querySelector('h1');
+      const routeReady=heading?.textContent && (!(route.includes('?') || path==='/testimonials') || heading!==initialHeading);
+      if (!headerReady || !listReady || !routeReady) return;
+      clearTimeout(timeout);
+      observer.disconnect();
+      resolve();
+    }
+    observer.observe(root,{subtree:true,childList:true,attributes:true,attributeFilter:['aria-label']});
+    check();
+  });
+  assert.equal(errors.length,0,`React errors: ${errors.join('\n')}`);
+  assert.ok(window.document.querySelector('h1')?.textContent, 'client content missing');
+  assert.equal(window.document.querySelector('.cookie-notice'),null,'first visit omits the storage notice');
+  assert.ok(window.document.querySelector('footer a[href$="/privacy-policy"]'),'privacy policy remains accessible from the footer');
+  assert.match(window.document.title,/Minh Đức Vina/);
+  const locale=/^\/(en|zh|ko|ja)(?:\/|$)/.exec(path)?.[1]||'vi';
+  assert.equal(window.document.querySelector('.language-trigger')?.getAttribute('data-locale'),locale);
+  assert.equal(window.document.documentElement.lang,locale==='zh'?'zh-Hans':locale);
+  if(locale!=='vi') assert.ok(window.document.querySelector('.brand')?.getAttribute('href')?.startsWith(sitePath('/'+locale)));
+  assert.match(window.document.querySelector('.header-saved')?.getAttribute('aria-label')||'',/2/);
+  if(!route.includes('?') && path!=='/testimonials') assert.equal(window.document.querySelector('h1'),initialHeading,'pre-rendered heading was replaced');
+  if(path==='/saved-jobs') {assert.equal(window.document.querySelectorAll('.job-card').length,2);assert.match(window.document.querySelector('.jobs-result-bar')?.textContent||'',/2/);}
+  if(route.includes('?') || path==='/testimonials') assert.notEqual(window.document.querySelector('h1'),initialHeading,'fallback should render fresh');
+  if(route.includes('?')) {assert.equal(window.document.querySelector('#jobs-query')?.value,'kho');assert.equal(window.document.querySelectorAll('.job-card').length,2);}
+  if(path==='/testimonials') assert.match(window.document.querySelector('link[rel="canonical"]')?.href||'',/\/partners$/);
+ }
  console.error=original;dom.window.close();console.log(`PASS hydration ${route}`);
+}
+
+async function waitFor(condition, label) {
+ const deadline = Date.now() + 20000;
+ while (!condition()) {
+  if (Date.now() >= deadline) throw Error(`Timed out waiting for ${label}`);
+  await new Promise(resolve => setTimeout(resolve, 25));
+ }
 }

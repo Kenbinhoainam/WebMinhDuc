@@ -44,7 +44,9 @@ export function GuardedLink({to, onClick, children, ...props}: LinkProps) {
   }}>{children}</Link>;
 }
 
-export function EditorGuard({children}: {children: ReactNode}) {
+export function EditorGuard({children, onPrompt}: {children: ReactNode; onPrompt?: () => void}) {
+  const beforePrompt = useRef(onPrompt);
+  beforePrompt.current = onPrompt;
   const location = useLocation();
   const editor = useRef<(() => EditorState) | null>(null);
   const [leave, setLeave] = useState<(() => void) | null>(null);
@@ -57,13 +59,25 @@ export function EditorGuard({children}: {children: ReactNode}) {
     return () => { if (editor.current === reader) editor.current = null; };
   }, []);
   const request = useCallback((action: () => void) => {
-    if (editor.current?.().dirty) setLeave(() => action);
-    else action();
+    if (editor.current?.().dirty) {
+      beforePrompt.current?.();
+      setLeave(() => action);
+    } else action();
   }, []);
   // BrowserRouter stores a history index for same-document push/replace. Undo a
   // POP before the router unmounts the editor, then replay its exact delta on consent.
   useEffect(() => { index.current = window.history.state?.idx; }, [location.key]);
   useEffect(() => {
+    let restoreFrame = 0;
+    function restoreAcceptedIndex() {
+      cancelAnimationFrame(restoreFrame);
+      restoreFrame = requestAnimationFrame(() => {
+        const observed = window.history.state?.idx;
+        if (returning.current && typeof observed === 'number' && typeof index.current === 'number' && observed !== index.current) {
+          window.history.go(index.current - observed);
+        }
+      });
+    }
     function onPop(event: PopStateEvent) {
       if (replaying.current) { replaying.current = false; return; }
       if (returning.current) {
@@ -73,6 +87,9 @@ export function EditorGuard({children}: {children: ReactNode}) {
           const action = pendingPop.current;
           pendingPop.current = null;
           if (action) request(action);
+        } else {
+          // Another Back/Forward may have overtaken the scheduled restoration.
+          restoreAcceptedIndex();
         }
         return;
       }
@@ -83,7 +100,7 @@ export function EditorGuard({children}: {children: ReactNode}) {
       event.stopImmediatePropagation();
       returning.current = true;
       pendingPop.current = () => { replaying.current = true; window.history.go(delta); };
-      window.history.go(-delta);
+      restoreAcceptedIndex();
     }
     function onUnload(event: BeforeUnloadEvent) {
       if (editor.current?.().dirty) { event.preventDefault(); event.returnValue = ''; }
@@ -91,6 +108,7 @@ export function EditorGuard({children}: {children: ReactNode}) {
     window.addEventListener('popstate', onPop, true);
     window.addEventListener('beforeunload', onUnload);
     return () => {
+      cancelAnimationFrame(restoreFrame);
       window.removeEventListener('popstate', onPop, true);
       window.removeEventListener('beforeunload', onUnload);
     };

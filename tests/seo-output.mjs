@@ -19,14 +19,23 @@ for(const base of ['', '/en', '/zh', '/ko', '/ja']) {
  assert.doesNotMatch(old,/md-brochure|window\.print|<script/i);
 }
 const titles=new Set(),descriptions=new Set();
+let adminMetadata;
 for(const url of urls){
  const path=outputPath(url),html=await readFile(join('dist',path,'index.html'),'utf8');
  assert.doesNotMatch(html,/href="[^"]*\/e-brochure(?:[?#/"][^"]*)?/i,`${path}: no links to retired reader`);
  const title=html.match(/<title>(.*?)<\/title>/)?.[1],description=html.match(/<meta name="description" content="([^"]*)"/)?.[1];
- assert.ok(title&&description,`${path}: metadata`);assert.ok(!titles.has(title),`${path}: duplicate title`);assert.ok(!descriptions.has(description),`${path}: duplicate description`);titles.add(title);descriptions.add(description);
+ assert.ok(title&&description,`${path}: metadata`);
+ const isAdmin = path.endsWith('/admin-demo');
+ if (isAdmin && adminMetadata) {
+  assert.deepEqual({title, description}, adminMetadata, `${path}: Vietnamese ADMIN metadata`);
+ } else {
+  assert.ok(!titles.has(title),`${path}: duplicate title`);assert.ok(!descriptions.has(description),`${path}: duplicate description`);
+  titles.add(title);descriptions.add(description);
+  if (isAdmin) adminMetadata = {title, description};
+ }
  assert.ok(html.includes(`rel="canonical" href="${url}"`),`${path}: canonical`);
  const locale=['en','zh','ko','ja'].includes(path.split('/')[1])?path.split('/')[1]:'vi';
- const lang=locale==='zh'?'zh-Hans':locale;
+ const lang=isAdmin?'vi':locale==='zh'?'zh-Hans':locale;
  assert.ok(html.includes(`<html lang="${lang}">`),`${path}: document language`);
  for(const alt of ['vi','en','zh-Hans','ko','ja','x-default'])assert.ok(html.includes(`hreflang="${alt}"`),`${path}: missing alternate ${alt}`);assert.match(html,/<meta name="robots" content="noindex,nofollow"/);
  assert.equal([...html.matchAll(/<h1(?:\s[^>]*)?>/g)].length,1,`${path}: expected one h1`);assert.ok(html.length>5000,`${path}: missing content`);assert.ok(!html.includes('Đang tải nội dung…'),`${path}: fallback`);
