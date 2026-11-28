@@ -58,8 +58,8 @@ Giữ điểm vào duy nhất `/admin-demo` và dùng URL query chuẩn hóa đ�
 
 ### 3.1. `CMS-P01` — Khung quản trị và Tổng quan
 
-#### Đánh giá kiến trúc layout: Khung quản trị riêng vs Layout website hiện tại (`DEC-CMS-01`)
-| Tiêu chí | Phương án A — Khung quản trị riêng trên `/admin-demo` *(Đề xuất)* | Phương án B — Giữ Header/Footer/SupportTools website hiện tại |
+#### Kiến trúc layout đã chốt: Khung quản trị riêng trên `/admin-demo` (`DEC-CMS-01` — PO đã chốt `28/11/2026`)
+| Tiêu chí | Phương án A — Khung quản trị riêng trên `/admin-demo` *(PO đã chốt)* | Phương án B — Giữ Header/Footer/SupportTools website hiện tại *(Không chọn)* |
 |---|---|---|
 | **Header & Menu** | Ẩn `<Header/>` marketing 7 nhóm trên `/admin-demo`; thay bằng **Admin Topbar** (`60px`) chứa nút mở drawer (mobile), tên phân hệ, huy hiệu `ADMIN mô phỏng`, nút `<Link to="/">Xem website mẫu ↗</Link>` (chuyển SPA giữ nguyên dữ liệu phiên) và nút `Khôi phục mẫu` | Giữ thanh điều hướng 7 nhóm marketing (`72–80px`) chồng phía trên sidebar quản trị |
 | **Footer & SupportTools** | Ẩn `<Footer/>` và `<SupportTools/>` trên `/admin-demo` → loại bỏ hoàn toàn lỗi nút nổi che bảng/editor trên mobile (`IMP-08`) và loại bỏ 3 tầng thanh điều hướng (`IMP-03`) | Phải đẩy `padding-bottom: 84px`, nút hotline/Zalo nổi vẫn gây nhiễu ngữ cảnh quản trị |
