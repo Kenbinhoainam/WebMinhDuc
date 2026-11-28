@@ -65,7 +65,7 @@ Trước khi có CMS, không đánh Fail cho chức năng mới chưa triển kh
 7. Translation draft/published/fallback.
 8. AI chặn draft-only, đọc published snapshot.
 9. Bốn kênh/revision/error/retry.
-10. Edit output/lưu nháp/copy thực tế.
+10. Edit Website output/lưu nháp CMS/mở Editor giữ sourceRef; Facebook/Zalo/TikTok vừa copy vừa lưu danh sách nháp mạng xã hội trong phiên, còn sau chuyển phân hệ; clipboard reject báo lỗi thật.
 11. F01–F06/receipt/queues/duplicate/CSV.
 12. Reset/cancel/Escape đủ hai store, media, locale và AI.
 13. Keyboard/focus/modal/drawer.

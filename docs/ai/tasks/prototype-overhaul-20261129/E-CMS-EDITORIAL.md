@@ -47,6 +47,8 @@ Kế thừa 15 seed articles; hỗ trợ tạo mới và hai loại khối nội
 
 Validation và AC02/03 phải ngăn bài rỗng; giữ trường/slug/rules đúng spec. Slug 15 seed khóa; bài mới khóa sau publish đầu. Lưu nháp không làm public thay đổi. Preview nháp phải tách trạng thái rõ khỏi public published. Publish validate nội dung editor hiện hành rồi cập nhật snapshot nguyên tử, revision/order ổn định.
 
+Khi nhận Website output từ AI mock, mở Editor đúng bài mới ở trạng thái Nháp (publishedVersion = null), giữ nguyên phần người dùng đã chỉnh và sourceRef/sourceId/revisionId; không tự publish hoặc làm mất provenance.
+
 Public danh sách/chi tiết/home/search/metadata cần dùng đúng published snapshot; phối hợp D cho shared adapters. publishedSeq đưa tin mới theo quy tắc mà không ghi đè featured. Không sửa seed tĩnh để giả lập publish hoặc tạo một store nội dung riêng cạnh store D.
 
 ## E2 — Media và bản dịch

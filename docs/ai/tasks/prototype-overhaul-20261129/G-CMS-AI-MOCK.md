@@ -27,7 +27,7 @@ Báo cáo cuối: host/model thực, Issue, input/base/stage SHA, remote branch/
 
 ## Gate mở việc song song
 
-Đọc Issue25 và W1 contract/receipt. Chỉ bắt đầu code khi có published snapshot selector, sourceRef/revision, action lưu Website output thành draft và fixtures có version thật. Pin W1 SHA, kiểm ancestry và mở branch/worktree riêng.
+Đọc Issue25 và W1 contract/receipt. Chỉ bắt đầu code khi có published snapshot selector, sourceRef/revision, action lưu Website output thành draft và mở Editor, kho nháp mạng xã hội trong phiên và fixtures có version thật. Pin W1 SHA, kiểm ancestry và mở branch/worktree riêng.
 
 G được làm cùng E/F bằng fixtures **cùng contract**. Không bắt chờ toàn W2 chỉ để viết module độc lập; cũng không coi fixture Pass là end-to-end Pass. Nếu API chưa ổn định, ghi request D, tiếp tục tài liệu/test kế hoạch; không tự tạo store riêng.
 
@@ -45,7 +45,11 @@ Ghi sourceRef gồm entity/type/ID/revisionId đúng contract, hiển thị truy
 
 Thực hiện trạng thái sẵn sàng/đang tạo/kết quả/lỗi theo spec; công tắc mô phỏng lỗi và Thử lại thực sự thay trạng thái. Không fake thành công khi action thất bại.
 
-Cho sửa output trước khi lưu/sao chép. Lưu kênh Website tạo **nháp CMS**, không tự publish; bản lưu dùng nội dung người dùng vừa sửa. Sao chép các kênh cần ghi đúng kết quả clipboard hoặc thông báo failure/fallback; toast không được báo thành công nếu copy thất bại.
+Cho sửa output trước khi lưu/sao chép. Nút **Lưu thành bản nháp CMS & mở Editor** của Website tạo bài mới Nháp (publishedVersion = null), mở đúng Editor, giữ chính xác tiêu đề/thân bài đã sửa và sourceRef/sourceId/revisionId; không tự publish.
+
+Ở từng tab Facebook, Zalo và Kịch bản TikTok, có cả **Sao chép nội dung** và **Lưu vào danh sách nháp mạng xã hội**. Lưu editedText cùng sourceRef/revision vào kho nháp phiên, nhãn **Nháp chờ marketing đăng thủ công**; đổi phân hệ rồi quay lại vẫn còn, reset khôi phục theo seed. Không tự đăng.
+
+Clipboard phải nhận đúng editedText và báo kết quả thực bằng role=status hoặc role=alert khi thất bại/fallback thủ công; toast không được báo thành công nếu copy thất bại.
 
 Session/reset/dirty guard/locale theo shell chung; ADMIN VI, không thêm persistence ngầm. Giữ output và source snapshot ổn định qua navigation SPA; reload/tab mới theo quy tắc seed. Không dùng dữ liệu thật của ứng viên hoặc tài liệu riêng trong prompt/fixture.
 
@@ -56,7 +60,8 @@ Session/reset/dirty guard/locale theo shell chung; ADMIN VI, không thêm persis
 - Nguồn draft-only bị chặn.
 - Published A + draft B → output/provenance A.
 - Publish B rồi Generate mới → output/provenance B; kết quả A cũ không bị đổi nhãn.
-- Đủ bốn kênh; error/retry; chỉnh output rồi lưu nháp/copy.
+- Đủ bốn kênh; error/retry; sửa Website rồi lưu nháp CMS/mở Editor, kiểm nội dung và sourceRef giữ nguyên.
+- Sửa Facebook/Zalo/kịch bản TikTok rồi copy và lưu danh sách nháp mạng xã hội; kiểm nội dung + revision còn nguyên sau chuyển phân hệ, reset đúng; giả lập clipboard reject phải báo lỗi thực.
 - Reset khôi phục, keyboard/focus/viewport liên quan.
 - Network/storage assertions: không LLM API, upload/Sheets/autopost/PII persistence bị cấm. Không hiểu AC15 là cấm request ảnh/font/tài nguyên trang thông thường.
 

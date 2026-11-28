@@ -60,7 +60,7 @@ Triển khai khung ADMIN riêng tại /admin-demo, sáu mục, Overview, lối x
 - Adapter submissions có subscription/version ổn định. Getter trả mảng mới không được dùng trực tiếp như snapshot khiến React render lặp.
 - Media metadata và bản dịch thuộc phiên bản nội dung; fallback CMS/public theo spec.
 - Published job/program status cho F03/F04/F06; F05 không bị đóng theo program.
-- API cho AI đọc published source kèm revision/provenance và lưu Website output thành nháp.
+- API cho AI đọc published source kèm revision/provenance, mở đúng phiên bản nguồn đã dùng ngay cả sau lần publish tiếp theo; lưu Website output đã sửa thành nháp CMS kèm sourceRef rồi mở Editor. Kho nháp mạng xã hội trong phiên lưu nội dung Facebook/Zalo/kịch bản TikTok đã sửa + sourceRef/revision, giữ qua điều hướng SPA và được reset chung; không tự đăng.
 - Reset phối hợp CMS/submissions/media/translations/AI; cancel/Escape giữ nguyên; phiên SPA không dùng persistent CMS/PII storage.
 - ADMIN thực sự ở VI boundary; public locale được giữ khi quay lại. Đặt html.lang đơn lẻ không đủ nếu JSX runtime tiếp tục dịch.
 
