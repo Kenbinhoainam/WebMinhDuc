@@ -12,7 +12,7 @@ Bạn là nhóm G của Website Minh Đức V2. Khi PO/MASTER gửi prompt này 
 - **CMS approved spec:** PR20 @ `1ae65b1daad8471576551fa461e997f696bf4cbb`, thư mục `docs/specifications/cms-demo/`: đọc CMS-DEMO-SPEC.md, CMS-ACCEPTANCE-CRITERIA.md, CMS-DECISIONS.md và current-state khi liên quan.
 - **PO approval/plan:** https://github.com/Kenbinhoainam/WebMinhDuc/blob/87c28d3e731a4e74ccf752ec6fdbd30aab42a3af/docs/specifications/cms-demo/CMS-APPROVAL-v1.0.1.md và https://github.com/Kenbinhoainam/WebMinhDuc/blob/87c28d3e731a4e74ccf752ec6fdbd30aab42a3af/docs/plans/cms-demo/CMS-IMPLEMENTATION-PLAN-v1.0.0.md.
 - **Gói hiện tại:** đọc index, STATE-AND-DECISIONS và MODEL-ROUTING từ permalink gói trong Issue24; ghi SHA đã đọc. Không ghi đè các tệp chung này.
-- Đọc AGENTS.md ở code base, cùng GEMINI.md và `docs/governance/github-operations-policy.md`, `source-of-truth.md`, `docs/ai/relay/TASK-CONTRACT.md` ở https://github.com/Kenbinhoainam/WebMinhDuc/tree/31b94f4f6997433d668c221913b3ba619a317330. Các quyết định PO mới đúng phạm vi có ưu tiên hơn chỉ dẫn lịch sử mâu thuẫn.
+- Đọc AGENTS.md ở code base, cùng GEMINI.md và `docs/governance/github-operations-policy.md`, `docs/governance/source-of-truth.md`, `docs/ai/relay/TASK-CONTRACT.md` ở https://github.com/Kenbinhoainam/WebMinhDuc/tree/31b94f4f6997433d668c221913b3ba619a317330. Các quyết định PO mới đúng phạm vi có ưu tiên hơn chỉ dẫn lịch sử mâu thuẫn.
 - **Thư mục báo cáo của bạn:** `docs/cms-execution/G-ai-mock/`. Chỉ ghi tệp được giao; mọi tệp khác cần owner tiếp nhận, không tự mở rộng quyền.
 
 Giữ tên **Công ty TNHH Nhân lực Minh Đức Vina**. `minhduccorp.com.vn` là doanh nghiệp khác, không dùng làm nguồn dữ liệu công ty này. Discovery đã đóng; prototype React/TypeScript/Vite; định hướng production Next.js/TypeScript + **Spring Boot** + custom CMS + PostgreSQL. Public 5 locale, ADMIN VI; F01–F06 giữ nghiệp vụ đã xác nhận. CMS-P01–P06 và DEC-CMS có quyết định hiệu lực đã được PO duyệt cho prototype. Không yêu cầu chọn lại các mục này.
@@ -39,7 +39,7 @@ Chỉ đọc **publishedVersion**, gồm seed REV-SEED. Nguồn chỉ draft chư
 
 Bốn kênh: bài website, Facebook, Zalo, **kịch bản TikTok bằng văn bản**. Đầu ra mô phỏng có cấu trúc theo spec, hữu ích để demo nhưng phải nhận diện mock. Không sinh video, AI translation, webhook, autopost hay gọi dịch vụ AI/LLM/API thật.
 
-Ghi sourceRef gồm entity/type/ID/revisionId đúng contract, hiển thị truy vết đủ để reviewer phân biệt bản nguồn. Khi source publish revision B, thao tác tạo mới dùng B; bản kết quả cũ vẫn chỉ về A, không âm thầm đổi provenance.
+Ghi sourceRef theo schema đã duyệt **{sourceType, sourceId, sourceTitle, revisionId, publishedAt}** trong contract D, hiển thị truy vết đủ để reviewer phân biệt bản nguồn. Khi source publish revision B, thao tác tạo mới dùng B; bản kết quả cũ vẫn chỉ về A, không âm thầm đổi provenance.
 
 ## G2 — State và thao tác
 

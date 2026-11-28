@@ -12,7 +12,7 @@ Bạn là nhóm H của Website Minh Đức V2. Khi PO/MASTER gửi prompt này 
 - **CMS approved spec:** PR20 @ `1ae65b1daad8471576551fa461e997f696bf4cbb`, thư mục `docs/specifications/cms-demo/`: đọc CMS-DEMO-SPEC.md, CMS-ACCEPTANCE-CRITERIA.md, CMS-DECISIONS.md và current-state khi liên quan.
 - **PO approval/plan:** https://github.com/Kenbinhoainam/WebMinhDuc/blob/87c28d3e731a4e74ccf752ec6fdbd30aab42a3af/docs/specifications/cms-demo/CMS-APPROVAL-v1.0.1.md và https://github.com/Kenbinhoainam/WebMinhDuc/blob/87c28d3e731a4e74ccf752ec6fdbd30aab42a3af/docs/plans/cms-demo/CMS-IMPLEMENTATION-PLAN-v1.0.0.md.
 - **Gói hiện tại:** đọc index, STATE-AND-DECISIONS và MODEL-ROUTING từ permalink gói trong Issue24; ghi SHA đã đọc. Không ghi đè các tệp chung này.
-- Đọc AGENTS.md ở code base, cùng GEMINI.md và `docs/governance/github-operations-policy.md`, `source-of-truth.md`, `docs/ai/relay/TASK-CONTRACT.md` ở https://github.com/Kenbinhoainam/WebMinhDuc/tree/31b94f4f6997433d668c221913b3ba619a317330. Các quyết định PO mới đúng phạm vi có ưu tiên hơn chỉ dẫn lịch sử mâu thuẫn.
+- Đọc AGENTS.md ở code base, cùng GEMINI.md và `docs/governance/github-operations-policy.md`, `docs/governance/source-of-truth.md`, `docs/ai/relay/TASK-CONTRACT.md` ở https://github.com/Kenbinhoainam/WebMinhDuc/tree/31b94f4f6997433d668c221913b3ba619a317330. Các quyết định PO mới đúng phạm vi có ưu tiên hơn chỉ dẫn lịch sử mâu thuẫn.
 - **Thư mục báo cáo của bạn:** `docs/plans/prototype-overhaul-20261129/results/H-qa/`. Chỉ ghi tệp được giao; mọi tệp khác cần owner tiếp nhận, không tự mở rộng quyền.
 
 Giữ tên **Công ty TNHH Nhân lực Minh Đức Vina**. `minhduccorp.com.vn` là doanh nghiệp khác, không dùng làm nguồn dữ liệu công ty này. Discovery đã đóng; prototype React/TypeScript/Vite; định hướng production Next.js/TypeScript + **Spring Boot** + custom CMS + PostgreSQL. Public 5 locale, ADMIN VI; F01–F06 giữ nghiệp vụ đã xác nhận. CMS-P01–P06 và DEC-CMS có quyết định hiệu lực đã được PO duyệt cho prototype. Không yêu cầu chọn lại các mục này.
@@ -43,8 +43,8 @@ Bắt đầu mobile/desktop đại diện; mở rộng theo rủi ro/gate. Ghi b
 
 Kiểm tối thiểu hai hành trình:
 
-- **B2B:** Trang chủ → dịch vụ → nội dung phân biệt dịch vụ → CTA/F01 → validation → gửi mẫu → biên nhận; sau CMS tích hợp kiểm hồ sơ trong ADMIN/queue F01. Nếu F02 nằm trong đường demo đã xác nhận, kiểm tương tự.
-- **B2C:** Trang chủ/Việc làm → lọc → chi tiết job → F03 → validation → gửi mẫu → biên nhận; sau tích hợp kiểm queue/duplicate. Tuyển sinh là nhánh bổ sung: F06 chọn program, đóng/mở published, F05 tư vấn vẫn dùng được.
+- **B2B H1:** Trang chủ → dịch vụ → nội dung phân biệt dịch vụ → CTA/F01 → validation → gửi mẫu → biên nhận cũ → đúng ADMIN queue và hồ sơ chi tiết hiện có. H2 kiểm hồi quy cùng luồng sau CMS tích hợp. Nếu F02 nằm trong đường demo đã xác nhận, kiểm tương tự.
+- **B2C H1:** Trang chủ/Việc làm → lọc → chi tiết job → F03 → validation → gửi mẫu → biên nhận → ADMIN queue và cảnh báo duplicate hiện có. H1 kiểm F05/F06 theo hành vi R2 hiện có. **H2** mới kiểm đóng/mở program theo published state, đổi program tại mọi entry point, zero record/receipt khi bị chặn và F05 vẫn tư vấn.
 
 Trước khi có CMS, không đánh Fail cho chức năng mới chưa triển khai như thể hồi quy R2. Findings hiện hữu gửi B/C sớm bằng permalink.
 
