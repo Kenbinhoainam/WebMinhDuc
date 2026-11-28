@@ -61,6 +61,7 @@ if(!process.argv.includes('--case')) {
    document.dispatchEvent(new window.KeyboardEvent('keydown', {key: 'Escape', bubbles: true}));
    await waitFor(() => !document.querySelector('[role="dialog"]'), 'reset canceled by Escape');
    assert.equal(document.activeElement, button);
+   if (locale === 'ja') await checkDraftNavigation(window);
    const website = [...document.querySelectorAll('a')].find(el => el.textContent.trim() === 'Xem website mẫu');
    assert.ok(website);
    website.click();
@@ -116,4 +117,63 @@ async function waitFor(condition, label) {
   if (Date.now() >= deadline) throw Error(`Timed out waiting for ${label}`);
   await new Promise(resolve => setTimeout(resolve, 25));
  }
+}
+
+async function checkDraftNavigation(window) {
+ const {document} = window;
+ const find = (selector, label) => [...document.querySelectorAll(selector)].find(el => el.textContent.trim() === label);
+ const click = (selector, label) => {
+  const element = find(selector, label);
+  assert.ok(element, label);
+  element.click();
+ };
+ const query = name => new URL(window.location.href).searchParams.get(name);
+ async function fill(selector, value) {
+  const el = document.querySelector('.admin-editor ' + selector);
+  assert.ok(el, selector);
+  const prototype = el.tagName === 'TEXTAREA' ? window.HTMLTextAreaElement.prototype : window.HTMLInputElement.prototype;
+  Object.getOwnPropertyDescriptor(prototype, 'value').set.call(el, value);
+  el.dispatchEvent(new window.Event('input', {bubbles: true}));
+  await new Promise(resolve => setTimeout(resolve, 0));
+ }
+ click('a', 'Tạo bài viết mới');
+ await waitFor(() => document.querySelector('.admin-editor input[name="title"]'), 'new article editor');
+ await fill('[name="title"]', 'A');
+ const back = () => click('a', 'Quay lại danh sách');
+ back();
+ await waitFor(() => find('[role="dialog"] button', 'Tiếp tục chỉnh sửa'), 'unsaved prompt');
+ click('[role="dialog"] button', 'Tiếp tục chỉnh sửa');
+ await waitFor(() => !document.querySelector('[role="dialog"]'), 'continue editing');
+ assert.equal(document.querySelector('[name="title"]').value, 'A');
+ // Test browser history too: Back must offer the same guard and restore the editor URL.
+ window.history.back();
+ await waitFor(() => find('[role="dialog"] button', 'Lưu nháp & rời đi') && query('edit') === 'new', 'guarded browser Back');
+ click('[role="dialog"] button', 'Lưu nháp & rời đi');
+ await waitFor(() => document.activeElement?.getAttribute('name') === 'title' &&
+   document.activeElement.getAttribute('aria-invalid') === 'true', 'focus after invalid save');
+ assert.equal(query('edit'), 'new');
+ await fill('[name="title"]', 'Bài mẫu kiểm tra điều hướng');
+ await fill('[name="slug"]', 'new');
+ await fill('[name="excerpt"]', 'Tóm tắt mẫu đủ dài cho phiên kiểm thử.');
+ await fill('[name="sections"]', 'Nội dung chính');
+ await fill('fieldset textarea', 'Đoạn văn minh họa.');
+ click('button', 'Lưu bản nháp');
+ await waitFor(() => query('edit') === 'new' && query('entity'), 'reserved slug resolves to stored article');
+ await fill('[name="slug"]', 'another-slug');
+ click('button', 'Lưu bản nháp');
+ await waitFor(() => query('edit') === 'another-slug' && !query('entity'), 'stored article changes draft slug');
+ await fill('[name="title"]', 'Tiêu đề đã chỉnh sửa');
+ back();
+ await waitFor(() => find('[role="dialog"] button', 'Lưu nháp & rời đi'), 'valid draft prompts before leaving');
+ click('[role="dialog"] button', 'Lưu nháp & rời đi');
+ const editedLink = () => document.querySelector('a[href*="edit=another-slug"]');
+ await waitFor(() => editedLink()?.textContent.includes('Tiêu đề đã chỉnh sửa'), 'save and navigate to article list');
+ editedLink().click();
+ await waitFor(() => document.querySelector('[name="title"]')?.value === 'Tiêu đề đã chỉnh sửa', 'reopen saved article');
+ await fill('[name="title"]', 'Bỏ sửa đổi này');
+ back();
+ await waitFor(() => find('[role="dialog"] button', 'Bỏ thay đổi & rời đi'), 'discard prompt');
+ click('[role="dialog"] button', 'Bỏ thay đổi & rời đi');
+ await waitFor(() => editedLink()?.textContent.includes('Tiêu đề đã chỉnh sửa'), 'discard preserves saved draft');
+ assert.ok(!document.body.textContent.includes('Bỏ sửa đổi này'));
 }
