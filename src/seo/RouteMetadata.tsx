@@ -1,12 +1,14 @@
-import {useEffect} from 'react';
+import {useEffect, useSyncExternalStore} from 'react';
 import {useLocation} from 'react-router-dom';
 import {useLocale} from '../i18n';
-import {languageTags} from '../i18n-runtime/paths';
+import {getPublications, getServerPublications, subscribePublications} from '../cms-public';
 import {localizedSeo} from './metadata';
 
 export function RouteMetadata(){
  const {pathname}=useLocation(), locale=useLocale();
- useEffect(()=>{const s=localizedSeo(pathname,locale); document.title=s.title; document.documentElement.lang=languageTags[locale];
+ const publications = useSyncExternalStore(subscribePublications, getPublications, getServerPublications);
+ const version = publications[pathname.replace(/\/+$/, '')];
+ useEffect(()=>{const s=localizedSeo(pathname,locale,version); document.title=s.title; document.documentElement.lang=s.htmlLang;
   const set=(selector:string,attr:string,value:string)=>{const node=document.head.querySelector(selector); if(node)node.setAttribute(attr,value)};
   set('meta[name="description"]','content',s.description); set('link[rel="canonical"]','href',s.url);
   for(const [key,value] of Object.entries(s.socialTags)) set(`meta[property="${key}"],meta[name="${key}"]`,'content',value);
@@ -21,5 +23,5 @@ export function RouteMetadata(){
     link.href = href;
   }
   const json=document.getElementById('structured-data');if(json)json.textContent=JSON.stringify(s.json).replace(/</g,'\\u003c');
- },[pathname,locale]);return null;
+ },[pathname,locale,version]);return null;
 }

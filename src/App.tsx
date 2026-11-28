@@ -22,6 +22,8 @@ import {MotionController} from './motion';
 import './jobs.css';
 import './info.css';
 import {Header} from './Header';
+import {LocaleProvider} from './i18n';
+import {isAdminPath} from './i18n-runtime/paths';
 export {Header} from './Header';
 const ConsultationPage=lazy(()=>import('./Consultation'));
 const EducationPage=lazy(()=>import('./Education').then(m=>({default:m.EducationPage})));
@@ -84,4 +86,62 @@ export function PageTransition(){
   },[location.key,location.pathname,location.hash,location.search,navigationType]);
   return null;
 }
-export default function App(){const [contact,setContact]=useState<string|null>(null);const location=useLocation();useEffect(()=>setContact(null),[location.pathname]);return <ContactContext.Provider value={(service)=>setContact(service||'Cung ứng nhân lực')}><a className="skip-link" href="#main">Bỏ qua đến nội dung</a><Header/><MotionController/><PageTransition/><main id="main" tabIndex={-1}><Suspense fallback={<div className="section route-loading" role="status">Đang tải nội dung…</div>}><Routes><Route path="/" element={<Home/>}/><Route path="/about-us" element={<AboutPage/>}/><Route path="/services" element={<ServicesPage/>}/><Route path="/services/:slug" element={<ServicePage/>}/><Route path="/jobs" element={<JobsPage/>}/><Route path="/jobs/:slug" element={<JobDetailPage/>}/><Route path="/saved-jobs" element={<SavedJobsPage/>}/><Route path="/careers" element={<CareersPage/>}/><Route path="/education" element={<EducationPage/>}/><Route path="/education/:slug" element={<EducationDetailPage/>}/><Route path="/admin-demo" element={<AdminDemo/>}/><Route path="/news" element={<NewsPage/>}/><Route path="/news/:slug" element={<ArticlePage/>}/><Route path="/events" element={<EventsPage/>}/><Route path="/events/:slug" element={<EventPage/>}/><Route path="/partners" element={<PartnersPage/>}/><Route path="/testimonials" element={<PartnersPage/>}/><Route path="/contact" element={<ContactPage/>}/><Route path="/consultation" element={<ConsultationPage/>}/><Route path="/e-brochure" element={<Navigate to="/about-us#profile" replace/>}/><Route path="/privacy-policy" element={<PolicyPage kind="privacy"/>}/><Route path="/terms-of-use" element={<PolicyPage kind="terms"/>}/><Route path="/job-seekers" element={<Navigate to={{pathname:"/jobs",search:location.search,hash:location.hash}} replace/>}/><Route path="/vi" element={<Navigate to="/" replace/>}/><Route path="*" element={<NotFound/>}/></Routes></Suspense></main><Footer/><SupportTools onConsultation={()=>setContact('Cung ứng nhân lực')}/>{contact!==null&&<Modal title="Yêu cầu tư vấn" onClose={()=>setContact(null)}><ContactForm initialService={contact} onNavigate={()=>setContact(null)}/></Modal>}</ContactContext.Provider>}
+function LoadingRoute() {
+  return <div className="section route-loading" role="status">Đang tải nội dung…</div>;
+}
+
+export default function App() {
+  const [contact, setContact] = useState<string | null>(null);
+  const location = useLocation();
+  const admin = isAdminPath(location.pathname);
+  useEffect(() => setContact(null), [location.pathname]);
+
+  return <>
+    <PageTransition/>
+    {admin ? <LocaleProvider value="vi">
+      <a className="skip-link" href="#main">Bỏ qua đến nội dung</a>
+      <main id="main" tabIndex={-1} lang="vi">
+        <Suspense fallback={<LoadingRoute/>}><AdminDemo/></Suspense>
+      </main>
+    </LocaleProvider> : <ContactContext.Provider value={service => setContact(service || 'Cung ứng nhân lực')}>
+      <a className="skip-link" href="#main">Bỏ qua đến nội dung</a>
+      <Header/>
+      <MotionController/>
+      <main id="main" tabIndex={-1}>
+        <Suspense fallback={<LoadingRoute/>}>
+          <Routes>
+          <Route path="/" element={<Home/>}/>
+          <Route path="/about-us" element={<AboutPage/>}/>
+          <Route path="/services" element={<ServicesPage/>}/>
+          <Route path="/services/:slug" element={<ServicePage/>}/>
+          <Route path="/jobs" element={<JobsPage/>}/>
+          <Route path="/jobs/:slug" element={<JobDetailPage/>}/>
+          <Route path="/saved-jobs" element={<SavedJobsPage/>}/>
+          <Route path="/careers" element={<CareersPage/>}/>
+          <Route path="/education" element={<EducationPage/>}/>
+          <Route path="/education/:slug" element={<EducationDetailPage/>}/>
+          <Route path="/news" element={<NewsPage/>}/>
+          <Route path="/news/:slug" element={<ArticlePage/>}/>
+          <Route path="/events" element={<EventsPage/>}/>
+          <Route path="/events/:slug" element={<EventPage/>}/>
+          <Route path="/partners" element={<PartnersPage/>}/>
+          <Route path="/testimonials" element={<PartnersPage/>}/>
+          <Route path="/contact" element={<ContactPage/>}/>
+          <Route path="/consultation" element={<ConsultationPage/>}/>
+          <Route path="/e-brochure" element={<Navigate to="/about-us#profile" replace/>}/>
+          <Route path="/privacy-policy" element={<PolicyPage kind="privacy"/>}/>
+          <Route path="/terms-of-use" element={<PolicyPage kind="terms"/>}/>
+          <Route path="/job-seekers" element={<Navigate to={{pathname:"/jobs",search:location.search,hash:location.hash}} replace/>}/>
+          <Route path="/vi" element={<Navigate to="/" replace/>}/>
+          <Route path="*" element={<NotFound/>}/>
+        </Routes>
+        </Suspense>
+      </main>
+      <Footer/>
+      <SupportTools onConsultation={() => setContact('Cung ứng nhân lực')}/>
+      {contact !== null && <Modal title="Yêu cầu tư vấn" onClose={() => setContact(null)}>
+        <ContactForm initialService={contact} onNavigate={() => setContact(null)}/>
+      </Modal>}
+    </ContactContext.Provider>}
+  </>;
+}

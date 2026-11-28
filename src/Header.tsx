@@ -2,6 +2,7 @@ import {
   useEffect,
   useState,
   useRef,
+  useSyncExternalStore,
   type PointerEvent as ReactPointerEvent,
 } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
@@ -16,7 +17,8 @@ import {
 import { Modal } from "./shared";
 import { jobs } from "./jobs-data";
 import { useSavedJobs } from "./saved-jobs";
-import { LanguageSelector, useLocale, useTranslation } from "./i18n";
+import { getPublications, getServerPublications, subscribePublications, publishedSummary } from "./cms-public";
+import { LocaleProvider, LanguageSelector, useLocale, useTranslation } from "./i18n";
 import { translate } from "./i18n-runtime/catalog";
 import { articles, articleHref } from "./editorial-data";
 import { navigation, subnavigation, sectionHasChild } from "./navigation";
@@ -56,11 +58,25 @@ function SearchPanel({ onClose }: { onClose: () => void }) {
   const [query, setQuery] = useState("");
   const composing = useRef(false);
   const inputRef = useRef<HTMLInputElement>(null);
-  const results = searchItems.filter((x) =>
-    normalize(x.title + " " + String(translate(x.title, locale))).includes(
-      normalize(query),
-    ),
-  );
+  const publications = useSyncExternalStore(subscribePublications, getPublications, getServerPublications);
+  const publishedItems = Object.entries(publications).map(([url, version]) => {
+    const {heading, lang} = publishedSummary(version, locale);
+    const category = version.kind === 'article' ? 'Cẩm nang' :
+      version.kind === 'education' ? 'Tuyển sinh' :
+      version.kind === 'job' && version.internal ? 'Tuyển dụng nội bộ' : 'Việc làm';
+    return {url, title: heading, category, lang};
+  });
+  const items = [
+    ...publishedItems,
+    ...searchItems.filter(item => !publications[item.url]).map(item => ({
+      ...item, title: translate(item.title, locale), lang: undefined,
+      keywords: item.title,
+    })),
+  ];
+  const needle = normalize(query);
+  const results = items.filter(item => normalize(
+    item.title + ('keywords' in item ? ' ' + item.keywords : ''),
+  ).includes(needle));
   return (
     <Modal title="Bạn đang tìm gì?" onClose={onClose}>
       <form
@@ -114,7 +130,7 @@ function SearchPanel({ onClose }: { onClose: () => void }) {
           <Link to={x.url} key={x.url} onClick={onClose}>
             <span>
               <small>{x.category}</small>
-              <strong>{x.title}</strong>
+              <LocaleProvider value="vi"><strong lang={x.lang}>{x.title}</strong></LocaleProvider>
             </span>
             <ArrowUpRight size={20} />
           </Link>

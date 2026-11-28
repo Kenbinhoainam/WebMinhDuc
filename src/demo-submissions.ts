@@ -1,20 +1,91 @@
-import type {DemoRecord} from './admin-demo-data';
+import {sampleRecords, type DemoRecord} from './admin-demo-data';
 
-/** Ephemeral prototype-only records. No browser storage, files, or network calls. */
+type SubmissionInput = Pick<DemoRecord, 'type' | 'name' | 'phone' | 'source'> &
+  Partial<Pick<DemoRecord, 'linkId' | 'detail' | 'fields'>>;
+
+function immutableRecord(record: DemoRecord): DemoRecord {
+  return Object.freeze({
+    ...record,
+    fields: record.fields && Object.freeze({...record.fields}),
+  });
+}
+
+const seed = sampleRecords.map(immutableRecord);
+Object.freeze(seed);
+const listeners = new Set<() => void>();
 let records: DemoRecord[] = [];
-let sampleEdits: Record<string, Partial<DemoRecord>> = {};
+let edits = new Map<string, Partial<DemoRecord>>();
+let snapshot = seed;
 let sequence = 0;
-export function createDemoSubmission(input:{type:string;name:string;phone:string;source:string;linkId?:string;detail?:string;fields?:Record<string,string>}):DemoRecord {
- const record:DemoRecord={id:`DEMO-${String(++sequence).padStart(4,'0')}`,type:input.type,name:input.name.trim(),phone:input.phone.trim(),source:input.source,linkId:input.linkId||'—',detail:input.detail||'',fields:input.fields?{...input.fields}:undefined,owner:'Chưa phân công',status:'Mới',result:'',received:new Date().toLocaleDateString('vi-VN')};
- records=[...records,record]; return record;
+
+export function subscribeSubmissions(listener: () => void) {
+  listeners.add(listener);
+  return () => { listeners.delete(listener); };
 }
-export function getDemoSubmissions(){return records.map(record=>({...record}));}
-export function getSampleEdit(id:string){return sampleEdits[id];}
-export function updateDemoSubmission(id:string,patch:Partial<DemoRecord>){
- if (records.some(record=>record.id===id)) {
-  records=records.map(record=>record.id===id?{...record,...patch}:record);
- } else {
-  sampleEdits={...sampleEdits,[id]:{...sampleEdits[id],...patch}};
- }
+
+export const getSubmissionsSnapshot = () => snapshot;
+export const getSubmissionsServerSnapshot = () => seed;
+
+function notify() {
+  for (const listener of listeners) listener();
 }
-export function resetDemoSubmissions(){records=[]; sampleEdits={};}
+
+function refresh() {
+  const samples = seed.map(row => {
+    const patch = edits.get(row.id);
+    return patch ? immutableRecord({...row, ...patch}) : row;
+  });
+  snapshot = [...records].reverse().concat(samples);
+  Object.freeze(snapshot);
+  notify();
+}
+
+export function createDemoSubmission(input: SubmissionInput): DemoRecord {
+  const record = immutableRecord({
+    ...input,
+    id: `DEMO-${String(++sequence).padStart(4, '0')}`,
+    name: input.name.trim(),
+    phone: input.phone.trim(),
+    linkId: input.linkId || '—',
+    detail: input.detail || '',
+    owner: 'Chưa phân công',
+    status: 'Mới',
+    result: '',
+    received: new Date().toLocaleDateString('vi-VN'),
+  });
+  records = [...records, record];
+  refresh();
+  return record;
+}
+
+// Legacy callers use this list for receipts in insertion order.
+export function getDemoSubmissions() {
+  return records.map(row => ({...row, fields: row.fields && {...row.fields}}));
+}
+
+export function getSampleEdit(id: string) {
+  return edits.get(id);
+}
+
+export function updateDemoSubmission(id: string, patch: Partial<DemoRecord>) {
+  if (records.some(row => row.id === id)) {
+    records = records.map(row => row.id === id ? immutableRecord({...row, ...patch, id}) : row);
+  } else if (seed.some(row => row.id === id)) {
+    const next = {...edits.get(id), ...patch};
+    if (next.fields) next.fields = Object.freeze({...next.fields});
+    edits.set(id, Object.freeze(next));
+  } else {
+    return;
+  }
+  refresh();
+}
+
+export function resetDemoSubmissions(afterReset?: () => void) {
+  records = [];
+  edits = new Map();
+  sequence = 0;
+  const changed = snapshot !== seed;
+  snapshot = seed;
+  afterReset?.();
+  if (changed) notify();
+}

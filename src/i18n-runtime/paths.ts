@@ -27,3 +27,12 @@ export function localizedPath(pathname: string, locale: Locale): string {
 export function languageSwitchUrl(pathname: string, search: string, hash: string, locale: Locale): string {
   return localizedPath(pathname.replace(/\/+$/, '') || '/', locale) + search + hash;
 }
+
+/** Router paths exclude the public locale basename. */
+export function isAdminPath(path: string) {
+  return /^\/admin-demo\/*$/i.test(path);
+}
+
+export function contentLocale(path: string, publicLocale: Locale): Locale {
+  return isAdminPath(path) ? 'vi' : publicLocale;
+}
