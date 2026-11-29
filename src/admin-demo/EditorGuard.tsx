@@ -105,11 +105,17 @@ export function EditorGuard({children, onPrompt}: {children: ReactNode; onPrompt
     function onUnload(event: BeforeUnloadEvent) {
       if (editor.current?.().dirty) { event.preventDefault(); event.returnValue = ''; }
     }
-    window.addEventListener('popstate', onPop, true);
+    const popGuardKey = Symbol.for('minhduc.popstate-guard');
+    const popHostKey = Symbol.for('minhduc.popstate-host');
+    const store = window as unknown as Record<symbol, unknown>;
+    const hasHost = Boolean(store[popHostKey]);
+    store[popGuardKey] = onPop;
+    if (!hasHost) window.addEventListener('popstate', onPop, true);
     window.addEventListener('beforeunload', onUnload);
     return () => {
       cancelAnimationFrame(restoreFrame);
-      window.removeEventListener('popstate', onPop, true);
+      if (store[popGuardKey] === onPop) delete store[popGuardKey];
+      if (!hasHost) window.removeEventListener('popstate', onPop, true);
       window.removeEventListener('beforeunload', onUnload);
     };
   }, [request]);

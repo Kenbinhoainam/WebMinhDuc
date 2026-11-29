@@ -1,4 +1,4 @@
-import {lazy,Suspense,useEffect,useState,useRef} from 'react';
+import {lazy,Suspense,useEffect,useLayoutEffect,useState,useRef} from 'react';
 import {Routes,Route,useLocation,useNavigationType,Navigate} from 'react-router-dom';
 import {SupportTools} from './SupportTools';
 import Home from './Home';
@@ -30,6 +30,9 @@ const EducationPage=lazy(()=>import('./Education').then(m=>({default:m.Education
 const EducationDetailPage=lazy(()=>import('./Education').then(m=>({default:m.EducationDetailPage})));
 const AdminDemo=lazy(()=>import('./AdminDemo').then(m=>({default:m.AdminDemo})));
 import './sprint-navigation.css';
+const popGuardKey=Symbol.for('minhduc.popstate-guard');
+const popHostKey=Symbol.for('minhduc.popstate-host');
+const useIsomorphicLayoutEffect=typeof window!=='undefined'?useLayoutEffect:useEffect;
 const scrollPositions=new Map<string,number>();
 export function PageTransition(){
   const location=useLocation(), navigationType=useNavigationType();
@@ -95,6 +98,19 @@ export default function App() {
   const location = useLocation();
   const admin = isAdminPath(location.pathname);
   useEffect(() => setContact(null), [location.pathname]);
+  useIsomorphicLayoutEffect(() => {
+    const store = window as unknown as Record<symbol, unknown>;
+    const onPopState = (event: PopStateEvent) => {
+      const handler = store[popGuardKey] as ((e: PopStateEvent) => void) | undefined;
+      handler?.(event);
+    };
+    store[popHostKey] = true;
+    window.addEventListener('popstate', onPopState, true);
+    return () => {
+      delete store[popHostKey];
+      window.removeEventListener('popstate', onPopState, true);
+    };
+  }, []);
 
   return <>
     <PageTransition/>
