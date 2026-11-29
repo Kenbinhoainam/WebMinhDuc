@@ -1,0 +1,124 @@
+name: Preview Deploy (Preview-First)
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_sha:
+        description: "Exact verified commit SHA to publish to Preview (e.g. 7c02dbb4a60d8b1557a82680e183cdb52b43526f)"
+        required: true
+      provider:
+        description: "Preview hosting provider configured by PO"
+        required: true
+        type: choice
+        options:
+          - cloudflare-pages
+          - vercel
+          - github-pages-preview-repo
+
+permissions:
+  contents: read
+
+concurrency:
+  group: preview-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy-preview:
+    name: Build & Deploy Preview Candidate (Live Unchanged)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.source_sha }}
+          persist-credentials: false
+
+      - name: Verify exact SHA & check preview credentials
+        id: check
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CF_PROJECT: ${{ vars.CLOUDFLARE_PAGES_PROJECT }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+          PREVIEW_REPO: ${{ vars.PREVIEW_GITHUB_REPO }}
+          PREVIEW_TOKEN: ${{ secrets.PREVIEW_REPO_TOKEN }}
+        run: |
+          ACTUAL_SHA="$(git rev-parse HEAD)"
+          test "$ACTUAL_SHA" = "${{ inputs.source_sha }}"
+          case "${{ inputs.provider }}" in
+            cloudflare-pages)
+              if [ -z "$CF_TOKEN" ] || [ -z "$CF_ACCOUNT" ] || [ -z "$CF_PROJECT" ]; then
+                echo "::error::BLOCKED_PREVIEW_CREDENTIALS: Missing CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, or vars.CLOUDFLARE_PAGES_PROJECT."
+                exit 1
+              fi
+              ;;
+            vercel)
+              if [ -z "$VERCEL_TOKEN" ] || [ -z "$VERCEL_ORG_ID" ] || [ -z "$VERCEL_PROJECT_ID" ]; then
+                echo "::error::BLOCKED_PREVIEW_CREDENTIALS: Missing VERCEL_TOKEN, VERCEL_ORG_ID, or VERCEL_PROJECT_ID."
+                exit 1
+              fi
+              ;;
+            github-pages-preview-repo)
+              if [ -z "$PREVIEW_REPO" ] || [ -z "$PREVIEW_TOKEN" ]; then
+                echo "::error::BLOCKED_PREVIEW_CREDENTIALS: Missing vars.PREVIEW_GITHUB_REPO or secrets.PREVIEW_REPO_TOKEN."
+                exit 1
+              fi
+              ;;
+          esac
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Clean build & compute artifact SHA-256
+        id: build
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+          tar --sort=name --mtime='UTC 2026-11-29' --owner=0 --group=0 --numeric-owner -cf preview-dist.tar dist
+          DIGEST="$(sha256sum preview-dist.tar | awk '{print $1}')"
+          BUILD_TIME="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          cat <<EOF > dist/preview-build-meta.json
+          {
+            "source_sha": "${{ inputs.source_sha }}",
+            "artifact_sha256": "$DIGEST",
+            "build_time_utc": "$BUILD_TIME",
+            "provider": "${{ inputs.provider }}",
+            "data_mode": "DEMO_ONLY_NOINDEX"
+          }
+          EOF
+          echo "artifact_sha256=$DIGEST" >> "$GITHUB_OUTPUT"
+          echo "build_time=$BUILD_TIME" >> "$GITHUB_OUTPUT"
+
+      - name: Deploy to Cloudflare Pages
+        if: inputs.provider == 'cloudflare-pages'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          npx --yes wrangler@3 pages deploy dist \
+            --project-name="${{ vars.CLOUDFLARE_PAGES_PROJECT }}" \
+            --branch="preview" \
+            --commit-hash="${{ inputs.source_sha }}" \
+            --commit-message="Preview candidate ${{ inputs.source_sha }}"
+
+      - name: Deploy to Vercel
+        if: inputs.provider == 'vercel'
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+        run: |
+          npx --yes vercel@39 deploy dist --prebuilt --token="$VERCEL_TOKEN" --yes
+
+      - name: Record preview receipt summary
+        run: |
+          echo "### Preview Deployment Receipt" >> "$GITHUB_STEP_SUMMARY"
+          echo "- **Provider:** \`${{ inputs.provider }}\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- **Source SHA:** \`${{ inputs.source_sha }}\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- **Artifact SHA-256:** \`${{ steps.build.outputs.artifact_sha256 }}\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- **Build UTC:** \`${{ steps.build.outputs.build_time }}\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- **Live Website:** UNCHANGED (\`prototype\` / \`gh-pages\` untouched)" >> "$GITHUB_STEP_SUMMARY"

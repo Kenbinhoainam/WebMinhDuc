@@ -30,3 +30,10 @@
 - [ ] PO approval recorded before merge/release/deployment; Draft does not mean accepted.
 
 Do not close an Issue automatically while acceptance/blockers remain open. Use `Refs #N` until its complete Done gate is satisfied. No agent self-report substitutes for independent review.
+
+## Preview-First Gate (Mandatory for App / UI / Content / Behavior Changes)
+- Preview Website URL (or explicit `BLOCKED_PREVIEW_CREDENTIALS`):
+- Preview deployment revision + build timestamp (UTC):
+- Verified candidate `source_sha` + `artifact_sha256`:
+- [ ] Preview includes full integrated Public Prototype + CMS (DEMO data, `noindex`, 5 locales, responsive).
+- [ ] Live website (`prototype` / `gh-pages`) is **UNCHANGED** (no auto-deploy from PR/merge/close).

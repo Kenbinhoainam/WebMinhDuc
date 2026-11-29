@@ -1,0 +1,97 @@
+name: CI Preview Gate
+
+on:
+  pull_request:
+    branches:
+      - feat/cms-final-integration
+      - feat/w1-*
+      - feat/w2-*
+      - feat/w3-*
+      - integration/*
+  workflow_dispatch:
+    inputs:
+      source_sha:
+        description: "Exact full 40-char commit SHA to verify (defaults to current ref)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-preview-gate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify-and-package:
+    name: Build, Test & Package Preview Artifact
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    outputs:
+      source_sha: ${{ steps.meta.outputs.source_sha }}
+      artifact_sha256: ${{ steps.pkg.outputs.artifact_sha256 }}
+      build_time: ${{ steps.meta.outputs.build_time }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.source_sha || github.sha }}
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Record exact source metadata
+        id: meta
+        run: |
+          SHA="$(git rev-parse HEAD)"
+          BUILD_TIME="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          echo "source_sha=$SHA" >> "$GITHUB_OUTPUT"
+          echo "build_time=$BUILD_TIME" >> "$GITHUB_OUTPUT"
+          echo "Verified SHA: $SHA at $BUILD_TIME"
+          git status --short
+
+      - name: Install dependencies (lockfile)
+        run: npm ci --no-audit --no-fund
+
+      - name: TypeScript, client/SSR build and prerender
+        run: npm run build
+
+      - name: Core & CMS regression gates
+        run: |
+          npm run test:hydration
+          if [ -f tests/cms-w1-store.mjs ]; then node tests/cms-w1-store.mjs; fi
+          if [ -f tests/cms-editorial.mjs ]; then node tests/cms-editorial.mjs; fi
+          if [ -f tests/cms-jobs-leads.mjs ]; then node tests/cms-jobs-leads.mjs; fi
+          if [ -f tests/cms-ai.mjs ]; then node tests/cms-ai.mjs; fi
+          npm test
+          npm run test:seo
+          npm run test:catalog
+          npm run audit:i18n
+
+      - name: Package deterministic preview artifact & manifest
+        id: pkg
+        run: |
+          tar --sort=name --mtime='UTC 2026-11-29' --owner=0 --group=0 --numeric-owner -cf preview-dist.tar dist
+          DIGEST="$(sha256sum preview-dist.tar | awk '{print $1}')"
+          echo "artifact_sha256=$DIGEST" >> "$GITHUB_OUTPUT"
+          cat <<EOF > dist/preview-build-meta.json
+          {
+            "source_sha": "${{ steps.meta.outputs.source_sha }}",
+            "artifact_sha256": "$DIGEST",
+            "build_time_utc": "${{ steps.meta.outputs.build_time }}",
+            "environment": "preview-candidate",
+            "data_mode": "DEMO_ONLY_NOINDEX"
+          }
+          EOF
+          echo "Artifact SHA-256: $DIGEST"
+
+      - name: Upload immutable preview candidate artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: preview-candidate-${{ steps.meta.outputs.source_sha }}
+          path: |
+            dist/
+            preview-dist.tar
+          retention-days: 30

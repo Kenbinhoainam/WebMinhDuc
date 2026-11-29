@@ -83,3 +83,9 @@ Các quy ước dưới đây ghi nhận yêu cầu của người dùng cho nh�
 ## Quyết định v24 — 26/11/2026
 
 - Hồ sơ năng lực nằm tại `/about-us#profile`. Menu Giới thiệu và nút trên trang chủ dẫn tới mục này. Người đọc có thể xem dịch vụ ngay từ mục hồ sơ. Địa chỉ trình đọc ba trang trước đây chuyển về đúng mục theo ngôn ngữ của liên kết.
+
+## Chính sách Preview-First bắt buộc (PO Decision — 29/11/2026)
+
+- Mọi thay đổi ảnh hưởng giao diện, nội dung, chức năng hoặc trải nghiệm của prototype (mọi Wave W1–W5 và vòng sửa lỗi) phải được tích hợp đầy đủ (Public + CMS) và cập nhật lên **Preview Website** để PO trực tiếp kiểm tra, đánh giá và phê duyệt trước khi phát hành.
+- **Không tự động cập nhật website Live** (`https://kenbinhoainam.github.io/WebMinhDuc/`, `prototype` / `gh-pages`) từ feature branch, PR merge, PR close hay Issue close.
+- **Definition of Done (thay đổi ứng dụng):** Chỉ hoàn tất bàn giao khi có remote SHA đã xác minh, kết quả CI/QA và **Preview evidence** (Preview URL + deployment revision + artifact SHA-256) hoặc khai báo blocker minh bạch (`BLOCKED_PREVIEW_CREDENTIALS` / `BLOCKED_PREVIEW_CONFIG`). Xem [Preview-First Policy](docs/operations/preview-first-policy.md).

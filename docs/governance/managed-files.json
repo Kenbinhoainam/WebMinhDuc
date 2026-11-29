@@ -81,5 +81,8 @@
   "scripts/governance/check-relay.py",
   "scripts/governance/configure-labels.py",
   "scripts/governance/scope-and-changes.py",
-  "scripts/governance/test_relay.py"
+  "scripts/governance/test_relay.py",
+  "docs/operations/preview-first-policy.md",
+  "docs/releases/deployment-mapping.json",
+  "docs/releases/candidate-history.json"
 ]

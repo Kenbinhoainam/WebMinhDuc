@@ -1,0 +1,92 @@
+name: Live Release & Rollback (Manual PO Approval Only)
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "Release approved candidate OR Rollback to prior approved SHA"
+        required: true
+        type: choice
+        options:
+          - release
+          - rollback
+      source_sha:
+        description: "Exact 40-char source commit SHA approved by PO"
+        required: true
+      expected_artifact_sha256:
+        description: "Exact 64-char SHA-256 checksum of approved Preview artifact"
+        required: true
+      po_approval_url:
+        description: "GitHub Issue/PR comment URL containing PO release/rollback approval"
+        required: true
+      reason:
+        description: "Short release or rollback justification"
+        required: true
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: live-release-pages
+  cancel-in-progress: false
+
+jobs:
+  verify-and-deploy-live:
+    name: PO-Approved Live ${{ inputs.action }}
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    timeout-minutes: 15
+    steps:
+      - name: Validate PO approval record format
+        run: |
+          echo "${{ inputs.source_sha }}" | grep -Eq '^[0-9a-f]{40}$'
+          echo "${{ inputs.expected_artifact_sha256 }}" | grep -Eq '^[0-9a-f]{64}$'
+          echo "${{ inputs.po_approval_url }}" | grep -Eq '^https://github\.com/Kenbinhoainam/WebMinhDuc/(issues|pull)/[0-9]+#issuecomment-[0-9]+$'
+
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.source_sha }}
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Clean build & verify exact artifact equivalence
+        id: verify
+        run: |
+          test "$(git rev-parse HEAD)" = "${{ inputs.source_sha }}"
+          npm ci --no-audit --no-fund
+          npm run build
+          tar --sort=name --mtime='UTC 2026-11-29' --owner=0 --group=0 --numeric-owner -cf live-dist.tar dist
+          ACTUAL_SHA256="$(sha256sum live-dist.tar | awk '{print $1}')"
+          echo "actual_sha256=$ACTUAL_SHA256" >> "$GITHUB_OUTPUT"
+          if [ "$ACTUAL_SHA256" != "${{ inputs.expected_artifact_sha256 }}" ]; then
+            echo "::error::ARTIFACT_MISMATCH: expected=${{ inputs.expected_artifact_sha256 }} actual=$ACTUAL_SHA256"
+            exit 1
+          fi
+          npm run test:hydration
+          npm run test:seo
+
+      - name: Upload Pages artifact (requires PO to migrate Pages source to GitHub Actions first)
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+      - name: Deploy to GitHub Pages (Live)
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+      - name: Write immutable release/rollback receipt
+        run: |
+          echo "### Live ${{ inputs.action }} Receipt" >> "$GITHUB_STEP_SUMMARY"
+          echo "- **Source SHA:** \`${{ inputs.source_sha }}\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- **Verified Artifact SHA-256:** \`${{ steps.verify.outputs.actual_sha256 }}\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- **PO Approval:** ${{ inputs.po_approval_url }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "- **Reason:** ${{ inputs.reason }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "- **Live URL:** ${{ steps.deployment.outputs.page_url }}" >> "$GITHUB_STEP_SUMMARY"

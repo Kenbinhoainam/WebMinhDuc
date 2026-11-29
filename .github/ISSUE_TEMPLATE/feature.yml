@@ -107,7 +107,8 @@
           {
             "label": "Không tự merge, deploy production hoặc đánh Done chỉ theo lời agent."
           }
-        ]
+        ],
+        "description": " Bắt buộc có Preview evidence (Preview URL + revision + artifact SHA-256) hoặc blocker BLOCKED_PREVIEW_* đối với thay đổi ứng dụng."
       }
     },
     {
