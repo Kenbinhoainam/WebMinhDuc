@@ -1,0 +1,54 @@
+# Kế hoạch triển khai Flagship Public Prototype
+
+Theo dõi tại [Issue #40](https://github.com/Kenbinhoainam/WebMinhDuc/issues/40) dưới hub [#24](https://github.com/Kenbinhoainam/WebMinhDuc/issues/24). Trạng thái P3 **tài liệu và prompt**. Trạng thái source **CMS baseline đã khóa, sẵn sàng để MASTER giao từng wave**. Phạm vi là 5 SPEC / 25 AC của [snapshot đã duyệt](PUBLIC-SDD-APPROVAL.md).
+
+## Nguồn và remote read-back
+
+Đọc `AGENTS.md` ở default/candidate, README và hồ sơ flagship qua dây chuyền #29 → B/C/H. Đối chiếu phiên bản governance GitHub/SDD và Agent Relay trong Draft #11 kế thừa #9. Đây là tài liệu điều phối có chỉ thị PO, tồn tại trên nhánh riêng. Quyền ghi P3 là receipt riêng #40. [AGENTS.md](https://github.com/Kenbinhoainam/WebMinhDuc/blob/7c02dbb4a60d8b1557a82680e183cdb52b43526f/AGENTS.md) · [MDV2-GOV-01](https://github.com/Kenbinhoainam/WebMinhDuc/blob/31b94f4f6997433d668c221913b3ba619a317330/docs/governance/github-operations-policy.md) · [Source of truth](https://github.com/Kenbinhoainam/WebMinhDuc/blob/31b94f4f6997433d668c221913b3ba619a317330/docs/governance/source-of-truth.md) · [Task Contract](https://github.com/Kenbinhoainam/WebMinhDuc/blob/31b94f4f6997433d668c221913b3ba619a317330/docs/ai/relay/TASK-CONTRACT.md)
+
+| Remote / PR | Full HEAD đã đối chiếu | Vai trò trong kế hoạch |
+|---|---|---|
+| `prototype` | `19ac2b365f2264399fde4312639127b8de80736f` | Default/Public Pages provenance. Artifact published và source tracked có lịch sử riêng. |
+| [#19 R2](https://github.com/Kenbinhoainam/WebMinhDuc/pull/19) | `0bee09bfabafe5e6119906c05156f377eaa70133` | Source trước CMS đã qua H1. |
+| [#20 CMS SDD](https://github.com/Kenbinhoainam/WebMinhDuc/pull/20) | `1ae65b1daad8471576551fa461e997f696bf4cbb` | v1.0.1 PO-approved, CMS-P01..06, AC-CMS-01..16. |
+| [#23 CMS Approval/Plan](https://github.com/Kenbinhoainam/WebMinhDuc/pull/23) | `87c28d3e731a4e74ccf752ec6fdbd30aab42a3af` | Bản ghi PO và kế hoạch triển khai CMS. |
+| [#29 MASTER](https://github.com/Kenbinhoainam/WebMinhDuc/pull/29) | `6c9e13697a09d52b6ca7cb5d69cacbab46366de3` | Gốc tài liệu và nhánh base Draft PR P3. |
+| [#30 Content](https://github.com/Kenbinhoainam/WebMinhDuc/pull/30) | `ae3cf8623f95d7240a08f4f984d2328968a4f939` | Copy CNT-021..025, asset register, terminology/gaps. Dùng các mục được quyết định. |
+| [#31 Governance](https://github.com/Kenbinhoainam/WebMinhDuc/pull/31) | `f0e82782f8eae228087c3c04798e6bcf93d68546` | Baseline crosswalk, privacy, ranh giới QA và release. |
+| [#32 W1](https://github.com/Kenbinhoainam/WebMinhDuc/pull/32) | `c73dc1301b7f39985c87e520fb50ac8c96dc56f1` | READY_FOR_MODULES của D, hợp đồng runtime/custody. |
+| [#33 H](https://github.com/Kenbinhoainam/WebMinhDuc/pull/33) | `4a9d266b141e4e7b7779d6059c86538f9d7c2cd5` | H1, H1.5 Round 1/2, H2 vòng đầu và H2 Round 2 PASS; mô tả PR còn thuật lại mốc H1 cũ. |
+| [#34 F readiness](https://github.com/Kenbinhoainam/WebMinhDuc/pull/34) | `3f731f2f15a212cb7e0896f9d01f7d6c90f294bb` | Checkpoint chuẩn bị F trước khi mở W1. |
+| [#35 E](https://github.com/Kenbinhoainam/WebMinhDuc/pull/35) | `5caa68c5a97b0c0e2c38f1da2e64e55a495e49ae` | Editorial, bản dịch, media và adapters. |
+| [#36 G](https://github.com/Kenbinhoainam/WebMinhDuc/pull/36) | `a66dea6a34a56bae9ed8593a8537085d23a2e0b0` | AI mock, sourceRef. |
+| [#37 C](https://github.com/Kenbinhoainam/WebMinhDuc/pull/37) | `dae729523003654cc00b52e96f0cb33af70ece9e` | Public SDD snapshot qua H1.5. |
+| [#38 F](https://github.com/Kenbinhoainam/WebMinhDuc/pull/38) | `108d8563aabd086270adc091dedb9f2e888429bf` | Jobs, Education, leads. |
+| [#39 CMS Integration](https://github.com/Kenbinhoainam/WebMinhDuc/pull/39) | `555dc6184a8632aae49e881c04378362e5e78f2b` | HEAD hồ sơ và D retest. SHA code khác đúng một tệp bàn giao. |
+
+Các PR trong bảng là open/Draft/unmerged tại read-back P3. Theo dõi [#22 CMS](https://github.com/Kenbinhoainam/WebMinhDuc/issues/22), [#25 D](https://github.com/Kenbinhoainam/WebMinhDuc/issues/25), [#26 E](https://github.com/Kenbinhoainam/WebMinhDuc/issues/26), [#27 F](https://github.com/Kenbinhoainam/WebMinhDuc/issues/27), [#28 G](https://github.com/Kenbinhoainam/WebMinhDuc/issues/28). Dòng tích hợp R2 → W1 (+8 commit, behind 0) → H2 vòng đầu (+6/0) → code retest (+3/0) → tip bàn giao (+1/0). E/F/G đều là ancestor của H2 vòng đầu và của #39. Docs #29 → C (+2/0), #29 → H lượt đầu (+4/0) → H2 Round 2 (+1/0, 10 tệp evidence/docs); giữ C/H qua permalink cho Draft P3. [R2 → W1](https://github.com/Kenbinhoainam/WebMinhDuc/compare/0bee09bfabafe5e6119906c05156f377eaa70133...c73dc1301b7f39985c87e520fb50ac8c96dc56f1) · [W1 → H2](https://github.com/Kenbinhoainam/WebMinhDuc/compare/c73dc1301b7f39985c87e520fb50ac8c96dc56f1...9454e86c3d9d81d2dbfa0a0261ae5010fd335dfa) · [H2 → bản sửa](https://github.com/Kenbinhoainam/WebMinhDuc/compare/9454e86c3d9d81d2dbfa0a0261ae5010fd335dfa...7c02dbb4a60d8b1557a82680e183cdb52b43526f) · [Bản sửa → HEAD #39](https://github.com/Kenbinhoainam/WebMinhDuc/compare/7c02dbb4a60d8b1557a82680e183cdb52b43526f...555dc6184a8632aae49e881c04378362e5e78f2b)
+
+### Dữ liệu H2 dùng để lập kế hoạch
+
+- H2 độc lập `9454e86c3d9d81d2dbfa0a0261ae5010fd335dfa` đạt 15/16 AC, 29/30 ca con, 5/5 demo, 0 Blocking, 0 Major, 2 Minor. FND-H2-01/AC16-1 thiếu thông báo ADMIN VI. FND-H2-02/AC04-1 là hậu tố trùng, AC-CMS-04 vẫn PASS ở lượt đầu. [Báo cáo H](https://github.com/Kenbinhoainam/WebMinhDuc/blob/69c58081b2856c6d2ab99584747bf50756bc2452/docs/plans/prototype-overhaul-20261129/results/H-qa/H2-CMS-INTEGRATION-QA.md) · [Checkpoint H](https://github.com/Kenbinhoainam/WebMinhDuc/issues/25#issuecomment-7253242182)
+- D sửa cả hai trên `7c02dbb4a60d8b1557a82680e183cdb52b43526f`. Đọc kết quả GitHub Actions và dòng assert checkout exact SHA: build/prerender, hydration 26/26, CMS suites, SEO, catalog/i18n, Chromium integration và 142 responsive / 50 locale checks thành công. Lượt H2 đầu cũng có CI D độc lập với báo cáo H. [Runner D lượt đầu](https://github.com/Kenbinhoainam/WebMinhDuc/actions/runs/46229874749/job/141243068551) · [Runner D bản sửa](https://github.com/Kenbinhoainam/WebMinhDuc/actions/runs/46245244759/job/141290818287) · [Checkpoint retest](https://github.com/Kenbinhoainam/WebMinhDuc/issues/25#issuecomment-7253506786)
+- H retest độc lập **16/16 AC, 30/30 ca con, 5/5 demo, 0 finding H2 mở** trên `7c02dbb4a60d8b1557a82680e183cdb52b43526f`. Hai finding đã được xác nhận xử lý. H chạy tsc, kiểm locale, build/prerender, hydration 26/26, SEO/CMS suites/Chromium smoke. `555dc6184a8632aae49e881c04378362e5e78f2b` là HEAD integration và chỉ thêm `H2-RETEST-HANDOFF.md` so với SHA code. Compare trực tiếp từ candidate xác nhận default/W1/E/G/F là ancestor, behind 0. **PUBLIC_CODE_BASELINE_LOCKED** dùng `7c02dbb4a60d8b1557a82680e183cdb52b43526f`. [Báo cáo H cuối](https://github.com/Kenbinhoainam/WebMinhDuc/blob/4a9d266b141e4e7b7779d6059c86538f9d7c2cd5/docs/plans/prototype-overhaul-20261129/results/H-qa/H2-CMS-INTEGRATION-QA.md) · [Checkpoint H](https://github.com/Kenbinhoainam/WebMinhDuc/issues/25#issuecomment-7253668051) · [Wave W0](IMPLEMENTATION-WAVES.md#w0--xác-minh-h2-và-khóa-baseline).
+
+## Thiết kế theo từng SPEC
+
+| SPEC / DEC / AC | Route và hành vi | Đầu mối và phụ thuộc |
+|---|---|---|
+| 01 / 01 / 01–04 | `/`, play → ended → scroll/replay, pill và veils, safe-zone, responsive, keyboard, media fail | UI-01, D review Header, giữ SearchPanel và lifecycle Hero |
+| 02 / 02 / 05–09 | `/services`, bảng/thẻ, modal danh mục, F01 inline 4 detail, nhánh tuyển sinh, copy CMS Block 2 và fallback | UI-02, E review adapter, UI-06 ghi copy/catalog, UI-04 verify links |
+| 03 / 03 / 10–14 | Jobs/detail/saved, no-result/closed/F03/4, toast T22, nhịp Home, địa điểm hai tin | UI-03, E/F review published; UI-06 ghi seed/catalog; UI-01 cấp tokens |
+| 04 / 04 / 15–19 | Education/detail, F06 closed cả 3 entry, chuyển F05 giữ nháp, blank/other/open và giới hạn tệp | UI-04, F review gating, UI-06 ghi locale dùng chung |
+| 05 / 05 / 20–25 | About/Contact/news/404, PageMasthead, ChapterNav, locale, F02, media whitelist, HR2B cleanup, motion | UI-05 markup, UI-01 token/Header, UI-03 jobs.css, UI-06 shared/SEO/catalog |
+
+[Ma trận đủ 25 AC](SPEC-AC-TRACEABILITY.csv) giữ nguyên route, viewport, locale, precondition, action và expected đã review, kèm file/component, owner, test và chỉ dấu evidence. [Ma trận quyền ghi](FILE-OWNERSHIP-MATRIX.csv) dùng tệp cụ thể đã đọc từ cây Git của baseline `7c02dbb4a60d8b1557a82680e183cdb52b43526f`; bổ sung dự kiến chỉ có prefix bằng chứng UI-07. Kiểm lại theo SHA W0 trước giao việc. Chưa có CODEOWNERS ở các vị trí GitHub hỗ trợ trên baseline. CODEOWNERS được đề xuất ở governance có vai trò khác với quyền ghi theo Issue/receipt.
+
+## Ranh giới hệ thống
+
+- **State và publication.** Giữ stable server seed cho build/hydration, runtime store theo phiên, reset, unsaved editor guard và `publishedVersion` tách draft; public adapters là điểm đọc. E giữ `home-intro`, `service-<slug>`, media metadata theo từng block/locale và fallback VI có banner khi chưa duyệt. `publishedSeq` xếp bài mới độc lập lead/featured, fixed news slugs và 15 seed. [W1 contract](https://github.com/Kenbinhoainam/WebMinhDuc/blob/c73dc1301b7f39985c87e520fb50ac8c96dc56f1/docs/cms-execution/D-core/W1-CONTRACT.md)
+- **Forms.** Dùng cùng submission/validation/session, receipt/query `/admin-demo?type=F0x&id=DEMO-xxxx` đúng ngữ cảnh và queue. F01 giữ canonical service key khi title đổi; detail có đúng 1 F01, listing giữ modal, F02 giữ payload. F03/F04 đọc trạng thái published và kiểm tại submit. F06 kiểm program hiện đang chọn, F05 luôn mở, giữ draft chuyển tab và giới hạn attachment. AI sourceRef chỉ trỏ revision của published snapshot; Website sinh nháp, ba kênh social text-only mock, giữ 0 network và reset/session contract.
+- **Runtime và assets.** Giữ routing/aliases/locale `zh` ↔ `zh-Hans`, search published, route metadata, noindex, title suffix một lần, prerender/SSR và hydration. Media Picker 21 thật + 4 ý niệm được kiểm tại seeds/picker. Manifest với variants được bảo vệ, tải lỗi giữ aspect ratio. Xóa ba dead export sau grep, rà dynamic/alias/test và kiểm network. Nếu còn consumer hợp lệ, báo UI-06 giữ bằng chứng và xử lý theo reviewed phạm vi; xóa tệp asset chỉ sau rà quyền và tham chiếu.
+- **Nội dung.** Dùng Group B làm nguồn candidate và Public SDD làm thẩm quyền scope. Duy trì disclaimer số liệu/giấy phép/trường/đối tác theo mức đã duyệt, không làm mới claim, production flows hay dữ liệu thật. Giữ OFF MI02-4, MI03-4, MO05-1, MO08-2, MS01-4. [Copy Group B](https://github.com/Kenbinhoainam/WebMinhDuc/blob/ae3cf8623f95d7240a08f4f984d2328968a4f939/docs/plans/prototype-overhaul-20261129/results/B-content/COPY-CANDIDATE.md)
+
+Thực thi bằng [waves](IMPLEMENTATION-WAVES.md), [model/prompt](MODEL-ROUTING.md), [QA](QA-REGRESSION-PLAN.md) và [scorecard](FLAGSHIP-QUALITY-SCORECARD.md). Mọi chặng ghi exact remote SHA, evidence và tình trạng thực tế trước handoff.
