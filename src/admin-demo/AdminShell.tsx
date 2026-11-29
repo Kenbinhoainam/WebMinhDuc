@@ -78,7 +78,7 @@ export function AdminShell() {
         <button type="button" aria-haspopup="dialog"
           onClick={event => { event.currentTarget.focus(); setResetMessage(''); setConfirmReset(true); }}>Khôi phục mẫu</button>
       </header>
-      <div className="admin-notice">Không gian quản trị mẫu. Dữ liệu chỉ lưu trong bộ nhớ phiên này và không gửi ra ngoài. Vai trò ADMIN được mô phỏng.</div>
+      <div className="admin-notice">Giao diện ADMIN dùng tiếng Việt. CMS quản lý nội dung website bằng 5 ngôn ngữ. Dữ liệu mẫu chỉ lưu trong phiên và không gửi ra ngoài.</div>
       <div className="admin-reset-status" role="status">{resetMessage}</div>
       <section key={generation} id="admin-panel" aria-labelledby="admin-title">
         <Panel/>

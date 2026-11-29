@@ -1,14 +1,13 @@
-# Phương án preview riêng để MASTER review
+# Kế hoạch preview CMS riêng
 
-**Trạng thái** · Chưa phát hành. Source W1 nằm trong [Draft PR #32](https://github.com/Kenbinhoainam/WebMinhDuc/pull/32). Chưa có integration SHA cuối, site ID, deployment revision hoặc URL CMS để nghiệm thu.
+Preview chờ phê duyệt đích và audience sau H2. Nguồn lấy theo SHA cố định trong [INTEGRATION-HANDOFF.md](INTEGRATION-HANDOFF.md). Bản hiện tại được kiểm bằng server loopback trong runner.
 
 | Hạng mục | Phụ trách và thao tác |
 |---|---|
-| Đích | MASTER/PO xác nhận site preview riêng trên kênh Sites của dự án cùng site ID được phép sau H2. Giữ nguyên site canonical, GitHub Pages và domain hiện tại. |
-| Người xem | Áp dụng audience đã được phép của preview riêng, kiểm quyền bằng phiên người xem phù hợp. Giữ noindex và robots trên output phục vụ. |
-| Mapping | D đóng băng integration SHA của nhánh feature sau khi tiếp nhận E/F/G. Ghi PRs, runtime/lockfile, kết quả build/hydration/H2, build profile và origin đã duyệt. |
-| Phát hành | Owner có quyền ghi lại revision đang chạy, kiểm định danh đích/audience, rồi dùng workflow preview được phép cho đúng source. |
-| Kiểm lại | Mở URL thật. Kiểm /admin-demo, receipt, ngôn ngữ VI từ EN/JA, đường dẫn asset, reset và hành trình public SPA. Ghi thời điểm Asia/Bangkok, site/deployment ID, revision, URL, audience, người kiểm và bằng chứng. |
-| Quay lui | Nếu sai source, audience hoặc hành trình chính, owner đưa preview về revision trước đã ghi. Nếu là preview mới, owner thu hồi riêng bản preview đó theo quyền phát hành đã cấp. Mở lại đích và ghi trạng thái thực tế. |
+| Đích và quyền | MASTER/PO xác nhận một site preview riêng trên ChatGPT Sites theo workflow dự án, cung cấp site ID và audience hạn chế. D xác minh đích trước khi sử dụng quyền publish. |
+| Nguồn và artifact | D checkout sạch đúng SHA H2, cài theo lockfile và chạy lại build. Ghi full SHA, runtime, profile mount/origin, thời gian UTC+07 và SHA-256 artifact. Nếu site preview ở root, dùng profile chỉ định origin hợp lệ theo hướng dẫn repo, kiểm lại asset URLs và canonical trên artifact đó. |
+| Chỉ mục và dữ liệu | Xác minh `noindex, nofollow`, robots và audience. Dùng dữ liệu mô phỏng trong phiên, chạy reset giữa các demo. |
+| Smoke trên đích | Kiểm tra truy cập thật bằng phiên của người được cấp quyền, các route ADMIN vi/en/ja, 5 ngôn ngữ công khai, receipt F03, ảnh, SEO và reset trong SPA. Biên nhận phải có source SHA, checksum, site/deployment ID, revision, URL, audience và evidence mở URL. |
+| Quay lui | Ghi revision preview trước khi cập nhật. Nếu sai source, đích/audience hoặc hành trình chính, owner quay về revision được ghi. Nếu đây là site preview mới, thu hồi riêng bản preview đó rồi kiểm truy cập lại. |
 
-D bàn giao build/QA; MASTER điền destination và authorization trước phát hành. PO review sau khi có receipt từ lần mở preview thực tế.
+Chủ đích là một site preview riêng có quyền xem được duyệt. Website và URL public hiện hữu nằm ngoài phạm vi phát hành của chặng D4–D5.
