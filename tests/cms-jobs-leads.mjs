@@ -127,7 +127,7 @@ try {
   }
 
   const jobsPanel = () => h(mod.EditorGuard, null, h(mod.JobsPanel));
-  const leadsShell = () => h(mod.AdminShell, {leads: h(mod.LeadsPanel)});
+  const leadsShell = () => h(mod.AdminShell);
 
   mod.resetCmsSession();
   await render(adminJobs('jobs'), '/admin-demo', jobsPanel());
@@ -282,6 +282,8 @@ try {
     await render('/contact?form=' + type, '/contact', h(mod.ContactForm, {initialMode: type, lockMode: true}));
     await fillIdentity();
     if (type === 'F01') {
+      await change(field('location'), 'Bắc Ninh');
+      await change(field('notes'), 'Kiểm thử nhu cầu nhân lực mẫu.');
       const quantity = field('quantity');
       assert.equal(quantity.required, false);
       await change(quantity, '0');
