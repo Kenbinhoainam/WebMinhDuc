@@ -34,6 +34,10 @@ function checkSession(s) {
   const initialPublications = s.getServerPublications();
   assert.equal(s.getPublications(), initialPublications);
   const origin = 'https://kenbinhoainam.github.io/WebMinhDuc';
+  const seedArticle = seed.entities['ho-so-xin-viec'].publishedVersion;
+  const seedMeta = s.localizedSeo('/news/' + seedArticle.slug, 'vi');
+  assert.equal(seedMeta.title, seedArticle.seo.title + ' | Minh Đức Vina');
+  assert.equal(seedMeta.description, seedArticle.seo.description);
   const viAdmin = s.localizedSeo('/admin-demo', 'vi');
   for (const locale of ['en', 'ja']) {
     const admin = s.localizedSeo('/admin-demo', locale);
@@ -73,7 +77,10 @@ function checkSession(s) {
   editor.sections[0].paragraphs[0] = 'Nội dung chưa lưu trong Editor.';
   assert.equal(draft.draftVersion.sections[0].paragraphs[0], 'Đoạn mẫu.');
 
-  const live = {...editor, slug: 'bai-viet-thu', title: 'Bản đang thấy trên Editor'};
+  const live = {
+    ...editor, slug: 'bai-viet-thu', title: 'Bản đang thấy trên Editor',
+    seo: {title: 'Tiêu đề SEO bản đầu', description: editor.excerpt},
+  };
   const first = saved(s.publishCms(draft.id, live)).publishedVersion;
   assert.equal(first.title, live.title);
   assert.equal(first.sections[0].paragraphs[0], editor.sections[0].paragraphs[0]);
@@ -101,6 +108,8 @@ function checkSession(s) {
   assert.equal(crumbs.itemListElement.at(-1).item, jaMeta.url);
   assert.equal(crumbs.itemListElement.at(-1).name, '日本語 A');
   assert.equal(jaMeta.socialTags['og:type'], 'article');
+  const firstViMeta = articleSeo('vi');
+  assert.equal(firstViMeta.title, 'Tiêu đề SEO bản đầu | Minh Đức Vina');
   const fallback = articleSeo('en');
   assert.equal(fallback.url, origin + '/en' + publicPath);
   assert.equal(fallback.json['@graph'].find(n => n['@type'] === 'Article').inLanguage, 'vi');
@@ -110,12 +119,18 @@ function checkSession(s) {
   assert.equal(sourceRef.revisionId, first.revisionId);
   const next = {
     ...live, image: {...live.image, alt: 'Ảnh sau chỉnh sửa'},
+    seo: {
+      title: 'Hướng dẫn hồ sơ miền Bắc | Minh Đức Vina',
+      description: 'Mô tả SEO đã chỉnh sửa cho bản xuất bản mẫu.',
+    },
     translations: {ja: {...live.translations.ja, title: '日本語 B'}},
   };
   const editing = saved(s.saveCmsDraft(draft.id, next));
   assert.equal(editing.publishedVersion, first);
   assert.equal(s.getPublications(), publishedOnce);
   assert.equal(articleSeo('ja').title, jaMeta.title);
+  assert.equal(articleSeo('vi').title, firstViMeta.title);
+  assert.equal(articleSeo('vi').description, firstViMeta.description);
   assert.equal(s.getPublishedSource(draft.id).version, first);
   assert.equal(s.selectContentLocale(editing.draftVersion, 'ja', 'draft').title, '日本語 B');
   assert.equal(s.selectContentLocale(editing.publishedVersion, 'ja', 'published').title, '日本語 A');
@@ -127,6 +142,14 @@ function checkSession(s) {
   assert.notEqual(second.revisionId, first.revisionId);
   assert.equal(s.getPublications()[publicPath], second);
   assert.equal(articleSeo('ja').title, '日本語 B | Minh Đức Vina');
+  for (const locale of ['vi', 'en']) {
+    const meta = articleSeo(locale);
+    assert.equal(meta.title, next.seo.title, 'published SEO title keeps one brand suffix');
+    assert.equal(meta.description, next.seo.description);
+    assert.equal(meta.socialTags['og:title'], meta.title);
+    assert.equal(meta.socialTags['twitter:title'], meta.title);
+    assert.equal(meta.json['@graph'].find(node => node['@type'] === 'WebPage').name, meta.title);
+  }
   assert.equal(s.getServerPublications(), initialPublications);
   assert.ok(second.publishedSeq > first.publishedSeq);
   assert.equal(s.resolveSourceRevision(sourceRef), first);

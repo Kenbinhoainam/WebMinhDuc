@@ -5,6 +5,9 @@ import {publishedSummary} from '../cms-public';
 import {contentLocale, languageTags, locales, localizedPath, type Locale} from '../i18n-runtime/paths';
 import {translate} from '../i18n-runtime/catalog';
 
+const brand = 'Minh Đức Vina';
+const brandSuffix = ` | ${brand}`;
+
 /** Used by both the static renderer and client navigation. All inputs are request-local. */
 export function localizedSeo(path:string, publicLocale:Locale, version?:PublishedVersion) {
  const locale = contentLocale(path, publicLocale);
@@ -23,8 +26,9 @@ export function localizedSeo(path:string, publicLocale:Locale, version?:Publishe
    href: ORIGIN + localizedPath(canonicalPath, lang),
  }));
  alternates.push({hrefLang: 'x-default', href: source.url});
- const originalTitle=source.title.replace(/ \| Minh Đức Vina$/, '');
- const title=(summary?.title ?? translate(originalTitle,locale))+' | Minh Đức Vina';
+ const originalTitle = source.title.endsWith(brandSuffix) ? source.title.slice(0, -brandSuffix.length) : source.title;
+ const pageTitle = (summary?.title ?? translate(originalTitle, locale)).trimEnd();
+ const title = pageTitle.endsWith(brand) ? pageTitle : pageTitle + brandSuffix;
  const description=summary?.description ?? translate(source.description,locale);
  const language=summary?.lang ?? languageTags[locale];
  const article = version?.kind === 'article' ? version : canonicalPath.startsWith('/news/') ? articles.find(item => articleHref(item.slug) === canonicalPath) : undefined;
