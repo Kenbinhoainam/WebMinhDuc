@@ -60,3 +60,8 @@ Theo [`FILE-OWNERSHIP-MATRIX.csv`](FILE-OWNERSHIP-MATRIX.csv) (đã xác minh 10
 - **Work Item & Receipt to Pass to UI-01:** [Issue #42](https://github.com/Kenbinhoainam/WebMinhDuc/issues/42) · [Receipt #42#issuecomment-7257433121](https://github.com/Kenbinhoainam/WebMinhDuc/issues/42#issuecomment-7257433121)
 - **Parallel Read-Only Option (MASTER discretion):** Giao `UI-07` chạy chuẩn bị baseline evidence ở chế độ read-only từ `7c02dbb4a60d8b1557a82680e183cdb52b43526f` bằng prompt [`UI-07-INDEPENDENT-QA.md`](https://github.com/Kenbinhoainam/WebMinhDuc/blob/eff34a4cf5dfb0a4c949830be00788d15046a0ee/docs/ai/tasks/prototype-overhaul-20261129/p3-flagship/UI-07-INDEPENDENT-QA.md).
 - **W2 Hold:** Không tạo work item/receipt và không dispatch `UI-02/03/04/05` trước khi `UI-06` chốt `FOUNDATION_READY` trên `#40`.
+
+## 5. Preview-First Gate cho Wave W1 (PO Decision — 29/11/2026)
+
+- **Bản Preview đầu tiên (baseline `7c02dbb4a60d8b1557a82680e183cdb52b43526f`):** Tích hợp đủ Public Prototype + CMS v1.0.1; chỉ publish sau khi PO cấu hình nền tảng Preview (xem `docs/operations/preview-first-policy.md` & `.github/workflows/preview-deploy.yml`).
+- **Bàn giao W1 (`UI-01` -> `UI-06`):** Sau khi `UI-01` đạt `FOUNDATION_READY` và tích hợp đạt CI gate, bản tích hợp W1 phải được cập nhật lên Preview Website (hoặc ghi rõ `BLOCKED_PREVIEW_CREDENTIALS` nếu nền tảng Preview chưa được cấu hình) để PO trải nghiệm trước khi phát hành. Tuyệt đối không thay đổi `prototype` hay `gh-pages` đang phục vụ Live.

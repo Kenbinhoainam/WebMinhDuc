@@ -32,3 +32,9 @@ MD-003 cần hai case độc lập: adapter/fixture literal ghi đúng format ha
 - Headless Chromium đã có bằng chứng D/H. Browser/thiết bị bổ sung và công nghệ hỗ trợ ghi đúng những gì thực chạy; physical iOS/Android, Safari thật, screen reader và CWV thực địa còn chưa kiểm ở P3. Thiếu capability ghi từng ca và lý do.
 
 **Cổng bàn giao Public.** Reviewer chốt báo cáo 25 AC và hồi quy CMS, xác minh exact candidate mới nhất và có retest cho mọi fix. BLOCKED/NOT_RUN của một AC bắt buộc cần hiện rõ trước khi gọi đạt; mọi exception cần record có thẩm quyền. Preview/rollout là cổng riêng.
+
+## Cổng Preview-First & Release/Rollback Gate (PO Decision — 29/11/2026)
+
+- **Bắt buộc có Preview Evidence cho mọi thay đổi ứng dụng:** Mỗi candidate tích hợp đạt CI gate phải xuất kèm `source_sha`, `artifact_sha256`, `deployment_revision`, `preview_url` (hoặc ghi rõ blocker `BLOCKED_PREVIEW_CREDENTIALS` khi chưa có cấu hình publish), kèm kiểm chứng 5 ngôn ngữ và các viewport `320/390/768/1024/1280/1440/1920`.
+- **Bảo toàn không sai lệch giữa Preview và Live:** Bản phát hành Live phải trùng khớp chính xác `source_sha` và `artifact_sha256` đã được PO phê duyệt trên Preview. Nếu hosting profile yêu cầu rebuild (ví dụ khác base path/origin), bắt buộc chạy lại toàn bộ CI + hydration + SEO + browser smoke trên artifact mới và chứng minh tương đương trước khi mở cổng phát hành.
+- **Không tự động phát hành Live:** Release và Rollback chỉ thực hiện qua workflow kích hoạt thủ công có approval record của PO; giữ nguyên lịch sử release và artifact rollback.
