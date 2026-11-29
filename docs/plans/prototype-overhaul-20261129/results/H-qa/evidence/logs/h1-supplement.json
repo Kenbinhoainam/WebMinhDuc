@@ -1,0 +1,79 @@
+{
+ "homeHeight_1440": 6934,
+ "homeHeight_390": 8804,
+ "serviceDetailF01": {
+  "ctaButtons": 3,
+  "inlineForms": 1
+ },
+ "notFound": {
+  "pageHero": true,
+  "pageMasthead": false
+ },
+ "closedJobStatus": {
+  "vi": [
+   "MD005 Đã đóng Kỹ thuật viên bảo trì KCN Yên Phong · Bắc Ninh Thu nhập tham khảo 11–15 triệu/tháng Toàn thời gian Ngày · Cố định",
+   "Tư vấn rõ điều kiện trước khi nhận việc Đội ngũ tư vấn trao đổi rõ về khu công nghiệp, ca làm việc, mức thu nhập tham khảo, phụ cấp và hồ sơ cần chuẩn bị trước khi bạn quyết định.",
+   "Hướng dẫn hồ sơ & đón tiếp theo đợt Có đầu mối hỗ trợ tập trung, hướng dẫn thủ tục phỏng vấn và tiếp nhận cho người lao động địa phương cũng như người lao động từ tỉnh xa đến làm v",
+   "Đồng hành & gắn kết lâu dài Duy trì kênh liên hệ qua Hotline và Zalo để giải đáp câu hỏi trong quá trình nhận việc, đồng thời tổ chức hoạt động thăm hỏi, giao lưu tập thể."
+  ],
+  "en": [
+   "MD005 Closed Maintenance technician Yên Phong Industrial Park · Bắc Ninh Indicative income 11–15 million VND/month Full-time Day · Fixed",
+   "Clear job briefings before you accept Consultants clearly review the industrial park, shift schedule, reference pay, allowances, and required documents before you decide.",
+   "Document guidance & batch welcome Centralized coordinators guide interviews and onboarding for both local workers and workers relocating from other provinces.",
+   "Ongoing care & community Active Hotline and Zalo channels answer onboarding questions alongside worker check-ins and team gatherings."
+  ],
+  "zh-Hans": [
+   "MD005 已关闭 维修技术员 安丰工业园 · 北宁省 参考收入 每月 1100万–1500万越南盾 全职 白班 · 固定班",
+   "入职前清晰说明岗位条件 顾问团队会在您做决定前清晰说明工业区、班次、参考薪资、津贴及所需资料。",
+   "资料指导与分批接待 设立集中联络窗口，为本地及外省求职者指导面试与入职手续。",
+   "持续陪伴与长期凝聚 保持热线和 Zalo 咨询渠道畅通，及时解答入职疑问，并开展关怀与集体交流活动。"
+  ],
+  "ko": [
+   "MD005 모집 마감 유지보수 기술자 옌퐁 산업단지 · 박닌성 참고 수입 월 1,100만–1,500만 동 정규 근무 주간 · 고정 근무",
+   "입사 전 명확한 조건 상담 결정하기 전에 산업단지, 교대 일정, 참고 급여, 수당 및 준비 서류를 명확히 설명해 드립니다.",
+   "서류 안내 및 기수별 맞이 지원 전담 창구를 통해 지역 근로자는 물론 타 지역에서 오는 근로자의 면접 및 입사 절차를 안내합니다.",
+   "지속적인 동행과 교류 핫라인과 Zalo 창구로 입사 과정의 문의를 해결하고 정기적인 안부 확인 및 교류 활동을 진행합니다."
+  ],
+  "ja": [
+   "MD005 募集終了 保守技術者 イエンフォン工業団地 · バクニン省 参考給与 月1,100万〜1,500万ドン フルタイム 日勤 · 固定シフト",
+   "就業前の丁寧な条件説明 決定前に工業団地、シフト、参考給与、手当、必要書類を分かりやすく説明します。",
+   "書類案内と採用回ごとの受け入れ 専任窓口が地元の方だけでなく他省からの求職者の面接・入社手続きを案内します。",
+   "継続的なフォローと交流 ホットラインとZaloで就業中の疑問に対応し、交流イベントやフォロー活動も行っています。"
+  ]
+ },
+ "f04Receipt": {
+  "text": "Hoàn tất trải nghiệm ứng tuyển Bạn đã hoàn tất bước ứng tuyển mô phỏng Mã mô phỏng: DEMO-0001 · F04 · MD007 · Chuyên viên tuyển dụng Dữ liệu mẫu chỉ giữ trong bộ nhớ phiên trang; không gửi ra ngoài. Không dùng thông tin thật. Xem hồ sơ mẫu Tạo đơn thử mới Đóng",
+  "buttons": [
+   "Xem hồ sơ mẫu",
+   "Tạo đơn thử mới",
+   "Đóng cửa sổ"
+  ]
+ },
+ "adminLocaleR2": {
+  "/en": {
+   "lang": "en",
+   "title": "Demo administration workspace | Minh Đức Vina",
+   "h": "MINH ĐỨC WORKSPACE / DEMO WORKSPACE ▦ Incoming records ▤ Website content Demonstration Data and roles are illustrative MINH ĐỨC / DEMO ADMIN Incoming records ADMIN demo Illustration only. Use sample data. Demo submission"
+  },
+  "/ja": {
+   "lang": "ja",
+   "title": "管理ワークスペースのデモ | Minh Đức Vina",
+   "h": "MINH ĐỨC ワークスペース / デモ ワークスペース ▦ 受付記録 ▤ ウェブサイトの内容 デモ版 データと役割はサンプルです MINH ĐỨC / 管理デモ 受付記録 管理者デモ デモ専用です。 サンプルデータを使用してください。デモの申請はサイト内の移動中、ページのメモリにのみ保持され、ファイルやデータは外部へ送信されません。再読み込みまたはサンプルの復元でデモ申請は削除されます。実際のログインやアクセス制御はありません。 サ"
+  }
+ },
+ "adminBottom390": {
+  "scrollY": 2361,
+  "maxScroll": 2361,
+  "launcher": {
+   "x": 334,
+   "y": 788,
+   "width": 44,
+   "height": 44,
+   "top": 788,
+   "right": 378,
+   "bottom": 832,
+   "left": 334
+  },
+  "coveredAtBottom": []
+ }
+}

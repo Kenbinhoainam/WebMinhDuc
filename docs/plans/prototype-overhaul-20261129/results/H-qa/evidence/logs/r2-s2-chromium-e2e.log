@@ -1,0 +1,1 @@
+PASS s2-chromium-e2e: {"base_url": "http://127.0.0.1:4199/WebMinhDuc", "responsive_checks": 142, "locale_checks": 50, "overflow_failures": [], "journeys": {"b2b_f01_to_admin": "PASS", "b2c_f03_to_admin": "PASS", "closed_job_md005": "PASS", "history_and_p41": "PASS", "hero_ended_replay": "PASS"}, "page_errors": [], "failed_requests": []}

@@ -1,0 +1,252 @@
+{
+ "en": {
+  "/": {
+   "lang": "en",
+   "viText": [],
+   "viCount": 0,
+   "kcnStrings": [],
+   "pauseLabels": [
+    "Pause video",
+    "Pause rotation",
+    "Pause partner logos"
+   ]
+  },
+  "/jobs/": {
+   "lang": "en",
+   "viText": [],
+   "viCount": 0,
+   "kcnStrings": [],
+   "pauseLabels": []
+  },
+  "/jobs/cong-nhan-lap-rap-bac-ninh/": {
+   "lang": "en",
+   "viText": [],
+   "viCount": 0,
+   "kcnStrings": [],
+   "pauseLabels": []
+  },
+  "/contact/": {
+   "lang": "en",
+   "viText": [],
+   "viCount": 0,
+   "kcnStrings": [],
+   "pauseLabels": []
+  },
+  "/about-us/": {
+   "lang": "en",
+   "viText": [
+    "Director, Hải Phòng Branch (formerly Hải Dương)",
+    "Hải Phòng Branch"
+   ],
+   "viCount": 2,
+   "kcnStrings": [],
+   "pauseLabels": [
+    "Pause rotation",
+    "Pause rotation"
+   ]
+  },
+  "/services/": {
+   "lang": "en",
+   "viText": [],
+   "viCount": 0,
+   "kcnStrings": [],
+   "pauseLabels": []
+  },
+  "/education/": {
+   "lang": "en",
+   "viText": [],
+   "viCount": 0,
+   "kcnStrings": [],
+   "pauseLabels": []
+  },
+  "F01-receipt": {
+   "text": "Demo submission complete Demo reference: DEMO-0001 Request staff Recruitment & workforce supply The demo receipt lasts until this page is reloaded; no information is sent externally. View sample record F01Start another demo request",
+   "vi": false
+  },
+  "closed-jobs": [
+   "MD005 Closed Maintenance technician Yên Phong Industrial Park · Bắc Ninh Indicative income 11–15 million VND/month Full-time Day · Fixed",
+   "Clear job briefings before you accept Consultants clearly review the industrial park, shift schedule, reference pay, allowances, and required documents before you decide.",
+   "Document guidance & batch welcome Centralized coordinators guide interviews and onboarding for both local workers and workers relocating from other provinces."
+  ]
+ },
+ "zh-Hans": {
+  "/": {
+   "lang": "zh-Hans",
+   "viText": [],
+   "viCount": 0,
+   "kcnStrings": [],
+   "pauseLabels": []
+  },
+  "/jobs/": {
+   "lang": "zh-Hans",
+   "viText": [],
+   "viCount": 0,
+   "kcnStrings": [],
+   "pauseLabels": []
+  },
+  "/jobs/cong-nhan-lap-rap-bac-ninh/": {
+   "lang": "zh-Hans",
+   "viText": [],
+   "viCount": 0,
+   "kcnStrings": [],
+   "pauseLabels": []
+  },
+  "/contact/": {
+   "lang": "zh-Hans",
+   "viText": [],
+   "viCount": 0,
+   "kcnStrings": [],
+   "pauseLabels": []
+  },
+  "/about-us/": {
+   "lang": "zh-Hans",
+   "viText": [],
+   "viCount": 0,
+   "kcnStrings": [],
+   "pauseLabels": []
+  },
+  "/services/": {
+   "lang": "zh-Hans",
+   "viText": [],
+   "viCount": 0,
+   "kcnStrings": [],
+   "pauseLabels": []
+  },
+  "/education/": {
+   "lang": "zh-Hans",
+   "viText": [],
+   "viCount": 0,
+   "kcnStrings": [],
+   "pauseLabels": []
+  },
+  "F01-receipt": {
+   "text": "模拟提交完成 演示编号： DEMO-0001 提交用工需求 招聘与人力供应 示例回执保留至页面重新加载；信息不会发送到外部。 查看样本记录 F01创建新的模拟请求",
+   "vi": false
+  },
+  "closed-jobs": [
+   "MD005 已关闭 维修技术员 安丰工业园 · 北宁省 参考收入 每月 1100万–1500万越南盾 全职 白班 · 固定班",
+   "入职前清晰说明岗位条件 顾问团队会在您做决定前清晰说明工业区、班次、参考薪资、津贴及所需资料。",
+   "资料指导与分批接待 设立集中联络窗口，为本地及外省求职者指导面试与入职手续。"
+  ]
+ },
+ "ko": {
+  "/": {
+   "lang": "ko",
+   "viText": [],
+   "viCount": 0,
+   "kcnStrings": [],
+   "pauseLabels": []
+  },
+  "/jobs/": {
+   "lang": "ko",
+   "viText": [],
+   "viCount": 0,
+   "kcnStrings": [],
+   "pauseLabels": []
+  },
+  "/jobs/cong-nhan-lap-rap-bac-ninh/": {
+   "lang": "ko",
+   "viText": [],
+   "viCount": 0,
+   "kcnStrings": [],
+   "pauseLabels": []
+  },
+  "/contact/": {
+   "lang": "ko",
+   "viText": [],
+   "viCount": 0,
+   "kcnStrings": [],
+   "pauseLabels": []
+  },
+  "/about-us/": {
+   "lang": "ko",
+   "viText": [],
+   "viCount": 0,
+   "kcnStrings": [],
+   "pauseLabels": []
+  },
+  "/services/": {
+   "lang": "ko",
+   "viText": [],
+   "viCount": 0,
+   "kcnStrings": [],
+   "pauseLabels": []
+  },
+  "/education/": {
+   "lang": "ko",
+   "viText": [],
+   "viCount": 0,
+   "kcnStrings": [],
+   "pauseLabels": []
+  },
+  "F01-receipt": {
+   "text": "제출 시뮬레이션 완료 모의 접수 번호: DEMO-0001 인력 요청 채용 및 인력 공급 데모 접수증은 페이지를 새로고침할 때까지 유지되며 정보는 외부로 전송되지 않습니다. 샘플 기록 보기 F01새 데모 요청 만들기",
+   "vi": false
+  },
+  "closed-jobs": [
+   "MD005 모집 마감 유지보수 기술자 옌퐁 산업단지 · 박닌성 참고 수입 월 1,100만–1,500만 동 정규 근무 주간 · 고정 근무",
+   "입사 전 명확한 조건 상담 결정하기 전에 산업단지, 교대 일정, 참고 급여, 수당 및 준비 서류를 명확히 설명해 드립니다.",
+   "서류 안내 및 기수별 맞이 지원 전담 창구를 통해 지역 근로자는 물론 타 지역에서 오는 근로자의 면접 및 입사 절차를 안내합니다."
+  ]
+ },
+ "ja": {
+  "/": {
+   "lang": "ja",
+   "viText": [],
+   "viCount": 0,
+   "kcnStrings": [],
+   "pauseLabels": []
+  },
+  "/jobs/": {
+   "lang": "ja",
+   "viText": [],
+   "viCount": 0,
+   "kcnStrings": [],
+   "pauseLabels": []
+  },
+  "/jobs/cong-nhan-lap-rap-bac-ninh/": {
+   "lang": "ja",
+   "viText": [],
+   "viCount": 0,
+   "kcnStrings": [],
+   "pauseLabels": []
+  },
+  "/contact/": {
+   "lang": "ja",
+   "viText": [],
+   "viCount": 0,
+   "kcnStrings": [],
+   "pauseLabels": []
+  },
+  "/about-us/": {
+   "lang": "ja",
+   "viText": [],
+   "viCount": 0,
+   "kcnStrings": [],
+   "pauseLabels": []
+  },
+  "/services/": {
+   "lang": "ja",
+   "viText": [],
+   "viCount": 0,
+   "kcnStrings": [],
+   "pauseLabels": []
+  },
+  "/education/": {
+   "lang": "ja",
+   "viText": [],
+   "viCount": 0,
+   "kcnStrings": [],
+   "pauseLabels": []
+  },
+  "F01-receipt": {
+   "text": "送信デモが完了しました デモ受付番号： DEMO-0001 人材を依頼する 採用・人材供給 デモの受付票はページを再読み込みするまで保持され、情報が外部に送信されることはありません。 サンプル記録を見る F01新しいデモ依頼を作成",
+   "vi": false
+  },
+  "closed-jobs": [
+   "MD005 募集終了 保守技術者 イエンフォン工業団地 · バクニン省 参考給与 月1,100万〜1,500万ドン フルタイム 日勤 · 固定シフト",
+   "就業前の丁寧な条件説明 決定前に工業団地、シフト、参考給与、手当、必要書類を分かりやすく説明します。",
+   "書類案内と採用回ごとの受け入れ 専任窓口が地元の方だけでなく他省からの求職者の面接・入社手続きを案内します。"
+  ]
+ }
+}
