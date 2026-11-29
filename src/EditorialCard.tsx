@@ -1,5 +1,5 @@
 import {useId, type ReactNode} from 'react';
-import type {Locale} from './i18n';
+import {LocaleProvider, type Locale} from './i18n';
 import type {ArticleSummary, EditorialImageData} from './editorial-data';
 import {ArticleDate} from './EditorialDate';
 import {responsiveImage} from './media';
@@ -59,7 +59,7 @@ export function EditorialImage({image, sizes, className, loading = 'lazy', decor
 const staticArchivePhoto = (photo: ReactNode) => <div className="ed-row-photo">{photo}</div>;
 const nativeLink = ({children, ...props}: ArticleLinkProps) => <a {...props}>{children}</a>;
 
-export function EditorialCard({article, href, locale, variant, showImage = true, eagerImage = false, imageSizes, checklist,
+export function EditorialCard({article, href, locale, variant, showImage = true, eagerImage = false, imageSizes, checklist, contentLang,
   renderLink = nativeLink, renderArchivePhoto = staticArchivePhoto}: {
   article: ArticleSummary;
   href: string;
@@ -69,13 +69,16 @@ export function EditorialCard({article, href, locale, variant, showImage = true,
   eagerImage?: boolean;
   imageSizes?: string;
   checklist?: readonly string[];
+  contentLang?: string;
   renderLink?: (props: ArticleLinkProps) => ReactNode;
   renderArchivePhoto?: (photo: ReactNode) => ReactNode;
 }) {
   const titleId = useId();
   const layout = layouts[variant];
   const {wrapper: Wrapper, heading: Heading, sizes} = layout;
-  const title = <Heading id={titleId}>{article.title}</Heading>;
+  const copy = (node: ReactNode) => contentLang ? <LocaleProvider value="vi">{node}</LocaleProvider> : node;
+  const title = copy(<Heading id={titleId} lang={contentLang}>{article.title}</Heading>);
+  const excerpt = copy(<p lang={contentLang}>{article.excerpt}</p>);
   const date = <ArticleDate date={article.date} locale={locale}/>;
   const imageClass = 'imageClass' in layout ? layout.imageClass : undefined;
   const portraitClass = 'portraitClass' in layout ? layout.portraitClass : undefined;
@@ -89,20 +92,20 @@ export function EditorialCard({article, href, locale, variant, showImage = true,
   else if (variant === 'archive') children = <>
     {photo && renderArchivePhoto(photo)}
     <div className={layouts.archive.metaClass}>{date}<span>{article.category}</span></div>
-    <div className={layouts.archive.copyClass}>{title}<p>{article.excerpt}</p></div>
+    <div className={layouts.archive.copyClass}>{title}{excerpt}</div>
   </>;
   else {
     const {copyClass, metaClass} = layouts[variant];
     const media = variant === 'homeLead' ? photo :
       photo ? <div className="ed-feature-media">{photo}</div> :
-      checklist?.length ? <div className="ed-feature-checklist"><ul>{checklist.map(heading => <li key={heading}>{heading}</li>)}</ul></div> : null;
+      checklist?.length ? copy(<div className="ed-feature-checklist" lang={contentLang}><ul>{checklist.map(heading => <li key={heading}>{heading}</li>)}</ul></div>) : null;
     children = <>
       {media}
       <div className={copyClass}>
         <p className={metaClass}>
           {variant === 'featured' && date}<span>{article.category}</span>{variant === 'homeLead' && date}
         </p>
-        {title}<p>{article.excerpt}</p>
+        {title}{excerpt}
       </div>
     </>;
   }

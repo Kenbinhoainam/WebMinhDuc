@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { Modal } from "./shared";
 import { jobs } from "./jobs-data";
+import { educationPrograms } from "./education-data";
 import { useSavedJobs } from "./saved-jobs";
 import { getPublications, getServerPublications, subscribePublications, publishedSummary } from "./cms-public";
 import { LocaleProvider, LanguageSelector, useLocale, useTranslation } from "./i18n";
@@ -44,6 +45,11 @@ const searchItems = [
     title: job.title,
     category: job.internal ? "Tuyển dụng nội bộ" : "Việc làm",
   })),
+  ...educationPrograms.map(program => ({
+    url: `/education/${program.slug}`,
+    title: program.title,
+    category: "Tuyển sinh",
+  })),
 ];
 const normalize = (s: string) =>
   s
@@ -63,8 +69,9 @@ function SearchPanel({ onClose }: { onClose: () => void }) {
     const {heading, lang} = publishedSummary(version, locale);
     const category = version.kind === 'article' ? 'Cẩm nang' :
       version.kind === 'education' ? 'Tuyển sinh' :
-      version.kind === 'job' && version.internal ? 'Tuyển dụng nội bộ' : 'Việc làm';
-    return {url, title: heading, category, lang};
+      version.kind === 'block' ? 'Dịch vụ' :
+      version.internal ? 'Tuyển dụng nội bộ' : 'Việc làm';
+    return {url, title: heading, category, lang, keywords: version.title};
   });
   const items = [
     ...publishedItems,
@@ -74,9 +81,7 @@ function SearchPanel({ onClose }: { onClose: () => void }) {
     })),
   ];
   const needle = normalize(query);
-  const results = items.filter(item => normalize(
-    item.title + ('keywords' in item ? ' ' + item.keywords : ''),
-  ).includes(needle));
+  const results = items.filter(item => normalize(item.title + ' ' + item.keywords).includes(needle));
   return (
     <Modal title="Bạn đang tìm gì?" onClose={onClose}>
       <form

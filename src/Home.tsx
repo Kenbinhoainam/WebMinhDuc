@@ -1,9 +1,11 @@
+import {useSyncExternalStore} from 'react';
 import {Link} from 'react-router-dom';
 import {ArrowRight, ArrowUpRight, HeartHandshake, ShieldCheck, Users} from 'lucide-react';
 import {company} from './company';
+import {getCmsServerSnapshot, getCmsSnapshot, selectContentLocale, subscribeCms} from './cms-demo-store';
 import {AnimatedNumber, AnimatedNumberGroup, RevealFrame} from './motion';
 import PartnersStrip from './PartnersStrip';
-import {useTranslation} from './i18n';
+import {LocaleProvider, useLocale, useTranslation} from './i18n';
 import {ContactForm} from './Contact';
 import HomeHero from './HomeHero';
 import {HomeNews, HomeVideoGallery} from './HomeEditorial';
@@ -25,13 +27,25 @@ const workerPillars = [
 ] as const;
 
 function About() {
+  const locale = useLocale();
+  const cms = useSyncExternalStore(subscribeCms, getCmsSnapshot, getCmsServerSnapshot);
+  const block = cms.entities['home-intro']?.publishedVersion;
+  const isCmsBlock = block?.kind === 'block';
+  const isEdited = isCmsBlock && block.publishedSeq > 0;
+  const localized = isCmsBlock ? selectContentLocale(block, locale, 'published') : null;
+  const heading = isEdited && localized ? localized.title : (isCmsBlock ? block.title : 'Giới thiệu Minh Đức Vina');
+  const lead = isEdited && localized ? localized.excerpt : (isCmsBlock ? block.excerpt : 'Minh Đức kết nối nhà máy phía Bắc với người lao động, từ lúc làm rõ vị trí đến khi hai bên trao đổi về công việc.');
+  const detail = isEdited && localized ? (localized.sections[0]?.paragraphs[0] ?? block.detail) : (isCmsBlock ? block.detail : 'Doanh nghiệp có thể trao đổi về nhân lực theo ca, lao động tay nghề và quy trình quản lý. Minh Đức cũng hỗ trợ người tìm việc và người học tìm hiểu các cơ hội phù hợp.');
+  const copy = <>
+    <h2 id="home-about-title" className="home-heading">{heading}</h2>
+    <p>{lead}</p>
+    {detail && <p>{detail}</p>}
+  </>;
   return <section id="about" className="section-home-about" aria-labelledby="home-about-title">
     <div className="home-content-width">
       <div className="home-introduction">
         <RevealFrame effect="left" className="home-introduction-copy">
-          <h2 id="home-about-title" className="home-heading">Giới thiệu Minh Đức Vina</h2>
-          <p>Minh Đức kết nối nhà máy phía Bắc với người lao động, từ lúc làm rõ vị trí đến khi hai bên trao đổi về công việc.</p>
-          <p>Doanh nghiệp có thể trao đổi về nhân lực theo ca, lao động tay nghề và quy trình quản lý. Minh Đức cũng hỗ trợ người tìm việc và người học tìm hiểu các cơ hội phù hợp.</p>
+          {isEdited ? <LocaleProvider value="vi"><div lang={localized?.lang}>{copy}</div></LocaleProvider> : copy}
           <Link className="home-about-action" to="/about-us#profile">Xem hồ sơ năng lực <ArrowRight size={18} aria-hidden="true"/></Link>
         </RevealFrame>
         <RevealFrame effect="right" className="home-team-portrait">

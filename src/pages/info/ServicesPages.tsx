@@ -1,15 +1,16 @@
-import {useId, useRef, useState} from 'react';
+import {useId, useRef, useState, useSyncExternalStore} from 'react';
 import {Link, useParams} from 'react-router-dom';
+import {getCmsServerSnapshot, getCmsSnapshot, subscribeCms} from '../../cms-demo-store';
 import {SectionHeading, useContact} from '../../shared';
 import {PageMasthead} from '../../PageMasthead';
 import {responsiveImage} from '../../media';
 import {RevealFrame} from '../../motion';
-import {useTranslation} from '../../i18n';
+import {LocaleProvider, useLocale, useTranslation} from '../../i18n';
 import {useHomeCarousel, advanceHomeRail} from '../../useHomeCarousel';
 import {subnavigation} from '../../navigation';
 import PartnersStrip from '../../PartnersStrip';
 import {campusAlt, consultingTopics, industrialCampus, services, type Service} from './data';
-import {ServiceCards, ServiceDirectory, serviceSlideDuration} from '../../ServiceShowcase';
+import {resolveCmsService, ServiceCards, ServiceDirectory, serviceSlideDuration} from '../../ServiceShowcase';
 import {InfoContact, FAQ} from './components';
 import './services-reference.css';
 
@@ -195,19 +196,26 @@ function ServiceFees({service}: {service: Service}) {
 
 export function ServicePage() {
   const {slug} = useParams();
-  const service = services.find(item => item.slug === slug);
+  const locale = useLocale();
+  const cms = useSyncExternalStore(subscribeCms, getCmsSnapshot, getCmsServerSnapshot);
+  const baseService = services.find(item => item.slug === slug);
   const openContact = useContact();
-  if (!service) return <PageMasthead eyebrow="404" title="Dịch vụ không tồn tại"><Link className="btn" to="/services">Xem tất cả dịch vụ</Link></PageMasthead>;
+  if (!baseService) return <PageMasthead eyebrow="404" title="Dịch vụ không tồn tại"><Link className="btn" to="/services">Xem tất cả dịch vụ</Link></PageMasthead>;
+  const {service, cmsEdited, lang} = resolveCmsService(baseService, cms, locale);
   const education = slug === 'college-admissions';
   const consulting = slug === 'hr-consulting';
+  const introText = cmsEdited ? service.short : service.intro;
+  const title = cmsEdited
+    ? <LocaleProvider value="vi"><span lang={lang}>{service.title}</span></LocaleProvider>
+    : service.title;
   return <div className="service-detail" key={service.slug}>
-    <PageMasthead variant="photo" title={service.title} image={service.image} imageAlt={service.alt}
+    <PageMasthead variant="photo" title={title} image={service.image} imageAlt={service.alt}
       imageCaption={service.image===industrialCampus || education ? service.alt : undefined}/>
     <section className="section container service-overview">
       <RevealFrame effect="left"><h2>{service.prompt}</h2></RevealFrame>
-      <div><p>{service.intro}</p><div className="service-overview-actions">
+      <div>{cmsEdited ? <LocaleProvider value="vi"><p lang={lang}>{introText}</p></LocaleProvider> : <p>{introText}</p>}<div className="service-overview-actions">
       {education ? <><Link className="btn" to="/education?form=F05#dang-ky">Tư vấn tuyển sinh</Link><Link className="service-inline-link" to="/education?form=F06#dang-ky">Nộp hồ sơ tuyển sinh</Link></> :
-        <button className="btn" type="button" onClick={()=>openContact(service.title)}>Gửi nhu cầu nhân lực</button>}
+        <button className="btn" type="button" onClick={()=>openContact(baseService.title)}>Gửi nhu cầu nhân lực</button>}
       {slug === 'labor-supply' && <Link className="service-inline-link" to={subnavigation['/jobs'][0][0]}>Xem việc phổ thông</Link>}
       {slug === 'recruitment' && <Link className="service-inline-link" to={subnavigation['/jobs'][1][0]}>Xem việc tay nghề</Link>}
       </div></div>
@@ -223,6 +231,6 @@ export function ServicePage() {
     {slug !== 'recruitment' && <ServiceCustomers/>}
     <section className="section container service-explore"><h2>Khám phá dịch vụ khác</h2><ServiceCards exclude={service.slug}/></section>
     {education ? <section className="service-education-action"><div className="container"><h2>Tuyển sinh cao đẳng &amp; đại học</h2><Link className="btn" to="/education">Xem tất cả chương trình</Link></div></section> :
-      <InfoContact service={service.title}/>}
+      <InfoContact service={baseService.title}/>}
   </div>;
 }

@@ -15,7 +15,7 @@ function MastheadImage({src,alt,caption,sizes,onError}:{src:string;alt:string;ca
 
 /** Shared first screen: content is visible immediately; photography keeps its native framing. */
 export function PageMasthead({title,eyebrow,description,image,imageAlt='',imageCaption,imageSizes,variant,children}:{
-  variant?:'photo';title:string;eyebrow?:string;description?:string;image?:string;imageAlt?:string;imageCaption?:string;imageSizes?:string;children?:ReactNode;
+  variant?:'photo';title:ReactNode;eyebrow?:string;description?:ReactNode;image?:string;imageAlt?:string;imageCaption?:string;imageSizes?:string;children?:ReactNode;
 }) {
   const t=useTranslation();
   const [failedImage, setFailedImage] = useState<string>();

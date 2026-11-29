@@ -1,11 +1,15 @@
-import {useEffect, useState, type ReactNode} from 'react';
+import {useEffect, useState} from 'react';
 import {useNavigate, useSearchParams} from 'react-router-dom';
 import {Menu} from 'lucide-react';
 import {resetCmsSession} from '../cms-demo-store';
 import {Modal} from '../shared';
 import {EditorGuard, GuardedLink} from './EditorGuard';
 import {Overview, adminUrl} from './Overview';
-import {SessionPanel} from './SessionPanel';
+import {AiPanel} from './AiPanel';
+import {ContentPanel} from './ContentPanel';
+import {JobsPanel} from './JobsPanel';
+import {LeadsPanel} from './LeadsPanel';
+import {MediaPanel} from './MediaPanel';
 
 const sections = {
   overview: 'Tổng quan',
@@ -16,12 +20,22 @@ const sections = {
   ai: 'Trợ lý nội dung AI',
 } as const;
 
-export function AdminShell({leads}: {leads: ReactNode}) {
+const panels = {
+  overview: Overview,
+  content: ContentPanel,
+  jobs: JobsPanel,
+  media: MediaPanel,
+  leads: LeadsPanel,
+  ai: AiPanel,
+} as const;
+
+export function AdminShell() {
   const [params, setParams] = useSearchParams();
   const navigate = useNavigate();
   const raw = params.get('section');
   const section = raw && Object.hasOwn(sections, raw) ? raw as keyof typeof sections :
     !raw && (params.has('type') || params.has('id')) ? 'leads' : 'overview';
+  const Panel = panels[section];
   const [drawer, setDrawer] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
   const [generation, setGeneration] = useState(0);
@@ -67,7 +81,7 @@ export function AdminShell({leads}: {leads: ReactNode}) {
       <div className="admin-notice">Không gian quản trị mẫu. Dữ liệu chỉ lưu trong bộ nhớ phiên này và không gửi ra ngoài. Vai trò ADMIN được mô phỏng.</div>
       <div className="admin-reset-status" role="status">{resetMessage}</div>
       <section key={generation} id="admin-panel" aria-labelledby="admin-title">
-        {section === 'overview' ? <Overview/> : section === 'leads' ? leads : <SessionPanel section={section} params={params}/>}
+        <Panel/>
       </section>
     </div>
     {drawer && <Modal title="Menu quản trị" variant="drawer" onClose={() => setDrawer(false)}>{navigation}</Modal>}

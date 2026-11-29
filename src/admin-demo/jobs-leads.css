@@ -1,0 +1,77 @@
+.cms-jobs .admin-editor :is(input, select, textarea),
+.admin-demo .cms-leads :is(input, select),
+.modal-panel .cms-leads-detail :is(select, textarea) {
+  min-height: 44px;
+  font-size: 16px;
+}
+
+.cms-jobs .f-cms-field-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.cms-jobs .f-cms-language > summary {
+  display: list-item;
+  align-content: center;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.cms-jobs .f-cms-language > div {
+  display: grid;
+  gap: 12px;
+}
+
+.cms-jobs .admin-editor,
+.cms-leads .admin-table-wrap,
+.cms-leads-detail {
+  min-width: 0;
+}
+
+.cms-jobs .admin-editor :is(small, p, legend),
+.cms-leads td,
+.cms-leads-detail :is(dd, p) {
+  overflow-wrap: anywhere;
+}
+
+.cms-leads .admin-table-wrap {
+  max-width: 100%;
+}
+
+.cms-jobs :is(button, .admin-tabs a),
+.cms-leads button,
+.modal-panel:has(.cms-leads-detail) .modal-heading button {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+.modal-panel:has(.cms-leads-detail) :focus-visible {
+  outline: 3px solid var(--md-focus, #075fb9);
+  outline-offset: 2px;
+}
+
+.cms-leads-duplicate {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 3px 7px;
+  border-radius: var(--md-radius-sm);
+  background: var(--md-warning-bg, #fef3c7);
+  color: var(--md-warning-ink, #78350f);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.cms-leads-csv-status {
+  margin-block: 6px 0;
+}
+
+.cms-leads-csv-status:empty {
+  margin: 0;
+}
+
+@media (max-width: 600px) {
+  .cms-jobs .f-cms-field-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -9,8 +9,9 @@ const listeners = new Set<() => void>();
 // The public entry only needs references to versions published in this session.
 // The editor, revision history and long-form seeds stay in their lazy chunks.
 export function recordPublication(version: PublishedVersion) {
-  const prefix = {article: 'news', job: 'jobs', education: 'education', block: ''}[version.kind];
-  if (!prefix) return;
+  // The homepage introduction is a section. Only service blocks have a detail URL.
+  if (version.kind === 'block' && version.slug === 'home-intro') return;
+  const prefix = {article: 'news', job: 'jobs', education: 'education', block: 'services'}[version.kind];
   published = Object.freeze({...published, [`/${prefix}/${version.slug}`]: version});
   for (const listener of listeners) listener();
 }

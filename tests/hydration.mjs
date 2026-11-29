@@ -63,7 +63,10 @@ if(!process.argv.includes('--case')) {
    document.dispatchEvent(new window.KeyboardEvent('keydown', {key: 'Escape', bubbles: true}));
    await waitFor(() => !document.querySelector('[role="dialog"]'), 'reset canceled by Escape');
    assert.equal(document.activeElement, button);
-   if (locale === 'ja') await checkDraftNavigation(window);
+   if (locale === 'ja') {
+     await checkDraftNavigation(window);
+     await checkModuleNavigation(window);
+   }
    const website = [...document.querySelectorAll('a')].find(el => el.textContent.trim() === 'Xem website mẫu');
    assert.ok(website);
    website.click();
@@ -130,8 +133,9 @@ async function checkDraftNavigation(window) {
   element.click();
  };
  const query = name => new URL(window.location.href).searchParams.get(name);
+ const editor = () => document.querySelector('#admin-panel form:has(input[name="slug"])');
  async function fill(selector, value) {
-  const el = document.querySelector('.admin-editor ' + selector);
+  const el = editor()?.querySelector(selector);
   assert.ok(el, selector);
   const prototype = el.tagName === 'TEXTAREA' ? window.HTMLTextAreaElement.prototype : window.HTMLInputElement.prototype;
   Object.getOwnPropertyDescriptor(prototype, 'value').set.call(el, value);
@@ -139,9 +143,9 @@ async function checkDraftNavigation(window) {
   await new Promise(resolve => setTimeout(resolve, 0));
  }
  click('a', 'Tạo bài viết mới');
- await waitFor(() => document.querySelector('.admin-editor input[name="title"]'), 'new article editor');
+ await waitFor(() => editor()?.querySelector('input[name="title"]'), 'new article editor');
  await fill('[name="title"]', 'A');
- const back = () => click('a', 'Quay lại danh sách');
+ const back = () => click('#admin-panel a', '← Quay lại danh sách bài viết');
  back();
  await waitFor(() => find('[role="dialog"] button', 'Tiếp tục chỉnh sửa'), 'unsaved prompt');
  click('[role="dialog"] button', 'Tiếp tục chỉnh sửa');
@@ -158,10 +162,10 @@ async function checkDraftNavigation(window) {
  await fill('[name="slug"]', 'new');
  await fill('[name="excerpt"]', 'Tóm tắt mẫu đủ dài cho phiên kiểm thử.');
  await fill('[name="sections"]', 'Nội dung chính');
- await fill('fieldset textarea', 'Đoạn văn minh họa.');
+ await fill('.ed-cms-section-card textarea', 'Đoạn văn minh họa.');
  click('button', 'Lưu bản nháp');
  await waitFor(() => query('edit') === 'new' && query('entity') &&
-   document.querySelector('.admin-editor h2')?.textContent === 'Chỉnh sửa bài viết', 'reserved slug resolves to stored article');
+   editor()?.querySelector('h2')?.textContent === 'Chỉnh sửa bài viết', 'reserved slug resolves to stored article');
  await fill('[name="slug"]', 'another-slug');
  click('button', 'Lưu bản nháp');
  await waitFor(() => query('edit') === 'another-slug' && !query('entity'), 'stored article changes draft slug');
@@ -169,7 +173,7 @@ async function checkDraftNavigation(window) {
  back();
  await waitFor(() => find('[role="dialog"] button', 'Lưu nháp & rời đi'), 'valid draft prompts before leaving');
  click('[role="dialog"] button', 'Lưu nháp & rời đi');
- const editedLink = () => document.querySelector('a[href*="edit=another-slug"]');
+ const editedLink = () => document.querySelector('#admin-panel a[href*="edit=another-slug"]');
  await waitFor(() => editedLink()?.textContent.includes('Tiêu đề đã chỉnh sửa'), 'save and navigate to article list');
  editedLink().click();
  await waitFor(() => document.querySelector('[name="title"]')?.value === 'Tiêu đề đã chỉnh sửa', 'reopen saved article');
@@ -179,4 +183,22 @@ async function checkDraftNavigation(window) {
  click('[role="dialog"] button', 'Bỏ thay đổi & rời đi');
  await waitFor(() => editedLink()?.textContent.includes('Tiêu đề đã chỉnh sửa'), 'discard preserves saved draft');
  assert.ok(!document.body.textContent.includes('Bỏ sửa đổi này'));
+}
+
+async function checkModuleNavigation(window) {
+ const {document} = window;
+ const panels = {
+  media: '[aria-label="Thư viện Media kiểm duyệt sẵn"]',
+  jobs: '[aria-label="Nhóm việc làm và tuyển sinh"]',
+  leads: '[aria-label="Hàng đợi hồ sơ"]',
+  ai: '[aria-label="Thiết lập nguồn và kênh AI mô phỏng"]',
+ };
+ for (const [section, selector] of Object.entries(panels)) {
+  const link = document.querySelector(`.admin-menu a[href$="?section=${section}"]`);
+  assert.ok(link, `missing ADMIN menu item for ${section}`);
+  link.click();
+  await waitFor(() => document.querySelector(`#admin-panel ${selector}`), `${section} module`);
+  assert.equal(document.documentElement.lang, 'vi');
+  assert.match(window.location.pathname, /\/ja\/admin-demo\/?$/);
+ }
 }
