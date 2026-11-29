@@ -33,14 +33,14 @@
   <!-- Header Banner -->
   <rect x="32" y="24" width="1376" height="88" rx="14" fill="#12263f"/>
   <text x="60" y="60" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="22" font-weight="700" fill="#ffffff">Minh Đức Vina — Public SDD Candidate Wireframe Board (SPEC-PUB-01 → SPEC-PUB-05)</text>
-  <text x="60" y="88" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" fill="#c6d9ec">Đối chiếu trực quan R2 Baseline (0bee09bf) vs Đề xuất Candidate (Group C · Refs #24) · Chỉ phục vụ duyệt thiết kế PO &amp; review H1.5 (chưa sửa code app)</text>
-  <rect x="1196" y="44" width="184" height="34" rx="17" fill="#fef3c7"/>
-  <text x="1288" y="65" text-anchor="middle" class="tag-warn-txt">CANDIDATE · PENDING PO</text>
+  <text x="60" y="88" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" fill="#c6d9ec">Đối chiếu R2 Baseline (0bee09bf) vs SDD sau H1.5 Round 1 (8f42717d) · PO Conditional Approval · Chờ H1.5 Round 2 xác nhận REV-C-01..07</text>
+  <rect x="1156" y="44" width="224" height="34" rx="17" fill="#fef3c7"/>
+  <text x="1268" y="65" text-anchor="middle" class="tag-warn-txt">CONDITIONAL PO · H1.5 R2</text>
 
   <!-- ROW 1: SPEC-PUB-01 -->
   <rect x="32" y="132" width="1376" height="278" class="panel"/>
-  <text x="56" y="164" class="h2">SPEC-PUB-01 · Trang chủ (/) — Hero Màn kết, Tương phản Logo Header &amp; Vùng an toàn Submenu (DEC-PUB-01)</text>
-  <text x="56" y="184" class="sub">Nguồn: FND-H1-02 · H1-hero-ended-1440x900.webp &amp; H1-hero-ended-submenu-1440x900.webp · Không chạm CMS E/F/G (chỉ CSS)</text>
+  <text x="56" y="164" class="h2">SPEC-PUB-01 · Trang chủ (/) — Hero Màn kết, Tương phản Logo Header &amp; Vùng an toàn Submenu (DEC-PUB-01 · OPT-01A)</text>
+  <text x="56" y="184" class="sub">Nguồn: FND-H1-02 · REV-C-02 (padding-top &gt;=324px) · REV-C-06 (2 lớp gradient ::after) · Không chạm CMS E/F/G (chỉ CSS)</text>
 
   <!-- Before 01 -->
   <rect x="56" y="198" width="644" height="192" class="before-box"/>
@@ -69,8 +69,8 @@
 
   <!-- After 01 -->
   <rect x="740" y="198" width="644" height="192" class="after-box"/>
-  <rect x="754" y="210" width="218" height="22" rx="11" class="tag-ok"/>
-  <text x="863" y="225" text-anchor="middle" class="tag-ok-txt">ĐỀ XUẤT SPEC-PUB-01 (OPT-01A)</text>
+  <rect x="754" y="210" width="234" height="22" rx="11" class="tag-ok"/>
+  <text x="871" y="225" text-anchor="middle" class="tag-ok-txt">SPEC-PUB-01 (OPT-01A · CONDITIONAL)</text>
   <rect x="758" y="242" width="608" height="134" rx="8" fill="#e6f0fa" stroke="#7ea8d4"/>
   <!-- Top veil -->
   <rect x="758" y="242" width="608" height="36" rx="8" fill="#ffffff" opacity="0.86"/>
@@ -79,20 +79,20 @@
   <text x="802" y="264" text-anchor="middle" font-family="Arial" font-size="10" font-weight="700" fill="#1b489d">MINH ĐỨC</text>
   <text x="848" y="263" font-family="Inter, Arial, sans-serif" font-size="11" fill="#183653">Trang chủ  Giới thiệu  Dịch vụ  Việc làm  Tuyển dụng nội bộ  Tin tức  Liên hệ</text>
   <!-- Submenu safely above center logo -->
-  <rect x="945" y="272" width="188" height="46" rx="8" fill="#ffffff" stroke="#166534" stroke-width="1.2"/>
-  <text x="955" y="289" class="body">5 mục con (44px compact)</text>
-  <text x="955" y="307" class="body">Glass blur + Escape close</text>
+  <rect x="935" y="272" width="210" height="46" rx="8" fill="#ffffff" stroke="#166534" stroke-width="1.2"/>
+  <text x="945" y="289" class="body">5 mục con (bottom &lt;= 324px)</text>
+  <text x="945" y="307" class="body">Glass blur + Escape close</text>
   <line x1="758" y1="325" x2="1366" y2="325" stroke="#166534" stroke-dasharray="4 3"/>
-  <text x="766" y="338" class="tag-ok-txt">SAFE-ZONE</text>
+  <text x="766" y="338" class="tag-ok-txt">TOP &gt;=333px</text>
   <text x="1062" y="346" text-anchor="middle" font-family="Arial" font-size="12" font-weight="700" fill="#1b489d">[LOGO] · Kết nối việc làm - kiến tạo tương lai</text>
   <rect x="944" y="352" width="124" height="20" class="btn-red"/><text x="1006" y="366" text-anchor="middle" class="btn-txt-w">Gửi nhu cầu nhân lực</text>
   <rect x="1076" y="352" width="84" height="20" class="btn-out"/><text x="1118" y="366" text-anchor="middle" class="btn-txt-b">Tìm việc</text>
-  <text x="758" y="387" class="tag-ok-txt">✓ Giữ pill sáng 104×60 không giật  ·  ✓ Top-veil tương phản &gt;=7:1  ·  ✓ Safe-zone không đè logo/CTA</text>
+  <text x="758" y="387" class="tag-ok-txt">✓ Pill 104×60  ·  ✓ 2 lớp gradient ::after  ·  ✓ padding-top: clamp(324px,37svh,360px) (REV-C-02)</text>
 
   <!-- ROW 2: SPEC-PUB-02 -->
   <rect x="32" y="428" width="1376" height="278" class="panel"/>
-  <text x="56" y="460" class="h2">SPEC-PUB-02 · Dịch vụ B2B &amp; F01 (/services, /services/:slug) — So sánh Mobile &amp; Thống nhất 1 Luồng F01 (DEC-PUB-02)</text>
-  <text x="56" y="480" class="sub">Nguồn: IMP-18 · H1-services-compare-390x844.webp &amp; h1-supplement.json · Phối hợp CMS E (W2A) trên ServicesPages.tsx</text>
+  <text x="56" y="460" class="h2">SPEC-PUB-02 · Dịch vụ B2B &amp; F01 (/services, /services/:slug) — So sánh Mobile &amp; 1 Luồng F01 (DEC-PUB-02 · OPT-02A)</text>
+  <text x="56" y="480" class="sub">Nguồn: IMP-18 · H1-services-compare-390x844.webp &amp; REV-C-06 (giữ rẽ nhánh college-admissions) · Phối hợp CMS E + D</text>
 
   <!-- Before 02 -->
   <rect x="56" y="494" width="644" height="192" class="before-box"/>
@@ -118,8 +118,8 @@
 
   <!-- After 02 -->
   <rect x="740" y="494" width="644" height="192" class="after-box"/>
-  <rect x="754" y="506" width="224" height="22" rx="11" class="tag-ok"/>
-  <text x="866" y="521" text-anchor="middle" class="tag-ok-txt">ĐỀ XUẤT SPEC-PUB-02 (OPT-02A)</text>
+  <rect x="754" y="506" width="234" height="22" rx="11" class="tag-ok"/>
+  <text x="871" y="521" text-anchor="middle" class="tag-ok-txt">SPEC-PUB-02 (OPT-02A · CONDITIONAL)</text>
   <!-- Mobile stacked comparison card -->
   <rect x="758" y="538" width="252" height="128" rx="8" fill="#ffffff" stroke="#166534"/>
   <rect x="758" y="538" width="252" height="24" rx="6" fill="#eaf4ff"/>
@@ -137,12 +137,12 @@
   <rect x="1036" y="604" width="316" height="50" rx="6" fill="#e6f6ec" stroke="#166534"/>
   <text x="1048" y="624" class="h3">#service-inquiry (1 Form F01 duy nhất)</text>
   <text x="1048" y="642" class="mono">Chọn sẵn dịch vụ · CNT-021..025 · CMS Block 2</text>
-  <text x="758" y="679" class="tag-ok-txt">✓ Đọc trọn 2 mô hình trên 320/390px  ·  ✓ 1 đích F01 không trùng  ·  ✓ Giữ nguyên CMS service-&lt;slug&gt;</text>
+  <text x="758" y="679" class="tag-ok-txt">✓ Đọc trọn 2 mô hình 320/390px  ·  ✓ 1 đích F01  ·  ✓ Giữ rẽ nhánh college-admissions (REV-C-06)</text>
 
   <!-- ROW 3: SPEC-PUB-03 -->
   <rect x="32" y="724" width="1376" height="278" class="panel"/>
-  <text x="56" y="756" class="h2">SPEC-PUB-03 · Phễu Việc làm B2C &amp; F03 (/jobs, /jobs/:slug, /saved-jobs) + Nhịp đọc Trang chủ (/) (DEC-PUB-03)</text>
-  <text x="56" y="776" class="sub">Nguồn: IMP-16, FND-H1-01/05, T22, DLT-06 (MD006), AC-CMS-05 · Kế thừa chip lọc R2 · Phối hợp CMS F &amp; E</text>
+  <text x="56" y="756" class="h2">SPEC-PUB-03 · Phễu Việc làm B2C &amp; F03 (/jobs, /jobs/:slug, /saved-jobs) + Nhịp đọc (/) (DEC-PUB-03 · Core+03A+03B)</text>
+  <text x="56" y="776" class="sub">Nguồn: IMP-16, REV-C-01 (PO mở rộng MD002 + MD006), REV-C-05 (D+F), REV-C-07 (nút "Xem hồ sơ mẫu")</text>
 
   <rect x="56" y="790" width="644" height="192" class="before-box"/>
   <rect x="70" y="802" width="218" height="22" rx="11" class="tag-bad"/>
@@ -152,13 +152,13 @@
   <line x1="90" y1="866" x2="666" y2="866" stroke="#c6d9ec"/>
   <text x="90" y="886" class="body">• F03 thiếu gợi ý định dạng SĐT VN trước khi gửi (ma sát FND-H1-01)</text>
   <text x="90" y="906" class="body">• EmptyJobs thiếu nút gọi Hotline 081 8919666 · Card thiếu badge token ngữ nghĩa</text>
-  <text x="90" y="926" class="body">• Lưu việc cập nhật số im lặng (T22) · MD006 vẫn ghi "Bắc Giang" (DLT-06)</text>
+  <text x="90" y="926" class="body">• Lưu việc im lặng (T22) · Cả MD002 (#L25) &amp; MD006 (#L29) vẫn ghi "Bắc Giang"</text>
   <text x="90" y="946" class="body">• Trang chủ / cao 6.934px (1440px) / 8.804px (390px) — khoảng đệm dài</text>
-  <text x="74" y="975" class="tag-bad-txt">① Thiếu gợi ý SĐT F03  ·  ② Empty/Closed thiếu Hotline &amp; badge  ·  ③ Nhịp đọc / còn dài</text>
+  <text x="74" y="975" class="tag-bad-txt">① Thiếu gợi ý SĐT F03  ·  ② Cả MD002 &amp; MD006 lệch địa danh  ·  ③ Nhịp đọc / còn dài</text>
 
   <rect x="740" y="790" width="644" height="192" class="after-box"/>
-  <rect x="754" y="802" width="234" height="22" rx="11" class="tag-ok"/>
-  <text x="871" y="817" text-anchor="middle" class="tag-ok-txt">ĐỀ XUẤT SPEC-PUB-03 (+ OPT-03A/B)</text>
+  <rect x="754" y="802" width="256" height="22" rx="11" class="tag-ok"/>
+  <text x="882" y="817" text-anchor="middle" class="tag-ok-txt">SPEC-PUB-03 (CORE+03A+03B · CONDITIONAL)</text>
   <rect x="758" y="834" width="608" height="128" rx="8" fill="#ffffff" stroke="#166534"/>
   <!-- Inherited chips + new empty CTA -->
   <rect x="772" y="844" width="234" height="24" rx="12" fill="#eaf4ff" stroke="#1b489d"/><text x="782" y="860" class="mono">Kế thừa R2: chip lọc 44px + status</text>
@@ -167,18 +167,18 @@
   <rect x="772" y="876" width="380" height="48" rx="8" fill="#f6faff" stroke="#c6d9ec"/>
   <rect x="782" y="883" width="76" height="18" rx="9" class="tag-ok"/><text x="820" y="896" text-anchor="middle" class="tag-ok-txt">Đang tuyển</text>
   <text x="866" y="896" class="h3">Badge ngữ nghĩa · MD001</text>
-  <text x="782" y="916" class="mono">F03 hint: 0912 345 678 · MD005/MD007 đóng khóa</text>
+  <text x="782" y="916" class="mono">F03 hint: 0912 345 678 · nút "Xem hồ sơ mẫu"</text>
   <!-- Toast bottom-left -->
   <rect x="1164" y="876" width="188" height="48" rx="8" fill="#12263f"/>
   <text x="1174" y="896" class="btn-txt-w">OPT-03A (T22): Đã lưu việc</text>
   <text x="1174" y="914" font-family="Arial" font-size="10" fill="#9ed4b2">Góc dưới TRÁI (né SupportTools)</text>
   <text x="772" y="948" class="body">• Trang chủ /: Giữ đủ 7 section Home + Footer + home-intro CMS → &lt;=6.200px (1440) / &lt;=7.900px (390)</text>
-  <text x="758" y="975" class="tag-ok-txt">✓ Kế thừa chip R2  ·  ✓ F03 phone hint &amp; đóng F03/F04  ·  ✓ OPT-03B MD006 Bắc Ninh (Bắc Giang cũ)</text>
+  <text x="758" y="975" class="tag-ok-txt">✓ OPT-03B (PO): Cả MD002 &amp; MD006 → "Bắc Ninh (Bắc Giang cũ)" (giữ slug, phối hợp D+F)</text>
 
   <!-- ROW 4: SPEC-PUB-04 -->
   <rect x="32" y="1020" width="1376" height="278" class="panel"/>
-  <text x="56" y="1052" class="h2">SPEC-PUB-04 · Tuyển sinh &amp; F05/F06 (/education, /education/:slug) — Tin cậy &amp; Trạng thái Tạm đóng F06 (DEC-PUB-04)</text>
-  <text x="56" y="1072" class="sub">Nguồn: Group B DLT-07/CNT-030 · education.css:27,33 · DEC-CMS-11 / AC-CMS-05 (F06 chặn đóng, F05 mở) · Phối hợp CMS F</text>
+  <text x="56" y="1052" class="h2">SPEC-PUB-04 · Tuyển sinh &amp; F05/F06 (/education, /education/:slug) — Tin cậy &amp; F06 Đóng (DEC-PUB-04 · TRỌN GÓI)</text>
+  <text x="56" y="1072" class="sub">Nguồn: DLT-07/CNT-030 · education.css:27,33 · REV-C-03 (đủ 3 đường vào AC-CMS-05(4c)) · Phối hợp CMS D + F</text>
 
   <rect x="56" y="1086" width="644" height="192" class="before-box"/>
   <rect x="70" y="1098" width="188" height="22" rx="11" class="tag-bad"/>
@@ -197,8 +197,8 @@
   <text x="74" y="1271" class="tag-bad-txt">① Lệch token 3px/0px  ·  ② Lặp nhãn minh họa  ·  ③ Chưa có vỏ UI khớp DEC-CMS-11</text>
 
   <rect x="740" y="1086" width="644" height="192" class="after-box"/>
-  <rect x="754" y="1098" width="224" height="22" rx="11" class="tag-ok"/>
-  <text x="866" y="1113" text-anchor="middle" class="tag-ok-txt">ĐỀ XUẤT SPEC-PUB-04 (KHỚP CMS)</text>
+  <rect x="754" y="1098" width="234" height="22" rx="11" class="tag-ok"/>
+  <text x="871" y="1113" text-anchor="middle" class="tag-ok-txt">SPEC-PUB-04 (CONDITIONAL · KHỚP CMS)</text>
   <rect x="758" y="1130" width="608" height="128" rx="8" fill="#ffffff" stroke="#166534"/>
   <!-- Single banner + pills -->
   <rect x="772" y="1138" width="330" height="26" rx="6" fill="#f6faff" stroke="#1b489d"/>
@@ -208,38 +208,38 @@
   <!-- F06 closed program alert -->
   <rect x="772" y="1172" width="580" height="78" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="1.5"/>
   <rect x="784" y="1182" width="124" height="20" rx="10" class="tag-warn"/><text x="846" y="1196" text-anchor="middle" class="tag-warn-txt">Tạm đóng đăng ký</text>
-  <text x="918" y="1196" class="h3">role="alert" (F06 chặn submit · tạo 0 biên nhận)</text>
+  <text x="918" y="1196" class="h3">role="alert" (đủ 3 đường vào AC-CMS-05(4c) · 0 biên nhận)</text>
   <text x="784" y="1216" class="body">Chương trình này đang tạm đóng nhận hồ sơ mẫu. Bạn vẫn có thể để lại câu hỏi ở F05.</text>
   <rect x="784" y="1224" width="276" height="20" class="btn-out"/><text x="922" y="1238" text-anchor="middle" class="btn-txt-b">Chuyển sang Tư vấn (F05) — giữ nguyên nháp</text>
   <text x="1074" y="1238" class="tag-ok-txt">Input 8px · Card 12px</text>
-  <text x="758" y="1271" class="tag-ok-txt">✓ Token 8px/12px  ·  ✓ 01 banner duy nhất  ·  ✓ F06 closed alert + 1 chạm sang F05 mở (AC-CMS-05)</text>
+  <text x="758" y="1271" class="tag-ok-txt">✓ Token 8px/12px  ·  ✓ 01 banner duy nhất  ·  ✓ Đủ 3 đường vào F06 (REV-C-03) + phối hợp D+F</text>
 
   <!-- ROW 5: SPEC-PUB-05 -->
   <rect x="32" y="1316" width="1376" height="292" class="panel"/>
-  <text x="56" y="1348" class="h2">SPEC-PUB-05 · Nội dung, Tin cậy Pháp nhân, 5-Locale &amp; Token (/about-us, /contact, /news, 404) (DEC-PUB-05)</text>
-  <text x="56" y="1368" class="sub">Nguồn: FND-H1-03/04/05/06, Group B DLT-01/02/05 · Không chạm EditorialPages.tsx (chỉ phối hợp manifest/catalog qua D)</text>
+  <text x="56" y="1348" class="h2">SPEC-PUB-05 · Nội dung, Tin cậy, 5-Locale &amp; Token (/about-us, /contact, /news, 404) (DEC-PUB-05 · OPT-05A)</text>
+  <text x="56" y="1368" class="sub">Nguồn: REV-C-04 (cms-demo-seeds.ts 21+4=25), REV-C-05 (3 dead HR2B + rào AC-CMS-11), REV-C-07 (&lt;img&gt; /contact)</text>
 
   <rect x="56" y="1382" width="644" height="206" class="before-box"/>
   <rect x="70" y="1394" width="188" height="22" rx="11" class="tag-bad"/>
   <text x="164" y="1409" text-anchor="middle" class="tag-bad-txt">R2 HIỆN TẠI (0bee09bf)</text>
   <rect x="74" y="1426" width="608" height="140" rx="8" fill="#ffffff" stroke="#e6b8bc"/>
-  <text x="90" y="1448" class="body">1. /contact masthead ép ảnh dọc 3:4 → cắt nửa trên bảng hiệu (masthead-photography.css#L71-74)</text>
-  <text x="90" y="1468" class="body">2. Google Maps Phúc Long hiện pin cũ "Cty TNHH MD668 VINA" chưa có chú thích ngay cạnh</text>
+  <text x="90" y="1448" class="body">1. /contact masthead dùng CSS ::after ép ảnh dọc 3:4 → cắt bảng hiệu (masthead-photography.css#L71-74)</text>
+  <text x="90" y="1468" class="body">2. Google Maps Phúc Long hiện "Cty TNHH MD668 VINA" chưa có chú thích trung thực trên web</text>
   <text x="90" y="1488" class="body">3. /about-us scrim đáy làm tối mặt tập thể &amp; ChapterNav thiếu mục #leadership (Ban lãnh đạo)</text>
   <text x="90" y="1508" class="body">4. Tên Minh Đức/Minh Đức Vina lệch 5 locale (DLT-05) · /en/about-us giữ dấu địa danh (FND-H1-04)</text>
-  <text x="90" y="1528" class="body">5. 404 dùng .page-hero cũ; còn 4 CSS ngoài T0–T4; còn key/dead-code HR2B; thiếu 2 ảnh manifest</text>
-  <text x="90" y="1552" class="tag-bad-txt">Vết nứt tin cậy rải rác ở trang doanh nghiệp, liên hệ, 5 ngôn ngữ và kỹ thuật</text>
-  <text x="74" y="1580" class="tag-bad-txt">FND-H1-03 · FND-H1-04 · FND-H1-05 · FND-H1-06 · DLT-01 · DLT-02 · DLT-05</text>
+  <text x="90" y="1528" class="body">5. 404 dùng .page-hero; 4 CSS ngoài T0–T4; 3 dead HR2B (uploads, assets, MEDIA) + key common.json</text>
+  <text x="90" y="1552" class="tag-bad-txt">Vết nứt tin cậy ở trang doanh nghiệp, liên hệ, 5 ngôn ngữ và rác tĩnh HR2B</text>
+  <text x="74" y="1580" class="tag-bad-txt">FND-H1-03..06 · REV-C-04 · REV-C-05 · REV-C-07 · DLT-02 · DLT-05</text>
 
   <rect x="740" y="1382" width="644" height="206" class="after-box"/>
-  <rect x="754" y="1394" width="218" height="22" rx="11" class="tag-ok"/>
-  <text x="863" y="1409" text-anchor="middle" class="tag-ok-txt">ĐỀ XUẤT SPEC-PUB-05</text>
+  <rect x="754" y="1394" width="234" height="22" rx="11" class="tag-ok"/>
+  <text x="871" y="1409" text-anchor="middle" class="tag-ok-txt">SPEC-PUB-05 (OPT-05A · CONDITIONAL)</text>
   <rect x="758" y="1426" width="608" height="140" rx="8" fill="#ffffff" stroke="#166534"/>
-  <text x="774" y="1448" class="body">1. /contact masthead split đúng tỷ lệ ảnh (0 cắt bảng hiệu) + tiêu đề "Liên hệ Minh Đức Vina"</text>
-  <text x="774" y="1468" class="body">2. Thẻ Phúc Long thêm chú thích tên cũ "Công ty TNHH MD 668 VINA" trong khi chờ PO cập nhật CID</text>
+  <text x="774" y="1448" class="body">1. /contact masthead đổi sang &lt;img&gt; thực trong split-card (gỡ ::after, 0 cắt bảng hiệu) · rào AC-CMS-11</text>
+  <text x="774" y="1468" class="body">2. Maps Phúc Long giữ "Cty TNHH MD668 VINA" + chú thích trung thực trên web (không suy diễn pháp nhân)</text>
   <text x="774" y="1488" class="body">3. /about-us scrim &lt;=34% sáng mặt tập thể + thêm #leadership vào ChapterNav (giữ menu 7/14)</text>
-  <text x="774" y="1508" class="body">4. Chuẩn hóa Latin "Minh Đức Vina" 5 locale (DLT-05) + chốt OPT-05A/B + kiểm hồi quy /news CMS</text>
-  <text x="774" y="1528" class="body">5. 404 → &lt;PageMasthead&gt; · 4 CSS → T1–T4 · xóa dead HR2B · +2 ảnh ý niệm (đủ 25 CMS Picker)</text>
-  <text x="774" y="1552" class="tag-ok-txt">Hỗ trợ DEC-CMS-06 (21+4=25), DEC-CMS-10 (publishedSeq) &amp; bảo toàn RevealFrame hai chiều</text>
-  <text x="758" y="1580" class="tag-ok-txt">✓ Không phá 7/14 sitemap  ·  ✓ Không chạm EditorialPages.tsx  ·  ✓ Sạch 5 locale</text>
+  <text x="774" y="1508" class="body">4. Chuẩn hóa "Minh Đức Vina" 5 locale + OPT-05A (Hai Phong/Hai Duong ASCII) + hồi quy /news CMS</text>
+  <text x="774" y="1528" class="body">5. 404 → &lt;PageMasthead&gt; · T1–T4 · dọn 3 dead HR2B có grep check (21+4 ở cms-demo-seeds)</text>
+  <text x="774" y="1552" class="tag-ok-txt">Không chạm EditorialPages.tsx hay media-manifest.json · bảo toàn RevealFrame hai chiều</text>
+  <text x="758" y="1580" class="tag-ok-txt">✓ REV-C-04/05/07 đã xử lý  ·  ✓ Không phá trang đang dùng media  ·  ✓ Sạch 5 locale</text>
 </svg>
