@@ -1,15 +1,19 @@
-import {useEffect, useRef, useState} from 'react';
+import {useEffect, useRef, useState, useSyncExternalStore} from 'react';
 import {Link, useLocation, useNavigate, useParams} from 'react-router-dom';
 import {ChevronDown, ChevronLeft, ChevronRight, Link2, Phone, ShieldCheck} from 'lucide-react';
 import {company} from './company';
+import {
+  getCmsServerSnapshot, getCmsSnapshot, selectContentLocale, selectPublishedArticles, subscribeCms,
+  type PublishedVersion,
+} from './cms-demo-store';
 import {ButtonLink} from './shared';
 import {PageMasthead} from './PageMasthead';
 import {responsiveImage} from './media';
-import {useLocale, useTranslation, localizedPath, type Locale} from './i18n';
+import {LocaleProvider, useLocale, useTranslation, localizedPath, type Locale} from './i18n';
 import {RevealFrame} from './motion';
 import {ORIGIN} from './seo/routes';
 import {useHomeCarousel, advanceHomeRail} from './useHomeCarousel';
-import {articleHref, articles, categories, featuredArticles, leadArticle, type Article, type ArticleSummary, type ArticleTable, type EditorialImageData} from './editorial-data';
+import {articleHref, categories, featuredArticles, leadArticle, type Article, type ArticleSummary, type ArticleTable, type EditorialImageData} from './editorial-data';
 import {getArticle} from './editorial-content';
 import {EditorialImage} from './EditorialCard';
 import {RoutedEditorialCard} from './RoutedEditorialCard';
@@ -17,6 +21,16 @@ import {ArticleDate, formatEditorialDate} from './EditorialDate';
 import './editorial-reference.css';
 
 const contact = company;
+
+type PublishedArticle = Extract<PublishedVersion, {kind: 'article'}>;
+
+const publicLocaleNames: Record<Locale, string> = {
+  vi: 'Tiếng Việt',
+  en: 'English',
+  zh: '简体中文',
+  ko: '한국어',
+  ja: '日本語',
+};
 
 function NotFoundEditorial({event = false}: {event?: boolean}) {
   return <PageMasthead title={event ? 'Không tìm thấy sự kiện' : 'Không tìm thấy bài viết'}>
@@ -76,13 +90,16 @@ function FeaturedNews({archive, locale, paused, togglePause}: {archive: string; 
   </div></section>;
 }
 
-export function NewsPage({entries = articles}: {entries?: readonly ArticleSummary[]} = {}) {
+export function NewsPage({entries}: {entries?: readonly ArticleSummary[]} = {}) {
   const [featuredPaused,setFeaturedPaused] = useState(false);
   const locale = useLocale();
+  const cms = useSyncExternalStore(subscribeCms, getCmsSnapshot, getCmsServerSnapshot);
+  const publishedList = selectPublishedArticles(cms);
+  const sourceEntries: readonly (ArticleSummary | PublishedArticle)[] = entries ?? publishedList;
   const {params, update, url} = useListingQuery();
   const resultsHeading = useRef<HTMLHeadingElement>(null);
   const selected = categories.find(([key]) => key === params.get('category')) ?? categories[0];
-  const filtered = entries.filter(article => selected[0] === 'all' || article.category === selected[1]);
+  const filtered = sourceEntries.filter(article => selected[0] === 'all' || article.category === selected[1]);
   const totalPages = Math.max(1, Math.ceil(filtered.length / 3));
   const requested = Number(params.get('page'));
   const page = Number.isInteger(requested) && requested > 0 ? Math.min(requested, totalPages) : 1;
@@ -102,7 +119,17 @@ export function NewsPage({entries = articles}: {entries?: readonly ArticleSummar
       <div className="info-tabs ed-filters" role="group" aria-label="Chuyên mục tin tức">{categories.map(([key, label]) =>
         <button type="button" key={key} aria-pressed={selected[0] === key} onClick={() => update({category: key === 'all' ? null : key, page: null})}>{label}</button>)}</div>
       <p className="info-result-count ed-result" aria-live="polite">{filtered.length} bài viết · Trang {page}/{totalPages}</p>
-      <div className="info-news-grid ed-archive">{filtered.slice((page - 1) * 3, page * 3).map(article => <RoutedEditorialCard key={article.slug} article={article} href={articleHref(article.slug)} locale={locale} variant="archive" archive={url}/>)}</div>
+      <div className="info-news-grid ed-archive">{filtered.slice((page - 1) * 3, page * 3).map(article => {
+        const cmsEdited = 'publishedSeq' in article && article.publishedSeq > 0;
+        const viewArticle = cmsEdited
+          ? (() => {
+            const loc = selectContentLocale(article, locale, 'published');
+            return {...article, title: loc.title, excerpt: loc.excerpt};
+          })()
+          : article;
+        const card = <RoutedEditorialCard key={article.slug} article={viewArticle} href={articleHref(article.slug)} locale={locale} variant="archive" archive={url}/>;
+        return cmsEdited ? <LocaleProvider key={article.slug} value="vi">{card}</LocaleProvider> : card;
+      })}</div>
       {filtered.length === 0 && <p>Chưa có bài trong chuyên mục này. <button className="ed-control" onClick={() => update({category:null, page:null})}>Xem tất cả</button></p>}
       {totalPages > 1 && <nav className="info-pagination ed-pagination" aria-label="Phân trang tin tức">
         <button type="button" aria-label="Trang trước" disabled={page === 1} onClick={() => changePage(page - 1)}><ChevronLeft size={18}/></button>
@@ -180,39 +207,69 @@ function ReaderLinks({items, locale, archive, imageSizes}: {items: ArticleSummar
   );
 }
 
-function ArticleReader({article}: {article: Article}) {
+function ArticleReader({article, allPublished, publishedVersion}: {
+  article: Article;
+  allPublished: readonly PublishedArticle[];
+  publishedVersion?: PublishedArticle;
+}) {
   const locale = useLocale();
   const t = useTranslation();
   const {state} = useLocation();
   const archive = typeof state?.archive === 'string' && /^\/news\/?(?:[?#]|$)/.test(state.archive) ? state.archive : '/news';
   const category = categories.find(([, label]) => label === article.category);
   const employer = article.category === 'Dành cho doanh nghiệp' || article.slug === 'thong-tin-tuyen-dung-minh-bach';
-  const reading = articles.filter(item => item.slug !== article.slug).sort((a, b) => b.date.localeCompare(a.date));
+  const reading = allPublished.filter(item => item.slug !== article.slug).sort((a, b) =>
+    (b.publishedSeq - a.publishedSeq) || b.date.localeCompare(a.date),
+  );
   const newest = reading.slice(0, 3);
   const sidebar = reading.slice(newest.length);
   const sameCategory = sidebar.filter(item => item.category === article.category).slice(0, 2);
   const recommended = sidebar.filter(item => item.category !== article.category).slice(0, 2);
+
+  const cmsLang = locale === 'zh' ? 'zh-Hans' : locale;
+  const cmsControlled = Boolean(
+    publishedVersion && (publishedVersion.publishedSeq > 0 || (cmsLang !== 'vi' && publishedVersion.translations[cmsLang]?.status === 'approved')),
+  );
+  const localized = publishedVersion ? selectContentLocale(publishedVersion, locale, 'published') : null;
+  const displayArticle: Article = cmsControlled && localized
+    ? {...article, title: localized.title, excerpt: localized.excerpt, sections: localized.sections}
+    : article;
+  const showFallback = Boolean(cmsControlled && localized?.fallback);
+  const fallbackNotice = t({
+    vi: `Đang hiển thị bản gốc tiếng Việt — bản dịch ${publicLocaleNames[locale]} chưa có hoặc chưa được duyệt.`,
+    en: 'Showing original Vietnamese content — English translation is not available or not yet approved.',
+    zh: '当前显示越南语原文 — 简体中文译文尚未提供或未获批准。',
+    ko: '베트남어 원문을 표시하고 있습니다 — 한국어 번역이 없거나 아직 승인되지 않았습니다.',
+    ja: 'ベトナム語原文を表示しています — 日本語翻訳が未作成または未承認です。',
+  });
+
+  const titleNode = <h1 lang={cmsControlled ? localized?.lang : undefined}>{displayArticle.title}</h1>;
+  const leadNode = <p className="ed-lead" lang={cmsControlled ? localized?.lang : undefined}>{displayArticle.excerpt}</p>;
+  const photoNode = displayArticle.image && <ArticlePhoto image={displayArticle.image} cover/>;
+  const sectionsNode = <div className="ed-body" lang={cmsControlled ? localized?.lang : undefined}>
+    {displayArticle.sections.map((section, i) => <ReaderSection key={section.heading + '-' + i} section={section} index={i}/>)}
+  </div>;
+
   return <div className="ed-pages ed-reader"><div className="ed-frame">
     <nav className="ed-crumbs" aria-label="Đường dẫn"><Link to="/">Trang chủ</Link><span aria-hidden="true">/</span><Link to={archive}>Tin tức</Link></nav>
     <article className="info-article ed-story">
       <div className="ed-reader-grid">
         <div className="ed-reading-column">
           <header className="ed-story-head">
-            <h1>{article.title}</h1>
+            {cmsControlled ? <LocaleProvider value="vi">{titleNode}</LocaleProvider> : titleNode}
             <p className="ed-story-meta ed-meta">
-              {category ? <Link to={'/news?category=' + category[0] + '#news-listings'}>{article.category}</Link> : <span>{article.category}</span>}
-              <ArticleDate date={article.date} locale={locale}/>
+              {category ? <Link to={'/news?category=' + category[0] + '#news-listings'}>{displayArticle.category}</Link> : <span>{displayArticle.category}</span>}
+              <ArticleDate date={displayArticle.date} locale={locale}/>
             </p>
-            <ArticleShare url={ORIGIN + localizedPath(articleHref(article.slug), locale)}/>
-            <p className="ed-lead">{article.excerpt}</p>
+            <ArticleShare url={ORIGIN + localizedPath(articleHref(displayArticle.slug), locale)}/>
+            {showFallback && <p className="ed-cms-fallback-banner" role="note" data-cms-fallback="true">{fallbackNotice}</p>}
+            {cmsControlled ? <LocaleProvider value="vi">{leadNode}</LocaleProvider> : leadNode}
           </header>
-          <Contents article={article} archive={archive}/>
-          {article.image && <ArticlePhoto image={article.image} cover/>}
-          <div className="ed-body">
-            {article.sections.map((section, i) => <ReaderSection key={section.heading} section={section} index={i}/>)}
-            <div className="ed-actions"><Link className="btn" to={employer ? '/#business-contact' : '/jobs'}>{employer ? 'Gửi nhu cầu nhân lực' : 'Xem việc làm'}</Link>
-              <Link to={archive.includes('#') ? archive : archive + '#news-listings'}>Trở về tất cả bài viết</Link></div>
-          </div>
+          <Contents article={displayArticle} archive={archive}/>
+          {photoNode && (cmsControlled ? <LocaleProvider value="vi">{photoNode}</LocaleProvider> : photoNode)}
+          {cmsControlled ? <LocaleProvider value="vi">{sectionsNode}</LocaleProvider> : sectionsNode}
+          <div className="ed-actions"><Link className="btn" to={employer ? '/#business-contact' : '/jobs'}>{employer ? 'Gửi nhu cầu nhân lực' : 'Xem việc làm'}</Link>
+            <Link to={archive.includes('#') ? archive : archive + '#news-listings'}>Trở về tất cả bài viết</Link></div>
         </div>
         {(sameCategory.length > 0 || recommended.length > 0) && <aside className="info-related-news editorial-related-aside ed-related">
           {sameCategory.length > 0 && <section className="ed-related-group" aria-labelledby="same-category-title">
@@ -236,8 +293,11 @@ function ArticleReader({article}: {article: Article}) {
 }
 export function ArticlePage() {
   const {slug} = useParams();
-  const article = slug ? getArticle(slug) : undefined;
-  return article ? <ArticleReader key={article.slug} article={article}/> : <NotFoundEditorial/>;
+  const cms = useSyncExternalStore(subscribeCms, getCmsSnapshot, getCmsServerSnapshot);
+  const allPublished = selectPublishedArticles(cms);
+  const published = slug ? allPublished.find(item => item.slug === slug) : undefined;
+  const article: Article | undefined = published ?? (slug ? getArticle(slug) : undefined);
+  return article ? <ArticleReader key={article.slug} article={article} allPublished={allPublished} publishedVersion={published}/> : <NotFoundEditorial/>;
 }
 type EventData = { slug: string; title: string; tag: string; date: string; time: string; location: string; summary: string; agenda: [string, string][] };
 const events: EventData[] = [

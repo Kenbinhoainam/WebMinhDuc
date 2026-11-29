@@ -1,8 +1,9 @@
-import {useEffect, useId, useRef, useState, type CSSProperties, type PointerEvent} from 'react';
+import {useEffect, useId, useRef, useState, useSyncExternalStore, type CSSProperties, type PointerEvent} from 'react';
 import {Link} from 'react-router-dom';
 import {ArrowUpRight, Award, BriefcaseBusiness, ChevronLeft, ChevronRight, GraduationCap, Network, Pause, Play, Users} from 'lucide-react';
+import {getCmsServerSnapshot, getCmsSnapshot, selectContentLocale, subscribeCms, type CmsSnapshot} from './cms-demo-store';
 import {services, type Service} from './pages/info/data';
-import {useTranslation} from './i18n';
+import {LocaleProvider, useLocale, useTranslation, type Locale} from './i18n';
 import {adjacentRailOffset, advanceHomeRail, slideRailTo, useHomeCarousel} from './useHomeCarousel';
 import './service-showcase.css';
 
@@ -21,9 +22,31 @@ function ServiceIcon({icon}: {icon: Service['card']['icon']}) {
   return <Network aria-hidden="true"/>;
 }
 
-function ServiceCard({service}: {service: Service}) {
+export function resolveCmsService(service: Service, cms: CmsSnapshot, locale: Locale): {service: Service; cmsEdited: boolean; lang?: string} {
+  const block = cms.entities['service-' + service.slug]?.publishedVersion;
+  if (block?.kind !== 'block' || block.publishedSeq === 0) return {service, cmsEdited: false};
+  const localized = selectContentLocale(block, locale, 'published');
+  const detail = localized.sections[0]?.paragraphs[0] ?? block.detail;
+  return {
+    cmsEdited: true,
+    lang: localized.lang,
+    service: {
+      ...service,
+      title: localized.title,
+      short: localized.excerpt,
+      card: {...service.card, detail},
+    },
+  };
+}
+
+function ServiceCard({service, cmsEdited = false, lang}: {service: Service; cmsEdited?: boolean; lang?: string}) {
   const id = useId();
   const {icon, photo} = service.card;
+  const copy = <div className="service-card-copy" lang={cmsEdited ? lang : undefined}>
+    <h3 className="service-card-title" id={id + '-title'}>{service.title}</h3>
+    <p className="service-card-summary" id={id + '-summary'}>{service.short}</p>
+    <p className="service-card-detail" id={id + '-detail'}>{service.card.detail}</p>
+  </div>;
   return <article className="service-gallery-card">
     <Link to={'/services/' + service.slug} draggable={false}
       aria-labelledby={id + '-title ' + id + '-action'} aria-describedby={id + '-summary ' + id + '-detail'}>
@@ -36,25 +59,28 @@ function ServiceCard({service}: {service: Service}) {
       <span className={'service-card-icon service-card-icon--' + icon} aria-hidden="true">
         <ServiceIcon icon={icon}/>
       </span>
-      <div className="service-card-copy">
-        <h3 className="service-card-title" id={id + '-title'}>{service.title}</h3>
-        <p className="service-card-summary" id={id + '-summary'}>{service.short}</p>
-        <p className="service-card-detail" id={id + '-detail'}>{service.card.detail}</p>
-      </div>
+      {cmsEdited ? <LocaleProvider value="vi">{copy}</LocaleProvider> : copy}
       <span className="service-card-cta" id={id + '-action'}>Khám phá giải pháp <ArrowUpRight size={18} aria-hidden="true"/></span>
     </Link>
   </article>;
 }
 
 export function ServiceDirectory() {
+  const locale = useLocale();
+  const cms = useSyncExternalStore(subscribeCms, getCmsSnapshot, getCmsServerSnapshot);
   return <nav className="service-card-grid" style={serviceMotionStyle} aria-label="Danh sách giải pháp">
-    {services.map(service=><ServiceCard key={service.slug} service={service}/>)}
+    {services.map(item => {
+      const resolved = resolveCmsService(item, cms, locale);
+      return <ServiceCard key={item.slug} service={resolved.service} cmsEdited={resolved.cmsEdited} lang={resolved.lang}/>;
+    })}
   </nav>;
 }
 
 type Grab = {pointer: number; startX: number; startY: number; startScroll: number; dragging: boolean};
 
 export function ServiceCards({exclude}: {exclude?: string}) {
+  const locale = useLocale();
+  const cms = useSyncExternalStore(subscribeCms, getCmsSnapshot, getCmsServerSnapshot);
   const t = useTranslation();
   const id = useId();
   const rail = useRef<HTMLDivElement>(null);
@@ -162,7 +188,10 @@ export function ServiceCards({exclude}: {exclude?: string}) {
           suppressClick.current = false;
         }
       }}>
-      {services.filter(service=>service.slug!==exclude).map(service=><ServiceCard key={service.slug} service={service}/>)}
+      {services.filter(service => service.slug !== exclude).map(item => {
+        const resolved = resolveCmsService(item, cms, locale);
+        return <ServiceCard key={item.slug} service={resolved.service} cmsEdited={resolved.cmsEdited} lang={resolved.lang}/>;
+      })}
     </div>
     <div className="service-gallery-toolbar"><button className="service-gallery-rotation" type="button" aria-controls={id}
       aria-label={paused
