@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: c18a4d4966374cab764894e820f2eb4593c456dc
+          ref: 7c02dbb4a60d8b1557a82680e183cdb52b43526f
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
@@ -21,7 +21,7 @@ jobs:
           python-version: '3.12'
       - name: Install dependencies and record source
         run: |
-          test "$(git rev-parse HEAD)" = "c18a4d4966374cab764894e820f2eb4593c456dc"
+          test "$(git rev-parse HEAD)" = "7c02dbb4a60d8b1557a82680e183cdb52b43526f"
           git status --short
           node --version
           npm --version
