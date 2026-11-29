@@ -1,6 +1,6 @@
-# Hợp đồng W1 v1.0 · CMS mẫu Minh Đức Vina
+# Hợp đồng W1 v1.0.1 · CMS mẫu Minh Đức Vina
 
-Nhánh tích hợp `feat/cms-demo-v1`, Issue #25, PR #32. Trạng thái nhận module và SHA dùng để tách nhánh được ghi trong [W1-RECEIPT.md](W1-RECEIPT.md). D giữ writer của các tệp chung. E/F/G dùng cùng một SHA sau khi D mở gate.
+Nhánh tích hợp `feat/cms-demo-v1`, Issue #25, PR #32. Trạng thái nhận module và SHA dùng để tách nhánh được ghi trong [checkpoint runtime](W1-RUNTIME-HANDOFF.md). D giữ writer của các tệp chung. Bản 1.0.1 giữ nguyên exports và kiểu dữ liệu của W1 v1.0, bổ sung quy ước áp dụng cho F. E/F/G dùng cùng một SHA sau khi D mở gate.
 
 ## Phiên và định danh
 
@@ -34,6 +34,14 @@ Nhánh tích hợp `feat/cms-demo-v1`, Issue #25, PR #32. Trạng thái nhận m
 `src/demo-submissions.ts` cung cấp `subscribeSubmissions/getSubmissionsSnapshot/getSubmissionsServerSnapshot`. Snapshot là danh sách hồ sơ phiên mới nhất trước, sau đó sáu seed có áp dụng sample edits. Luồng cũ tiếp tục dùng `createDemoSubmission`, `updateDemoSubmission`, `getDemoSubmissions`, `getSampleEdit`. Đọc snapshot qua adapter để tránh cấp phát mảng mỗi lần React đọc.
 
 `src/cms-public.ts` cung cấp `subscribePublications/getPublications/getServerPublications` cho search và metadata. Bảng theo đường dẫn giữ tham chiếu tới đúng version publish trong phiên. R2 cung cấp kết quả ban đầu và SSR. Chỉ D ghi chỉ mục tại publish/reset. E/F dùng store để lấy cả seed và thay đổi cho các template do mình sở hữu.
+
+### F03/F04/F06 và bản dịch Việc làm / Tuyển sinh
+
+Ở public F, render `REV-SEED` bằng dữ liệu và catalog R2. Khi job/program đã publish bản CMS, đọc `selectContentLocale(publishedVersion, locale, 'published')`. Phần nội dung đã được chọn locale đi qua `LocaleProvider value="vi"` để JSX giữ nguyên chuỗi và đặt `lang` bằng kết quả selector. Phần điều khiển, nhãn lỗi, banner fallback và form vẫn theo locale public. Dùng đúng ba mục job theo thứ tự Công việc / Yêu cầu / Quyền lợi, một mục mô tả chi tiết cho program, và lưu `title/excerpt/sections` của từng locale cùng buffer. Job/program giữ nguyên trường gốc, trạng thái tiếp nhận và định danh theo schema W1. Có thể tái dùng `TranslationPanel` của E trong D4 khi có nguồn của cả hai PR; F độc lập dùng kiểu `Translations` và các action W1.
+
+Nếu F06 gặp chương trình tạm đóng, thông báo vào đúng trường chương trình và giữ buffer form. F dùng `useTranslation()` với năm giá trị tại F-03 trên PR #34 hoặc gửi key catalog để D thêm lúc tích hợp. Kiểm trạng thái published ngay khi submit, trước khi cấp mã biên nhận. F05 vẫn tư vấn độc lập.
+
+Fixture AC11 có hai ca. Adapter dùng `MD-003` và số literal `000 000 0103` để kiểm chuẩn hóa. Browser F03 dùng hai lượt gửi hợp lệ trên MD001 với `0900 000 103` và `0900.000.103` để kiểm biên nhận và cảnh báo trùng. H ghi nhánh literal bị validator từ chối là chênh lệch fixture với AC11 và đối chiếu khi nghiệm thu.
 
 ## Shell và điều hướng
 

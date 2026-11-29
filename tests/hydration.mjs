@@ -31,7 +31,9 @@ if(!process.argv.includes('--case')) {
  const {window}=dom;
  // jsdom does not initialize the live muted state from the markup as browsers do.
  window.document.querySelectorAll('video[muted]').forEach(video=>{video.muted=true});
- for(const key of ['window','document','navigator','HTMLElement','Element','Node','Event','MutationObserver','localStorage','location','requestAnimationFrame','cancelAnimationFrame']) Object.defineProperty(globalThis,key,{configurable:true,writable:true,value:window[key]});
+ // React's submit handling constructs FormData from a DOM form. Use the JSDOM
+ // constructor for that form, as the Node/Undici constructor only accepts no argument.
+ for(const key of ['window','document','navigator','HTMLElement','Element','Node','Event','FormData','MutationObserver','localStorage','location','requestAnimationFrame','cancelAnimationFrame']) Object.defineProperty(globalThis,key,{configurable:true,writable:true,value:window[key]});
  window.matchMedia=()=>({matches:false,addEventListener(){},removeEventListener(){}});
  window.HTMLMediaElement.prototype.play=()=>Promise.resolve();window.HTMLMediaElement.prototype.pause=()=>{};
  window.scrollTo=()=>{};window.HTMLElement.prototype.scrollIntoView=()=>{};

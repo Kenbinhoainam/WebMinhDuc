@@ -2,7 +2,7 @@ import json
 import os
 import sys
 from pathlib import Path
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 
 BASE_URL = os.environ.get("S2_BASE_URL", "http://127.0.0.1:4173/WebMinhDuc")
 CHROME_BIN = os.environ.get("CHROME_BIN", "/usr/bin/google-chrome")
@@ -72,7 +72,8 @@ def run():
                         overflow: document.documentElement.scrollWidth > window.innerWidth,
                     })""")
                     report["locale_checks"] += 1
-                    assert_true(m["lang"] == lang_code, f"Expected lang={lang_code}, got {m['lang']} on {prefix}{route}")
+                    expected_lang = "vi" if route == "/admin-demo/" else lang_code
+                    assert_true(m["lang"] == expected_lang, f"Expected lang={expected_lang}, got {m['lang']} on {prefix}{route}")
                     assert_true(not m["overflow"], f"Overflow on {prefix}{route} at {w}px")
 
         # 3. B2B Journey: Home -> Contact F01 -> Validation -> Submit -> SPA Link to ADMIN
@@ -86,21 +87,31 @@ def run():
             ("input[name='company']", "Công ty Demo Test QA"),
             ("input[name='phone']", "0912345678"),
             ("input[name='email']", "demo@example.com"),
-            ("input[name='headcount']", "50"),
             ("input[name='location']", "Bắc Ninh"),
             ("textarea[name='notes']", "Cần tuyển 50 công nhân lắp ráp."),
         ]:
             loc = page.locator(sel)
             if loc.count() > 0:
                 loc.first.fill(val)
-        page.locator("form button[type='submit']").first.click()
-        page.wait_for_timeout(300)
-        admin_link = page.locator("a[href*='/admin-demo']").first
-        assert_true(admin_link.count() > 0, "F01 receipt should link to ADMIN demo")
+        f01 = page.locator("form.contact-form")
+        quantity = f01.locator("input[name='quantity']")
+        expect(quantity).to_have_count(1)
+        expect(quantity).to_be_visible()
+        assert_true(not quantity.evaluate("(input) => input.required"), "F01 quantity remains optional")
+        quantity.fill("0")
+        f01.locator("button[type='submit']").click()
+        expect(quantity).to_have_attribute("aria-invalid", "true")
+        expect(page.locator(".form-success")).to_have_count(0)
+
+        quantity.fill("50")
+        f01.locator("button[type='submit']").click()
+        admin_link = page.locator(".form-success a[href*='/admin-demo']")
+        expect(admin_link).to_be_visible()
         admin_link.click()
-        page.wait_for_timeout(300)
-        admin_text = page.locator("main").inner_text()
-        assert_true("Công ty Demo Test QA" in admin_text or "Nguyễn Văn A" in admin_text, "F01 record must appear in ADMIN demo")
+        detail = page.get_by_role("dialog")
+        expect(detail.get_by_text("Nguyễn Văn A", exact=True)).to_be_visible()
+        expect(detail.locator("dt").get_by_text("Số lượng", exact=True)).to_be_visible()
+        expect(detail.locator("dt", has_text="Số lượng").locator("xpath=following-sibling::dd[1]")).to_have_text("50")
         report["journeys"]["b2b_f01_to_admin"] = "PASS"
 
         # 4. B2C Journey: Jobs -> Save -> Saved Jobs -> Detail -> F03 -> ADMIN
