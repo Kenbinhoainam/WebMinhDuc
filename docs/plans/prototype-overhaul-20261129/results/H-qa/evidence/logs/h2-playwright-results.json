@@ -1,0 +1,844 @@
+{
+ "meta": {
+  "browser": "Google Chrome 158.0.8127.36 headless (Playwright)",
+  "implementation_sha": "9454e86c3d9d81d2dbfa0a0261ae5010fd335dfa",
+  "base": "http://127.0.0.1:4201/WebMinhDuc",
+  "started": "2026-11-29T08:16:58Z",
+  "finished": "2026-11-29T08:18:58Z"
+ },
+ "summary": {
+  "PASS": 12,
+  "FAIL": 4,
+  "BLOCKED": 0,
+  "NOT_RUN": 0
+ },
+ "rows": [
+  {
+   "row_id": "AC16-1",
+   "ac_id": "AC-CMS-16",
+   "demo_id": "DEMO-01",
+   "implementation_sha": "9454e86c3d9d81d2dbfa0a0261ae5010fd335dfa",
+   "route_url": "/en/admin-demo -> /en/ ; /ja/admin-demo -> /ja/",
+   "locale": "en; ja",
+   "viewport": "1440x900",
+   "zoom_motion": "100%/default",
+   "seed_entity_revision": "seed clean",
+   "action": "Open /en/admin-demo & /ja/admin-demo, inspect lang/title/noindex/note, click Xem website mẫu",
+   "expected": "ADMIN VI (lang=vi, noindex, DEC-CMS-02 note, 0 SupportTools FAB); SPA return restores en/ja",
+   "actual": "{\"en\": {\"lang\": \"vi\", \"title\": \"Không gian quản trị mẫu | Minh Đức Vina\", \"robots\": \"noindex,nofollow\", \"hasNote\": false, \"supportFab\": false}, \"enBack\": {\"path\": \"/WebMinhDuc/en\", \"lang\": \"en\"}, \"jaAdminLang\": \"vi\", \"jaBack\": {\"path\": \"/WebMinhDuc/ja\", \"lang\": \"ja\"}}",
+   "status": "FAIL",
+   "evidence": "evidence/screenshots/H2-AC16-en-admin-vi.webp",
+   "executed_at": "2026-11-29T08:17:02Z"
+  },
+  {
+   "row_id": "AC01-1",
+   "ac_id": "AC-CMS-01",
+   "demo_id": "DEMO-01",
+   "implementation_sha": "9454e86c3d9d81d2dbfa0a0261ae5010fd335dfa",
+   "route_url": "/admin-demo?section=overview->content->leads->/->back->overview",
+   "locale": "vi",
+   "viewport": "1440x900",
+   "zoom_motion": "100%/default",
+   "seed_entity_revision": "seed + 1 draft + MD-001 Đang xử lý",
+   "action": "Create draft, edit MD-001, navigate to / and back, check Overview KPIs",
+   "expected": "Draft & MD-001 edit preserved in SPA session; Overview reflects 1 draft & updated Đang xử lý",
+   "actual": "overviewText=Hồ sơ F01–F06 6 2 hồ sơ Mới · 3 Đang xử lý Nội dung website 15 1 bản nháp / chờ kiểm tra Việc làm & Tuyển sinh 7/8 Đang tuyển · 3 chương trình Bản nháp AI phiên này 0 Đã lưu trong phiên Cần kiểm tra ngay MD-003 · Ứng viên mẫu C Hồ sơ mới Bản tin kiểm thử phiên Bài viết nháp Đọc tin tuyển dụng: tách rõ thu nhập, phụ cấp và ca làm Bản dịch chưa duyệt",
+   "status": "PASS",
+   "evidence": "evidence/screenshots/H2-AC01-overview-session.webp",
+   "executed_at": "2026-11-29T08:17:05Z"
+  },
+  {
+   "row_id": "AC01-2",
+   "ac_id": "AC-CMS-01",
+   "demo_id": "DEMO-01",
+   "implementation_sha": "9454e86c3d9d81d2dbfa0a0261ae5010fd335dfa",
+   "route_url": "/admin-demo?section=content->jobs",
+   "locale": "vi",
+   "viewport": "1440x900",
+   "zoom_motion": "100%/default",
+   "seed_entity_revision": "dirty draft article",
+   "action": "Trigger leave -> Tiếp tục chỉnh sửa, then repeat with Escape",
+   "expected": "Closes dialog, stays in editor preserving unsaved text",
+   "actual": "stayBtn='Bản tin kiểm thử phiên — sửa chưa lưu'; stayEsc='Bản tin kiểm thử phiên — sửa chưa lưu'",
+   "status": "PASS",
+   "evidence": "evidence/screenshots/H2-AC01-unsaved-guard.webp",
+   "executed_at": "2026-11-29T08:17:06Z"
+  },
+  {
+   "row_id": "AC01-3",
+   "ac_id": "AC-CMS-01",
+   "demo_id": "DEMO-01",
+   "implementation_sha": "9454e86c3d9d81d2dbfa0a0261ae5010fd335dfa",
+   "route_url": "/admin-demo?section=content->jobs",
+   "locale": "vi",
+   "viewport": "1440x900",
+   "zoom_motion": "100%/default",
+   "seed_entity_revision": "dirty draft (invalid then valid)",
+   "action": "Click Lưu nháp & rời đi with empty title, then with valid title",
+   "expected": "Invalid: stays in editor & focuses title error; Valid: saves draft & navigates to section=jobs",
+   "actual": "invalid={'url': '?section=content&tab=articles&edit=ban-tin-kiem-thu-phien', 'active': 'title', 'err': 'Nhập tiêu đề.'}; validUrl=?section=jobs",
+   "status": "PASS",
+   "evidence": "",
+   "executed_at": "2026-11-29T08:17:08Z"
+  },
+  {
+   "row_id": "AC01-4",
+   "ac_id": "AC-CMS-01",
+   "demo_id": "DEMO-01",
+   "implementation_sha": "9454e86c3d9d81d2dbfa0a0261ae5010fd335dfa",
+   "route_url": "/admin-demo?section=content->jobs->content",
+   "locale": "vi",
+   "viewport": "1440x900",
+   "zoom_motion": "100%/default",
+   "seed_entity_revision": "saved draft edited to 'Thay đổi sẽ bỏ'",
+   "action": "Trigger leave -> Bỏ thay đổi & rời đi -> reopen article",
+   "expected": "Navigates and reopened article shows last saved title without 'Thay đổi sẽ bỏ'",
+   "actual": "reopened='Bản tin kiểm thử phiên — đã lưu guard'",
+   "status": "PASS",
+   "evidence": "",
+   "executed_at": "2026-11-29T08:17:10Z"
+  },
+  {
+   "row_id": "AC01-5",
+   "ac_id": "AC-CMS-01",
+   "demo_id": "DEMO-01",
+   "implementation_sha": "9454e86c3d9d81d2dbfa0a0261ae5010fd335dfa",
+   "route_url": "/admin-demo (reload)",
+   "locale": "vi",
+   "viewport": "1440x900",
+   "zoom_motion": "100%/default",
+   "seed_entity_revision": "post-session hard reload",
+   "action": "Reload page; check article list & localStorage/sessionStorage",
+   "expected": "Draft removed (seed restored); 0 CMS/lead keys in storage",
+   "actual": "draftPresentAfterReload=False; storage={'ls': [], 'ss': []}",
+   "status": "PASS",
+   "evidence": "",
+   "executed_at": "2026-11-29T08:17:11Z"
+  },
+  {
+   "row_id": "AC13-1",
+   "ac_id": "AC-CMS-13",
+   "demo_id": "DEMO-01",
+   "implementation_sha": "9454e86c3d9d81d2dbfa0a0261ae5010fd335dfa",
+   "route_url": "/admin-demo (desktop & mobile)",
+   "locale": "vi",
+   "viewport": "1440x900; 390x844",
+   "zoom_motion": "100%/default",
+   "seed_entity_revision": "keyboard navigation",
+   "action": "Tab skip-link; Enter/Escape Reset modal; mobile drawer Escape focus return",
+   "expected": "Visible focus ring; single modal with inert/trap; Escape returns focus to trigger on desktop & mobile",
+   "actual": "firstTab={'text': 'Bỏ qua đến nội dung', 'outline': 'rgb(7, 95, 185) solid 3px'}; inert=True; retFocus='Khôi phục mẫu'; mobRet='Menu quản trị'",
+   "status": "PASS",
+   "evidence": "evidence/screenshots/H2-AC13-mobile-drawer-390.webp",
+   "executed_at": "2026-11-29T08:17:13Z"
+  },
+  {
+   "row_id": "AC02-1",
+   "ac_id": "AC-CMS-02",
+   "demo_id": "DEMO-02",
+   "implementation_sha": "9454e86c3d9d81d2dbfa0a0261ae5010fd335dfa",
+   "route_url": "/admin-demo?section=content&tab=articles&edit=new",
+   "locale": "vi",
+   "viewport": "1440x900",
+   "zoom_motion": "100%/default",
+   "seed_entity_revision": "15 seed articles",
+   "action": "Submit empty & title='A' on Save draft / Publish; return to list",
+   "expected": "Blocked with aria-invalid/role=alert/focus on title; article count stays 15",
+   "actual": "seed=15; after=15; empty={'invalid': 'true', 'focus': 'title', 'alert': 'Nhập tiêu đề.'}; short={'invalid': 'true', 'alert': 'Tiêu đề cần ít nhất 5 ký tự.'}",
+   "status": "PASS",
+   "evidence": "",
+   "executed_at": "2026-11-29T08:17:15Z"
+  },
+  {
+   "row_id": "DEMO02-ERR",
+   "ac_id": "AC-CMS-02..07",
+   "demo_id": "DEMO-02",
+   "implementation_sha": "9454e86c3d9d81d2dbfa0a0261ae5010fd335dfa",
+   "route_url": "/admin-demo?section=content",
+   "locale": "vi",
+   "viewport": "1440x900",
+   "zoom_motion": "100%/default",
+   "seed_entity_revision": "seed",
+   "action": "run DEMO-02",
+   "expected": "pass",
+   "actual": "ERROR: Locator.fill: Timeout 15000ms exceeded.\nCall log:\n  - waiting for locator(\"input[name=\\\"seo.title\\\"]\")\n    - locator resolved to <input value=\"\" name=\"seo.title\" placeholder=\"Hướng dẫn chuẩn bị hồ sơ tuyển dụng nhà máy miền Bắc\"/>\n    - fill(\"Hướng dẫn hồ sơ miền Bắc | Minh Đức Vina\")\n  - attempting fill action\n    2 × waiting for element to be visible, enabled and editable\n      - element is not visible\n    - retrying fill action\n    - waiting 20ms\n    2 × waiting for element to be visible, enabled and editable\n      - element is not visible\n    - retrying fill action\n      - waiting 100ms\n    30 × waiting for element to be visible, enabled and editable\n       - element is not visible\n     - retrying fill action\n       - waiting 500ms\n\nvisible, enabled and editable\n      - element is not visible\n    - retrying fill action\n    - waiting 20ms\n    2 × waiting for element to be visible, enabled and editable\n      - element is not visible\n    - retrying fill action\n      - waiting 100ms\n    30 × waiting for element to be visible, enabled and editable\n       - element is not visible\n     - retrying fill action\n       - waiting 500ms\n\n",
+   "status": "FAIL",
+   "evidence": "",
+   "executed_at": "2026-11-29T08:17:31Z"
+  },
+  {
+   "row_id": "DEMO03-ERR",
+   "ac_id": "AC-CMS-05",
+   "demo_id": "DEMO-03",
+   "implementation_sha": "9454e86c3d9d81d2dbfa0a0261ae5010fd335dfa",
+   "route_url": "/admin-demo?section=jobs",
+   "locale": "vi",
+   "viewport": "1440x900",
+   "zoom_motion": "100%/default",
+   "seed_entity_revision": "seed",
+   "action": "run DEMO-03",
+   "expected": "pass",
+   "actual": "ERROR: Page.select_option: Timeout 15000ms exceeded.\nCall log:\n  - waiting for locator(\"#jobs-status\")\n    - locator resolved to <select id=\"jobs-status\">…</select>\n  - attempting select option action\n    2 × waiting for element to be visible and enabled\n      - element is not visible\n    - retrying select option action\n    - waiting 20ms\n    2 × waiting for element to be visible and enabled\n      - element is not visible\n    - retrying select option action\n      - waiting 100ms\n    30 × waiting for element to be visible and enabled\n       - element is not visible\n     - retrying select option action\n       - waiting 500ms\n\nbe visible and enabled\n      - element is not visible\n    - retrying select option action\n    - waiting 20ms\n    2 × waiting for element to be visible and enabled\n      - element is not visible\n    - retrying select option action\n      - waiting 100ms\n    30 × waiting for element to be visible and enabled\n       - element is not visible\n     - retrying select option action\n       - waiting 500ms\n\n",
+   "status": "FAIL",
+   "evidence": "",
+   "executed_at": "2026-11-29T08:17:50Z"
+  },
+  {
+   "row_id": "AC08-1",
+   "ac_id": "AC-CMS-08",
+   "demo_id": "DEMO-04",
+   "implementation_sha": "9454e86c3d9d81d2dbfa0a0261ae5010fd335dfa",
+   "route_url": "/admin-demo?section=ai",
+   "locale": "vi",
+   "viewport": "1440x900",
+   "zoom_motion": "100%/default",
+   "seed_entity_revision": "draft-only article + published A (REV-001) with draft B",
+   "action": "Select draft-only source -> check disabled & alert; select A -> generate & verify snapshot isolation",
+   "expected": "Draft-only blocked (disabled + role=alert); A generates from published A (REV-001), never leaking draft B",
+   "actual": "{\"draftOpt\": \"CMS-ARTICLE-1\", \"genDisabled\": true, \"draftAlert\": \"Nguồn chưa từng xuất bản — đã chặn tạo nháp AI. Trợ lý AI chỉ được đọc phiên bản đã xuất bản mẫu (publishedVersion), không đọc bản nháp chưa xuất bản.\\n\\nMở nguồn\", \"usesANotB\": true}",
+   "status": "PASS",
+   "evidence": "evidence/screenshots/H2-AC08-ai-published-snapshot.webp",
+   "executed_at": "2026-11-29T08:17:55Z"
+  },
+  {
+   "row_id": "DEMO04-ERR",
+   "ac_id": "AC-CMS-08..10",
+   "demo_id": "DEMO-04",
+   "implementation_sha": "9454e86c3d9d81d2dbfa0a0261ae5010fd335dfa",
+   "route_url": "/admin-demo?section=ai",
+   "locale": "vi",
+   "viewport": "1440x900",
+   "zoom_motion": "100%/default",
+   "seed_entity_revision": "seed",
+   "action": "run DEMO-04",
+   "expected": "pass",
+   "actual": "ERROR: Locator.click: Timeout 15000ms exceeded.\nCall log:\n  - waiting for get_by_role(\"button\", name=\"Thử lại\", exact=True)\n\nc(lambda: awaitable)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/pyenv/versions/3.12.16/lib/python3.12/site-packages/playwright/_impl/utils/zones.py\", line 58, in run_async\n    return await func()\n           ^^^^^^^^^^^^\nplaywright._impl._errors.TimeoutError: Locator.click: Timeout 15000ms exceeded.\nCall log:\n  - waiting for get_by_role(\"button\", name=\"Thử lại\", exact=True)\n\n",
+   "status": "FAIL",
+   "evidence": "",
+   "executed_at": "2026-11-29T08:18:11Z"
+  },
+  {
+   "row_id": "AC11-1",
+   "ac_id": "AC-CMS-11",
+   "demo_id": "DEMO-05",
+   "implementation_sha": "9454e86c3d9d81d2dbfa0a0261ae5010fd335dfa",
+   "route_url": "F01..F06 -> /admin-demo?type=...&id=DEMO-xxxx",
+   "locale": "vi",
+   "viewport": "1440x900",
+   "zoom_motion": "100%/default",
+   "seed_entity_revision": "fresh seed; F01..F06 submitted",
+   "action": "Test F01 quantity (0 blocked, 50 in ADMIN), F02..F06, F03 literal '000 000 0103' rejected + 2 valid F03 normalized duplicate, CSV export",
+   "expected": "All 6 DEMO-xxxx in queues; F01 q=0 blocked & q=50 shown; literal 000 rejected (adapter verified in cms-jobs-leads.mjs); valid pair triggers duplicate; CSV has BOM+CRLF+filtered rows",
+   "actual": "{\"q0Blocked\": true, \"q50InAdmin\": true, \"f02\": true, \"literal000Err\": [\"Vui lòng nhập số điện thoại Việt Nam hợp lệ.\"], \"f03Dup\": true, \"f04\": true, \"f05\": true, \"f06\": true, \"csv\": {\"bom\": true, \"crlf\": true, \"onlyF01\": true}}",
+   "status": "PASS",
+   "evidence": "evidence/screenshots/H2-AC11-F03-duplicate-modal.webp",
+   "executed_at": "2026-11-29T08:18:25Z"
+  },
+  {
+   "row_id": "AC12-1",
+   "ac_id": "AC-CMS-12",
+   "demo_id": "DEMO-05",
+   "implementation_sha": "9454e86c3d9d81d2dbfa0a0261ae5010fd335dfa",
+   "route_url": "/admin-demo (Reset Cancel / Escape / Confirm)",
+   "locale": "vi",
+   "viewport": "1440x900",
+   "zoom_motion": "100%/default",
+   "seed_entity_revision": "mutations across Leads, Media, AI",
+   "action": "Click Khôi phục mẫu -> Hủy -> Escape -> Confirm; verify Leads/AI/Media restored",
+   "expected": "Cancel & Escape preserve 100% edits; Confirm restores 6 seed leads, 0 AI social drafts, seed Media alt",
+   "actual": "{\"keptCancel\": true, \"keptEsc\": true, \"leadsAfter\": 6, \"aiAfter\": 0, \"altAfter\": \"Buổi trao đổi với người lao động\"}",
+   "status": "PASS",
+   "evidence": "",
+   "executed_at": "2026-11-29T08:18:29Z"
+  },
+  {
+   "row_id": "AC15-1",
+   "ac_id": "AC-CMS-15",
+   "demo_id": "DEMO-01..05",
+   "implementation_sha": "9454e86c3d9d81d2dbfa0a0261ae5010fd335dfa",
+   "route_url": "All CMS + F01..F06 routes",
+   "locale": "vi; en; ja",
+   "viewport": "1440x900",
+   "zoom_motion": "100%/default",
+   "seed_entity_revision": "full multi-demo session monitors",
+   "action": "Inspect all recorded network requests & localStorage/sessionStorage keys after full 5-demo run",
+   "expected": "0 forbidden external AI/social/Sheets/upload API calls; 0 CMS/lead/AI keys in localStorage/sessionStorage",
+   "actual": "{\"forbiddenNet\": [], \"allExternalCount\": 92, \"storage\": {\"ls\": [], \"ss\": []}, \"badStorage\": []}",
+   "status": "PASS",
+   "evidence": "",
+   "executed_at": "2026-11-29T08:18:29Z"
+  },
+  {
+   "row_id": "AC14-1",
+   "ac_id": "AC-CMS-14",
+   "demo_id": "DEMO-01..05",
+   "implementation_sha": "9454e86c3d9d81d2dbfa0a0261ae5010fd335dfa",
+   "route_url": "/admin-demo?section=overview|content|jobs|media|leads|ai (+ editor)",
+   "locale": "vi",
+   "viewport": "320x740; 390x844; 768x1024; 1024x768; 1280x800; 1440x900; 1920x1080",
+   "zoom_motion": "100%; 200% zoom; reduced-motion",
+   "seed_entity_revision": "seed + open editor",
+   "action": "Check scrollWidth<=innerWidth, 0 SupportTools FAB, >=16px inputs across 6 sections x 9 viewport/zoom/motion modes",
+   "expected": "0px page overflow, 0 SupportTools FAB, >=16px inputs on all 54 checks + editor",
+   "actual": "checked=54; failures=[]",
+   "status": "PASS",
+   "evidence": "evidence/screenshots/H2-AC14-editor-320x740.webp ; evidence/screenshots/H2-AC14-editor-1440x900.webp",
+   "executed_at": "2026-11-29T08:18:58Z"
+  }
+ ],
+ "page_errors": [],
+ "external_requests": [
+  {
+   "where": "DEMO-05",
+   "url": "https://maps.google.com/maps?cid=10667900336702973064&output=embed&hl=vi",
+   "type": "document",
+   "method": "GET"
+  },
+  {
+   "where": "DEMO-05",
+   "url": "https://www.google.com/maps/embed?origin=mfe&pb=!1m3!3m2!1m1!4s10667900336702973064!3m1!1svi!5m1!1svi",
+   "type": "document",
+   "method": "GET"
+  },
+  {
+   "where": "DEMO-05",
+   "url": "https://maps.gstatic.com/maps-api-v3/embed/js/67/1d/intl/vi_ALL/init_embed.js",
+   "type": "script",
+   "method": "GET"
+  },
+  {
+   "where": "DEMO-05",
+   "url": "https://maps.googleapis.com/maps/api/js?key=AIzaSyCmL18misQw9KdwqGaw3zHkitj8vG6QF2Y&paint_origin=&libraries=geometry,search&v=weekly&loading=async&language=vi&experimentation=allowed&callback=onApiLoad",
+   "type": "script",
+   "method": "GET"
+  },
+  {
+   "where": "DEMO-05",
+   "url": "https://maps.googleapis.com/maps-api-v3/api/js/67/1d/intl/vi_ALL/search.js",
+   "type": "script",
+   "method": "GET"
+  },
+  {
+   "where": "DEMO-05",
+   "url": "https://maps.googleapis.com/maps-api-v3/api/js/67/1d/intl/vi_ALL/geometry.js",
+   "type": "script",
+   "method": "GET"
+  },
+  {
+   "where": "DEMO-05",
+   "url": "https://maps.googleapis.com/maps-api-v3/api/js/67/1d/intl/vi_ALL/main.js",
+   "type": "script",
+   "method": "GET"
+  },
+  {
+   "where": "DEMO-05",
+   "url": "https://maps.googleapis.com/maps/api/mapsjs/gen_204?csp_test=true",
+   "type": "xhr",
+   "method": "GET"
+  },
+  {
+   "where": "DEMO-05",
+   "url": "https://maps.googleapis.com/maps-api-v3/api/js/67/1d/intl/vi_ALL/common.js",
+   "type": "script",
+   "method": "GET"
+  },
+  {
+   "where": "DEMO-05",
+   "url": "https://maps.googleapis.com/maps-api-v3/api/js/67/1d/intl/vi_ALL/util.js",
+   "type": "script",
+   "method": "GET"
+  },
+  {
+   "where": "DEMO-05",
+   "url": "https://maps.googleapis.com/maps-api-v3/api/js/67/1d/intl/vi_ALL/map.js",
+   "type": "script",
+   "method": "GET"
+  },
+  {
+   "where": "DEMO-05",
+   "url": "https://maps.googleapis.com/maps-api-v3/api/js/67/1d/intl/vi_ALL/controls.js",
+   "type": "script",
+   "method": "GET"
+  },
+  {
+   "where": "DEMO-05",
+   "url": "https://maps.googleapis.com/maps-api-v3/api/js/67/1d/intl/vi_ALL/places_impl.js",
+   "type": "script",
+   "method": "GET"
+  },
+  {
+   "where": "DEMO-05",
+   "url": "https://maps.googleapis.com/maps-api-v3/api/js/67/1d/intl/vi_ALL/places.js",
+   "type": "script",
+   "method": "GET"
+  },
+  {
+   "where": "DEMO-05",
+   "url": "https://maps.googleapis.com/maps/api/js/StaticMapService.GetMapImage?1m2&1i13335228&2i7374234&2e1&3u16&4m2&1u625&2u540&5m6&1e0&5svi&6sus&10b1&12b1&14i47083502&8e1&key=AIzaSyCmL18misQw9KdwqGaw3zHkitj8vG6QF2Y&token=49581",
+   "type": "image",
+   "method": "GET"
+  },
+  {
+   "where": "DEMO-05",
+   "url": "https://maps.googleapis.com/maps-api-v3/api/js/67/1d/intl/vi_ALL/onion.js",
+   "type": "script",
+   "method": "GET"
+  },
+  {
+   "where": "DEMO-05",
+   "url": "https://maps.googleapis.com/maps-api-v3/api/js/67/1d/intl/vi_ALL/search_impl.js",
+   "type": "script",
+   "method": "GET"
+  },
+  {
+   "where": "DEMO-05",
+   "url": "https://maps.gstatic.com/mapfiles/openhand_8_8.cur",
+   "type": "image",
+   "method": "GET"
+  },
+  {
+   "where": "DEMO-05",
+   "url": "https://maps.googleapis.com/maps-api-v3/api/js/67/1d/intl/vi_ALL/log.js",
+   "type": "script",
+   "method": "GET"
+  },
+  {
+   "where": "DEMO-05",
+   "url": "https://fonts.googleapis.com/css?family=Google+Sans+Text:400&text=%E2%86%90%E2%86%92%E2%86%91%E2%86%93&lang=vi",
+   "type": "stylesheet",
+   "method": "GET"
+  },
+  {
+   "where": "DEMO-05",
+   "url": "https://fonts.googleapis.com/css?family=Roboto:300,400,500,700|Google+Sans:400,500,700|Google+Sans+Text:400,500,700&lang=vi",
+   "type": "stylesheet",
+   "method": "GET"
+  },
+  {
+   "where": "DEMO-05",
+   "url": "https://fonts.gstatic.com/s/roboto/v51/KFO7CnqEu92Fr1ME7kSn66aGLdTylUAMa3yUBA.woff2",
+   "type": "font",
+   "method": "GET"
+  },
+  {
+   "where": "DEMO-05",
+   "url": "https://maps.googleapis.com/$rpc/google.internal.maps.mapsjs.v1.MapsJsInternalService/GetViewportInfo",
+   "type": "xhr",
+   "method": "POST"
+  },
+  {
+   "where": "DEMO-05",
+   "url": "https://maps.googleapis.com/$rpc/google.internal.maps.mapsjs.v1.MapsJsInternalService/InitMapsJwt",
+   "type": "xhr",
+   "method": "POST"
+  },
+  {
+   "where": "DEMO-05",
+   "url": "https://maps.googleapis.com/$rpc/google.internal.maps.mapsjs.v1.MapsJsInternalService/GetPlaceWidgetMetadata",
+   "type": "xhr",
+   "method": "POST"
+  },
+  {
+   "where": "DEMO-05",
+   "url": "https://www.google.com/maps/vt?pb=!1m5!1m4!1i16!2i52092!3i28806!4i256!2m3!1e0!2sm!3i805571130!2m3!1e2!2sspotlit!5i1!3m13!2svi!3sUS!5e289!12m5!1e68!2m2!1sset!2sRoadmap!4e2!12m3!1e37!2m1!1ssmartmaps!4e0!5m1!1e3!23i47083502",
+   "type": "image",
+   "method": "GET"
+  },
+  {
+   "where": "DEMO-05",
+   "url": "https://www.google.com/maps/vt?pb=!1m5!1m4!1i16!2i52091!3i28806!4i256!2m3!1e0!2sm!3i805571472!2m3!1e2!2sspotlit!5i1!3m13!2svi!3sUS!5e289!12m5!1e68!2m2!1sset!2sRoadmap!4e2!12m3!1e37!2m1!1ssmartmaps!4e0!5m1!1e3!23i47083502",
+   "type": "image",
+   "method": "GET"
+  },
+  {
+   "where": "DEMO-05",
+   "url": "https://www.google.com/maps/vt?pb=!1m5!1m4!1i16!2i52091!3i28805!4i256!2m3!1e0!2sm!3i805571472!2m3!1e2!2sspotlit!5i1!3m13!2svi!3sUS!5e289!12m5!1e68!2m2!1sset!2sRoadmap!4e2!12m3!1e37!2m1!1ssmartmaps!4e0!5m1!1e3!23i47083502",
+   "type": "image",
+   "method": "GET"
+  },
+  {
+   "where": "DEMO-05",
+   "url": "https://www.google.com/maps/vt?pb=!1m5!1m4!1i16!2i52092!3i28805!4i256!2m3!1e0!2sm!3i805571130!2m3!1e2!2sspotlit!5i1!3m13!2svi!3sUS!5e289!12m5!1e68!2m2!1sset!2sRoadmap!4e2!12m3!1e37!2m1!1ssmartmaps!4e0!5m1!1e3!23i47083502",
+   "type": "image",
+   "method": "GET"
+  },
+  {
+   "where": "DEMO-05",
+   "url": "https://www.google.com/maps/vt?pb=!1m5!1m4!1i16!2i52093!3i28805!4i256!2m3!1e0!2sm!3i805571130!2m3!1e2!2sspotlit!5i1!3m13!2svi!3sUS!5e289!12m5!1e68!2m2!1sset!2sRoadmap!4e2!12m3!1e37!2m1!1ssmartmaps!4e0!5m1!1e3!23i47083502",
+   "type": "image",
+   "method": "GET"
+  },
+  {
+   "where": "DEMO-05",
+   "url": "https://www.google.com/maps/vt?pb=!1m5!1m4!1i16!2i52093!3i28806!4i256!2m3!1e0!2sm!3i805571130!2m3!1e2!2sspotlit!5i1!3m13!2svi!3sUS!5e289!12m5!1e68!2m2!1sset!2sRoadmap!4e2!12m3!1e37!2m1!1ssmartmaps!4e0!5m1!1e3!23i47083502",
+   "type": "image",
+   "method": "GET"
+  },
+  {
+   "where": "DEMO-05",
+   "url": "https://www.google.com/maps/vt?pb=!1m5!1m4!1i16!2i52093!3i28807!4i256!2m3!1e0!2sm!3i805571130!2m3!1e2!2sspotlit!5i1!3m13!2svi!3sUS!5e289!12m5!1e68!2m2!1sset!2sRoadmap!4e2!12m3!1e37!2m1!1ssmartmaps!4e0!5m1!1e3!23i47083502",
+   "type": "image",
+   "method": "GET"
+  },
+  {
+   "where": "DEMO-05",
+   "url": "https://www.google.com/maps/vt?pb=!1m5!1m4!1i16!2i52092!3i28807!4i256!2m3!1e0!2sm!3i805571329!2m3!1e2!2sspotlit!5i1!3m13!2svi!3sUS!5e289!12m5!1e68!2m2!1sset!2sRoadmap!4e2!12m3!1e37!2m1!1ssmartmaps!4e0!5m1!1e3!23i47083502",
+   "type": "image",
+   "method": "GET"
+  },
+  {
+   "where": "DEMO-05",
+   "url": "https://www.google.com/maps/vt?pb=!1m5!1m4!1i16!2i52091!3i28807!4i256!2m3!1e0!2sm!3i805571472!2m3!1e2!2sspotlit!5i1!3m13!2svi!3sUS!5e289!12m5!1e68!2m2!1sset!2sRoadmap!4e2!12m3!1e37!2m1!1ssmartmaps!4e0!5m1!1e3!23i47083502",
+   "type": "image",
+   "method": "GET"
+  },
+  {
+   "where": "DEMO-05",
+   "url": "https://www.google.com/maps/vt?pb=!1m5!1m4!1i16!2i52090!3i28807!4i256!2m3!1e0!2sm!3i805571850!2m3!1e2!2sspotlit!5i1!3m13!2svi!3sUS!5e289!12m5!1e68!2m2!1sset!2sRoadmap!4e2!12m3!1e37!2m1!1ssmartmaps!4e0!5m1!1e3!23i47083502",
+   "type": "image",
+   "method": "GET"
+  },
+  {
+   "where": "DEMO-05",
+   "url": "https://www.google.com/maps/vt?pb=!1m5!1m4!1i16!2i52090!3i28806!4i256!2m3!1e0!2sm!3i805571850!2m3!1e2!2sspotlit!5i1!3m13!2svi!3sUS!5e289!12m5!1e68!2m2!1sset!2sRoadmap!4e2!12m3!1e37!2m1!1ssmartmaps!4e0!5m1!1e3!23i47083502",
+   "type": "image",
+   "method": "GET"
+  },
+  {
+   "where": "DEMO-05",
+   "url": "https://www.google.com/maps/vt?pb=!1m5!1m4!1i16!2i52090!3i28805!4i256!2m3!1e0!2sm!3i805571760!2m3!1e2!2sspotlit!5i1!3m13!2svi!3sUS!5e289!12m5!1e68!2m2!1sset!2sRoadmap!4e2!12m3!1e37!2m1!1ssmartmaps!4e0!5m1!1e3!23i47083502",
+   "type": "image",
+   "method": "GET"
+  },
+  {
+   "where": "DEMO-05",
+   "url": "https://places.googleapis.com/$rpc/google.maps.places.v1.Places/GetPlace",
+   "type": "xhr",
+   "method": "POST"
+  },
+  {
+   "where": "DEMO-05",
+   "url": "https://www.google.com/maps/vt?pb=!1m4!1m3!1i16!2i52090!3i28805!1m4!1m3!1i16!2i52091!3i28805!1m4!1m3!1i16!2i52090!3i28806!1m4!1m3!1i16!2i52090!3i28807!1m4!1m3!1i16!2i52091!3i28806!1m4!1m3!1i16!2i52091!3i28807!1m4!1m3!1i1",
+   "type": "xhr",
+   "method": "GET"
+  },
+  {
+   "where": "DEMO-05",
+   "url": "https://fonts.gstatic.com/s/googlesanstext/v29/5aUu9-KzpRiLCAt4Unrc-xIKmCU5qEp2iw.woff2",
+   "type": "font",
+   "method": "GET"
+  },
+  {
+   "where": "DEMO-05",
+   "url": "https://fonts.gstatic.com/s/googlesanstext/v29/5aUu9-KzpRiLCAt4Unrc-xIKmCU5qEV2i1dC.woff2",
+   "type": "font",
+   "method": "GET"
+  },
+  {
+   "where": "DEMO-05",
+   "url": "https://fonts.gstatic.com/s/googlesanstext/v29/5aUp9-KzpRiLCAt4Unrc-xIKmCU5oLlVnmhjtg.woff2",
+   "type": "font",
+   "method": "GET"
+  },
+  {
+   "where": "DEMO-05",
+   "url": "https://fonts.gstatic.com/s/roboto/v51/KFO7CnqEu92Fr1ME7kSn66aGLdTylUAMa3KUBGEe.woff2",
+   "type": "font",
+   "method": "GET"
+  },
+  {
+   "where": "DEMO-05",
+   "url": "https://fonts.gstatic.com/s/roboto/v51/KFO7CnqEu92Fr1ME7kSn66aGLdTylUAMa3OUBGEe.woff2",
+   "type": "font",
+   "method": "GET"
+  },
+  {
+   "where": "DEMO-05",
+   "url": "https://maps.googleapis.com/$rpc/google.internal.maps.mapsjs.v1.MapsJsInternalService/GetViewportInfo",
+   "type": "xhr",
+   "method": "POST"
+  },
+  {
+   "where": "DEMO-05",
+   "url": "https://www.google.com/maps/vt?pb=!1m5!1m4!1i12!2i3255!3i1800!4i256!2m1!1e1!3m12!2svi!3sUS!5e289!12m3!1e37!2m1!1ssmartmaps!12m4!1e26!2m2!1sstyles!2zcy5lOmx8cC52Om9mZg!4e0!5m1!1e3!23i47083502&key=AIzaSyCmL18misQw9KdwqGaw3",
+   "type": "image",
+   "method": "GET"
+  },
+  {
+   "where": "DEMO-05",
+   "url": "https://maps.google.com/maps?cid=10667900336702973064&output=embed&hl=vi",
+   "type": "document",
+   "method": "GET"
+  },
+  {
+   "where": "DEMO-05",
+   "url": "https://www.google.com/maps/embed?origin=mfe&pb=!1m3!3m2!1m1!4s10667900336702973064!3m1!1svi!5m1!1svi",
+   "type": "document",
+   "method": "GET"
+  },
+  {
+   "where": "DEMO-05",
+   "url": "https://maps.gstatic.com/maps-api-v3/embed/js/67/1d/intl/vi_ALL/init_embed.js",
+   "type": "script",
+   "method": "GET"
+  },
+  {
+   "where": "DEMO-05",
+   "url": "https://maps.googleapis.com/maps/api/js?key=AIzaSyCmL18misQw9KdwqGaw3zHkitj8vG6QF2Y&paint_origin=&libraries=geometry,search&v=weekly&loading=async&language=vi&experimentation=allowed&callback=onApiLoad",
+   "type": "script",
+   "method": "GET"
+  },
+  {
+   "where": "DEMO-05",
+   "url": "https://maps.googleapis.com/maps-api-v3/api/js/67/1d/intl/vi_ALL/search.js",
+   "type": "script",
+   "method": "GET"
+  },
+  {
+   "where": "DEMO-05",
+   "url": "https://maps.googleapis.com/maps-api-v3/api/js/67/1d/intl/vi_ALL/geometry.js",
+   "type": "script",
+   "method": "GET"
+  },
+  {
+   "where": "DEMO-05",
+   "url": "https://maps.googleapis.com/maps-api-v3/api/js/67/1d/intl/vi_ALL/main.js",
+   "type": "script",
+   "method": "GET"
+  },
+  {
+   "where": "DEMO-05",
+   "url": "https://maps.googleapis.com/maps/api/mapsjs/gen_204?csp_test=true",
+   "type": "xhr",
+   "method": "GET"
+  },
+  {
+   "where": "DEMO-05",
+   "url": "https://maps.googleapis.com/maps-api-v3/api/js/67/1d/intl/vi_ALL/common.js",
+   "type": "script",
+   "method": "GET"
+  },
+  {
+   "where": "DEMO-05",
+   "url": "https://maps.googleapis.com/maps-api-v3/api/js/67/1d/intl/vi_ALL/util.js",
+   "type": "script",
+   "method": "GET"
+  },
+  {
+   "where": "DEMO-05",
+   "url": "https://maps.googleapis.com/maps-api-v3/api/js/67/1d/intl/vi_ALL/map.js",
+   "type": "script",
+   "method": "GET"
+  },
+  {
+   "where": "DEMO-05",
+   "url": "https://maps.googleapis.com/maps-api-v3/api/js/67/1d/intl/vi_ALL/controls.js",
+   "type": "script",
+   "method": "GET"
+  },
+  {
+   "where": "DEMO-05",
+   "url": "https://maps.googleapis.com/maps-api-v3/api/js/67/1d/intl/vi_ALL/places_impl.js",
+   "type": "script",
+   "method": "GET"
+  },
+  {
+   "where": "DEMO-05",
+   "url": "https://maps.googleapis.com/maps-api-v3/api/js/67/1d/intl/vi_ALL/places.js",
+   "type": "script",
+   "method": "GET"
+  },
+  {
+   "where": "DEMO-05",
+   "url": "https://maps.googleapis.com/maps/api/js/StaticMapService.GetMapImage?1m2&1i13335228&2i7374234&2e1&3u16&4m2&1u625&2u540&5m6&1e0&5svi&6sus&10b1&12b1&14i47083502&8e1&key=AIzaSyCmL18misQw9KdwqGaw3zHkitj8vG6QF2Y&token=49581",
+   "type": "image",
+   "method": "GET"
+  },
+  {
+   "where": "DEMO-05",
+   "url": "https://maps.googleapis.com/maps-api-v3/api/js/67/1d/intl/vi_ALL/onion.js",
+   "type": "script",
+   "method": "GET"
+  },
+  {
+   "where": "DEMO-05",
+   "url": "https://maps.googleapis.com/maps-api-v3/api/js/67/1d/intl/vi_ALL/search_impl.js",
+   "type": "script",
+   "method": "GET"
+  },
+  {
+   "where": "DEMO-05",
+   "url": "https://maps.gstatic.com/mapfiles/openhand_8_8.cur",
+   "type": "image",
+   "method": "GET"
+  },
+  {
+   "where": "DEMO-05",
+   "url": "https://maps.googleapis.com/maps-api-v3/api/js/67/1d/intl/vi_ALL/log.js",
+   "type": "script",
+   "method": "GET"
+  },
+  {
+   "where": "DEMO-05",
+   "url": "https://fonts.googleapis.com/css?family=Google+Sans+Text:400&text=%E2%86%90%E2%86%92%E2%86%91%E2%86%93&lang=vi",
+   "type": "stylesheet",
+   "method": "GET"
+  },
+  {
+   "where": "DEMO-05",
+   "url": "https://fonts.googleapis.com/css?family=Roboto:300,400,500,700|Google+Sans:400,500,700|Google+Sans+Text:400,500,700&lang=vi",
+   "type": "stylesheet",
+   "method": "GET"
+  },
+  {
+   "where": "DEMO-05",
+   "url": "https://fonts.gstatic.com/s/roboto/v51/KFO7CnqEu92Fr1ME7kSn66aGLdTylUAMa3yUBA.woff2",
+   "type": "font",
+   "method": "GET"
+  },
+  {
+   "where": "DEMO-05",
+   "url": "https://maps.googleapis.com/$rpc/google.internal.maps.mapsjs.v1.MapsJsInternalService/GetViewportInfo",
+   "type": "xhr",
+   "method": "POST"
+  },
+  {
+   "where": "DEMO-05",
+   "url": "https://maps.googleapis.com/$rpc/google.internal.maps.mapsjs.v1.MapsJsInternalService/InitMapsJwt",
+   "type": "xhr",
+   "method": "POST"
+  },
+  {
+   "where": "DEMO-05",
+   "url": "https://maps.googleapis.com/$rpc/google.internal.maps.mapsjs.v1.MapsJsInternalService/GetPlaceWidgetMetadata",
+   "type": "xhr",
+   "method": "POST"
+  },
+  {
+   "where": "DEMO-05",
+   "url": "https://www.google.com/maps/vt?pb=!1m5!1m4!1i16!2i52092!3i28806!4i256!2m3!1e0!2sm!3i805571130!2m3!1e2!2sspotlit!5i1!3m13!2svi!3sUS!5e289!12m5!1e68!2m2!1sset!2sRoadmap!4e2!12m3!1e37!2m1!1ssmartmaps!4e0!5m1!1e3!23i47083502",
+   "type": "image",
+   "method": "GET"
+  },
+  {
+   "where": "DEMO-05",
+   "url": "https://www.google.com/maps/vt?pb=!1m5!1m4!1i16!2i52091!3i28806!4i256!2m3!1e0!2sm!3i805571472!2m3!1e2!2sspotlit!5i1!3m13!2svi!3sUS!5e289!12m5!1e68!2m2!1sset!2sRoadmap!4e2!12m3!1e37!2m1!1ssmartmaps!4e0!5m1!1e3!23i47083502",
+   "type": "image",
+   "method": "GET"
+  },
+  {
+   "where": "DEMO-05",
+   "url": "https://www.google.com/maps/vt?pb=!1m5!1m4!1i16!2i52091!3i28805!4i256!2m3!1e0!2sm!3i805571472!2m3!1e2!2sspotlit!5i1!3m13!2svi!3sUS!5e289!12m5!1e68!2m2!1sset!2sRoadmap!4e2!12m3!1e37!2m1!1ssmartmaps!4e0!5m1!1e3!23i47083502",
+   "type": "image",
+   "method": "GET"
+  },
+  {
+   "where": "DEMO-05",
+   "url": "https://www.google.com/maps/vt?pb=!1m5!1m4!1i16!2i52092!3i28805!4i256!2m3!1e0!2sm!3i805571130!2m3!1e2!2sspotlit!5i1!3m13!2svi!3sUS!5e289!12m5!1e68!2m2!1sset!2sRoadmap!4e2!12m3!1e37!2m1!1ssmartmaps!4e0!5m1!1e3!23i47083502",
+   "type": "image",
+   "method": "GET"
+  },
+  {
+   "where": "DEMO-05",
+   "url": "https://www.google.com/maps/vt?pb=!1m5!1m4!1i16!2i52093!3i28805!4i256!2m3!1e0!2sm!3i805571130!2m3!1e2!2sspotlit!5i1!3m13!2svi!3sUS!5e289!12m5!1e68!2m2!1sset!2sRoadmap!4e2!12m3!1e37!2m1!1ssmartmaps!4e0!5m1!1e3!23i47083502",
+   "type": "image",
+   "method": "GET"
+  },
+  {
+   "where": "DEMO-05",
+   "url": "https://www.google.com/maps/vt?pb=!1m5!1m4!1i16!2i52093!3i28806!4i256!2m3!1e0!2sm!3i805571130!2m3!1e2!2sspotlit!5i1!3m13!2svi!3sUS!5e289!12m5!1e68!2m2!1sset!2sRoadmap!4e2!12m3!1e37!2m1!1ssmartmaps!4e0!5m1!1e3!23i47083502",
+   "type": "image",
+   "method": "GET"
+  },
+  {
+   "where": "DEMO-05",
+   "url": "https://www.google.com/maps/vt?pb=!1m5!1m4!1i16!2i52093!3i28807!4i256!2m3!1e0!2sm!3i805571130!2m3!1e2!2sspotlit!5i1!3m13!2svi!3sUS!5e289!12m5!1e68!2m2!1sset!2sRoadmap!4e2!12m3!1e37!2m1!1ssmartmaps!4e0!5m1!1e3!23i47083502",
+   "type": "image",
+   "method": "GET"
+  },
+  {
+   "where": "DEMO-05",
+   "url": "https://www.google.com/maps/vt?pb=!1m5!1m4!1i16!2i52092!3i28807!4i256!2m3!1e0!2sm!3i805571329!2m3!1e2!2sspotlit!5i1!3m13!2svi!3sUS!5e289!12m5!1e68!2m2!1sset!2sRoadmap!4e2!12m3!1e37!2m1!1ssmartmaps!4e0!5m1!1e3!23i47083502",
+   "type": "image",
+   "method": "GET"
+  },
+  {
+   "where": "DEMO-05",
+   "url": "https://www.google.com/maps/vt?pb=!1m5!1m4!1i16!2i52091!3i28807!4i256!2m3!1e0!2sm!3i805571472!2m3!1e2!2sspotlit!5i1!3m13!2svi!3sUS!5e289!12m5!1e68!2m2!1sset!2sRoadmap!4e2!12m3!1e37!2m1!1ssmartmaps!4e0!5m1!1e3!23i47083502",
+   "type": "image",
+   "method": "GET"
+  },
+  {
+   "where": "DEMO-05",
+   "url": "https://www.google.com/maps/vt?pb=!1m5!1m4!1i16!2i52090!3i28807!4i256!2m3!1e0!2sm!3i805571850!2m3!1e2!2sspotlit!5i1!3m13!2svi!3sUS!5e289!12m5!1e68!2m2!1sset!2sRoadmap!4e2!12m3!1e37!2m1!1ssmartmaps!4e0!5m1!1e3!23i47083502",
+   "type": "image",
+   "method": "GET"
+  },
+  {
+   "where": "DEMO-05",
+   "url": "https://www.google.com/maps/vt?pb=!1m5!1m4!1i16!2i52090!3i28806!4i256!2m3!1e0!2sm!3i805571850!2m3!1e2!2sspotlit!5i1!3m13!2svi!3sUS!5e289!12m5!1e68!2m2!1sset!2sRoadmap!4e2!12m3!1e37!2m1!1ssmartmaps!4e0!5m1!1e3!23i47083502",
+   "type": "image",
+   "method": "GET"
+  },
+  {
+   "where": "DEMO-05",
+   "url": "https://www.google.com/maps/vt?pb=!1m5!1m4!1i16!2i52090!3i28805!4i256!2m3!1e0!2sm!3i805571760!2m3!1e2!2sspotlit!5i1!3m13!2svi!3sUS!5e289!12m5!1e68!2m2!1sset!2sRoadmap!4e2!12m3!1e37!2m1!1ssmartmaps!4e0!5m1!1e3!23i47083502",
+   "type": "image",
+   "method": "GET"
+  },
+  {
+   "where": "DEMO-05",
+   "url": "https://places.googleapis.com/$rpc/google.maps.places.v1.Places/GetPlace",
+   "type": "xhr",
+   "method": "POST"
+  },
+  {
+   "where": "DEMO-05",
+   "url": "https://www.google.com/maps/vt?pb=!1m4!1m3!1i16!2i52090!3i28805!1m4!1m3!1i16!2i52091!3i28805!1m4!1m3!1i16!2i52090!3i28806!1m4!1m3!1i16!2i52090!3i28807!1m4!1m3!1i16!2i52091!3i28806!1m4!1m3!1i16!2i52091!3i28807!1m4!1m3!1i1",
+   "type": "xhr",
+   "method": "GET"
+  },
+  {
+   "where": "DEMO-05",
+   "url": "https://fonts.gstatic.com/s/googlesanstext/v29/5aUu9-KzpRiLCAt4Unrc-xIKmCU5qEp2iw.woff2",
+   "type": "font",
+   "method": "GET"
+  },
+  {
+   "where": "DEMO-05",
+   "url": "https://fonts.gstatic.com/s/googlesanstext/v29/5aUu9-KzpRiLCAt4Unrc-xIKmCU5qEV2i1dC.woff2",
+   "type": "font",
+   "method": "GET"
+  },
+  {
+   "where": "DEMO-05",
+   "url": "https://fonts.gstatic.com/s/googlesanstext/v29/5aUp9-KzpRiLCAt4Unrc-xIKmCU5oLlVnmhjtg.woff2",
+   "type": "font",
+   "method": "GET"
+  },
+  {
+   "where": "DEMO-05",
+   "url": "https://fonts.gstatic.com/s/roboto/v51/KFO7CnqEu92Fr1ME7kSn66aGLdTylUAMa3KUBGEe.woff2",
+   "type": "font",
+   "method": "GET"
+  },
+  {
+   "where": "DEMO-05",
+   "url": "https://fonts.gstatic.com/s/roboto/v51/KFO7CnqEu92Fr1ME7kSn66aGLdTylUAMa3OUBGEe.woff2",
+   "type": "font",
+   "method": "GET"
+  },
+  {
+   "where": "DEMO-05",
+   "url": "https://maps.googleapis.com/$rpc/google.internal.maps.mapsjs.v1.MapsJsInternalService/GetViewportInfo",
+   "type": "xhr",
+   "method": "POST"
+  },
+  {
+   "where": "DEMO-05",
+   "url": "https://www.google.com/maps/vt?pb=!1m5!1m4!1i12!2i3255!3i1800!4i256!2m1!1e1!3m12!2svi!3sUS!5e289!12m3!1e37!2m1!1ssmartmaps!12m4!1e26!2m2!1sstyles!2zcy5lOmx8cC52Om9mZg!4e0!5m1!1e3!23i47083502&key=AIzaSyCmL18misQw9KdwqGaw3",
+   "type": "image",
+   "method": "GET"
+  }
+ ]
+}

@@ -1,0 +1,38 @@
+{
+  "AC06": {
+    "totalMedia": 25,
+    "companyCount": 21,
+    "aiIllustrationCount": 4,
+    "hr2bImgCount": 0,
+    "defaultAltAppliedToNewPick": true,
+    "usageCountBefore": 1,
+    "draftAltLeakedToPublicA": false,
+    "publishedAHasNewAltAndCaption": true,
+    "publishedBKeptOwnAltAndCaption": true
+  },
+  "AC07": {
+    "en_h1": [
+      "Bài kiểm thử fallback EN H2"
+    ],
+    "enMissingFallsBackToVi": true,
+    "enHasFallbackNotice": true,
+    "ja_v1_h1": [
+      "H2 日本語 v1 承認済み"
+    ],
+    "jaV1Visible": true,
+    "jaV2DraftLeakedBeforePublish": false,
+    "jaV1PreservedBeforePublish": true,
+    "jaV2VisibleAfterPublish": true
+  },
+  "AC10": {
+    "clipboardFailHandled": true,
+    "fbInBankNow": true,
+    "fbInBankAfterNav": true,
+    "websiteSaveOpenedEditor": true,
+    "editorUrl": "http://127.0.0.1:4201/WebMinhDuc/admin-demo?section=content&tab=articles&edit=goc-nhin-cap-nhat-doc-tin-tuyen-dung-tach-ro-thu-nhap-phu-cap-va-ca-lam"
+  },
+  "F01_optional_quantity": {
+    "receiptShown": true
+  },
+  "page_errors": []
+}
