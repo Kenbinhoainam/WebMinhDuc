@@ -151,8 +151,7 @@ def run():
         f03_admin_link = dialog.locator("a[href*='/admin-demo']").first
         assert_true(f03_admin_link.count() > 0, "F03 receipt should link to ADMIN demo")
         f03_admin_link.click()
-        page.wait_for_timeout(300)
-        assert_true("Trần Thị B" in page.locator("main").inner_text(), "F03 record must appear in ADMIN demo")
+        expect(page.locator("main")).to_contain_text("Trần Thị B")
         report["journeys"]["b2c_f03_to_admin"] = "PASS"
 
         # 5. Closed job MD005
