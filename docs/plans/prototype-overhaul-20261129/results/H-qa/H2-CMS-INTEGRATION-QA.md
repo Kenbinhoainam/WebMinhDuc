@@ -1,7 +1,7 @@
-# H2 — Báo cáo Nghiệm thu Độc lập Bản CMS Tích hợp Minh Đức Vina
+# H2 — Báo cáo Nghiệm thu Độc lập Bản CMS Tích hợp Minh Đức Vina (Round 1 + Round 2 Final)
 
-**Trạng thái:** **`H2_COMPLETE_WITH_MINOR_FINDINGS`** (`0` Blocking · `0` Major · **`2` Minor**: `FND-H2-01` làm `AC16-1 = FAIL` một phần theo đúng câu chữ `DEC-CMS-02`, và `FND-H2-02` polish tiêu đề SEO trùng hậu tố thương hiệu).  
-**Ma trận AC:** **`15/16 AC PASS`** (`29/30` dòng subcase `PASS`, `1/30` dòng `AC16-1` = `FAIL` vì thiếu ghi chú ngắn `DEC-CMS-02` trong banner `AdminShell.tsx#L81`).  
+**Kết luận cuối cùng (H2 Round 2):** **`CMS_BASELINE_READY_FOR_FLAGSHIP_IMPLEMENTATION`** (`0` Blocking · `0` Major · `0` Minor mở của H2; `FND-H2-01` và `FND-H2-02` đã được xác minh xử lý trên Code SHA `7c02dbb4a60d8b1557a82680e183cdb52b43526f`, PR `#39` remote HEAD `555dc6184a8632aae49e881c04378362e5e78f2b`).  
+**Ma trận AC:** **`16/16 AC PASS`** (`30/30` dòng subcase `PASS`, giữ nguyên lịch sử SHA trước `9454e86c3d9d81d2dbfa0a0261ae5010fd335dfa` và sau `7c02dbb4a60d8b1557a82680e183cdb52b43526f`).  
 **5 kịch bản Demo (`DEMO-01` → `DEMO-05`):** **`5/5 PASS`** (có Reset giữa các lượt và kiểm chứng khôi phục seed).
 
 ---
@@ -102,3 +102,35 @@ Chi tiết đầy đủ 30 dòng subcase nằm trong [`CMS-AC-MATRIX.csv`](CMS-A
 
 - Kiểm thử chạy trên **Google Chrome 158.0.8127.36 headless (Ubuntu 24.04 x86_64)** qua Playwright; không thay thế hoàn toàn kiểm thử cảm ứng trên thiết bị iOS/Android vật lý, Safari thật hoặc trình đọc màn hình có âm thanh (NVDA/VoiceOver).
 - Không chạy `pages:prepare`, không phát hành preview/website thật và không chỉnh sửa mã ứng dụng trong worktree `qa-h2`.
+
+
+---
+
+## 8. H2 Round 2 — Retest độc lập & Xác nhận cuối cùng (`7c02dbb4a60d8b1557a82680e183cdb52b43526f`)
+
+### 8.1. Xác minh commit & phân tích phạm vi diff (`9454e86c` → `7c02dbb4` / `555dc618`)
+
+- **Checkpoint nhận từ D:** `READY_FOR_H2_RETEST` tại Issue [#25](https://github.com/Kenbinhoainam/WebMinhDuc/issues/25) · Draft PR [#39](https://github.com/Kenbinhoainam/WebMinhDuc/pull/39) (`feat/cms-final-integration`).
+- **Code SHA cố định đã checkout & kiểm thử (worktree sạch `0` dirty):** `7c02dbb4a60d8b1557a82680e183cdb52b43526f` (PR `#39` remote HEAD `555dc6184a8632aae49e881c04378362e5e78f2b` chỉ thêm 1 tệp tài liệu `docs/cms-execution/D-core/H2-RETEST-HANDOFF.md`).
+- **Phạm vi mã nguồn thay đổi đúng 2 tệp:**
+  1. `src/admin-demo/AdminShell.tsx` (`1` dòng thay đổi tại `#L81` — FIX-01 cho `FND-H2-01` / `AC-CMS-16`).
+  2. `src/seo/metadata.ts` (`3` dòng thay đổi tại `#L29–31` — FIX-02 cho `FND-H2-02` / `AC-CMS-04`).
+- **Căn cứ kế thừa kết quả cho các AC không bị diff tác động:** Vì diff mã ứng dụng không chạm tới store, validation biên tập, media library, translation panel, jobs/education, forms F01–F06, leads/CSV, AI panel, keyboard/focus modal hay network/storage, các kết quả PASS đã đo trên `9454e86c3d9d81d2dbfa0a0261ae5010fd335dfa` (`AC-CMS-01..03`, `05..13`, `15`) hợp lệ để kế thừa **và** đã được xác nhận không hồi quy thông qua việc chạy lại toàn bộ bộ gate tự động + Chromium smoke 5 luồng demo trên `7c02dbb4a60d8b1557a82680e183cdb52b43526f`. Các AC chịu tác động trực tiếp (`AC-CMS-04`, `AC-CMS-14` banner 320/1440px, `AC-CMS-16`) đã được kiểm lại trực tiếp bằng Playwright.
+
+### 8.2. Kết quả kiểm định trực tiếp Round 2 trên `7c02dbb4a60d8b1557a82680e183cdb52b43526f`
+
+| Hạng mục kiểm lại | Kết quả | Bằng chứng thực tế |
+|---|---|---|
+| **Build & 12 Gate tự động** (`tsc`, `locales`, `build`, **`26/26` hydration**, `test:seo`, 4 CMS suites, `test`, `test:sprint`, `audit:i18n`) | **PASS** (`exit=0`) | `evidence/logs/h2r2-suites-summary.txt` · `evidence/logs/h2r2-hydration.log` |
+| **Chromium Integration Smoke (5 kịch bản Demo)** (`tests/cms-integration-chromium.py`) | **PASS** (`exit=0`) | `PASS CMS integration smoke (Chromium 158.0.8127.36)` (`evidence/logs/h2r2-cms-integration.log`) |
+| **`FND-H2-01` · `AC-CMS-16` (`AC16-1`)** (`/admin-demo`, `/en/admin-demo`, `/ja/admin-demo` ở `1440×900` & `320×740`) | **RESOLVED · PASS** | Banner hiển thị đúng: *"Giao diện ADMIN dùng tiếng Việt. CMS quản lý nội dung website bằng 5 ngôn ngữ. Dữ liệu mẫu chỉ lưu trong bộ nhớ phiên, không gửi ra ngoài."* · `html[lang]="vi"`, `noindex,nofollow`, `0` FAB, `0px` overflow (`320` & `1440`), `Xem website mẫu` trả về đúng `vi`/`en`/`ja` (`evidence/logs/h2r2-retest-results.json`, `H2R2-AC16-en-admin-vi.webp`, `H2R2-AC16-ja-320x740.webp`) |
+| **`FND-H2-02` · `AC-CMS-04` (`AC04-1`)** (`document.title` có/chưa có hậu tố & cách ly nháp SEO) | **RESOLVED · PASS** | `seo.title = "Hướng dẫn hồ sơ miền Bắc \| Minh Đức Vina"` → giữ đúng 1 hậu tố; `seo.title = "Tài liệu không hậu tố"` → nối đúng 1 hậu tố `\| Minh Đức Vina`; sửa nháp SEO không rò sang trang công khai (`evidence/logs/h2r2-retest-results.json`) |
+
+### 8.3. Kết luận nghiệm thu & giới hạn còn lại
+
+- **Kết luận chính thức của Nhóm H:** **`CMS_BASELINE_READY_FOR_FLAGSHIP_IMPLEMENTATION`**
+  - **16/16 AC PASS** (`30/30` dòng subcase `PASS`), **5/5 Demo PASS**, **`FND-H2-01` & `FND-H2-02` đã đóng**, **`0` lỗi hồi quy chặn demo** trên Code SHA `7c02dbb4a60d8b1557a82680e183cdb52b43526f`.
+- **Giới hạn kiểm chứng cần tiếp tục ghi nhận minh bạch:**
+  - **Thiết bị vật lý & trình duyệt khác:** Chưa kiểm thử cảm ứng/bàn phím ảo trên thiết bị iOS/Android vật lý, Safari (macOS/iOS) và Firefox; toàn bộ kiểm thử trình duyệt chạy trên `Google Chrome 158.0.8127.36` headless (`Ubuntu 24.04.5 x86_64`).
+  - **Accessibility âm thanh:** Đã kiểm DOM/ARIA, focus ring, trap/inert và bàn phím, chưa kiểm thử đọc màn hình âm thanh thực tế trên NVDA/JAWS/VoiceOver.
+  - **Hosted Preview / Production:** Chưa kiểm thử trên URL hosted preview công khai hay phát hành website (không merge/deploy trong phạm vi H2).

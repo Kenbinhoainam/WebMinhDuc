@@ -1,0 +1,55 @@
+{
+  "sha": "7c02dbb4a60d8b1557a82680e183cdb52b43526f",
+  "AC16": {
+    "vi": {
+      "notice": "Giao diện ADMIN dùng tiếng Việt. CMS quản lý nội dung website bằng 5 ngôn ngữ. Dữ liệu mẫu chỉ lưu trong bộ nhớ phiên, không gửi ra ngoài.",
+      "hasViAdminConventionNote": true,
+      "hasInMemoryNote": true,
+      "htmlLang": "vi",
+      "title": "Không gian quản trị mẫu | Minh Đức Vina",
+      "robots": "noindex,nofollow",
+      "fabCount": 0,
+      "overflow1440": false,
+      "overflow320": false,
+      "backLang": "vi",
+      "backLangMatchesExpected": true,
+      "backUrl": "http://127.0.0.1:4202/WebMinhDuc/"
+    },
+    "en": {
+      "notice": "Giao diện ADMIN dùng tiếng Việt. CMS quản lý nội dung website bằng 5 ngôn ngữ. Dữ liệu mẫu chỉ lưu trong bộ nhớ phiên, không gửi ra ngoài.",
+      "hasViAdminConventionNote": true,
+      "hasInMemoryNote": true,
+      "htmlLang": "vi",
+      "title": "Không gian quản trị mẫu | Minh Đức Vina",
+      "robots": "noindex,nofollow",
+      "fabCount": 0,
+      "overflow1440": false,
+      "overflow320": false,
+      "backLang": "en",
+      "backLangMatchesExpected": true,
+      "backUrl": "http://127.0.0.1:4202/WebMinhDuc/en"
+    },
+    "ja": {
+      "notice": "Giao diện ADMIN dùng tiếng Việt. CMS quản lý nội dung website bằng 5 ngôn ngữ. Dữ liệu mẫu chỉ lưu trong bộ nhớ phiên, không gửi ra ngoài.",
+      "hasViAdminConventionNote": true,
+      "hasInMemoryNote": true,
+      "htmlLang": "vi",
+      "title": "Không gian quản trị mẫu | Minh Đức Vina",
+      "robots": "noindex,nofollow",
+      "fabCount": 0,
+      "overflow1440": false,
+      "overflow320": false,
+      "backLang": "ja",
+      "backLangMatchesExpected": true,
+      "backUrl": "http://127.0.0.1:4202/WebMinhDuc/ja"
+    }
+  },
+  "AC04_FND_H2_02": {
+    "titleWithBrandInput": "Hướng dẫn hồ sơ miền Bắc | Minh Đức Vina",
+    "singleSuffixWhenAlreadyPresent": true,
+    "draftSeoLeaked": false,
+    "titleWithoutBrandInput": "Tài liệu không hậu tố | Minh Đức Vina",
+    "singleSuffixAppendedWhenMissing": true
+  },
+  "page_errors": []
+}
