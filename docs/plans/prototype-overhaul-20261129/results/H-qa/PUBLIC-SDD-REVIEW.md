@@ -1,11 +1,10 @@
 # PUBLIC-SDD-REVIEW — Biên bản Review độc lập Đặc tả Giao diện Công khai (Chặng H1.5)
 
 - **Nhóm thực hiện:** H — QA độc lập, demo và hồ sơ nghiệm thu (`Refs #24`, `Refs #22`)
-- **Trạng thái chặng H1.5:** **`CHANGES_REQUESTED (Round 1 — 1 BLOCKING, 4 MAJOR, 2 MINOR)`** · *Chờ Nhóm C cập nhật tài liệu Candidate trên PR `#37`, sau đó H thực hiện H1.5 Round 2 Re-review trước khi MASTER trình PO chốt.*
-- **Ngày review:** `2026-11-29`
-- **Tài liệu Nhóm C được review cố định (Pinned Input SHA):**
-  - PR [#37](https://github.com/Kenbinhoainam/WebMinhDuc/pull/37) (`docs/c-public-sdd-overhaul-20261129`) @ `b69e4fe017bb0f3c37d182b0b38697f37cb60d0c`
-  - 6/6 tệp đã đọc toàn văn: `P1-DELTA-REVIEW.md`, `P2-PUBLIC-SDD-CANDIDATE.md`, `PUBLIC-AC-CANDIDATE.md`, `PO-DECISIONS.md`, `RECEIPT-AND-HANDOFF.md`, `WIREFRAME-BOARD-PUB-01-05.svg`.
+- **Trạng thái chặng H1.5 hiện tại (Round 2):** **`READY_FOR_IMPLEMENTATION_PLANNING` (`7/7 REV-C-01..07 PASS` · Toàn bộ điều kiện `PO Conditional Approval` đã được đáp ứng — không yêu cầu PO duyệt lại)**
+  - *Lịch sử Round 1:* `CHANGES_REQUESTED` (`1 BLOCKING`, `4 MAJOR`, `2 MINOR`) trên PR `#37` @ `b69e4fe017bb0f3c37d182b0b38697f37cb60d0c` (ghi nhận tại PR `#33` @ `8f42717d3612ff23fd3e641e7fd9b4ae6cf3fd58`).
+  - *Phiên bản SDD đã kiểm & đạt Round 2 (Pinned Spec SHA):* PR [#37](https://github.com/Kenbinhoainam/WebMinhDuc/pull/37) (`docs/c-public-sdd-overhaul-20261129`) @ **`dae729523003654cc00b52e96f0cb33af70ece9e`** (`7/7` tệp trong `results/C-design/`, `0` tệp ngoài phạm vi).
+- **Ngày hoàn tất Round 2:** `2026-11-29`
 - **Nguồn đối chiếu độc lập đã pin:**
   - **Code nền R2:** PR `#19` @ `0bee09bfabafe5e6119906c05156f377eaa70133` (đọc trực tiếp `src/jobs-data.ts`, `src/company.ts`, `src/pages/info/AboutPage.tsx`, `src/pages/info/data.ts`, `src/sprint-navigation.css`, `src/hero-media.css`, `src/education.css`, `src/masthead-photography.css`, `src/media.ts`, `src/media-manifest.json`, `src/shared.tsx`, `public/assets/editorial/`, `tests/reviewer-locales.mjs`, `tests/jobs-sprint1.mjs`).
   - **H1 Evidence:** PR `#33` @ `199658f9d71b23e6989e633668ae8130bb9ee2ed` (`R2-BASELINE-QA.md`, `FINDINGS.csv`, `evidence/`).
@@ -107,8 +106,37 @@
 
 ---
 
-## 5. Bước tiếp theo của quy trình H1.5 → H2
+## 5. Kết quả H1.5 Round 2 Re-review (`PR #37` @ `dae729523003654cc00b52e96f0cb33af70ece9e`)
 
-1. **Nhóm C (`PR #37`):** Sửa 1 lỗi `BLOCKING` (`REV-C-04`), 4 lỗi `MAJOR` (`REV-C-01`, `02`, `03`, `05`) và 2 mục `MINOR` (`REV-C-06`, `07`) trên nhánh `docs/c-public-sdd-overhaul-20261129`, push commit mới và gửi lại SHA cho H.
-2. **Nhóm H (`H1.5 Round 2 Re-review`):** Đọc diff commit sửa của C, xác nhận đóng từng ID `REV-C-01`–`07` và cập nhật bảng này để MASTER trình PO chốt 5 dòng `DEC-PUB-01`–`05`.
-3. **Nhóm H (`H2 — CMS & Integration QA`):** Giữ nguyên trạng thái **`WAITING_FOR_D_INTEGRATION_SHA`** (toàn bộ `AC-CMS-01`–`16` là `NOT_RUN`); chỉ khởi chạy sau khi D bàn giao **một Integration SHA cố định** gồm đầy đủ W1 + E + F + G.
+- **Phạm vi kiểm lại độc lập:** Toàn bộ diff `b69e4fe017bb0f3c37d182b0b38697f37cb60d0c..dae729523003654cc00b52e96f0cb33af70ece9e` trên nhánh `docs/c-public-sdd-overhaul-20261129` (PR `#37`, `7` tệp trong `results/C-design/`, **`0` tệp ngoài phạm vi**): `REVIEW-RESOLUTION.md` (mới), `P1-DELTA-REVIEW.md`, `P2-PUBLIC-SDD-CANDIDATE.md`, `PUBLIC-AC-CANDIDATE.md`, `PO-DECISIONS.md`, `RECEIPT-AND-HANDOFF.md`, `WIREFRAME-BOARD-PUB-01-05.svg` (`SVG_XML_OK`).
+- **Kết luận H1.5 Round 2:** **`READY_FOR_IMPLEMENTATION_PLANNING`** cho phiên bản Public SDD tại **`dae729523003654cc00b52e96f0cb33af70ece9e`** (`7/7 REV-C-01..07 PASS`, `0` lỗi mới, `0` mở rộng phạm vi ngoài 5 quyết định PO Conditional Approval). **Không yêu cầu PO duyệt lại**; không tự sửa code app; việc triển khai chỉ bắt đầu sau khi MASTER/D chốt hợp đồng sở hữu tệp và xếp thứ tự sau CMS W2.
+
+### 5.1. Bảng xác minh từng mục `REV-C-01` → `REV-C-07`
+
+| Review ID | Mức độ Round 1 | Kết quả Round 2 | Bằng chứng xác minh trực tiếp trên `dae729523003654cc00b52e96f0cb33af70ece9e` |
+|---|---|---|---|
+| **`REV-C-01`** | `MAJOR` | **`PASS`** | Quét toàn bộ 7 tệp xác nhận `OPT-03B` đã mở rộng đồng bộ cho **cả `MD002` (`src/jobs-data.ts#L25`) và `MD006` (`#L29`)** sang `"Bắc Ninh (Bắc Giang cũ)"` (`0` dòng cũ chỉ còn `MD006` đơn lẻ). `AC-PUB-14` kiểm rõ dropdown `#jobs-location` còn đúng 1 mục `"Bắc Ninh (Bắc Giang cũ)"` và `0` mục `"Bắc Giang"` riêng lẻ, giữ nguyên 2 slug (`kiem-tra-chat-luong-bac-giang`, `dong-goi-thoi-vu-bac-giang`), cập nhật `tests/reviewer-locales.mjs` & `tests/jobs-sprint1.mjs` và sinh lại 4 locale. |
+| **`REV-C-02`** | `MAJOR` | **`PASS`** | `SPEC-PUB-01` §2.3, `AC-PUB-02`, `PO-DECISIONS.md` và `WIREFRAME-BOARD-PUB-01-05.svg` đã bỏ hoàn toàn `clamp(148px, 16vh, 196px)` cho `>=1440px`, chuyển sang `align-content: start; padding-top: clamp(324px, 37svh, 360px); padding-bottom: 72px;` và giữ `.desktop-subnav` `bottom <= 324px` (`heroFinishLogo.top = 333px >= 324px`, `heroEndCard.bottom ≈ 683px <= 846px`). Cấu hình riêng cho `1280×800` bảo vệ 2 CTA trong fold. |
+| **`REV-C-03`** | `MAJOR` | **`PASS`** | `SPEC-PUB-04` và `AC-PUB-16` đã bổ sung tường minh đủ **3 đường vào `AC-CMS-05(4c)`**, bao gồm đường vào (3) `/education/chinh-quy-cong-nghe?form=F06#dang-ky` (trang chương trình ĐANG MỞ) đổi `<select name="program">` sang `tu-xa-quan-tri` đang đóng → hiện ngay `role="alert"` + nút 1 chạm sang F05, submit tạo `0` biên nhận `DEMO-xxxx`. |
+| **`REV-C-04`** | `BLOCKING` | **`PASS`** | Đã gỡ hoàn toàn yêu cầu sửa `src/media-manifest.json` cho mục đích CMS Media Picker trên cả `P1-DELTA-REVIEW.md`, `P2-PUBLIC-SDD-CANDIDATE.md` (§1.5, §2.3, §3, §6), `PUBLIC-AC-CANDIDATE.md` (`AC-PUB-25`), `PO-DECISIONS.md` và SVG. Xác nhận whitelist `21 ảnh thật + 4 ảnh ý niệm = 25` (`0` HR2B) cho `DEC-CMS-06` kiểm chứng trực tiếp trên `src/cms-demo-seeds.ts` (`PR #32` @ `334cf974`) tại `AC-CMS-06` (H2), không tạo rủi ro gãy `responsiveImage()` hay `tests/media.mjs`. |
+| **`REV-C-05`** | `MAJOR` | **`PASS`** | (1) Bổ sung đủ cả **3 dead export HR2B** (`uploads` `data.ts#L2`, `assets` `data.ts#L3-12`, `MEDIA` `shared.tsx#L6`) kèm bước `git grep` kiểm tham chiếu trước khi xóa (`P2-PUBLIC-SDD-CANDIDATE.md#L288,305-306`, `AC-PUB-25`); (2) Đổi chủ sở hữu phối hợp `src/jobs-data.ts` & `src/education-data.ts` sang **`D + F`** và `src/pages/info/data.ts` sang **`D + E`** (`P2-PUBLIC-SDD-CANDIDATE.md#L357-359`); (3) Bổ sung rào bắt buộc trên `src/Contact.tsx` giữ nguyên `createDemoSubmission` payload & URL biên nhận `/admin-demo?type=F01|F02&id=DEMO-xxxx` cho `AC-CMS-11` (`AC-PUB-20`, §6). |
+| **`REV-C-06`** | `MINOR` | **`PASS`** | (1) `SPEC-PUB-01` §2.2 & `AC-PUB-01` ghi rõ ghép **2 lớp `background:`** trên `.hero-brand-finish::after` (top-veil dọc + scrim ngang trung tâm sẵn có `src/hero-media.css#L31`); (2) `SPEC-PUB-02` & `AC-PUB-07` bổ sung nhánh kiểm (b) cho `/services/college-admissions` (`0` form F01 inline, giữ rẽ nhánh `?form=F05#dang-ky` & `?form=F06#dang-ky`). |
+| **`REV-C-07`** | `MINOR` | **`PASS`** | (1) `AC-PUB-12` bước (3) & `SPEC-PUB-03` đã sửa khớp nhãn thực tế **`"Xem hồ sơ mẫu"`** (`src/JobsPages.tsx#L413`, `0` chuỗi cũ `"Xem hồ sơ mẫu F03"`); (2) `SPEC-PUB-05` & `AC-PUB-20` ghi tường minh gỡ CSS `::after` (`backgroundImage === 'none'`) trên `.contact-page-v18` và chuyển ảnh masthead `/contact` sang **thẻ `<img>` thực có `alt`** để đo `naturalWidth > 0`. |
+
+### 5.2. Xác minh 5 quyết định PO Conditional Approval, Nhất quán tài liệu & Kiểm soát phạm vi
+
+| Hạng mục kiểm định Round 2 | Kết quả | Chi tiết xác minh |
+|---|---|---|
+| **5 quyết định PO Conditional Approval (`DEC-PUB-01`–`05`)** | **`PASS`** | `PO-DECISIONS.md` ghi trung thực `CONDITIONAL APPROVAL` cho cả 5 dòng đúng phương án PO đã chọn (`OPT-01A`, `OPT-02A + CNT-021..025`, `Core + OPT-03A + OPT-03B (MD002+MD006)`, trọn gói `SPEC-PUB-04`, `SPEC-PUB-05 + OPT-05A`), không tự đánh H1.5 Round 2 Pass và không yêu cầu PO duyệt lại. |
+| **Tên hiển thị Google Maps Phúc Long (`cid=10667900336702973064`)** | **`PASS`** | Toàn bộ 7 tệp đã chuẩn hóa chú thích trung thực về tên hiển thị hiện tại `"Cty TNHH MD668 VINA"` trên Google Maps thuộc điểm tiếp nhận của `Công ty TNHH Nhân lực Minh Đức Vina` (`MST: 2400877085`), **không suy diễn thành tên pháp nhân lịch sử** nếu không có bằng chứng; ghi rõ cập nhật Google Maps nằm ngoài code và không phải blocker prototype. |
+| **Phạm vi dọn tài nguyên HR2B an toàn** | **`PASS`** | Phân tách 3 bước an toàn (`git grep` trước khi xóa; chỉ xóa 3 dead export `0`-caller + 1 key `common.json#L278-282`; **không xóa hàng loạt** 27 file lịch sử HR2B hay đụng `media-manifest.json`; xác minh `tests/media.mjs` `exit=0`). |
+| **Nhất quán 5 SPEC ↔ 25 AC ↔ SVG ↔ CMS đã duyệt (`1ae65b1d`, `334cf974`)** | **`PASS`** | Toàn bộ `SPEC-PUB-01`–`05`, `AC-PUB-01`–`25`, `PO-DECISIONS.md`, `P1-DELTA-REVIEW.md`, `REVIEW-RESOLUTION.md` và `WIREFRAME-BOARD-PUB-01-05.svg` (XML hợp lệ) khớp nhau 100%; bảo toàn toàn bộ ranh giới `CMS-P01`–`P06`, `DEC-CMS-01`–`11`, `AC-CMS-05(4c)`, `AC-CMS-06`, `AC-CMS-11` và giữ `25/25 AC-PUB = NOT_RUN`, `16/16 AC-CMS = NOT_RUN`. |
+| **Kiểm soát phát sinh phạm vi ngoài quyết định PO** | **`PASS`** | `0` hạng mục phát sinh ngoài quyết định PO (`MDU-DEC-GATE-01` giữ OFF; `GAP-02`–`06` giữ ở Production Gate; refactor `styles.css`/`info.css` & 66 duplicate keys giữ ở backlog hậu CMS; `FND-H1-01`/`FND-H1-06` giữ đúng owner F+D+H). |
+
+---
+
+## 6. Bước tiếp theo sau H1.5 Round 2
+
+1. **MASTER / Group D (Public Implementation Planning):** Phiên bản Public SDD tại PR `#37` @ `dae729523003654cc00b52e96f0cb33af70ece9e` đạt **`READY_FOR_IMPLEMENTATION_PLANNING`**. MASTER & D dùng bảng §6 của `P2-PUBLIC-SDD-CANDIDATE.md` để lập contract sở hữu tệp triển khai Public sau khi tích hợp CMS W2 ổn định (không yêu cầu PO duyệt lại 5 `DEC-PUB`).
+2. **Nhóm H (`H2 — CMS & Integration QA`):** Giữ `AC-CMS-01`–`16 = NOT_RUN` và `AC-PUB-01`–`25 = NOT_RUN`; H2 chỉ bắt đầu khi **Group D** bàn giao một **CMS Integration SHA cố định**.
+
