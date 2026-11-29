@@ -57,3 +57,9 @@ For approved releases, add a reviewed release tag/release manifest and preserve 
 - [ ] Merge/publish gates observed; handoff honest about status
 
 **Scope precedence:** User/PO's later explicit direction can authorize a change, but must be recorded as a new GitHub decision before it becomes reusable project-wide policy.
+
+## Mandatory Preview-First Policy & Definition of Done (PO Decision — 29/11/2026)
+
+- Every application change affecting UI, content, behavior, or user experience across W1–W5 and subsequent iterations MUST be integrated (full Public Prototype + CMS) and published to the dedicated **Preview Website** after passing CI gate before PO release approval. See [Preview-First Policy](../operations/preview-first-policy.md).
+- **Live protection:** Live (`https://kenbinhoainam.github.io/WebMinhDuc/`, `prototype` / `gh-pages`) MUST NOT auto-deploy from feature branches, PR merges, PR closes, or Issue closes. Release and rollback require explicit PO approval recording exact `source_sha` and `artifact_sha256`.
+- **Definition of Done for application changes:** Remote verified SHA + honest CI/QA evidence + Preview evidence (`preview_url`, `deployment_revision`, `artifact_sha256`) OR an explicit transparent blocker (`BLOCKED_PREVIEW_CREDENTIALS` / `BLOCKED_PREVIEW_CONFIG`) if preview hosting credentials are not yet configured. Never claim Preview success without a real accessible URL.

@@ -21,3 +21,9 @@ A release requires reviewed source SHA/PR, lockfile/toolchain, tested artifact c
 | Existing Pages publish 19ac2b3 | Observed deployment; no new release/UAT approval | [Deployment audit](../../DEPLOYMENT-AUDIT.md) |
 | Sprint 2 preview v10 | Separate review environment | [PR #3 handoff](https://github.com/Kenbinhoainam/WebMinhDuc/blob/1300df840190ac0ecffa32e576f0c809887e9c64/docs/sdd/SEL-2026.11.27-v1.0.0/execution/PREVIEW-RELEASE.md) |
 | Future SemVer release | PROPOSED | No tag/Release created |
+
+## Preview-First Mapping & Candidate History (PO Decision — 29/11/2026)
+
+- Live vs Preview environment mapping: [deployment-mapping.json](deployment-mapping.json).
+- Candidate version & checksum history: [candidate-history.json](candidate-history.json).
+- Full policy & PO review/release/rollback runbook: [Preview-First Policy](../operations/preview-first-policy.md).

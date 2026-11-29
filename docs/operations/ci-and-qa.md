@@ -47,3 +47,10 @@ python3 scripts/governance/audit-live.py
 Record SHA, run/command, exit status, actual scope and NOT_TESTED cases in PR. A failed audit is evidence to investigate; never auto-deploy to “fix” it.
 
 Full proposal checkpoint `901e8e9`: [6/6 jobs success](https://github.com/Kenbinhoainam/WebMinhDuc/actions/runs/46108194398), 25 published bundles byte/MIME verified; Chromium local jobs-route smoke 15 locale/width cases, no observed page errors/HTTP JS/CSS failures/axe findings/overflow. Review identified reload/network-failure harness gaps, corrected in the next commit; see final handoff evidence. Source checks are unchanged from this successful run.
+
+## Preview-First CI/CD Workflows (PO Decision — 29/11/2026)
+
+- [CI Preview Gate](../../.github/workflows/ci-preview-gate.yml): Runs build, hydration, CMS/SEO/catalog/i18n gates and produces a deterministic `dist` tarball + `artifact_sha256` + `preview-build-meta.json` (read-only; never deploys Live).
+- [Preview Deploy](../../.github/workflows/preview-deploy.yml): Publishes verified candidate to the PO-configured Preview platform (`cloudflare-pages`, `vercel`, or `github-pages-preview-repo`); fails cleanly with `BLOCKED_PREVIEW_CREDENTIALS` when secrets are not yet configured.
+- [Live Release & Rollback](../../.github/workflows/release-and-rollback.yml): Manual `workflow_dispatch` ONLY requiring `source_sha`, `expected_artifact_sha256`, `po_approval_url`, and protected `github-pages` approval.
+- Policy & mappings: [Preview-First Policy](preview-first-policy.md) · [Deployment Mapping](../releases/deployment-mapping.json) · [Candidate History](../releases/candidate-history.json).
