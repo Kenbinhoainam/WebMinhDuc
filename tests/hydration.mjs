@@ -160,7 +160,8 @@ async function checkDraftNavigation(window) {
  await fill('[name="sections"]', 'Nội dung chính');
  await fill('fieldset textarea', 'Đoạn văn minh họa.');
  click('button', 'Lưu bản nháp');
- await waitFor(() => query('edit') === 'new' && query('entity'), 'reserved slug resolves to stored article');
+ await waitFor(() => query('edit') === 'new' && query('entity') &&
+   document.querySelector('.admin-editor h2')?.textContent === 'Chỉnh sửa bài viết', 'reserved slug resolves to stored article');
  await fill('[name="slug"]', 'another-slug');
  click('button', 'Lưu bản nháp');
  await waitFor(() => query('edit') === 'another-slug' && !query('entity'), 'stored article changes draft slug');

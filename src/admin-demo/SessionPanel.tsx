@@ -15,6 +15,8 @@ function DraftForm({id, initial, slugLocked = false}: {id: string | null; initia
   const [error, setError] = useState<{field: string; message: string} | null>(null);
   const [saved, setSaved] = useState(false);
   const form = useRef<HTMLFormElement>(null);
+  const activeId = useRef(id);
+  if (id) activeId.current = id;
   const errorField = useRef('');
   const errorId = useId();
   function fieldError(name: string) {
@@ -29,7 +31,7 @@ function DraftForm({id, initial, slugLocked = false}: {id: string | null; initia
     else form.current?.querySelector<HTMLElement>('[role="alert"]')?.focus();
   }
   function save() {
-    const result = saveCmsDraft(id, content);
+    const result = saveCmsDraft(activeId.current, content);
     if (!result.ok) {
       errorField.current = result.field;
       setError(result);
@@ -37,6 +39,7 @@ function DraftForm({id, initial, slugLocked = false}: {id: string | null; initia
     }
     const savedContent = result.value.draftVersion;
     if (savedContent.kind !== 'article') return null;
+    activeId.current = result.value.id;
     setContent(savedContent);
     setBaseline(savedContent);
     setError(null);
@@ -61,9 +64,10 @@ function DraftForm({id, initial, slugLocked = false}: {id: string | null; initia
     <h2>{id ? 'Chỉnh sửa bài viết' : 'Tạo bài viết mới'}</h2>
     <form ref={form} noValidate onSubmit={event => {
       event.preventDefault();
+      const targetId = activeId.current;
       const entity = save();
       if (!entity) requestAnimationFrame(focusError);
-      else if (!id || initial.slug !== entity.draftVersion.slug) void navigate(articleEditorUrl(entity), {replace: true});
+      else if (!targetId || initial.slug !== entity.draftVersion.slug) void navigate(articleEditorUrl(entity), {replace: true});
     }}>
       <label>Tiêu đề<input name="title" value={content.title} required {...fieldError('title')}
         onChange={event => change({title: event.target.value})}/></label>
