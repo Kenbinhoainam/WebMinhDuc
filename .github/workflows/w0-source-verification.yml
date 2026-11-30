@@ -60,6 +60,29 @@ jobs:
           rm -rf dist
           npm run build
           git diff --exit-code
+      - name: Compare Wrangler static-asset discovery without uploading
+        working-directory: source
+        env:
+          WRANGLER_SEND_METRICS: 'false'
+          CI: 'true'
+        run: |
+          npm install --prefix "$RUNNER_TEMP/w0-tools" --no-save --no-package-lock wrangler@4.45.0
+          wrangler="$RUNNER_TEMP/w0-tools/node_modules/.bin/wrangler"
+          "$wrangler" --version
+          # The provider's actual command is unknown. Probe the default CLI separately
+          # from the explicit dist binding on exactly the same root build.
+          if "$wrangler" deploy --dry-run --outdir "$RUNNER_TEMP/w0-auto" </dev/null; then
+            echo 'WRANGLER_DEFAULT_DRY_RUN_EXIT=0'
+          else
+            echo "WRANGLER_DEFAULT_DRY_RUN_EXIT=$?"
+          fi
+          config=$(mktemp -p . w0-wrangler-XXXXXXXX.json)
+          trap 'rm -f "$config"' EXIT
+          curl --fail --silent --show-error --location \
+            https://raw.githubusercontent.com/Kenbinhoainam/WebMinhDuc/994141da4d153c6a148e93dfde270c5578f7d39e/wrangler.jsonc \
+            -o "$config"
+          "$wrangler" deploy --dry-run --config "$config" --outdir "$RUNNER_TEMP/w0-explicit" </dev/null
+          echo 'WRANGLER_EXPLICIT_DIST_DRY_RUN_EXIT=0'
       - name: Check root assets and hydrated routes in Chromium
         env:
           MINHDUC_PREVIEW_ORIGIN: https://w0-preview.invalid
