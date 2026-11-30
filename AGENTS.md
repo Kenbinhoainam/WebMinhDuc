@@ -1,3 +1,23 @@
+## PO directive — enforced work contract
+
+**EVERY INTENTIONAL CODE OR DOCUMENT CHANGE MUST BE COMMITTED AND PUSHED TO AN AUTHORIZED GITHUB REPOSITORY.**
+
+Applies equally to Codex, Gemini, Claude, OpenCode and every other agent, including migrations, QA reports, release manifests, ADRs and instructions. Fetch and verify HEAD → read Issue/spec → isolated branch/worktree → scoped change → diff/privacy/tests → commit → push → read back remote SHA → create/update PR → update Issue with evidence. Logical commits are sufficient; keystroke commits are not required. GitHub API commits/ref updates are acceptable when a shell is unavailable, provided parent SHA, remote ref and complete diff are verified.
+
+If pushing is impossible: **BLOCKED_GITHUB_PUSH**. If content lacks an approved private destination: **BLOCKED_PRIVACY**. Never put restricted data into public Issues, logs or diffs. A pushed Draft PR is reviewable work, not PO acceptance or permission to merge/deploy.
+
+Current deployment hazard: read [DEPLOYMENT-AUDIT.md](DEPLOYMENT-AUDIT.md) before any build publication. Never run `pages:prepare` then push to prototype as a routine documentation step. Current branch combines old source and newer compiled output.
+
+---
+
+## Agent Relay — dùng cho mọi provider
+
+Đọc [MDV2-AI-01](docs/ai/multi-agent-protocol.md) và [Task Contract](docs/ai/relay/TASK-CONTRACT.md). Mở đúng Issue, checkpoint, tài liệu requirement/SDD theo phiên bản, rồi xác minh full remote HEAD và quyền sở hữu worktree/file. Giữ một checkpoint hiện hành trên Issue/PR và ghi next action. READY_FOR_HANDOFF không thay cho trạng thái nghiệm thu.
+
+Chính sách vận hành và quyền phê duyệt ở [MDV2-GOV-01](docs/governance/github-operations-policy.md). Đọc [nguồn có thẩm quyền](docs/governance/source-of-truth.md), [Docs Hub](docs/README.md) và [onboarding theo provider](docs/ai/relay/provider-onboarding.md). Các chỉ dẫn kỹ thuật lịch sử dưới đây chỉ áp dụng trong scope được duyệt và khi phù hợp quyết định mới nhất.
+
+---
+
 # Minh Đức Vina — cách làm việc trong dự án
 
 Các quy ước dưới đây ghi nhận yêu cầu của người dùng cho những nhiệm vụ tiếp theo. Chỉ dẫn mới của người dùng được ưu tiên khi có thay đổi.
@@ -63,3 +83,9 @@ Các quy ước dưới đây ghi nhận yêu cầu của người dùng cho nh�
 ## Quyết định v24 — 26/11/2026
 
 - Hồ sơ năng lực nằm tại `/about-us#profile`. Menu Giới thiệu và nút trên trang chủ dẫn tới mục này. Người đọc có thể xem dịch vụ ngay từ mục hồ sơ. Địa chỉ trình đọc ba trang trước đây chuyển về đúng mục theo ngôn ngữ của liên kết.
+
+## Chính sách Preview-First bắt buộc (PO Decision — 29/11/2026)
+
+- Mọi thay đổi ảnh hưởng giao diện, nội dung, chức năng hoặc trải nghiệm của prototype (mọi Wave W1–W5 và vòng sửa lỗi) phải được tích hợp đầy đủ (Public + CMS) và cập nhật lên **Preview Website** để PO trực tiếp kiểm tra, đánh giá và phê duyệt trước khi phát hành.
+- **Không tự động cập nhật website Live** (`https://kenbinhoainam.github.io/WebMinhDuc/`, `prototype` / `gh-pages`) từ feature branch, PR merge, PR close hay Issue close.
+- **Definition of Done (thay đổi ứng dụng):** Chỉ hoàn tất bàn giao khi có remote SHA đã xác minh, kết quả CI/QA và **Preview evidence** (Preview URL + deployment revision + artifact SHA-256) hoặc khai báo blocker minh bạch (`BLOCKED_PREVIEW_CREDENTIALS` / `BLOCKED_PREVIEW_CONFIG`). Xem [Preview-First Policy](docs/operations/preview-first-policy.md).

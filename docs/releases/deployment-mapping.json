@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "updated_at": "2026-11-29T16:15:00Z",
+  "policy": "MANDATORY_PREVIEW_FIRST_DEVELOPMENT",
+  "environments": {
+    "live": {
+      "status": "ACTIVE_UNCHANGED",
+      "platform": "github-pages-legacy",
+      "url": "https://kenbinhoainam.github.io/WebMinhDuc/",
+      "source_branch": "prototype",
+      "source_path": "/",
+      "served_sha": "19ac2b365f2264399fde4312639127b8de80736f",
+      "last_pages_run": "https://github.com/Kenbinhoainam/WebMinhDuc/actions/runs/46103834830",
+      "auto_deploy_from_pr": false,
+      "release_gate": "MANUAL_PO_APPROVAL_ONLY"
+    },
+    "preview": {
+      "status": "BLOCKED_PREVIEW_CREDENTIALS",
+      "recommended_platform": "cloudflare-pages",
+      "supported_platforms": [
+        "cloudflare-pages",
+        "vercel",
+        "github-pages-preview-repo"
+      ],
+      "stable_url": null,
+      "latest_deployment_revision": null,
+      "first_candidate_sha": "7c02dbb4a60d8b1557a82680e183cdb52b43526f",
+      "first_candidate_artifact_sha256": "9bc5355db1095a5cee60ede59a67e2fc4cefd271a7131272a182c401d4f33fae",
+      "blocker": "No external preview platform secrets or dedicated preview repo configured in GitHub Actions (gh secret list = empty)."
+    }
+  }
+}

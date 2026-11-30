@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "updated_at": "2026-11-29T16:15:00Z",
+  "candidates": [
+    {
+      "candidate_id": "CAND-20261129-CMS-H2-BASELINE",
+      "wave": "W0 / CMS H2 Final Baseline",
+      "source_sha": "7c02dbb4a60d8b1557a82680e183cdb52b43526f",
+      "integration_head_sha": "555dc6184a8632aae49e881c04378362e5e78f2b",
+      "source_drift_vs_integration_head": "DOCS_ONLY (+1 file: docs/cms-execution/D-core/H2-RETEST-HANDOFF.md)",
+      "artifact_sha256": "9bc5355db1095a5cee60ede59a67e2fc4cefd271a7131272a182c401d4f33fae",
+      "build_verified_at": "2026-11-29T16:14:00Z",
+      "ci_evidence": "https://github.com/Kenbinhoainam/WebMinhDuc/actions/runs/46245244759",
+      "qa_evidence": "https://github.com/Kenbinhoainam/WebMinhDuc/blob/4a9d266b141e4e7b7779d6059c86538f9d7c2cd5/docs/plans/prototype-overhaul-20261129/results/H-qa/H2-CMS-INTEGRATION-QA.md",
+      "preview_status": "BLOCKED_PREVIEW_CREDENTIALS",
+      "preview_url": null,
+      "preview_revision": null,
+      "po_approval_url": null,
+      "live_status": "NOT_RELEASED"
+    }
+  ]
+}
