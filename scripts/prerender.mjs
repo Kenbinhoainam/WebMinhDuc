@@ -102,8 +102,8 @@ if (!hostingBase) {
   const routes=inventory.trim().split('\n').map(line=>JSON.parse(line)).filter(row=>row.source_code!=='P41')
    .map(row=>({id:row.source_code,path:row.fields['Đường dẫn']}));
   await writeFile('dist/__sprint2-routes.json',JSON.stringify(routes));
+  await writeFile('dist/__sprint2-qa.html',await readFile('tests/s2-browser-matrix.html'));
  }
- await writeFile('dist/__sprint2-qa.html',await readFile('tests/s2-browser-matrix.html'));
  for (const path of ['dist/404.html', 'dist/xem-hero/index.html']) {
   await writeFile(path, adaptHostingPaths(await readFile(path, 'utf8')));
  }
