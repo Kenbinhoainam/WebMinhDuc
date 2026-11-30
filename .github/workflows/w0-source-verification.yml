@@ -1,0 +1,82 @@
+name: W0 source verification
+on:
+  pull_request:
+    branches: [preview]
+    paths:
+      - '.github/workflows/w0-source-verification.yml'
+      - 'tests/w0-root-smoke.py'
+  workflow_dispatch:
+    inputs:
+      source_sha:
+        description: 'Full source SHA to verify'
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      SOURCE_SHA: ${{ inputs.source_sha || github.event.pull_request.base.sha }}
+    steps:
+      - name: Check out verification tools
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          path: harness
+          persist-credentials: false
+      - name: Check out the exact source separately
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ env.SOURCE_SHA }}
+          path: source
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: source/package-lock.json
+      - name: Build and verify the Pages profile
+        working-directory: source
+        run: |
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          node --version
+          npm ci --no-audit --no-fund
+          npm run build
+          npm run test:hydration
+          npm run test:seo
+          npm run test:catalog
+          npm test
+          node tests/cms-w1-store.mjs
+          node tests/cms-editorial.mjs
+          node tests/cms-jobs-leads.mjs
+          node tests/cms-ai.mjs
+      - name: Build an isolated root profile
+        working-directory: source
+        env:
+          MINHDUC_PREVIEW_ORIGIN: https://w0-preview.invalid
+        run: |
+          rm -rf dist
+          npm run build
+          git diff --exit-code
+      - name: Check root assets and hydrated routes in Chromium
+        env:
+          MINHDUC_PREVIEW_ORIGIN: https://w0-preview.invalid
+        run: |
+          python3 -m pip install playwright==1.55.0
+          python3 -m playwright install --with-deps chromium
+          python3 harness/tests/w0-root-smoke.py source/dist
+      - name: Record exact source and digest of the CI archive
+        run: |
+          tar --sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner -cf root-dist.tar -C source dist
+          sha256sum root-dist.tar | tee SHA256SUMS
+          printf 'source_sha=%s\norigin=https://w0-preview.invalid\n' "$SOURCE_SHA" | tee build-profile.txt
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: w0-local-root-${{ env.SOURCE_SHA }}
+          path: |
+            root-dist.tar
+            SHA256SUMS
+            build-profile.txt
+          retention-days: 7
