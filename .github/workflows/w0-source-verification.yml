@@ -80,3 +80,22 @@ jobs:
             SHA256SUMS
             build-profile.txt
           retention-days: 7
+
+  observed-worker:
+    name: Inspect the Worker version identified by R4
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Read the pinned public handoff
+        run: |
+          curl --fail --silent --show-error --location \
+            https://raw.githubusercontent.com/Kenbinhoainam/WebMinhDuc/9547cd50bd778d06be52664db91fe30fc1213afb/docs/plans/flagship-r4-art-direction-20261130/FLAGSHIP-DESIGN-AUDIT.md \
+            -o "$RUNNER_TEMP/r4-audit.md"
+      - name: Inspect existing hosted routes, assets and hydration
+        run: |
+          python3 -m pip install playwright==1.55.0
+          python3 -m playwright install --with-deps chromium
+          python3 tests/w0-root-smoke.py --observed-worker "$RUNNER_TEMP/r4-audit.md"
