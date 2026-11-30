@@ -14,7 +14,9 @@ env:
   SOURCE_SHA: 804807beab0a81b4ae521d5fdbc6fd31e5b580ec
   EXPECTED_ORIGIN: https://preview-webminhduc.keybinhoainam.workers.dev
   # Verified provider targets, populated after the intended source has a successful build.
-  HOSTED_TARGETS: https://fix-w0-workers-preview-webminhduc.keybinhoainam.workers.dev
+  HOSTED_TARGETS: >-
+    https://preview-webminhduc.keybinhoainam.workers.dev
+    https://fix-w0-workers-preview-webminhduc.keybinhoainam.workers.dev
 
 jobs:
   verify:

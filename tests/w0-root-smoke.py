@@ -8,13 +8,13 @@ from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from threading import Thread
-from time import sleep
+from time import monotonic, sleep
 from urllib.error import HTTPError, URLError
 from urllib.parse import quote, urlsplit
 from urllib.request import Request, urlopen
 from xml.etree import ElementTree
 
-from playwright.sync_api import expect, sync_playwright
+from playwright.sync_api import Error as PlaywrightError, expect, sync_playwright
 
 
 def check_sitemap(dist, origin):
@@ -63,34 +63,49 @@ def check_in_browser(base, origin):
             context = browser.new_context(viewport={"width": width, "height": height})
             context.set_default_timeout(10000)
             context.add_init_script("""localStorage.setItem('minhduc.saved-jobs.v1', '["MD001","MD003"]')""")
-            page = context.new_page()
-            errors = []
-            page.on("pageerror", lambda exc: errors.append(str(exc)))
-            page.on("console", lambda msg: errors.append(msg.text) if msg.type == "error" and
-                    ("hydration" in msg.text.lower() or "react" in msg.text.lower()) else None)
-
             validated_assets = set()
-
-            def check_response(response):
-                kind = response.request.resource_type
-                if kind not in ("script", "stylesheet"):
-                    return
-                mime = response.headers.get("content-type", "")
-                if response.status == 304 and response.url in validated_assets:
-                    return
-                correct_type = "javascript" in mime if kind == "script" else "text/css" in mime
-                if 200 <= response.status < 300 and correct_type and "/WebMinhDuc/" not in response.url:
-                    validated_assets.add(response.url)
-                else:
-                    errors.append(f"{response.status} {mime} {response.url}")
-
-            page.on("response", check_response)
-            page.on("requestfailed", lambda req: errors.append(f"{req.failure} {req.url}")
-                    if req.resource_type in ("script", "stylesheet") else None)
             for locale in ["vi", "en", "zh", "ko", "ja"]:
                 for route in ["", "/services", "/jobs", "/admin-demo"]:
+                    # Each navigation gets its own tab: replacing a document can legitimately
+                    # cancel its outstanding module preloads.
+                    page = context.new_page()
+                    errors = []
+                    pending = set()
+                    page.on("pageerror", lambda exc: errors.append(str(exc)))
+                    page.on("console", lambda msg: errors.append(msg.text) if msg.type == "error" and
+                            ("hydration" in msg.text.lower() or "react" in msg.text.lower()) else None)
+
+                    def check_response(response):
+                        kind = response.request.resource_type
+                        if kind not in ("script", "stylesheet"):
+                            return
+                        mime = response.headers.get("content-type", "")
+                        if response.status == 304 and response.url in validated_assets:
+                            return
+                        correct_type = "javascript" in mime if kind == "script" else "text/css" in mime
+                        if 200 <= response.status < 300 and correct_type and "/WebMinhDuc/" not in response.url:
+                            validated_assets.add(response.url)
+                        else:
+                            errors.append(f"{response.status} {mime} {response.url}")
+
+                    def request_failed(request):
+                        if request.resource_type in ("script", "stylesheet"):
+                            errors.append(f"{request.failure} {request.url}")
+                        pending.discard(request)
+
+                    page.on("request", lambda req: pending.add(req)
+                            if req.resource_type in ("script", "stylesheet") else None)
+                    page.on("requestfinished", lambda req: pending.discard(req))
+                    page.on("requestfailed", request_failed)
+                    page.on("response", check_response)
                     check_route(page, base, origin, locale, route)
+                    page.wait_for_load_state("load")
+                    deadline = monotonic() + 15
+                    while pending and monotonic() < deadline:
+                        page.wait_for_timeout(100)
+                    assert not pending, [req.url for req in pending]
                     assert not errors, errors
+                    page.close()
             context.close()
         browser.close()
 
@@ -100,7 +115,7 @@ def sha256_file(path):
         return hashlib.file_digest(file, "sha256").hexdigest()
 
 
-def hosted_hash(base, route):
+def hosted_hash(base, route, receipt=None):
     request = Request(base + quote(route, safe="/"), headers={"Accept-Encoding": "identity"})
     for attempt in range(3):
         try:
@@ -112,6 +127,14 @@ def hosted_hash(base, route):
                 response = exc
             with response:
                 assert urlsplit(response.url).netloc == urlsplit(base).netloc, response.url
+                if receipt is not None:
+                    allowed = {
+                        "cf-deployment-id", "cf-preview-deployment-id", "cf-worker-version",
+                        "cf-worker-version-id", "cf-version-id", "cf-preview-url", "cf-deployment-url",
+                        "x-deployment-id", "x-worker-version", "x-workers-version-id", "x-robots-tag",
+                    }
+                    receipt.update({key.lower(): value for key, value in response.headers.items()
+                                    if key.lower() in allowed})
                 return response.status, hashlib.file_digest(response, "sha256").hexdigest()
         except (URLError, TimeoutError):
             if attempt == 2:
@@ -151,7 +174,10 @@ def check_uploaded_content(base, manifest, evidence):
     with ThreadPoolExecutor(max_workers=6) as pool:
         observed = dict(pool.map(compare, manifest))
     mismatch = [name for name, entry in observed.items() if not entry["match"]]
-    report = {"origin": base, "files": observed, "mismatches": mismatch}
+    headers = {}
+    hosted_hash(base, "/", receipt=headers)
+    print(f"Provider response metadata: {headers}", flush=True)
+    report = {"origin": base, "files": observed, "mismatches": mismatch, "provider_headers": headers}
     status, digest = hosted_hash(base, "/__w0_missing_route__/")
     report["unknown_route"] = {"status": status, "sha256": digest}
     report["custom_404_match"] = status == 404 and digest == manifest["404.html"]
@@ -180,11 +206,20 @@ def main():
     targets = os.environ["HOSTED_TARGETS"].split()
     if not targets:
         print("Hosted checks pending a successful provider deployment.")
+    failures = []
     for base in targets:
         host = urlsplit(base)
         assert host.scheme == "https" and host.hostname.endswith(".keybinhoainam.workers.dev"), base
-        check_in_browser(base, canonical)
-        check_uploaded_content(base, manifest, evidence)
+        try:
+            check_uploaded_content(base, manifest, evidence)
+        except (AssertionError, OSError) as error:
+            failures.append(f"{base}: content check {error!r}")
+        try:
+            check_in_browser(base, canonical)
+        except (AssertionError, PlaywrightError) as error:
+            failures.append(f"{base}: browser check {error!r}")
+    if failures:
+        raise SystemExit("\n".join(failures))
 
 
 if __name__ == "__main__":
