@@ -6,20 +6,20 @@ on:
       - '.github/workflows/w0-source-verification.yml'
       - 'tests/w0-root-smoke.py'
   workflow_dispatch:
-    inputs:
-      source_sha:
-        description: 'Full source SHA to verify'
-        required: true
 
 permissions:
   contents: read
+
+env:
+  SOURCE_SHA: da450abe00fe2fb1447e18c3a353b4ef10a3af98
+  EXPECTED_ORIGIN: https://preview-webminhduc.keybinhoainam.workers.dev
+  # Verified provider targets, populated after the intended source has a successful build.
+  HOSTED_TARGETS: ''
 
 jobs:
   verify:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
-    env:
-      SOURCE_SHA: ${{ inputs.source_sha || github.event.pull_request.base.sha }}
     steps:
       - name: Check out verification tools
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
@@ -34,15 +34,20 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
-          node-version: '22'
+          node-version: 24.22.1
           cache: npm
           cache-dependency-path: source/package-lock.json
-      - name: Build and verify the Pages profile
+      - name: Match the Cloudflare toolchain and verify the source
         working-directory: source
         run: |
           test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          npm install --global npm@10.9.2
           node --version
-          npm ci --no-audit --no-fund
+          npm --version
+          npm clean-install --progress=false
+      - name: Verify Pages build and regression suites
+        working-directory: source
+        run: |
           npm run build
           npm run test:hydration
           npm run test:seo
@@ -52,73 +57,29 @@ jobs:
           node tests/cms-editorial.mjs
           node tests/cms-jobs-leads.mjs
           node tests/cms-ai.mjs
-      - name: Build an isolated root profile
+      - name: Build the native Workers profile
         working-directory: source
         env:
-          MINHDUC_PREVIEW_ORIGIN: https://w0-preview.invalid
+          WORKERS_CI: '1'
+          WORKERS_CI_COMMIT_SHA: ${{ env.SOURCE_SHA }}
         run: |
           rm -rf dist
           npm run build
           git diff --exit-code
-      - name: Compare Wrangler static-asset discovery without uploading
-        working-directory: source
-        env:
-          WRANGLER_SEND_METRICS: 'false'
-          CI: 'true'
+      - name: Package the exact CI build for this profile
         run: |
-          npm install --prefix "$RUNNER_TEMP/w0-tools" --no-save --no-package-lock wrangler@4.45.0
-          wrangler="$RUNNER_TEMP/w0-tools/node_modules/.bin/wrangler"
-          "$wrangler" --version
-          # The provider's actual command is unknown. Probe the default CLI separately
-          # from the explicit dist binding on exactly the same root build.
-          if "$wrangler" deploy --dry-run --outdir "$RUNNER_TEMP/w0-auto" </dev/null; then
-            echo 'WRANGLER_DEFAULT_DRY_RUN_EXIT=0'
-          else
-            echo "WRANGLER_DEFAULT_DRY_RUN_EXIT=$?"
-          fi
-          config=$(mktemp -p . w0-wrangler-XXXXXXXX.json)
-          trap 'rm -f "$config"' EXIT
-          curl --fail --silent --show-error --location \
-            https://raw.githubusercontent.com/Kenbinhoainam/WebMinhDuc/994141da4d153c6a148e93dfde270c5578f7d39e/wrangler.jsonc \
-            -o "$config"
-          "$wrangler" deploy --dry-run --config "$config" --outdir "$RUNNER_TEMP/w0-explicit" </dev/null
-          echo 'WRANGLER_EXPLICIT_DIST_DRY_RUN_EXIT=0'
-      - name: Check root assets and hydrated routes in Chromium
-        env:
-          MINHDUC_PREVIEW_ORIGIN: https://w0-preview.invalid
+          mkdir evidence
+          tar --sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner -cf evidence/root-dist.tar -C source dist
+          (cd evidence && sha256sum root-dist.tar | tee SHA256SUMS)
+          printf 'source_sha=%s\nexpected_origin=%s\n' "$SOURCE_SHA" "$EXPECTED_ORIGIN" > evidence/build-profile.txt
+      - name: Verify local root, live candidate routing and content
         run: |
           python3 -m pip install playwright==1.55.0
           python3 -m playwright install --with-deps chromium
-          python3 harness/tests/w0-root-smoke.py source/dist
-      - name: Record exact source and digest of the CI archive
-        run: |
-          tar --sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner -cf root-dist.tar -C source dist
-          sha256sum root-dist.tar | tee SHA256SUMS
-          printf 'source_sha=%s\norigin=https://w0-preview.invalid\n' "$SOURCE_SHA" | tee build-profile.txt
+          python3 harness/tests/w0-root-smoke.py source/dist evidence
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
         with:
-          name: w0-local-root-${{ env.SOURCE_SHA }}
-          path: |
-            root-dist.tar
-            SHA256SUMS
-            build-profile.txt
+          name: w0-candidate-${{ env.SOURCE_SHA }}
+          path: evidence/
           retention-days: 7
-
-  observed-worker:
-    name: Inspect the Worker version identified by R4
-    runs-on: ubuntu-24.04
-    timeout-minutes: 12
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with:
-          persist-credentials: false
-      - name: Read the pinned public handoff
-        run: |
-          curl --fail --silent --show-error --location \
-            https://raw.githubusercontent.com/Kenbinhoainam/WebMinhDuc/9547cd50bd778d06be52664db91fe30fc1213afb/docs/plans/flagship-r4-art-direction-20261130/FLAGSHIP-DESIGN-AUDIT.md \
-            -o "$RUNNER_TEMP/r4-audit.md"
-      - name: Inspect existing hosted routes, assets and hydration
-        run: |
-          python3 -m pip install playwright==1.55.0
-          python3 -m playwright install --with-deps chromium
-          python3 tests/w0-root-smoke.py --observed-worker "$RUNNER_TEMP/r4-audit.md"

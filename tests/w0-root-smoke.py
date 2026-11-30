@@ -1,15 +1,20 @@
-"""Check the built root-mounted artifact independently from the Pages harness."""
+"""Verify prerendered root routes and candidate uploads against the exact CI build."""
+import hashlib
+import json
 import os
-import re
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from threading import Thread
-from urllib.parse import urlsplit
+from time import sleep
+from urllib.error import HTTPError, URLError
+from urllib.parse import quote, urlsplit
+from urllib.request import Request, urlopen
 from xml.etree import ElementTree
 
-from playwright.sync_api import Error as PlaywrightError, expect, sync_playwright
+from playwright.sync_api import expect, sync_playwright
 
 
 def check_sitemap(dist, origin):
@@ -29,8 +34,6 @@ def check_route(page, base, origin, locale, route):
     response = page.goto(base + path + "/", wait_until="domcontentloaded")
     assert response and response.status == 200 and urlsplit(page.url).netloc == urlsplit(base).netloc, path
     expect(page.locator("h1").first).to_be_attached()
-    if base.startswith("https://"):
-        print(f"HTTP {response.status} {page.viewport_size['width']} {locale} {route or '/'}", flush=True)
     canonical = page.locator('link[rel="canonical"]').get_attribute("href")
     assert "noindex" in page.locator('meta[name="robots"]').get_attribute("content")
     lang = "vi" if route == "/admin-demo" else ("zh-Hans" if locale == "zh" else locale)
@@ -49,90 +52,133 @@ def check_route(page, base, origin, locale, route):
     else:
         # SSR cannot read the browser's saved-jobs store; this change exercises the client.
         page.wait_for_function("""() => /2/.test(document.querySelector('.header-saved')?.getAttribute('aria-label') || '')""")
-    if base.startswith("https://"):
-        parsed = urlsplit(canonical)
-        kind = "version" if parsed.netloc == urlsplit(base).netloc else (
-            "github-pages" if parsed.netloc == "kenbinhoainam.github.io" else "separate-origin"
-        )
-        print(f"METADATA {locale} {route or '/'} canonical={kind}", flush=True)
-        assert parsed.scheme == "https" and kind != "github-pages", "Preview canonical uses Pages or non-HTTPS origin"
-        assert parsed.path.rstrip("/") == path.rstrip("/"), "unexpected canonical path"
-    else:
-        assert canonical.rstrip("/") == (origin + path).rstrip("/"), "unexpected CI canonical"
+    assert canonical and canonical.rstrip("/") == (origin + path).rstrip("/"), (path, canonical)
     print(f"PASS {page.viewport_size['width']} {locale} {route or '/'}", flush=True)
 
 
-def check_in_browser(base, origin, observed=False):
+def check_in_browser(base, origin):
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch()
-        failures = []
         for width, height in [(390, 844), (1440, 900)]:
             context = browser.new_context(viewport={"width": width, "height": height})
-            context.set_default_timeout(8000)
+            context.set_default_timeout(10000)
             context.add_init_script("""localStorage.setItem('minhduc.saved-jobs.v1', '["MD001","MD003"]')""")
             page = context.new_page()
             errors = []
-            page.on("pageerror", lambda error: errors.append(str(error)))
+            page.on("pageerror", lambda exc: errors.append(str(exc)))
             page.on("console", lambda msg: errors.append(msg.text) if msg.type == "error" and
                     ("hydration" in msg.text.lower() or "react" in msg.text.lower()) else None)
 
-            def asset_response(response):
-                resource = response.request.resource_type
-                if resource in ("script", "stylesheet") and response.url.startswith(base + "/"):
-                    mime = response.headers.get("content-type", "")
-                    if response.status >= 400 or "/WebMinhDuc/" in response.url or not (
-                        "javascript" in mime if resource == "script" else "text/css" in mime
-                    ):
-                        errors.append(f"{response.status} {mime} {response.url}")
+            def check_response(response):
+                kind = response.request.resource_type
+                if kind not in ("script", "stylesheet"):
+                    return
+                mime = response.headers.get("content-type", "")
+                correct_type = "javascript" in mime if kind == "script" else "text/css" in mime
+                if response.status >= 400 or "/WebMinhDuc/" in response.url or not correct_type:
+                    errors.append(f"{response.status} {mime} {response.url}")
 
-            page.on("response", asset_response)
+            page.on("response", check_response)
+            page.on("requestfailed", lambda req: errors.append(f"{req.failure} {req.url}")
+                    if req.resource_type in ("script", "stylesheet") else None)
             for locale in ["vi", "en", "zh", "ko", "ja"]:
                 for route in ["", "/services", "/jobs", "/admin-demo"]:
-                    if not observed:
-                        check_route(page, base, origin, locale, route)
-                        assert not errors, errors
-                        continue
-                    try:
-                        check_route(page, base, origin, locale, route)
-                        assert not errors, "browser or asset errors"
-                    except (AssertionError, PlaywrightError) as error:
-                        # Keep the R4 target and content out of public job logs.
-                        detail = type(error).__name__
-                        if error.args and error.args[0] in (
-                            "Preview canonical uses Pages or non-HTTPS origin",
-                            "unexpected canonical path",
-                            "browser or asset errors",
-                        ):
-                            detail = error.args[0]
-                        failures.append((width, locale, route or "/", detail))
-                        print(f"FAIL {failures[-1]}", flush=True)
-                    finally:
-                        errors.clear()
+                    check_route(page, base, origin, locale, route)
+                    assert not errors, errors
             context.close()
         browser.close()
-        if failures:
-            raise SystemExit(f'{len(failures)} hosted checks failed; inspect the per-route results above')
+
+
+def sha256_file(path):
+    with path.open("rb") as file:
+        return hashlib.file_digest(file, "sha256").hexdigest()
+
+
+def hosted_hash(base, route):
+    request = Request(base + quote(route, safe="/"), headers={"Accept-Encoding": "identity"})
+    for attempt in range(3):
+        try:
+            try:
+                response = urlopen(request, timeout=30)
+            except HTTPError as exc:
+                if exc.code == 429 or exc.code >= 500:
+                    raise
+                response = exc
+            with response:
+                assert urlsplit(response.url).netloc == urlsplit(base).netloc, response.url
+                return response.status, hashlib.file_digest(response, "sha256").hexdigest()
+        except (URLError, TimeoutError):
+            if attempt == 2:
+                raise
+            sleep(attempt + 1)
+
+
+def public_files(dist):
+    files = {}
+    skipped = []
+    for path in sorted(dist.rglob("*")):
+        if path.is_file():
+            name = path.relative_to(dist).as_posix()
+            # Vite's private manifest and Cloudflare control files are not served assets.
+            if name.startswith(".vite/") or name in {"_headers", "_redirects", ".assetsignore"}:
+                skipped.append(name)
+            else:
+                files[name] = sha256_file(path)
+    return files, skipped
+
+
+def route_for(name):
+    if name == "index.html" or name.endswith("/index.html"):
+        return "/" + name[:-len("index.html")]
+    return "/" + name
+
+
+def check_uploaded_content(base, manifest, evidence):
+    def compare(name):
+        try:
+            status, actual = hosted_hash(base, route_for(name))
+            right_status = status == 200 or (name == "404.html" and status == 404)
+            return name, {"status": status, "sha256": actual, "match": right_status and actual == manifest[name]}
+        except (OSError, ValueError, AssertionError) as error:
+            return name, {"error": str(error), "match": False}
+
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        observed = dict(pool.map(compare, manifest))
+    mismatch = [name for name, entry in observed.items() if not entry["match"]]
+    report = {"origin": base, "files": observed, "mismatches": mismatch}
+    status, digest = hosted_hash(base, "/__w0_missing_route__/")
+    report["unknown_route"] = {"status": status, "sha256": digest}
+    report["custom_404_match"] = status == 404 and digest == manifest["404.html"]
+    (evidence / (urlsplit(base).hostname + ".json")).write_text(json.dumps(report, indent=2))
+    print(f"{base}: {len(manifest) - len(mismatch)}/{len(manifest)} public files byte-identical; "
+          f"custom 404 match={report['custom_404_match']}", flush=True)
+    assert not mismatch and report["custom_404_match"], mismatch[:25]
 
 
 def main():
-    if sys.argv[1] == "--observed-worker":
-        audit = Path(sys.argv[2]).read_text(encoding="utf-8")
-        targets = set(re.findall(r"https://64a3562e-webminhduc\.[a-z0-9-]+\.workers\.dev(?=/)", audit))
-        if len(targets) != 1:
-            raise SystemExit("Expected one Worker origin matching the version in the pinned Cloudflare check")
-        origin = targets.pop()
-        check_in_browser(origin, origin, observed=True)
-        return
-
-    dist = Path(sys.argv[1]).resolve(strict=True)
-    origin = os.environ["MINHDUC_PREVIEW_ORIGIN"].rstrip("/")
-    check_sitemap(dist, origin)
+    dist, evidence = (Path(arg).resolve(strict=True) for arg in sys.argv[1:])
+    canonical = os.environ["EXPECTED_ORIGIN"].rstrip("/")
+    check_sitemap(dist, canonical)
+    manifest, skipped = public_files(dist)
+    encoded = (json.dumps(manifest, sort_keys=True, separators=(",", ":")) + "\n").encode()
+    (evidence / "public-assets.json").write_bytes(encoded)
+    print(f"{len(manifest)} public assets, manifest SHA-256: {hashlib.sha256(encoded).hexdigest()}")
+    print(f"Excluded tool metadata: {skipped}")
     with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, directory=dist)) as server:
         Thread(target=server.serve_forever, daemon=True).start()
         try:
-            check_in_browser(f"http://127.0.0.1:{server.server_port}", origin)
+            check_in_browser(f"http://127.0.0.1:{server.server_port}", canonical)
         finally:
             server.shutdown()
+
+    targets = os.environ["HOSTED_TARGETS"].split()
+    if not targets:
+        print("Hosted checks pending a successful provider deployment.")
+    for base in targets:
+        host = urlsplit(base)
+        assert host.scheme == "https" and host.hostname.endswith(".keybinhoainam.workers.dev"), base
+        check_in_browser(base, canonical)
+        check_uploaded_content(base, manifest, evidence)
 
 
 if __name__ == "__main__":
