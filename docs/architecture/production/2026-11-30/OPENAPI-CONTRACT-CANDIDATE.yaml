@@ -1,0 +1,3282 @@
+{
+  "openapi": "3.1.1",
+  "info": {
+    "title": "MinhDucWeb Production API Candidate",
+    "version": "0.1.0-candidate",
+    "description": "P-ARCH candidate for PO review. Các route, giới hạn, auth, bảng chuyển trạng thái và hợp đồng riêng tư chỉ thành baseline sau Production Implementation Gate. Không kết nối dữ liệu thật qua contract này. Nguồn: Issue #16, PR #17, PR #37, PR #39, Issue #40 và Sprint 1 Requirements Register."
+  },
+  "servers": [
+    {"url":"/api/v1","description":"Public same-origin. Các operations CMS dùng CMS origin riêng."}
+  ],
+  "security": [],
+  "tags": [
+    {"name":"Public read"},
+    {"name":"Public intake"},
+    {"name":"CMS Session"},
+    {"name":"CMS Editorial"},
+    {"name":"CMS Media"},
+    {"name":"CMS Leads"},
+    {"name":"CMS Delivery"},
+    {"name":"CMS Audit"}
+  ],
+  "paths": {
+    "/public/site": {
+      "get": {
+        "operationId": "getPublicSite",
+        "summary": "Đọc cấu hình public theo locale",
+        "tags": ["Public read"],
+        "parameters": [{"$ref":"#/components/parameters/Locale"}],
+        "responses": {
+          "200": {
+            "description": "Cấu hình public đã công bố.",
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/PublicSite"}}}
+          },
+          "400": {"$ref":"#/components/responses/E400"},
+          "404": {"$ref":"#/components/responses/E404"},
+          "429": {"$ref":"#/components/responses/E429"},
+          "503": {"$ref":"#/components/responses/E503"}
+        }
+      }
+    },
+    "/public/content": {
+      "get": {
+        "operationId": "listPublicContent",
+        "summary": "Đọc danh sách trang và bài viết đã công bố",
+        "tags": ["Public read"],
+        "parameters": [
+          {"$ref":"#/components/parameters/Locale"},
+          {"$ref":"#/components/parameters/Cursor"},
+          {"$ref":"#/components/parameters/Limit"},
+          {
+            "in": "query",
+            "name": "kind",
+            "required": false,
+            "schema": {"type":"string","enum":["PAGE","ARTICLE"]},
+            "description": "Loại nội dung."
+          },
+          {
+            "in": "query",
+            "name": "categoryCode",
+            "required": false,
+            "schema": {"type":"string","minLength":1,"maxLength":80},
+            "description": "Mã chuyên mục đã duyệt."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Trang hoặc bài viết đã công bố.",
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/PublishedList"}}}
+          },
+          "400": {"$ref":"#/components/responses/E400"},
+          "429": {"$ref":"#/components/responses/E429"},
+          "503": {"$ref":"#/components/responses/E503"}
+        }
+      }
+    },
+    "/public/content/{slug}": {
+      "get": {
+        "operationId": "getPublicContent",
+        "summary": "Đọc trang hoặc bài viết đã công bố",
+        "tags": ["Public read"],
+        "parameters": [{"$ref":"#/components/parameters/Slug"},{"$ref":"#/components/parameters/Locale"}],
+        "responses": {
+          "200": {
+            "description": "Revision công khai theo locale hoặc VI fallback có nhãn.",
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/PublicContent"}}}
+          },
+          "400": {"$ref":"#/components/responses/E400"},
+          "404": {"$ref":"#/components/responses/E404"},
+          "429": {"$ref":"#/components/responses/E429"},
+          "503": {"$ref":"#/components/responses/E503"}
+        }
+      }
+    },
+    "/public/services": {
+      "get": {
+        "operationId": "listPublicServices",
+        "summary": "Liệt kê dịch vụ đã công bố",
+        "tags": ["Public read"],
+        "parameters": [
+          {"$ref":"#/components/parameters/Locale"},
+          {"$ref":"#/components/parameters/Cursor"},
+          {"$ref":"#/components/parameters/Limit"}
+        ],
+        "responses": {
+          "200": {
+            "description": "Kết quả công bố tương ứng bộ lọc.",
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/PublishedList"}}}
+          },
+          "400": {"$ref":"#/components/responses/E400"},
+          "429": {"$ref":"#/components/responses/E429"},
+          "503": {"$ref":"#/components/responses/E503"}
+        }
+      }
+    },
+    "/public/services/{slug}": {
+      "get": {
+        "operationId": "getPublicService",
+        "summary": "Đọc dịch vụ đã công bố",
+        "tags": ["Public read"],
+        "parameters": [{"$ref":"#/components/parameters/Slug"},{"$ref":"#/components/parameters/Locale"}],
+        "responses": {
+          "200": {
+            "description": "Revision công khai theo locale hoặc VI fallback có nhãn.",
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/PublicContent"}}}
+          },
+          "400": {"$ref":"#/components/responses/E400"},
+          "404": {"$ref":"#/components/responses/E404"},
+          "429": {"$ref":"#/components/responses/E429"},
+          "503": {"$ref":"#/components/responses/E503"}
+        }
+      }
+    },
+    "/public/jobs": {
+      "get": {
+        "operationId": "listPublicJobs",
+        "summary": "Liệt kê việc làm đã công bố",
+        "tags": ["Public read"],
+        "description": "Khi có nhiều bộ lọc KCN, địa bàn, hình thức và ca, cùng một recruitment option phải thỏa tất cả điều kiện (AC-05).",
+        "parameters": [
+          {"$ref":"#/components/parameters/Locale"},
+          {"$ref":"#/components/parameters/Cursor"},
+          {"$ref":"#/components/parameters/Limit"},
+          {
+            "in": "query",
+            "name": "category",
+            "required": false,
+            "schema": {"type":"string","enum":["GENERAL","SKILLED","INTERNAL"]},
+            "description": "Nhóm việc."
+          },
+          {
+            "in": "query",
+            "name": "regionCode",
+            "required": false,
+            "schema": {"type":"string","minLength":1,"maxLength":80},
+            "description": "Mã vùng/địa bàn."
+          },
+          {
+            "in": "query",
+            "name": "industrialZoneCode",
+            "required": false,
+            "schema": {"type":"string","minLength":1,"maxLength":80},
+            "description": "Mã KCN."
+          },
+          {
+            "in": "query",
+            "name": "employmentTypeCode",
+            "required": false,
+            "schema": {"type":"string","minLength":1,"maxLength":80},
+            "description": "Mã hình thức."
+          },
+          {
+            "in": "query",
+            "name": "shiftCode",
+            "required": false,
+            "schema": {"type":"string","minLength":1,"maxLength":80},
+            "description": "Mã ca làm."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Kết quả công bố tương ứng bộ lọc.",
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/PublishedList"}}}
+          },
+          "400": {"$ref":"#/components/responses/E400"},
+          "429": {"$ref":"#/components/responses/E429"},
+          "503": {"$ref":"#/components/responses/E503"}
+        }
+      }
+    },
+    "/public/jobs/{slug}": {
+      "get": {
+        "operationId": "getPublicJob",
+        "summary": "Đọc việc làm đã công bố",
+        "tags": ["Public read"],
+        "parameters": [{"$ref":"#/components/parameters/Slug"},{"$ref":"#/components/parameters/Locale"}],
+        "responses": {
+          "200": {
+            "description": "Revision công khai theo locale hoặc VI fallback có nhãn.",
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/PublicContent"}}}
+          },
+          "400": {"$ref":"#/components/responses/E400"},
+          "404": {"$ref":"#/components/responses/E404"},
+          "429": {"$ref":"#/components/responses/E429"},
+          "503": {"$ref":"#/components/responses/E503"}
+        }
+      }
+    },
+    "/public/education": {
+      "get": {
+        "operationId": "listPublicPrograms",
+        "summary": "Liệt kê chương trình tuyển sinh đã công bố",
+        "tags": ["Public read"],
+        "parameters": [
+          {"$ref":"#/components/parameters/Locale"},
+          {"$ref":"#/components/parameters/Cursor"},
+          {"$ref":"#/components/parameters/Limit"}
+        ],
+        "responses": {
+          "200": {
+            "description": "Kết quả công bố tương ứng bộ lọc.",
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/PublishedList"}}}
+          },
+          "400": {"$ref":"#/components/responses/E400"},
+          "429": {"$ref":"#/components/responses/E429"},
+          "503": {"$ref":"#/components/responses/E503"}
+        }
+      }
+    },
+    "/public/education/{slug}": {
+      "get": {
+        "operationId": "getPublicProgram",
+        "summary": "Đọc chương trình tuyển sinh đã công bố",
+        "tags": ["Public read"],
+        "parameters": [{"$ref":"#/components/parameters/Slug"},{"$ref":"#/components/parameters/Locale"}],
+        "responses": {
+          "200": {
+            "description": "Revision công khai theo locale hoặc VI fallback có nhãn.",
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/PublicContent"}}}
+          },
+          "400": {"$ref":"#/components/responses/E400"},
+          "404": {"$ref":"#/components/responses/E404"},
+          "429": {"$ref":"#/components/responses/E429"},
+          "503": {"$ref":"#/components/responses/E503"}
+        }
+      }
+    },
+    "/public/forms/F01/submissions": {
+      "post": {
+        "operationId": "submitF01",
+        "summary": "Gửi nhu cầu nhân lực",
+        "tags": ["Public intake"],
+        "description": "Có thể truyền metadata.source.serviceId nếu khởi đầu từ trang dịch vụ. Không thêm trường hiển thị bắt buộc. Receipt được trả sau commit. Request cùng key và nội dung trả receipt đã commit ngay cả khi job đóng sau lúc nhận (AC-08). Với key mới, kiểm trạng thái đang mở.",
+        "parameters": [{"$ref":"#/components/parameters/Idem"}],
+        "requestBody": {
+          "required": true,
+          "description": "Bộ trường F01 đã xác nhận; giới hạn và format kỹ thuật ở trạng thái candidate.",
+          "content": {"application/json":{"schema":{"$ref":"#/components/schemas/F01Input"}}}
+        },
+        "responses": {
+          "201": {
+            "description": "Đã ghi hồ sơ hoặc replay của giao dịch đã commit.",
+            "headers": {
+              "Cache-Control": {"$ref":"#/components/headers/NoStore"},
+              "Idempotency-Replayed": {"$ref":"#/components/headers/Replay"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/CaseReceipt"}}}
+          },
+          "400": {"$ref":"#/components/responses/E400"},
+          "404": {"$ref":"#/components/responses/E404"},
+          "409": {"$ref":"#/components/responses/E409"},
+          "413": {"$ref":"#/components/responses/E413"},
+          "415": {"$ref":"#/components/responses/E415"},
+          "422": {"$ref":"#/components/responses/E422"},
+          "429": {"$ref":"#/components/responses/E429"},
+          "503": {"$ref":"#/components/responses/E503"}
+        }
+      }
+    },
+    "/public/forms/F02/submissions": {
+      "post": {
+        "operationId": "submitF02",
+        "summary": "Gửi liên hệ chung",
+        "tags": ["Public intake"],
+        "description": "Cho phép thiếu nội dung. Hàng đợi tiếp nhận xử lý như yêu cầu gọi lại. Receipt được trả sau commit. Request cùng key và nội dung trả receipt đã commit ngay cả khi job đóng sau lúc nhận (AC-08). Với key mới, kiểm trạng thái đang mở.",
+        "parameters": [{"$ref":"#/components/parameters/Idem"}],
+        "requestBody": {
+          "required": true,
+          "description": "Bộ trường F02 đã xác nhận; giới hạn và format kỹ thuật ở trạng thái candidate.",
+          "content": {"application/json":{"schema":{"$ref":"#/components/schemas/F02Input"}}}
+        },
+        "responses": {
+          "201": {
+            "description": "Đã ghi hồ sơ hoặc replay của giao dịch đã commit.",
+            "headers": {
+              "Cache-Control": {"$ref":"#/components/headers/NoStore"},
+              "Idempotency-Replayed": {"$ref":"#/components/headers/Replay"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/CaseReceipt"}}}
+          },
+          "400": {"$ref":"#/components/responses/E400"},
+          "404": {"$ref":"#/components/responses/E404"},
+          "409": {"$ref":"#/components/responses/E409"},
+          "413": {"$ref":"#/components/responses/E413"},
+          "415": {"$ref":"#/components/responses/E415"},
+          "422": {"$ref":"#/components/responses/E422"},
+          "429": {"$ref":"#/components/responses/E429"},
+          "503": {"$ref":"#/components/responses/E503"}
+        }
+      }
+    },
+    "/public/forms/F03/jobs/{jobId}/submissions": {
+      "post": {
+        "operationId": "submitF03",
+        "summary": "Ứng tuyển tin việc làm đang mở",
+        "tags": ["Public intake"],
+        "description": "Path jobId lấy từ DTO tin public; quy tắc mở/hạn xét lại trong giao dịch lưu. Cùng phone chuẩn hóa và job được đánh dấu trùng khi các lần gửi logic độc lập. Receipt được trả sau commit. Request cùng key và nội dung trả receipt đã commit ngay cả khi job đóng sau lúc nhận (AC-08). Với key mới, kiểm trạng thái đang mở.",
+        "parameters": [{"$ref":"#/components/parameters/JobId"},{"$ref":"#/components/parameters/Idem"}],
+        "requestBody": {
+          "required": true,
+          "description": "Bộ trường F03 đã xác nhận; giới hạn và format kỹ thuật ở trạng thái candidate.",
+          "content": {"application/json":{"schema":{"$ref":"#/components/schemas/F03Input"}}}
+        },
+        "responses": {
+          "201": {
+            "description": "Đã ghi hồ sơ hoặc replay của giao dịch đã commit.",
+            "headers": {
+              "Cache-Control": {"$ref":"#/components/headers/NoStore"},
+              "Idempotency-Replayed": {"$ref":"#/components/headers/Replay"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/CaseReceipt"}}}
+          },
+          "400": {"$ref":"#/components/responses/E400"},
+          "404": {"$ref":"#/components/responses/E404"},
+          "409": {"$ref":"#/components/responses/E409"},
+          "413": {"$ref":"#/components/responses/E413"},
+          "415": {"$ref":"#/components/responses/E415"},
+          "422": {"$ref":"#/components/responses/E422"},
+          "429": {"$ref":"#/components/responses/E429"},
+          "503": {"$ref":"#/components/responses/E503"}
+        }
+      }
+    },
+    "/public/forms/F04/submissions": {
+      "post": {
+        "operationId": "submitF04",
+        "summary": "Ứng tuyển vị trí tuyển nội bộ",
+        "tags": ["Public intake"],
+        "description": "CV tùy chọn. Vị trí là trường bắt buộc. Chính sách liên kết với tin nội bộ cần duyệt. Chỉ JPG/JPEG/PNG/PDF/DOC/DOCX, tối đa 3 tệp, 5.000.000 byte mỗi tệp, 15.000.000 byte tổng theo candidate. Scanner chặn trả 422. Scanner tạm ngưng hoặc hết thời gian trả 503, cho phép retry cùng khóa. Receipt được trả sau commit. Request cùng key và nội dung trả receipt đã commit ngay cả khi job đóng sau lúc nhận (AC-08). Với key mới, kiểm trạng thái đang mở.",
+        "parameters": [{"$ref":"#/components/parameters/Idem"}],
+        "requestBody": {
+          "required": true,
+          "description": "Bộ trường F04 đã xác nhận; giới hạn và format kỹ thuật ở trạng thái candidate.",
+          "content": {
+            "application/json": {"schema":{"$ref":"#/components/schemas/F04Input"}},
+            "multipart/form-data": {
+              "schema": {"$ref":"#/components/schemas/F04Multipart"},
+              "encoding": {
+                "payload": {"contentType":"application/json"},
+                "attachments": {
+                  "contentType": "image/jpeg, image/png, application/pdf, application/msword, application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Đã ghi hồ sơ hoặc replay của giao dịch đã commit.",
+            "headers": {
+              "Cache-Control": {"$ref":"#/components/headers/NoStore"},
+              "Idempotency-Replayed": {"$ref":"#/components/headers/Replay"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/CaseReceipt"}}}
+          },
+          "400": {"$ref":"#/components/responses/E400"},
+          "404": {"$ref":"#/components/responses/E404"},
+          "409": {"$ref":"#/components/responses/E409"},
+          "413": {"$ref":"#/components/responses/E413"},
+          "415": {"$ref":"#/components/responses/E415"},
+          "422": {"$ref":"#/components/responses/E422"},
+          "429": {"$ref":"#/components/responses/E429"},
+          "503": {"$ref":"#/components/responses/E503"}
+        }
+      }
+    },
+    "/public/forms/F05/submissions": {
+      "post": {
+        "operationId": "submitF05",
+        "summary": "Gửi đề nghị tư vấn tuyển sinh",
+        "tags": ["Public intake"],
+        "description": "Chương trình tùy chọn. Nhánh OTHER cho phép nhập nhu cầu. Receipt được trả sau commit. Request cùng key và nội dung trả receipt đã commit ngay cả khi job đóng sau lúc nhận (AC-08). Với key mới, kiểm trạng thái đang mở.",
+        "parameters": [{"$ref":"#/components/parameters/Idem"}],
+        "requestBody": {
+          "required": true,
+          "description": "Bộ trường F05 đã xác nhận; giới hạn và format kỹ thuật ở trạng thái candidate.",
+          "content": {"application/json":{"schema":{"$ref":"#/components/schemas/F05Input"}}}
+        },
+        "responses": {
+          "201": {
+            "description": "Đã ghi hồ sơ hoặc replay của giao dịch đã commit.",
+            "headers": {
+              "Cache-Control": {"$ref":"#/components/headers/NoStore"},
+              "Idempotency-Replayed": {"$ref":"#/components/headers/Replay"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/CaseReceipt"}}}
+          },
+          "400": {"$ref":"#/components/responses/E400"},
+          "404": {"$ref":"#/components/responses/E404"},
+          "409": {"$ref":"#/components/responses/E409"},
+          "413": {"$ref":"#/components/responses/E413"},
+          "415": {"$ref":"#/components/responses/E415"},
+          "422": {"$ref":"#/components/responses/E422"},
+          "429": {"$ref":"#/components/responses/E429"},
+          "503": {"$ref":"#/components/responses/E503"}
+        }
+      }
+    },
+    "/public/forms/F06/submissions": {
+      "post": {
+        "operationId": "submitF06",
+        "summary": "Nộp hồ sơ tuyển sinh sơ bộ",
+        "tags": ["Public intake"],
+        "description": "Email, chương trình và tệp đều tùy chọn. Khi có programId, Spring kiểm lại điều kiện nhận F06; policy chương trình đóng và nhận chung chờ duyệt. Chỉ JPG/JPEG/PNG/PDF/DOC/DOCX, tối đa 3 tệp, 5.000.000 byte mỗi tệp, 15.000.000 byte tổng theo candidate. Scanner chặn trả 422. Scanner tạm ngưng hoặc hết thời gian trả 503, cho phép retry cùng khóa. Receipt được trả sau commit. Request cùng key và nội dung trả receipt đã commit ngay cả khi job đóng sau lúc nhận (AC-08). Với key mới, kiểm trạng thái đang mở.",
+        "parameters": [{"$ref":"#/components/parameters/Idem"}],
+        "requestBody": {
+          "required": true,
+          "description": "Bộ trường F06 đã xác nhận; giới hạn và format kỹ thuật ở trạng thái candidate.",
+          "content": {
+            "application/json": {"schema":{"$ref":"#/components/schemas/F06Input"}},
+            "multipart/form-data": {
+              "schema": {"$ref":"#/components/schemas/F06Multipart"},
+              "encoding": {
+                "payload": {"contentType":"application/json"},
+                "attachments": {
+                  "contentType": "image/jpeg, image/png, application/pdf, application/msword, application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Đã ghi hồ sơ hoặc replay của giao dịch đã commit.",
+            "headers": {
+              "Cache-Control": {"$ref":"#/components/headers/NoStore"},
+              "Idempotency-Replayed": {"$ref":"#/components/headers/Replay"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/CaseReceipt"}}}
+          },
+          "400": {"$ref":"#/components/responses/E400"},
+          "404": {"$ref":"#/components/responses/E404"},
+          "409": {"$ref":"#/components/responses/E409"},
+          "413": {"$ref":"#/components/responses/E413"},
+          "415": {"$ref":"#/components/responses/E415"},
+          "422": {"$ref":"#/components/responses/E422"},
+          "429": {"$ref":"#/components/responses/E429"},
+          "503": {"$ref":"#/components/responses/E503"}
+        }
+      }
+    },
+    "/cms/session": {
+      "get": {
+        "operationId": "getCmsSession",
+        "summary": "Đọc trạng thái và token CSRF",
+        "tags": ["CMS Session"],
+        "servers": [
+          {
+            "url": "https://cms.example.invalid/api/v1",
+            "description": "Placeholder CMS origin. Domain literal sẽ được PO chốt."
+          }
+        ],
+        "security": [],
+        "description": "Cho truy cập trạng thái ANONYMOUS/MFA_PENDING/AUTHENTICATED. Token được lấy từ body và giữ trong bộ nhớ của UI.",
+        "responses": {
+          "200": {
+            "description": "Thông tin trạng thái của phiên.",
+            "headers": {
+              "Cache-Control": {"$ref":"#/components/headers/NoStore"},
+              "Set-Cookie": {"$ref":"#/components/headers/SessionCookie"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Session"}}}
+          },
+          "429": {"$ref":"#/components/responses/E429"},
+          "503": {"$ref":"#/components/responses/E503"}
+        }
+      },
+      "post": {
+        "operationId": "startCmsSession",
+        "summary": "Kiểm tra thông tin local và bắt đầu MFA",
+        "tags": ["CMS Session"],
+        "servers": [
+          {
+            "url": "https://cms.example.invalid/api/v1",
+            "description": "Placeholder CMS origin. Domain literal sẽ được PO chốt."
+          }
+        ],
+        "security": [{"cmsSession":[],"csrfToken":[]}],
+        "description": "Flow local candidate. Cookie pre-auth và token CSRF được cấp qua GET. IdP flow còn mở. Chưa đủ MFA thì CMS chặn truy cập nghiệp vụ.",
+        "requestBody": {
+          "required": true,
+          "description": "Thông tin xác thực ban đầu.",
+          "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Credentials"}}}
+        },
+        "responses": {
+          "202": {
+            "description": "Challenge gắn với phiên cùng origin.",
+            "headers": {
+              "Cache-Control": {"$ref":"#/components/headers/NoStore"},
+              "Set-Cookie": {"$ref":"#/components/headers/SessionCookie"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/PendingSession"}}}
+          },
+          "400": {"$ref":"#/components/responses/E400"},
+          "401": {"$ref":"#/components/responses/E401"},
+          "403": {"$ref":"#/components/responses/E403"},
+          "409": {"$ref":"#/components/responses/E409"},
+          "415": {"$ref":"#/components/responses/E415"},
+          "422": {"$ref":"#/components/responses/E422"},
+          "429": {"$ref":"#/components/responses/E429"},
+          "503": {"$ref":"#/components/responses/E503"}
+        }
+      },
+      "delete": {
+        "operationId": "endCmsSession",
+        "summary": "Hủy phiên CMS",
+        "tags": ["CMS Session"],
+        "servers": [
+          {
+            "url": "https://cms.example.invalid/api/v1",
+            "description": "Placeholder CMS origin. Domain literal sẽ được PO chốt."
+          }
+        ],
+        "security": [{"cmsSession":[],"csrfToken":[]}],
+        "responses": {
+          "204": {
+            "description": "Phiên bị vô hiệu hóa và cookie hết hạn.",
+            "headers": {
+              "Cache-Control": {"$ref":"#/components/headers/NoStore"},
+              "Set-Cookie": {"$ref":"#/components/headers/SessionCookie"}
+            }
+          },
+          "400": {"$ref":"#/components/responses/E400"},
+          "403": {"$ref":"#/components/responses/E403"},
+          "429": {"$ref":"#/components/responses/E429"},
+          "503": {"$ref":"#/components/responses/E503"}
+        }
+      }
+    },
+    "/cms/session/mfa": {
+      "post": {
+        "operationId": "verifyCmsMfa",
+        "summary": "Xác minh nhân tố thứ hai cho phiên local",
+        "tags": ["CMS Session"],
+        "servers": [
+          {
+            "url": "https://cms.example.invalid/api/v1",
+            "description": "Placeholder CMS origin. Domain literal sẽ được PO chốt."
+          }
+        ],
+        "security": [{"cmsSession":[],"csrfToken":[]}],
+        "description": "Challenge đã cấp cho cùng phiên, một lần, có hạn dùng; rotate session ID và CSRF khi thành công.",
+        "requestBody": {
+          "required": true,
+          "description": "Challenge và giá trị xác minh.",
+          "content": {"application/json":{"schema":{"$ref":"#/components/schemas/MfaInput"}}}
+        },
+        "responses": {
+          "200": {
+            "description": "Đã cấp phiên ADMIN.",
+            "headers": {
+              "Cache-Control": {"$ref":"#/components/headers/NoStore"},
+              "Set-Cookie": {"$ref":"#/components/headers/SessionCookie"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/ActiveSession"}}}
+          },
+          "400": {"$ref":"#/components/responses/E400"},
+          "401": {"$ref":"#/components/responses/E401"},
+          "403": {"$ref":"#/components/responses/E403"},
+          "409": {"$ref":"#/components/responses/E409"},
+          "415": {"$ref":"#/components/responses/E415"},
+          "422": {"$ref":"#/components/responses/E422"},
+          "429": {"$ref":"#/components/responses/E429"},
+          "503": {"$ref":"#/components/responses/E503"}
+        }
+      }
+    },
+    "/cms/content": {
+      "get": {
+        "operationId": "listCmsContent",
+        "summary": "Liệt kê nội dung quản trị",
+        "tags": ["CMS Editorial"],
+        "servers": [
+          {
+            "url": "https://cms.example.invalid/api/v1",
+            "description": "Placeholder CMS origin. Domain literal sẽ được PO chốt."
+          }
+        ],
+        "security": [{"cmsSession":[]}],
+        "parameters": [
+          {"$ref":"#/components/parameters/Cursor"},
+          {"$ref":"#/components/parameters/Limit"},
+          {
+            "in": "query",
+            "name": "kind",
+            "required": false,
+            "schema": {"$ref":"#/components/schemas/ContentKind"},
+            "description": "Loại nội dung."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Danh sách item và pointer theo locale.",
+            "headers": {"Cache-Control":{"$ref":"#/components/headers/NoStore"}},
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/ContentItemPage"}}}
+          },
+          "400": {"$ref":"#/components/responses/E400"},
+          "401": {"$ref":"#/components/responses/E401"},
+          "403": {"$ref":"#/components/responses/E403"},
+          "404": {"$ref":"#/components/responses/E404"},
+          "429": {"$ref":"#/components/responses/E429"},
+          "503": {"$ref":"#/components/responses/E503"}
+        }
+      },
+      "post": {
+        "operationId": "createCmsContent",
+        "summary": "Tạo item nội dung và slug",
+        "tags": ["CMS Editorial"],
+        "servers": [
+          {
+            "url": "https://cms.example.invalid/api/v1",
+            "description": "Placeholder CMS origin. Domain literal sẽ được PO chốt."
+          }
+        ],
+        "security": [{"cmsSession":[],"csrfToken":[]}],
+        "requestBody": {
+          "required": true,
+          "description": "Định danh item mới. Chưa có publication.",
+          "content": {"application/json":{"schema":{"$ref":"#/components/schemas/CreateContent"}}}
+        },
+        "responses": {
+          "201": {
+            "description": "Item mới đã commit.",
+            "headers": {
+              "Cache-Control": {"$ref":"#/components/headers/NoStore"},
+              "ETag": {"$ref":"#/components/headers/ETag"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/ContentItem"}}}
+          },
+          "400": {"$ref":"#/components/responses/E400"},
+          "401": {"$ref":"#/components/responses/E401"},
+          "403": {"$ref":"#/components/responses/E403"},
+          "404": {"$ref":"#/components/responses/E404"},
+          "409": {"$ref":"#/components/responses/E409"},
+          "415": {"$ref":"#/components/responses/E415"},
+          "422": {"$ref":"#/components/responses/E422"},
+          "429": {"$ref":"#/components/responses/E429"},
+          "503": {"$ref":"#/components/responses/E503"}
+        }
+      }
+    },
+    "/cms/content/{contentId}": {
+      "get": {
+        "operationId": "getCmsContent",
+        "summary": "Đọc item và revision pointers",
+        "tags": ["CMS Editorial"],
+        "servers": [
+          {
+            "url": "https://cms.example.invalid/api/v1",
+            "description": "Placeholder CMS origin. Domain literal sẽ được PO chốt."
+          }
+        ],
+        "security": [{"cmsSession":[]}],
+        "parameters": [{"$ref":"#/components/parameters/ContentId"}],
+        "responses": {
+          "200": {
+            "description": "Snapshot pointer và version item hiện hành.",
+            "headers": {
+              "Cache-Control": {"$ref":"#/components/headers/NoStore"},
+              "ETag": {"$ref":"#/components/headers/ETag"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/ContentItem"}}}
+          },
+          "400": {"$ref":"#/components/responses/E400"},
+          "401": {"$ref":"#/components/responses/E401"},
+          "403": {"$ref":"#/components/responses/E403"},
+          "404": {"$ref":"#/components/responses/E404"},
+          "429": {"$ref":"#/components/responses/E429"},
+          "503": {"$ref":"#/components/responses/E503"}
+        }
+      }
+    },
+    "/cms/content/{contentId}/revisions": {
+      "get": {
+        "operationId": "listCmsRevisions",
+        "summary": "Liệt kê revisions theo locale",
+        "tags": ["CMS Editorial"],
+        "servers": [
+          {
+            "url": "https://cms.example.invalid/api/v1",
+            "description": "Placeholder CMS origin. Domain literal sẽ được PO chốt."
+          }
+        ],
+        "security": [{"cmsSession":[]}],
+        "parameters": [
+          {"$ref":"#/components/parameters/ContentId"},
+          {"$ref":"#/components/parameters/Cursor"},
+          {"$ref":"#/components/parameters/Limit"},
+          {
+            "in": "query",
+            "name": "locale",
+            "required": false,
+            "schema": {"$ref":"#/components/schemas/Locale"},
+            "description": "Lọc một locale."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lịch sử revision có giới hạn truy vấn.",
+            "headers": {"Cache-Control":{"$ref":"#/components/headers/NoStore"}},
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/RevisionPage"}}}
+          },
+          "400": {"$ref":"#/components/responses/E400"},
+          "401": {"$ref":"#/components/responses/E401"},
+          "403": {"$ref":"#/components/responses/E403"},
+          "404": {"$ref":"#/components/responses/E404"},
+          "429": {"$ref":"#/components/responses/E429"},
+          "503": {"$ref":"#/components/responses/E503"}
+        }
+      },
+      "post": {
+        "operationId": "createCmsRevision",
+        "summary": "Lưu revision nháp bất biến",
+        "tags": ["CMS Editorial"],
+        "servers": [
+          {
+            "url": "https://cms.example.invalid/api/v1",
+            "description": "Placeholder CMS origin. Domain literal sẽ được PO chốt."
+          }
+        ],
+        "security": [{"cmsSession":[],"csrfToken":[]}],
+        "parameters": [{"$ref":"#/components/parameters/ContentId"},{"$ref":"#/components/parameters/IfMatch"}],
+        "description": "Revision ngoại ngữ cần sourceRevisionId của bản VI cùng item. ContentDetails và field bắt buộc theo kind; server kiểm tính nhất quán.",
+        "requestBody": {
+          "required": true,
+          "description": "Revision mới và metadata đã được kiểm.",
+          "content": {"application/json":{"schema":{"$ref":"#/components/schemas/CreateRevision"}}}
+        },
+        "responses": {
+          "201": {
+            "description": "Revision nháp và ETag mạnh mới của item.",
+            "headers": {
+              "Cache-Control": {"$ref":"#/components/headers/NoStore"},
+              "ETag": {"$ref":"#/components/headers/ETag"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Revision"}}}
+          },
+          "400": {"$ref":"#/components/responses/E400"},
+          "401": {"$ref":"#/components/responses/E401"},
+          "403": {"$ref":"#/components/responses/E403"},
+          "404": {"$ref":"#/components/responses/E404"},
+          "409": {"$ref":"#/components/responses/E409"},
+          "412": {"$ref":"#/components/responses/E412"},
+          "415": {"$ref":"#/components/responses/E415"},
+          "422": {"$ref":"#/components/responses/E422"},
+          "428": {"$ref":"#/components/responses/E428"},
+          "429": {"$ref":"#/components/responses/E429"},
+          "503": {"$ref":"#/components/responses/E503"}
+        }
+      }
+    },
+    "/cms/content/{contentId}/revisions/{revisionId}/approval": {
+      "post": {
+        "operationId": "approveCmsRevision",
+        "summary": "Ghi duyệt revision bản dịch",
+        "tags": ["CMS Editorial"],
+        "servers": [
+          {
+            "url": "https://cms.example.invalid/api/v1",
+            "description": "Placeholder CMS origin. Domain literal sẽ được PO chốt."
+          }
+        ],
+        "security": [{"cmsSession":[],"csrfToken":[]}],
+        "parameters": [
+          {"$ref":"#/components/parameters/ContentId"},
+          {"$ref":"#/components/parameters/IfMatch"},
+          {"$ref":"#/components/parameters/RevisionId"}
+        ],
+        "description": "Chỉ nhận revision bản dịch hiện hành phù hợp nguồn VI; ghi actor, source revision và thời điểm. Thao tác đánh dấu duyệt nhưng chưa publish.",
+        "requestBody": {
+          "required": true,
+          "description": "Xác nhận nội dung nguồn đã review.",
+          "content": {"application/json":{"schema":{"$ref":"#/components/schemas/ApproveRevision"}}}
+        },
+        "responses": {
+          "200": {
+            "description": "Snapshot pointer và version item hiện hành.",
+            "headers": {
+              "Cache-Control": {"$ref":"#/components/headers/NoStore"},
+              "ETag": {"$ref":"#/components/headers/ETag"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/ContentItem"}}}
+          },
+          "400": {"$ref":"#/components/responses/E400"},
+          "401": {"$ref":"#/components/responses/E401"},
+          "403": {"$ref":"#/components/responses/E403"},
+          "404": {"$ref":"#/components/responses/E404"},
+          "409": {"$ref":"#/components/responses/E409"},
+          "412": {"$ref":"#/components/responses/E412"},
+          "415": {"$ref":"#/components/responses/E415"},
+          "422": {"$ref":"#/components/responses/E422"},
+          "428": {"$ref":"#/components/responses/E428"},
+          "429": {"$ref":"#/components/responses/E429"},
+          "503": {"$ref":"#/components/responses/E503"}
+        }
+      }
+    },
+    "/cms/content/{contentId}/publication": {
+      "post": {
+        "operationId": "publishCmsRevisions",
+        "summary": "Công bố tập revision theo locale",
+        "tags": ["CMS Editorial"],
+        "servers": [
+          {
+            "url": "https://cms.example.invalid/api/v1",
+            "description": "Placeholder CMS origin. Domain literal sẽ được PO chốt."
+          }
+        ],
+        "security": [{"cmsSession":[],"csrfToken":[]}],
+        "parameters": [{"$ref":"#/components/parameters/ContentId"},{"$ref":"#/components/parameters/IfMatch"}],
+        "description": "Mỗi locale xuất hiện một lần. Kiểm VI công bố, revision đã duyệt, thông tin cấu trúc và media trước khi commit audit/pointer. Mỗi yêu cầu nguyên tử.",
+        "requestBody": {
+          "required": true,
+          "description": "Tập revisions công bố tường minh.",
+          "content": {"application/json":{"schema":{"$ref":"#/components/schemas/PublishInput"}}}
+        },
+        "responses": {
+          "200": {
+            "description": "Snapshot pointer và version item hiện hành.",
+            "headers": {
+              "Cache-Control": {"$ref":"#/components/headers/NoStore"},
+              "ETag": {"$ref":"#/components/headers/ETag"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/ContentItem"}}}
+          },
+          "400": {"$ref":"#/components/responses/E400"},
+          "401": {"$ref":"#/components/responses/E401"},
+          "403": {"$ref":"#/components/responses/E403"},
+          "404": {"$ref":"#/components/responses/E404"},
+          "409": {"$ref":"#/components/responses/E409"},
+          "412": {"$ref":"#/components/responses/E412"},
+          "415": {"$ref":"#/components/responses/E415"},
+          "422": {"$ref":"#/components/responses/E422"},
+          "428": {"$ref":"#/components/responses/E428"},
+          "429": {"$ref":"#/components/responses/E429"},
+          "503": {"$ref":"#/components/responses/E503"}
+        }
+      }
+    },
+    "/cms/content/{contentId}/publication/{locale}": {
+      "delete": {
+        "operationId": "unpublishCmsLocale",
+        "summary": "Gỡ một locale khỏi publication",
+        "tags": ["CMS Editorial"],
+        "servers": [
+          {
+            "url": "https://cms.example.invalid/api/v1",
+            "description": "Placeholder CMS origin. Domain literal sẽ được PO chốt."
+          }
+        ],
+        "security": [{"cmsSession":[],"csrfToken":[]}],
+        "parameters": [
+          {"$ref":"#/components/parameters/ContentId"},
+          {"$ref":"#/components/parameters/IfMatch"},
+          {
+            "in": "path",
+            "name": "locale",
+            "required": true,
+            "schema": {"$ref":"#/components/schemas/Locale"},
+            "description": "Locale đang công bố."
+          }
+        ],
+        "description": "VI chỉ gỡ được sau khi bỏ các locale phụ hoặc qua quy trình gỡ đồng bộ được PO duyệt.",
+        "responses": {
+          "200": {
+            "description": "Snapshot pointer và version item hiện hành.",
+            "headers": {
+              "Cache-Control": {"$ref":"#/components/headers/NoStore"},
+              "ETag": {"$ref":"#/components/headers/ETag"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/ContentItem"}}}
+          },
+          "400": {"$ref":"#/components/responses/E400"},
+          "401": {"$ref":"#/components/responses/E401"},
+          "403": {"$ref":"#/components/responses/E403"},
+          "404": {"$ref":"#/components/responses/E404"},
+          "409": {"$ref":"#/components/responses/E409"},
+          "412": {"$ref":"#/components/responses/E412"},
+          "415": {"$ref":"#/components/responses/E415"},
+          "422": {"$ref":"#/components/responses/E422"},
+          "428": {"$ref":"#/components/responses/E428"},
+          "429": {"$ref":"#/components/responses/E429"},
+          "503": {"$ref":"#/components/responses/E503"}
+        }
+      }
+    },
+    "/cms/content/{contentId}/preview": {
+      "get": {
+        "operationId": "previewCmsRevision",
+        "summary": "Xem trước revision trong CMS",
+        "tags": ["CMS Editorial"],
+        "servers": [
+          {
+            "url": "https://cms.example.invalid/api/v1",
+            "description": "Placeholder CMS origin. Domain literal sẽ được PO chốt."
+          }
+        ],
+        "security": [{"cmsSession":[]}],
+        "parameters": [
+          {"$ref":"#/components/parameters/ContentId"},
+          {
+            "in": "query",
+            "name": "locale",
+            "required": true,
+            "schema": {"$ref":"#/components/schemas/Locale"},
+            "description": "Locale muốn đọc."
+          },
+          {
+            "in": "query",
+            "name": "revisionId",
+            "required": true,
+            "schema": {"type":"string","format":"uuid"},
+            "description": "Revision được chọn."
+          }
+        ],
+        "description": "Kiểm phiên ADMIN, chỉ render locale/revision chọn. CMS phục vụ no-store và noindex.",
+        "responses": {
+          "200": {
+            "description": "DTO preview nháp, áp dụng rendering riêng.",
+            "headers": {
+              "Cache-Control": {"$ref":"#/components/headers/NoStore"},
+              "X-Robots-Tag": {"schema":{"type":"string","const":"noindex, nofollow"}}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Revision"}}}
+          },
+          "400": {"$ref":"#/components/responses/E400"},
+          "401": {"$ref":"#/components/responses/E401"},
+          "403": {"$ref":"#/components/responses/E403"},
+          "404": {"$ref":"#/components/responses/E404"},
+          "429": {"$ref":"#/components/responses/E429"},
+          "503": {"$ref":"#/components/responses/E503"}
+        }
+      }
+    },
+    "/cms/media": {
+      "get": {
+        "operationId": "listCmsMedia",
+        "summary": "Liệt kê thư viện media",
+        "tags": ["CMS Media"],
+        "servers": [
+          {
+            "url": "https://cms.example.invalid/api/v1",
+            "description": "Placeholder CMS origin. Domain literal sẽ được PO chốt."
+          }
+        ],
+        "security": [{"cmsSession":[]}],
+        "parameters": [{"$ref":"#/components/parameters/Cursor"},{"$ref":"#/components/parameters/Limit"}],
+        "responses": {
+          "200": {
+            "description": "Thư viện biên tập có trạng thái scanner và quyền.",
+            "headers": {"Cache-Control":{"$ref":"#/components/headers/NoStore"}},
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/MediaItemPage"}}}
+          },
+          "400": {"$ref":"#/components/responses/E400"},
+          "401": {"$ref":"#/components/responses/E401"},
+          "403": {"$ref":"#/components/responses/E403"},
+          "404": {"$ref":"#/components/responses/E404"},
+          "429": {"$ref":"#/components/responses/E429"},
+          "503": {"$ref":"#/components/responses/E503"}
+        }
+      },
+      "post": {
+        "operationId": "createCmsMedia",
+        "summary": "Nhận tệp biên tập vào pipeline riêng",
+        "tags": ["CMS Media"],
+        "servers": [
+          {
+            "url": "https://cms.example.invalid/api/v1",
+            "description": "Placeholder CMS origin. Domain literal sẽ được PO chốt."
+          }
+        ],
+        "security": [{"cmsSession":[],"csrfToken":[]}],
+        "description": "Quarantine và scanner theo chính sách media biên tập chờ duyệt; quyền hiển thị public duyệt riêng.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["file","type"],
+                "properties": {
+                  "file": {"type":"string","format":"binary","contentMediaType":"application/octet-stream"},
+                  "type": {"type":"string","enum":["IMAGE","VIDEO","DOCUMENT"]},
+                  "usageEvidenceRef": {"type":"string","minLength":1,"maxLength":240}
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Đã tạo metadata cho tệp biên tập.",
+            "headers": {
+              "Cache-Control": {"$ref":"#/components/headers/NoStore"},
+              "ETag": {"$ref":"#/components/headers/ETag"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/MediaItem"}}}
+          },
+          "400": {"$ref":"#/components/responses/E400"},
+          "401": {"$ref":"#/components/responses/E401"},
+          "403": {"$ref":"#/components/responses/E403"},
+          "413": {"$ref":"#/components/responses/E413"},
+          "415": {"$ref":"#/components/responses/E415"},
+          "422": {"$ref":"#/components/responses/E422"},
+          "429": {"$ref":"#/components/responses/E429"},
+          "503": {"$ref":"#/components/responses/E503"}
+        }
+      }
+    },
+    "/cms/media/{mediaId}": {
+      "get": {
+        "operationId": "getCmsMedia",
+        "summary": "Đọc metadata và trạng thái tệp biên tập",
+        "tags": ["CMS Media"],
+        "servers": [
+          {
+            "url": "https://cms.example.invalid/api/v1",
+            "description": "Placeholder CMS origin. Domain literal sẽ được PO chốt."
+          }
+        ],
+        "security": [{"cmsSession":[]}],
+        "parameters": [{"$ref":"#/components/parameters/MediaId"}],
+        "responses": {
+          "200": {
+            "description": "Metadata media và ETag.",
+            "headers": {
+              "Cache-Control": {"$ref":"#/components/headers/NoStore"},
+              "ETag": {"$ref":"#/components/headers/ETag"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/MediaItem"}}}
+          },
+          "400": {"$ref":"#/components/responses/E400"},
+          "401": {"$ref":"#/components/responses/E401"},
+          "403": {"$ref":"#/components/responses/E403"},
+          "404": {"$ref":"#/components/responses/E404"},
+          "429": {"$ref":"#/components/responses/E429"},
+          "503": {"$ref":"#/components/responses/E503"}
+        }
+      }
+    },
+    "/cms/media/{mediaId}/usage": {
+      "put": {
+        "operationId": "updateCmsMediaUsage",
+        "summary": "Duyệt hoặc thu hồi quyền sử dụng media",
+        "tags": ["CMS Media"],
+        "servers": [
+          {
+            "url": "https://cms.example.invalid/api/v1",
+            "description": "Placeholder CMS origin. Domain literal sẽ được PO chốt."
+          }
+        ],
+        "security": [{"cmsSession":[],"csrfToken":[]}],
+        "parameters": [{"$ref":"#/components/parameters/MediaId"},{"$ref":"#/components/parameters/IfMatch"}],
+        "description": "Yêu cầu chứng từ phù hợp, kiểm ảnh hưởng publication và phát tín hiệu gỡ nội dung/cache khi thu hồi.",
+        "requestBody": {
+          "required": true,
+          "description": "Quyết định sử dụng và tham chiếu chứng từ.",
+          "content": {"application/json":{"schema":{"$ref":"#/components/schemas/MediaUsage"}}}
+        },
+        "responses": {
+          "200": {
+            "description": "Trạng thái quyền media hiện hành.",
+            "headers": {
+              "Cache-Control": {"$ref":"#/components/headers/NoStore"},
+              "ETag": {"$ref":"#/components/headers/ETag"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/MediaItem"}}}
+          },
+          "400": {"$ref":"#/components/responses/E400"},
+          "401": {"$ref":"#/components/responses/E401"},
+          "403": {"$ref":"#/components/responses/E403"},
+          "404": {"$ref":"#/components/responses/E404"},
+          "409": {"$ref":"#/components/responses/E409"},
+          "412": {"$ref":"#/components/responses/E412"},
+          "415": {"$ref":"#/components/responses/E415"},
+          "422": {"$ref":"#/components/responses/E422"},
+          "428": {"$ref":"#/components/responses/E428"},
+          "429": {"$ref":"#/components/responses/E429"},
+          "503": {"$ref":"#/components/responses/E503"}
+        }
+      }
+    },
+    "/cms/leads": {
+      "get": {
+        "operationId": "listCmsLeads",
+        "summary": "Liệt kê hồ sơ theo hàng đợi ADMIN",
+        "tags": ["CMS Leads"],
+        "servers": [
+          {
+            "url": "https://cms.example.invalid/api/v1",
+            "description": "Placeholder CMS origin. Domain literal sẽ được PO chốt."
+          }
+        ],
+        "security": [{"cmsSession":[]}],
+        "parameters": [
+          {"$ref":"#/components/parameters/Cursor"},
+          {"$ref":"#/components/parameters/Limit"},
+          {
+            "in": "query",
+            "name": "formCode",
+            "required": false,
+            "schema": {"type":"string","enum":["F01","F02","F03","F04","F05","F06"]},
+            "description": "Hàng đợi."
+          },
+          {
+            "in": "query",
+            "name": "stage",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "NEW",
+                "CONTACTED",
+                "CLARIFYING",
+                "PROPOSAL_SENT",
+                "COMPLETED",
+                "DISCONTINUED",
+                "IN_PROGRESS",
+                "INTERVIEW_SCHEDULED",
+                "STARTED_WORK",
+                "NOT_SUITABLE",
+                "UNREACHABLE",
+                "WITHDRAWN",
+                "SCREENING",
+                "INTERVIEW",
+                "HIRED",
+                "REJECTED",
+                "ADVISED",
+                "CHECKING",
+                "NEEDS_SUPPLEMENT",
+                "REFERRED_TO_PARTNER"
+              ]
+            },
+            "description": "Mã giai đoạn hợp lệ theo formCode."
+          },
+          {
+            "in": "query",
+            "name": "assigneeRef",
+            "required": false,
+            "schema": {"type":"string","minLength":1,"maxLength":100},
+            "description": "Người phụ trách."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Danh sách chỉ trả trường cần cho triage.",
+            "headers": {"Cache-Control":{"$ref":"#/components/headers/NoStore"}},
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/LeadPage"}}}
+          },
+          "400": {"$ref":"#/components/responses/E400"},
+          "401": {"$ref":"#/components/responses/E401"},
+          "403": {"$ref":"#/components/responses/E403"},
+          "404": {"$ref":"#/components/responses/E404"},
+          "429": {"$ref":"#/components/responses/E429"},
+          "503": {"$ref":"#/components/responses/E503"}
+        }
+      }
+    },
+    "/cms/leads/{leadId}": {
+      "get": {
+        "operationId": "getCmsLead",
+        "summary": "Xem hồ sơ theo quyền ADMIN",
+        "tags": ["CMS Leads"],
+        "servers": [
+          {
+            "url": "https://cms.example.invalid/api/v1",
+            "description": "Placeholder CMS origin. Domain literal sẽ được PO chốt."
+          }
+        ],
+        "security": [{"cmsSession":[]}],
+        "parameters": [{"$ref":"#/components/parameters/LeadId"}],
+        "responses": {
+          "200": {
+            "description": "Hồ sơ và version mới.",
+            "headers": {
+              "Cache-Control": {"$ref":"#/components/headers/NoStore"},
+              "ETag": {"$ref":"#/components/headers/ETag"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/LeadDetail"}}}
+          },
+          "400": {"$ref":"#/components/responses/E400"},
+          "401": {"$ref":"#/components/responses/E401"},
+          "403": {"$ref":"#/components/responses/E403"},
+          "404": {"$ref":"#/components/responses/E404"},
+          "429": {"$ref":"#/components/responses/E429"},
+          "503": {"$ref":"#/components/responses/E503"}
+        }
+      },
+      "patch": {
+        "operationId": "updateCmsLead",
+        "summary": "Cập nhật stage hoặc phân công",
+        "tags": ["CMS Leads"],
+        "servers": [
+          {
+            "url": "https://cms.example.invalid/api/v1",
+            "description": "Placeholder CMS origin. Domain literal sẽ được PO chốt."
+          }
+        ],
+        "security": [{"cmsSession":[],"csrfToken":[]}],
+        "parameters": [{"$ref":"#/components/parameters/LeadId"},{"$ref":"#/components/parameters/IfMatch"}],
+        "description": "Stage được nhận nếu hợp lệ với formCode và chuyển trạng thái đã duyệt. Audit có lịch sử giao hoặc chuyển người/bộ phận.",
+        "requestBody": {
+          "required": true,
+          "description": "Phần thay đổi và lý do khi workflow yêu cầu.",
+          "content": {"application/json":{"schema":{"$ref":"#/components/schemas/UpdateLead"}}}
+        },
+        "responses": {
+          "200": {
+            "description": "Hồ sơ và version mới.",
+            "headers": {
+              "Cache-Control": {"$ref":"#/components/headers/NoStore"},
+              "ETag": {"$ref":"#/components/headers/ETag"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/LeadDetail"}}}
+          },
+          "400": {"$ref":"#/components/responses/E400"},
+          "401": {"$ref":"#/components/responses/E401"},
+          "403": {"$ref":"#/components/responses/E403"},
+          "404": {"$ref":"#/components/responses/E404"},
+          "409": {"$ref":"#/components/responses/E409"},
+          "412": {"$ref":"#/components/responses/E412"},
+          "415": {"$ref":"#/components/responses/E415"},
+          "422": {"$ref":"#/components/responses/E422"},
+          "428": {"$ref":"#/components/responses/E428"},
+          "429": {"$ref":"#/components/responses/E429"},
+          "503": {"$ref":"#/components/responses/E503"}
+        }
+      }
+    },
+    "/cms/leads/{leadId}/details": {
+      "put": {
+        "operationId": "replaceCmsLeadDetails",
+        "summary": "Sửa hoặc bổ sung thông tin hồ sơ đã xác minh",
+        "tags": ["CMS Leads"],
+        "servers": [
+          {
+            "url": "https://cms.example.invalid/api/v1",
+            "description": "Placeholder CMS origin. Domain literal sẽ được PO chốt."
+          }
+        ],
+        "security": [{"cmsSession":[],"csrfToken":[]}],
+        "parameters": [{"$ref":"#/components/parameters/LeadId"},{"$ref":"#/components/parameters/IfMatch"}],
+        "description": "Kiểm formCode hiện có và chính sách xác minh trước khi ghi. Không đổi jobId tại đây. Nếu thay phone F03, máy chủ kiểm lại khóa nhóm trùng cũ và mới trong cùng giao dịch. Chỉ triển khai sau khi PO duyệt cách xác minh, đính kèm bổ sung và phản ánh sang Sheets.",
+        "requestBody": {
+          "required": true,
+          "description": "Bộ dữ liệu đã chỉnh theo schema formCode và lý do cập nhật.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["formCode","data","reason"],
+                "properties": {
+                  "formCode": {"type":"string","enum":["F01","F02","F03","F04","F05","F06"]},
+                  "data": {"type":"object"},
+                  "reason": {"type":"string","minLength":1,"maxLength":500}
+                },
+                "allOf": [
+                  {
+                    "if": {"properties":{"formCode":{"type":"string","const":"F01"}}},
+                    "then": {"properties":{"data":{"$ref":"#/components/schemas/F01Input"}}}
+                  },
+                  {
+                    "if": {"properties":{"formCode":{"type":"string","const":"F02"}}},
+                    "then": {"properties":{"data":{"$ref":"#/components/schemas/F02Input"}}}
+                  },
+                  {
+                    "if": {"properties":{"formCode":{"type":"string","const":"F03"}}},
+                    "then": {"properties":{"data":{"$ref":"#/components/schemas/F03Input"}}}
+                  },
+                  {
+                    "if": {"properties":{"formCode":{"type":"string","const":"F04"}}},
+                    "then": {"properties":{"data":{"$ref":"#/components/schemas/F04Input"}}}
+                  },
+                  {
+                    "if": {"properties":{"formCode":{"type":"string","const":"F05"}}},
+                    "then": {"properties":{"data":{"$ref":"#/components/schemas/F05Input"}}}
+                  },
+                  {
+                    "if": {"properties":{"formCode":{"type":"string","const":"F06"}}},
+                    "then": {"properties":{"data":{"$ref":"#/components/schemas/F06Input"}}}
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Hồ sơ và version mới.",
+            "headers": {
+              "Cache-Control": {"$ref":"#/components/headers/NoStore"},
+              "ETag": {"$ref":"#/components/headers/ETag"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/LeadDetail"}}}
+          },
+          "400": {"$ref":"#/components/responses/E400"},
+          "401": {"$ref":"#/components/responses/E401"},
+          "403": {"$ref":"#/components/responses/E403"},
+          "404": {"$ref":"#/components/responses/E404"},
+          "409": {"$ref":"#/components/responses/E409"},
+          "412": {"$ref":"#/components/responses/E412"},
+          "415": {"$ref":"#/components/responses/E415"},
+          "422": {"$ref":"#/components/responses/E422"},
+          "428": {"$ref":"#/components/responses/E428"},
+          "429": {"$ref":"#/components/responses/E429"},
+          "503": {"$ref":"#/components/responses/E503"}
+        }
+      }
+    },
+    "/cms/leads/{leadId}/deletion": {
+      "post": {
+        "operationId": "requestCmsLeadDeletion",
+        "summary": "Xử lý yêu cầu xóa hồ sơ có lý do",
+        "tags": ["CMS Leads"],
+        "servers": [
+          {
+            "url": "https://cms.example.invalid/api/v1",
+            "description": "Placeholder CMS origin. Domain literal sẽ được PO chốt."
+          }
+        ],
+        "security": [{"cmsSession":[],"csrfToken":[]}],
+        "parameters": [{"$ref":"#/components/parameters/LeadId"},{"$ref":"#/components/parameters/IfMatch"}],
+        "description": "Áp dụng policy retention/hold và ghi audit tối thiểu. Quy trình xóa vật lý, tệp, backup và đối soát Sheets là gate riêng.",
+        "requestBody": {
+          "required": true,
+          "description": "Lý do xóa.",
+          "content": {"application/json":{"schema":{"$ref":"#/components/schemas/DeleteLead"}}}
+        },
+        "responses": {
+          "204": {
+            "description": "Đã ghi nhận và áp dụng trạng thái xóa theo policy.",
+            "headers": {"Cache-Control":{"$ref":"#/components/headers/NoStore"}}
+          },
+          "400": {"$ref":"#/components/responses/E400"},
+          "401": {"$ref":"#/components/responses/E401"},
+          "403": {"$ref":"#/components/responses/E403"},
+          "404": {"$ref":"#/components/responses/E404"},
+          "409": {"$ref":"#/components/responses/E409"},
+          "412": {"$ref":"#/components/responses/E412"},
+          "415": {"$ref":"#/components/responses/E415"},
+          "422": {"$ref":"#/components/responses/E422"},
+          "428": {"$ref":"#/components/responses/E428"},
+          "429": {"$ref":"#/components/responses/E429"},
+          "503": {"$ref":"#/components/responses/E503"}
+        }
+      }
+    },
+    "/cms/leads/{leadId}/attachments/{fileId}": {
+      "get": {
+        "operationId": "downloadCmsLeadAttachment",
+        "summary": "Tải tệp hồ sơ riêng đã sạch",
+        "tags": ["CMS Leads"],
+        "servers": [
+          {
+            "url": "https://cms.example.invalid/api/v1",
+            "description": "Placeholder CMS origin. Domain literal sẽ được PO chốt."
+          }
+        ],
+        "security": [{"cmsSession":[]}],
+        "parameters": [{"$ref":"#/components/parameters/LeadId"},{"$ref":"#/components/parameters/FileId"}],
+        "description": "Điều kiện ADMIN, tệp thuộc hồ sơ hợp lệ, trạng thái CLEAN, audit download và no-cache. Trả file trực tiếp từ storage riêng.",
+        "responses": {
+          "200": {
+            "description": "Luồng tải xuống dạng attachment.",
+            "headers": {
+              "Cache-Control": {"$ref":"#/components/headers/NoStore"},
+              "Content-Disposition": {"schema":{"type":"string","minLength":1,"maxLength":512}},
+              "X-Content-Type-Options": {"schema":{"type":"string","const":"nosniff"}}
+            },
+            "content": {
+              "application/octet-stream": {"schema":{"type":"string","format":"binary","contentMediaType":"application/octet-stream"}}
+            }
+          },
+          "400": {"$ref":"#/components/responses/E400"},
+          "401": {"$ref":"#/components/responses/E401"},
+          "403": {"$ref":"#/components/responses/E403"},
+          "404": {"$ref":"#/components/responses/E404"},
+          "429": {"$ref":"#/components/responses/E429"},
+          "503": {"$ref":"#/components/responses/E503"}
+        }
+      }
+    },
+    "/cms/duplicate-groups": {
+      "get": {
+        "operationId": "listCmsDuplicateGroups",
+        "summary": "Liệt kê các nhóm trùng F03",
+        "tags": ["CMS Leads"],
+        "servers": [
+          {
+            "url": "https://cms.example.invalid/api/v1",
+            "description": "Placeholder CMS origin. Domain literal sẽ được PO chốt."
+          }
+        ],
+        "security": [{"cmsSession":[]}],
+        "parameters": [{"$ref":"#/components/parameters/Cursor"},{"$ref":"#/components/parameters/Limit"}],
+        "responses": {
+          "200": {
+            "description": "Các nhóm F03 chưa xử lý.",
+            "headers": {"Cache-Control":{"$ref":"#/components/headers/NoStore"}},
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/DuplicatePage"}}}
+          },
+          "400": {"$ref":"#/components/responses/E400"},
+          "401": {"$ref":"#/components/responses/E401"},
+          "403": {"$ref":"#/components/responses/E403"},
+          "404": {"$ref":"#/components/responses/E404"},
+          "429": {"$ref":"#/components/responses/E429"},
+          "503": {"$ref":"#/components/responses/E503"}
+        }
+      }
+    },
+    "/cms/duplicate-groups/{groupId}/merge-preview": {
+      "post": {
+        "operationId": "previewCmsLeadMerge",
+        "summary": "Tạo kế hoạch gộp từ các version đã chọn",
+        "tags": ["CMS Leads"],
+        "servers": [
+          {
+            "url": "https://cms.example.invalid/api/v1",
+            "description": "Placeholder CMS origin. Domain literal sẽ được PO chốt."
+          }
+        ],
+        "security": [{"cmsSession":[],"csrfToken":[]}],
+        "parameters": [{"$ref":"#/components/parameters/GroupId"}],
+        "description": "Quy tắc chọn bản chính và giá trị xung đột cần PO chốt trước khi triển khai.",
+        "requestBody": {
+          "required": true,
+          "description": "Bản chính, bản được gộp, version từng bản và lý do.",
+          "content": {"application/json":{"schema":{"$ref":"#/components/schemas/MergeInput"}}}
+        },
+        "responses": {
+          "200": {
+            "description": "Kế hoạch gộp có hạn sống, chưa chỉnh hồ sơ.",
+            "headers": {"Cache-Control":{"$ref":"#/components/headers/NoStore"}},
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/MergePlan"}}}
+          },
+          "400": {"$ref":"#/components/responses/E400"},
+          "401": {"$ref":"#/components/responses/E401"},
+          "403": {"$ref":"#/components/responses/E403"},
+          "404": {"$ref":"#/components/responses/E404"},
+          "409": {"$ref":"#/components/responses/E409"},
+          "415": {"$ref":"#/components/responses/E415"},
+          "422": {"$ref":"#/components/responses/E422"},
+          "429": {"$ref":"#/components/responses/E429"},
+          "503": {"$ref":"#/components/responses/E503"}
+        }
+      }
+    },
+    "/cms/duplicate-groups/{groupId}/merge": {
+      "post": {
+        "operationId": "mergeCmsLeads",
+        "summary": "Xác nhận gộp hồ sơ F03",
+        "tags": ["CMS Leads"],
+        "servers": [
+          {
+            "url": "https://cms.example.invalid/api/v1",
+            "description": "Placeholder CMS origin. Domain literal sẽ được PO chốt."
+          }
+        ],
+        "security": [{"cmsSession":[],"csrfToken":[]}],
+        "parameters": [{"$ref":"#/components/parameters/GroupId"},{"$ref":"#/components/parameters/Idem"}],
+        "description": "Chặn khi còn giá trị xung đột chưa xử lý hoặc version đã đổi. Cùng một giao dịch khóa hồ sơ, ghi lineage, cập nhật nhóm trùng và audit.",
+        "requestBody": {
+          "required": true,
+          "description": "Kế hoạch gộp đã xem trước và được xác nhận.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["planId"],
+                "properties": {"planId":{"type":"string","format":"uuid"}}
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Hồ sơ và version mới.",
+            "headers": {
+              "Cache-Control": {"$ref":"#/components/headers/NoStore"},
+              "ETag": {"$ref":"#/components/headers/ETag"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/LeadDetail"}}}
+          },
+          "400": {"$ref":"#/components/responses/E400"},
+          "401": {"$ref":"#/components/responses/E401"},
+          "403": {"$ref":"#/components/responses/E403"},
+          "404": {"$ref":"#/components/responses/E404"},
+          "409": {"$ref":"#/components/responses/E409"},
+          "415": {"$ref":"#/components/responses/E415"},
+          "422": {"$ref":"#/components/responses/E422"},
+          "429": {"$ref":"#/components/responses/E429"},
+          "503": {"$ref":"#/components/responses/E503"}
+        }
+      }
+    },
+    "/cms/exports": {
+      "get": {
+        "operationId": "listCmsExports",
+        "summary": "Liệt kê lịch sử xuất hồ sơ",
+        "tags": ["CMS Delivery"],
+        "servers": [
+          {
+            "url": "https://cms.example.invalid/api/v1",
+            "description": "Placeholder CMS origin. Domain literal sẽ được PO chốt."
+          }
+        ],
+        "security": [{"cmsSession":[]}],
+        "parameters": [{"$ref":"#/components/parameters/Cursor"},{"$ref":"#/components/parameters/Limit"}],
+        "responses": {
+          "200": {
+            "description": "Lượt xuất gồm trạng thái và lý do có kiểm soát.",
+            "headers": {"Cache-Control":{"$ref":"#/components/headers/NoStore"}},
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/ExportRunPage"}}}
+          },
+          "400": {"$ref":"#/components/responses/E400"},
+          "401": {"$ref":"#/components/responses/E401"},
+          "403": {"$ref":"#/components/responses/E403"},
+          "404": {"$ref":"#/components/responses/E404"},
+          "429": {"$ref":"#/components/responses/E429"},
+          "503": {"$ref":"#/components/responses/E503"}
+        }
+      },
+      "post": {
+        "operationId": "createCmsExport",
+        "summary": "Xuất thủ công sang Google Sheets theo cấu hình",
+        "tags": ["CMS Delivery"],
+        "servers": [
+          {
+            "url": "https://cms.example.invalid/api/v1",
+            "description": "Placeholder CMS origin. Domain literal sẽ được PO chốt."
+          }
+        ],
+        "security": [{"cmsSession":[],"csrfToken":[]}],
+        "parameters": [{"$ref":"#/components/parameters/Idem"}],
+        "description": "Sau preflight hợp lệ ghi durable run rồi đưa vào worker. Trùng chưa xử lý hoặc cấu hình lỗi chặn xuất; trạng thái và lý do được ghi. Không nhét PII vào response.",
+        "requestBody": {
+          "required": true,
+          "description": "Các hàng đợi được export, phạm vi block cần PO chốt.",
+          "content": {"application/json":{"schema":{"$ref":"#/components/schemas/ExportInput"}}}
+        },
+        "responses": {
+          "202": {
+            "description": "Lượt xuất đã ghi và chờ xử lý.",
+            "headers": {"Cache-Control":{"$ref":"#/components/headers/NoStore"}},
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/ExportRun"}}}
+          },
+          "400": {"$ref":"#/components/responses/E400"},
+          "401": {"$ref":"#/components/responses/E401"},
+          "403": {"$ref":"#/components/responses/E403"},
+          "404": {"$ref":"#/components/responses/E404"},
+          "409": {"$ref":"#/components/responses/E409"},
+          "415": {"$ref":"#/components/responses/E415"},
+          "422": {"$ref":"#/components/responses/E422"},
+          "429": {"$ref":"#/components/responses/E429"},
+          "503": {"$ref":"#/components/responses/E503"}
+        }
+      }
+    },
+    "/cms/exports/{runId}": {
+      "get": {
+        "operationId": "getCmsExport",
+        "summary": "Đọc kết quả lượt xuất",
+        "tags": ["CMS Delivery"],
+        "servers": [
+          {
+            "url": "https://cms.example.invalid/api/v1",
+            "description": "Placeholder CMS origin. Domain literal sẽ được PO chốt."
+          }
+        ],
+        "security": [{"cmsSession":[]}],
+        "parameters": [{"$ref":"#/components/parameters/RunId"}],
+        "responses": {
+          "200": {
+            "description": "Trạng thái sau các bước preflight/worker.",
+            "headers": {"Cache-Control":{"$ref":"#/components/headers/NoStore"}},
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/ExportRun"}}}
+          },
+          "400": {"$ref":"#/components/responses/E400"},
+          "401": {"$ref":"#/components/responses/E401"},
+          "403": {"$ref":"#/components/responses/E403"},
+          "404": {"$ref":"#/components/responses/E404"},
+          "429": {"$ref":"#/components/responses/E429"},
+          "503": {"$ref":"#/components/responses/E503"}
+        }
+      }
+    },
+    "/cms/exports/schedule": {
+      "get": {
+        "operationId": "getCmsExportSchedule",
+        "summary": "Đọc lịch xuất hằng ngày",
+        "tags": ["CMS Delivery"],
+        "servers": [
+          {
+            "url": "https://cms.example.invalid/api/v1",
+            "description": "Placeholder CMS origin. Domain literal sẽ được PO chốt."
+          }
+        ],
+        "security": [{"cmsSession":[]}],
+        "responses": {
+          "200": {
+            "description": "Giờ địa phương và mã IANA timezone, kèm version.",
+            "headers": {
+              "Cache-Control": {"$ref":"#/components/headers/NoStore"},
+              "ETag": {"$ref":"#/components/headers/ETag"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/ExportSchedule"}}}
+          },
+          "400": {"$ref":"#/components/responses/E400"},
+          "401": {"$ref":"#/components/responses/E401"},
+          "403": {"$ref":"#/components/responses/E403"},
+          "404": {"$ref":"#/components/responses/E404"},
+          "429": {"$ref":"#/components/responses/E429"},
+          "503": {"$ref":"#/components/responses/E503"}
+        }
+      },
+      "put": {
+        "operationId": "replaceCmsExportSchedule",
+        "summary": "Cập nhật lịch xuất hằng ngày",
+        "tags": ["CMS Delivery"],
+        "servers": [
+          {
+            "url": "https://cms.example.invalid/api/v1",
+            "description": "Placeholder CMS origin. Domain literal sẽ được PO chốt."
+          }
+        ],
+        "security": [{"cmsSession":[],"csrfToken":[]}],
+        "parameters": [{"$ref":"#/components/parameters/IfMatch"}],
+        "requestBody": {
+          "required": true,
+          "description": "Giờ địa phương, múi giờ và bật/tắt.",
+          "content": {"application/json":{"schema":{"$ref":"#/components/schemas/ExportSchedule"}}}
+        },
+        "responses": {
+          "200": {
+            "description": "Lịch mới và ETag.",
+            "headers": {
+              "Cache-Control": {"$ref":"#/components/headers/NoStore"},
+              "ETag": {"$ref":"#/components/headers/ETag"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/ExportSchedule"}}}
+          },
+          "400": {"$ref":"#/components/responses/E400"},
+          "401": {"$ref":"#/components/responses/E401"},
+          "403": {"$ref":"#/components/responses/E403"},
+          "404": {"$ref":"#/components/responses/E404"},
+          "409": {"$ref":"#/components/responses/E409"},
+          "412": {"$ref":"#/components/responses/E412"},
+          "415": {"$ref":"#/components/responses/E415"},
+          "422": {"$ref":"#/components/responses/E422"},
+          "428": {"$ref":"#/components/responses/E428"},
+          "429": {"$ref":"#/components/responses/E429"},
+          "503": {"$ref":"#/components/responses/E503"}
+        }
+      }
+    },
+    "/cms/exports/connection-check": {
+      "post": {
+        "operationId": "checkCmsSheetsConnection",
+        "summary": "Kiểm tra quyền và kết nối Sheets",
+        "tags": ["CMS Delivery"],
+        "servers": [
+          {
+            "url": "https://cms.example.invalid/api/v1",
+            "description": "Placeholder CMS origin. Domain literal sẽ được PO chốt."
+          }
+        ],
+        "security": [{"cmsSession":[],"csrfToken":[]}],
+        "description": "Endpoint xác minh cấu hình hiện hành, không ghi hồ sơ và không thay thế duplicate preflight.",
+        "responses": {
+          "200": {
+            "description": "Tóm tắt kết nối có kiểm soát.",
+            "headers": {"Cache-Control":{"$ref":"#/components/headers/NoStore"}},
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/ConnectionStatus"}}}
+          },
+          "400": {"$ref":"#/components/responses/E400"},
+          "401": {"$ref":"#/components/responses/E401"},
+          "403": {"$ref":"#/components/responses/E403"},
+          "404": {"$ref":"#/components/responses/E404"},
+          "409": {"$ref":"#/components/responses/E409"},
+          "415": {"$ref":"#/components/responses/E415"},
+          "422": {"$ref":"#/components/responses/E422"},
+          "429": {"$ref":"#/components/responses/E429"},
+          "503": {"$ref":"#/components/responses/E503"}
+        }
+      }
+    },
+    "/cms/notifications": {
+      "get": {
+        "operationId": "listCmsNotifications",
+        "summary": "Liệt kê thông báo cho ADMIN",
+        "tags": ["CMS Delivery"],
+        "servers": [
+          {
+            "url": "https://cms.example.invalid/api/v1",
+            "description": "Placeholder CMS origin. Domain literal sẽ được PO chốt."
+          }
+        ],
+        "security": [{"cmsSession":[]}],
+        "parameters": [{"$ref":"#/components/parameters/Cursor"},{"$ref":"#/components/parameters/Limit"}],
+        "responses": {
+          "200": {
+            "description": "Thông báo workflow/export, không đưa PII hồ sơ.",
+            "headers": {"Cache-Control":{"$ref":"#/components/headers/NoStore"}},
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/NotificationPage"}}}
+          },
+          "400": {"$ref":"#/components/responses/E400"},
+          "401": {"$ref":"#/components/responses/E401"},
+          "403": {"$ref":"#/components/responses/E403"},
+          "404": {"$ref":"#/components/responses/E404"},
+          "429": {"$ref":"#/components/responses/E429"},
+          "503": {"$ref":"#/components/responses/E503"}
+        }
+      }
+    },
+    "/cms/notifications/{notificationId}/read": {
+      "put": {
+        "operationId": "markCmsNotificationRead",
+        "summary": "Đánh dấu thông báo đã đọc",
+        "tags": ["CMS Delivery"],
+        "servers": [
+          {
+            "url": "https://cms.example.invalid/api/v1",
+            "description": "Placeholder CMS origin. Domain literal sẽ được PO chốt."
+          }
+        ],
+        "security": [{"cmsSession":[],"csrfToken":[]}],
+        "parameters": [{"$ref":"#/components/parameters/NotificationId"}],
+        "responses": {
+          "204": {
+            "description": "Đã ghi trạng thái đọc của ADMIN hiện tại.",
+            "headers": {"Cache-Control":{"$ref":"#/components/headers/NoStore"}}
+          },
+          "400": {"$ref":"#/components/responses/E400"},
+          "401": {"$ref":"#/components/responses/E401"},
+          "403": {"$ref":"#/components/responses/E403"},
+          "404": {"$ref":"#/components/responses/E404"},
+          "409": {"$ref":"#/components/responses/E409"},
+          "415": {"$ref":"#/components/responses/E415"},
+          "422": {"$ref":"#/components/responses/E422"},
+          "429": {"$ref":"#/components/responses/E429"},
+          "503": {"$ref":"#/components/responses/E503"}
+        }
+      }
+    },
+    "/cms/audit": {
+      "get": {
+        "operationId": "listCmsAudit",
+        "summary": "Đọc sự kiện audit theo bộ lọc",
+        "tags": ["CMS Audit"],
+        "servers": [
+          {
+            "url": "https://cms.example.invalid/api/v1",
+            "description": "Placeholder CMS origin. Domain literal sẽ được PO chốt."
+          }
+        ],
+        "security": [{"cmsSession":[]}],
+        "parameters": [
+          {"$ref":"#/components/parameters/Cursor"},
+          {"$ref":"#/components/parameters/Limit"},
+          {
+            "in": "query",
+            "name": "resourceType",
+            "required": false,
+            "schema": {"type":"string","minLength":1,"maxLength":80},
+            "description": "Loại tài nguyên."
+          },
+          {
+            "in": "query",
+            "name": "actorId",
+            "required": false,
+            "schema": {"type":"string","format":"uuid"},
+            "description": "ID actor."
+          },
+          {
+            "in": "query",
+            "name": "from",
+            "required": false,
+            "schema": {"type":"string","format":"date-time"},
+            "description": "Từ UTC."
+          },
+          {
+            "in": "query",
+            "name": "to",
+            "required": false,
+            "schema": {"type":"string","format":"date-time"},
+            "description": "Đến UTC."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Audit metadata đã lọc, hiển thị trong phiên ADMIN.",
+            "headers": {"Cache-Control":{"$ref":"#/components/headers/NoStore"}},
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/AuditPage"}}}
+          },
+          "400": {"$ref":"#/components/responses/E400"},
+          "401": {"$ref":"#/components/responses/E401"},
+          "403": {"$ref":"#/components/responses/E403"},
+          "404": {"$ref":"#/components/responses/E404"},
+          "429": {"$ref":"#/components/responses/E429"},
+          "503": {"$ref":"#/components/responses/E503"}
+        }
+      }
+    }
+  },
+  "components": {
+    "parameters": {
+      "Locale": {
+        "in": "query",
+        "name": "locale",
+        "required": false,
+        "schema": {"$ref":"#/components/schemas/Locale"},
+        "description": "Ngôn ngữ được yêu cầu. Mặc định vi nếu vắng."
+      },
+      "Cursor": {
+        "in": "query",
+        "name": "cursor",
+        "required": false,
+        "schema": {"type":"string","minLength":1,"maxLength":256},
+        "description": "Cursor opaque gắn với bộ lọc và thứ tự."
+      },
+      "Limit": {
+        "in": "query",
+        "name": "limit",
+        "required": false,
+        "schema": {"type":"integer","minimum":1,"maximum":100,"default":20},
+        "description": "Kích thước trang."
+      },
+      "Slug": {
+        "in": "path",
+        "name": "slug",
+        "required": true,
+        "schema": {"type":"string","pattern":"^[a-z0-9]+(?:-[a-z0-9]+)*$","minLength":1,"maxLength":160},
+        "description": "Slug canonical của nội dung công bố."
+      },
+      "JobId": {
+        "in": "path",
+        "name": "jobId",
+        "required": true,
+        "schema": {"type":"string","format":"uuid"},
+        "description": "UUID lấy từ job đang xem. Người ứng tuyển không tự nhập mã và máy chủ xác minh lại."
+      },
+      "ContentId": {
+        "in": "path",
+        "name": "contentId",
+        "required": true,
+        "schema": {"type":"string","format":"uuid"},
+        "description": "UUID nội dung."
+      },
+      "RevisionId": {
+        "in": "path",
+        "name": "revisionId",
+        "required": true,
+        "schema": {"type":"string","format":"uuid"},
+        "description": "UUID revision bất biến."
+      },
+      "MediaId": {
+        "in": "path",
+        "name": "mediaId",
+        "required": true,
+        "schema": {"type":"string","format":"uuid"},
+        "description": "UUID tệp biên tập."
+      },
+      "LeadId": {
+        "in": "path",
+        "name": "leadId",
+        "required": true,
+        "schema": {"type":"string","format":"uuid"},
+        "description": "UUID hồ sơ."
+      },
+      "FileId": {
+        "in": "path",
+        "name": "fileId",
+        "required": true,
+        "schema": {"type":"string","format":"uuid"},
+        "description": "UUID tệp hồ sơ riêng."
+      },
+      "GroupId": {
+        "in": "path",
+        "name": "groupId",
+        "required": true,
+        "schema": {"type":"string","format":"uuid"},
+        "description": "UUID nhóm trùng F03."
+      },
+      "RunId": {
+        "in": "path",
+        "name": "runId",
+        "required": true,
+        "schema": {"type":"string","format":"uuid"},
+        "description": "UUID lượt xuất."
+      },
+      "NotificationId": {
+        "in": "path",
+        "name": "notificationId",
+        "required": true,
+        "schema": {"type":"string","format":"uuid"},
+        "description": "UUID thông báo ADMIN."
+      },
+      "IfMatch": {
+        "in": "header",
+        "name": "If-Match",
+        "required": true,
+        "schema": {"type":"string","minLength":1,"maxLength":160},
+        "description": "ETag mạnh của phiên bản vừa đọc. Giá trị wildcard không được chấp nhận."
+      },
+      "Idem": {
+        "in": "header",
+        "name": "Idempotency-Key",
+        "required": true,
+        "schema": {"type":"string","minLength":16,"maxLength":128,"pattern":"^[A-Za-z0-9._~-]+$"},
+        "description": "Khóa opaque cho một lần gửi logic. Tái sử dụng cho cùng payload khi retry."
+      },
+      "Csrf": {
+        "in": "header",
+        "name": "X-CSRF-TOKEN",
+        "required": true,
+        "schema": {"type":"string","minLength":1,"maxLength":512},
+        "description": "Synchronizer CSRF token cấp bởi Spring session."
+      }
+    },
+    "headers": {
+      "ETag": {
+        "description": "ETag mạnh của tài nguyên hiện tại.",
+        "schema": {"type":"string","minLength":1,"maxLength":160}
+      },
+      "NoStore": {
+        "description": "Dữ liệu phiên, CMS và hồ sơ không được cache.",
+        "schema": {"type":"string","enum":["no-store","private, no-store"]}
+      },
+      "RetryAfter": {"description":"Số giây đề xuất trước khi retry.","schema":{"type":"integer","minimum":1}},
+      "SessionCookie": {
+        "description": "Cookie host-only __Host-mdv_admin với Secure, HttpOnly, Path=/, SameSite=Lax. Logout gửi expiry.",
+        "schema": {"type":"string","minLength":1,"maxLength":4096}
+      },
+      "Replay": {
+        "description": "true khi server trả lại receipt đã commit trước đó.",
+        "schema": {"type":"boolean"}
+      }
+    },
+    "responses": {
+      "E400": {
+        "description": "Sai cú pháp hoặc header.",
+        "headers": {"Cache-Control":{"$ref":"#/components/headers/NoStore"}},
+        "content": {"application/problem+json":{"schema":{"$ref":"#/components/schemas/Problem"}}}
+      },
+      "E401": {
+        "description": "Chưa xác thực ADMIN hoặc thông tin đăng nhập không hợp lệ.",
+        "headers": {"Cache-Control":{"$ref":"#/components/headers/NoStore"}},
+        "content": {"application/problem+json":{"schema":{"$ref":"#/components/schemas/Problem"}}}
+      },
+      "E403": {
+        "description": "Không có quyền, hoặc origin/CSRF không hợp lệ.",
+        "headers": {"Cache-Control":{"$ref":"#/components/headers/NoStore"}},
+        "content": {"application/problem+json":{"schema":{"$ref":"#/components/schemas/Problem"}}}
+      },
+      "E404": {
+        "description": "Không thấy tài nguyên khả dụng cho caller.",
+        "headers": {"Cache-Control":{"$ref":"#/components/headers/NoStore"}},
+        "content": {"application/problem+json":{"schema":{"$ref":"#/components/schemas/Problem"}}}
+      },
+      "E409": {
+        "description": "Xung đột trạng thái workflow hoặc idempotency. Dùng problem code ổn định.",
+        "headers": {"Cache-Control":{"$ref":"#/components/headers/NoStore"}},
+        "content": {"application/problem+json":{"schema":{"$ref":"#/components/schemas/Problem"}}}
+      },
+      "E412": {
+        "description": "ETag không khớp phiên bản hiện tại.",
+        "headers": {"Cache-Control":{"$ref":"#/components/headers/NoStore"}},
+        "content": {"application/problem+json":{"schema":{"$ref":"#/components/schemas/Problem"}}}
+      },
+      "E413": {
+        "description": "Vượt giới hạn dung lượng request/tệp.",
+        "headers": {"Cache-Control":{"$ref":"#/components/headers/NoStore"}},
+        "content": {"application/problem+json":{"schema":{"$ref":"#/components/schemas/Problem"}}}
+      },
+      "E415": {
+        "description": "Media type request không được hỗ trợ.",
+        "headers": {"Cache-Control":{"$ref":"#/components/headers/NoStore"}},
+        "content": {"application/problem+json":{"schema":{"$ref":"#/components/schemas/Problem"}}}
+      },
+      "E422": {
+        "description": "Vi phạm validation hoặc quy tắc nghiệp vụ đầu vào.",
+        "headers": {"Cache-Control":{"$ref":"#/components/headers/NoStore"}},
+        "content": {"application/problem+json":{"schema":{"$ref":"#/components/schemas/Problem"}}}
+      },
+      "E428": {
+        "description": "Thiếu If-Match.",
+        "headers": {"Cache-Control":{"$ref":"#/components/headers/NoStore"}},
+        "content": {"application/problem+json":{"schema":{"$ref":"#/components/schemas/Problem"}}}
+      },
+      "E429": {
+        "description": "Vượt hạn mức request.",
+        "headers": {
+          "Cache-Control": {"$ref":"#/components/headers/NoStore"},
+          "Retry-After": {"$ref":"#/components/headers/RetryAfter"}
+        },
+        "content": {"application/problem+json":{"schema":{"$ref":"#/components/schemas/Problem"}}}
+      },
+      "E503": {
+        "description": "Phụ thuộc tạm không khả dụng.",
+        "headers": {
+          "Cache-Control": {"$ref":"#/components/headers/NoStore"},
+          "Retry-After": {"$ref":"#/components/headers/RetryAfter"}
+        },
+        "content": {"application/problem+json":{"schema":{"$ref":"#/components/schemas/Problem"}}}
+      }
+    },
+    "schemas": {
+      "Locale": {"type":"string","enum":["vi","en","zh-Hans","ko","ja"]},
+      "LocaleState": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["requestedLocale","contentLocale","fallback"],
+        "properties": {
+          "requestedLocale": {"$ref":"#/components/schemas/Locale"},
+          "contentLocale": {"$ref":"#/components/schemas/Locale"},
+          "fallback": {"type":"boolean"}
+        }
+      },
+      "ProblemsField": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["pointer","code"],
+        "properties": {
+          "pointer": {"type":"string","minLength":1,"maxLength":256},
+          "code": {"type":"string","minLength":1,"maxLength":80}
+        }
+      },
+      "Problem": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["type","title","status","code","traceId"],
+        "properties": {
+          "type": {"type":"string","format":"uri-reference"},
+          "title": {"type":"string","minLength":1,"maxLength":160},
+          "status": {"type":"integer","minimum":400,"maximum":599},
+          "detail": {"type":"string","minLength":1,"maxLength":256},
+          "instance": {"type":"string","format":"uri-reference"},
+          "code": {"type":"string","minLength":1,"maxLength":80},
+          "traceId": {"type":"string","minLength":1,"maxLength":128},
+          "fieldErrors": {
+            "type": "array",
+            "items": {"$ref":"#/components/schemas/ProblemsField"},
+            "maxItems": 30,
+            "minItems": 0
+          }
+        }
+      },
+      "LocalePath": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["locale","path"],
+        "properties": {
+          "locale": {"$ref":"#/components/schemas/Locale"},
+          "path": {"type":"string","pattern":"^/(?!/)[^\\s]*$","maxLength":512}
+        }
+      },
+      "PublicSeo": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["title","description","indexable","alternates"],
+        "properties": {
+          "title": {"type":"string","minLength":1,"maxLength":160},
+          "description": {"type":"string","minLength":1,"maxLength":320},
+          "indexable": {"type":"boolean"},
+          "canonicalPath": {"type":"string","pattern":"^/(?!/)[^\\s]*$","maxLength":512},
+          "alternates": {"type":"array","items":{"$ref":"#/components/schemas/LocalePath"},"maxItems":5,"minItems":0},
+          "redirectPath": {"type":"string","pattern":"^/(?!/)[^\\s]*$","maxLength":512}
+        }
+      },
+      "MediaView": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id","src","alt","type"],
+        "properties": {
+          "id": {"type":"string","format":"uuid"},
+          "src": {"type":"string","format":"uri-reference","maxLength":1024},
+          "alt": {"type":"string","minLength":0,"maxLength":240},
+          "type": {"type":"string","enum":["IMAGE","VIDEO"]},
+          "width": {"type":"integer","minimum":1},
+          "height": {"type":"integer","minimum":1}
+        }
+      },
+      "NavItem": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["label","href"],
+        "properties": {
+          "label": {"type":"string","minLength":1,"maxLength":120},
+          "href": {"type":"string","pattern":"^/(?!/)[^\\s]*$","maxLength":512}
+        }
+      },
+      "NavGroup": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["label","href","children"],
+        "properties": {
+          "label": {"type":"string","minLength":1,"maxLength":120},
+          "href": {"type":"string","pattern":"^/(?!/)[^\\s]*$","maxLength":512},
+          "children": {"type":"array","items":{"$ref":"#/components/schemas/NavItem"},"maxItems":14,"minItems":0}
+        }
+      },
+      "FormAvailability": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["formCode","state"],
+        "properties": {
+          "formCode": {"type":"string","enum":["F01","F02","F03","F04","F05","F06"]},
+          "state": {"type":"string","enum":["OPEN","CLOSED"]},
+          "reasonCode": {"type":"string","minLength":1,"maxLength":80}
+        }
+      },
+      "PublicSite": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["locale","brandName","navigation","forms"],
+        "properties": {
+          "locale": {"$ref":"#/components/schemas/LocaleState"},
+          "brandName": {"type":"string","minLength":1,"maxLength":160},
+          "navigation": {"type":"array","items":{"$ref":"#/components/schemas/NavGroup"},"maxItems":7,"minItems":1},
+          "forms": {
+            "type": "array",
+            "items": {"$ref":"#/components/schemas/FormAvailability"},
+            "maxItems": 6,
+            "minItems": 6
+          },
+          "hotline": {"type":"string","minLength":1,"maxLength":40},
+          "email": {"type":"string","format":"email"},
+          "homeContentSlug": {"type":"string","pattern":"^[a-z0-9]+(?:-[a-z0-9]+)*$","minLength":1,"maxLength":160}
+        }
+      },
+      "BlockParagraph": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["type","text"],
+        "properties": {
+          "type": {"type":"string","const":"PARAGRAPH"},
+          "text": {"type":"string","minLength":1,"maxLength":12000}
+        }
+      },
+      "BlockHeading": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["type","text","level"],
+        "properties": {
+          "type": {"type":"string","const":"HEADING"},
+          "text": {"type":"string","minLength":1,"maxLength":240},
+          "level": {"type":"integer","minimum":2,"maximum":4}
+        }
+      },
+      "BlockList": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["type","items"],
+        "properties": {
+          "type": {"type":"string","const":"LIST"},
+          "ordered": {"type":"boolean"},
+          "items": {
+            "type": "array",
+            "items": {"type":"string","minLength":1,"maxLength":1000},
+            "maxItems": 40,
+            "minItems": 1
+          }
+        }
+      },
+      "BlockMedia": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["type","mediaId"],
+        "properties": {
+          "type": {"type":"string","const":"MEDIA"},
+          "mediaId": {"type":"string","format":"uuid"},
+          "caption": {"type":"string","minLength":1,"maxLength":300}
+        }
+      },
+      "BlockFaq": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["type","question","answer"],
+        "properties": {
+          "type": {"type":"string","const":"FAQ"},
+          "question": {"type":"string","minLength":1,"maxLength":400},
+          "answer": {"type":"string","minLength":1,"maxLength":4000}
+        }
+      },
+      "BlockLink": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["type","label","path"],
+        "properties": {
+          "type": {"type":"string","const":"LINK"},
+          "label": {"type":"string","minLength":1,"maxLength":120},
+          "path": {"type":"string","pattern":"^/(?!/)[^\\s]*$","maxLength":512}
+        }
+      },
+      "Block": {
+        "oneOf": [
+          {"$ref":"#/components/schemas/BlockParagraph"},
+          {"$ref":"#/components/schemas/BlockHeading"},
+          {"$ref":"#/components/schemas/BlockList"},
+          {"$ref":"#/components/schemas/BlockMedia"},
+          {"$ref":"#/components/schemas/BlockFaq"},
+          {"$ref":"#/components/schemas/BlockLink"}
+        ]
+      },
+      "ContentKind": {
+        "type": "string",
+        "enum": ["PAGE","ARTICLE","SERVICE","JOB","INTERNAL_JOB","EDUCATION","SITE_SETTINGS"]
+      },
+      "EditorialDetails": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["kind"],
+        "properties": {
+          "kind": {"type":"string","enum":["PAGE","ARTICLE"]},
+          "categoryCode": {"type":"string","minLength":1,"maxLength":80}
+        }
+      },
+      "ServiceDetails": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["kind","serviceCode"],
+        "properties": {
+          "kind": {"type":"string","const":"SERVICE"},
+          "serviceCode": {"type":"string","pattern":"^[a-z0-9]+(?:-[a-z0-9]+)*$","minLength":1,"maxLength":160},
+          "formCode": {"type":"string","enum":["F01","F05","F06"]}
+        }
+      },
+      "RecruitmentOption": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id"],
+        "properties": {
+          "id": {"type":"string","format":"uuid"},
+          "regionCode": {"type":"string","minLength":1,"maxLength":80},
+          "industrialZoneCode": {"type":"string","minLength":1,"maxLength":80},
+          "employmentTypeCode": {"type":"string","minLength":1,"maxLength":80},
+          "shiftCode": {"type":"string","minLength":1,"maxLength":80}
+        }
+      },
+      "JobDetails": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["kind","jobCode","availability","recruitmentOptions"],
+        "properties": {
+          "kind": {"type":"string","enum":["JOB","INTERNAL_JOB"]},
+          "jobCode": {"type":"string","minLength":1,"maxLength":48},
+          "availability": {"type":"string","enum":["OPEN","CLOSED"]},
+          "recruitmentOptions": {
+            "type": "array",
+            "items": {"$ref":"#/components/schemas/RecruitmentOption"},
+            "maxItems": 100,
+            "minItems": 0
+          },
+          "roleCategory": {"type":"string","enum":["GENERAL","SKILLED","INTERNAL"]},
+          "closingAt": {"type":"string","format":"date-time"}
+        }
+      },
+      "EducationDetails": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["kind","acceptingF06"],
+        "properties": {
+          "kind": {"type":"string","const":"EDUCATION"},
+          "acceptingF06": {"type":"boolean"},
+          "applicationDeadline": {"type":"string","format":"date-time"}
+        }
+      },
+      "SiteDetails": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["kind","navigation"],
+        "properties": {
+          "kind": {"type":"string","const":"SITE_SETTINGS"},
+          "navigation": {"type":"array","items":{"$ref":"#/components/schemas/NavGroup"},"maxItems":7,"minItems":1},
+          "brandName": {"type":"string","minLength":1,"maxLength":160},
+          "forms": {
+            "type": "array",
+            "items": {"$ref":"#/components/schemas/FormAvailability"},
+            "maxItems": 6,
+            "minItems": 6
+          },
+          "hotline": {"type":"string","minLength":1,"maxLength":40},
+          "email": {"type":"string","format":"email"},
+          "homeContentSlug": {"type":"string","pattern":"^[a-z0-9]+(?:-[a-z0-9]+)*$","minLength":1,"maxLength":160}
+        }
+      },
+      "ContentDetails": {
+        "oneOf": [
+          {"$ref":"#/components/schemas/EditorialDetails"},
+          {"$ref":"#/components/schemas/ServiceDetails"},
+          {"$ref":"#/components/schemas/JobDetails"},
+          {"$ref":"#/components/schemas/EducationDetails"},
+          {"$ref":"#/components/schemas/SiteDetails"}
+        ]
+      },
+      "ContentSummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id","kind","slug","title","locale"],
+        "properties": {
+          "id": {"type":"string","format":"uuid"},
+          "kind": {"$ref":"#/components/schemas/ContentKind"},
+          "slug": {"type":"string","pattern":"^[a-z0-9]+(?:-[a-z0-9]+)*$","minLength":1,"maxLength":160},
+          "title": {"type":"string","minLength":1,"maxLength":240},
+          "summary": {"type":"string","minLength":1,"maxLength":640},
+          "locale": {"$ref":"#/components/schemas/LocaleState"},
+          "publishedAt": {"type":"string","format":"date-time"},
+          "cardMedia": {"$ref":"#/components/schemas/MediaView"},
+          "details": {"$ref":"#/components/schemas/ContentDetails"}
+        }
+      },
+      "PublicContent": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id","kind","slug","title","locale","seo","blocks","media"],
+        "properties": {
+          "id": {"type":"string","format":"uuid"},
+          "kind": {"$ref":"#/components/schemas/ContentKind"},
+          "slug": {"type":"string","pattern":"^[a-z0-9]+(?:-[a-z0-9]+)*$","minLength":1,"maxLength":160},
+          "title": {"type":"string","minLength":1,"maxLength":240},
+          "summary": {"type":"string","minLength":1,"maxLength":640},
+          "locale": {"$ref":"#/components/schemas/LocaleState"},
+          "seo": {"$ref":"#/components/schemas/PublicSeo"},
+          "blocks": {"type":"array","items":{"$ref":"#/components/schemas/Block"},"maxItems":100,"minItems":0},
+          "media": {"type":"array","items":{"$ref":"#/components/schemas/MediaView"},"maxItems":100,"minItems":0},
+          "details": {"$ref":"#/components/schemas/ContentDetails"},
+          "publishedAt": {"type":"string","format":"date-time"}
+        }
+      },
+      "PublishedList": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["items","nextCursor"],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {"$ref":"#/components/schemas/ContentSummary"},
+            "maxItems": 100,
+            "minItems": 0
+          },
+          "nextCursor": {"anyOf":[{"type":"string","minLength":1,"maxLength":256},{"type":"null"}]}
+        }
+      },
+      "Phone": {"type":"string","minLength":3,"maxLength":40},
+      "SourceChannel": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "serviceId": {"type":"string","format":"uuid"},
+          "sourcePath": {"type":"string","pattern":"^/(?!/)[^\\s?#\\\\]*$","maxLength":512,"description":"Chỉ path nằm trong allowlist public. Máy chủ loại query, fragment, token và dữ liệu cá nhân khỏi attribution."},
+          "campaignCode": {"type":"string","minLength":1,"maxLength":100}
+        }
+      },
+      "IntakeMetadata": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["locale"],
+        "properties": {
+          "locale": {"$ref":"#/components/schemas/Locale"},
+          "source": {"$ref":"#/components/schemas/SourceChannel"}
+        }
+      },
+      "F01Input": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["contactName","phone","location","notes"],
+        "properties": {
+          "contactName": {"type":"string","minLength":1,"maxLength":160},
+          "phone": {"$ref":"#/components/schemas/Phone"},
+          "location": {"type":"string","minLength":1,"maxLength":240},
+          "notes": {"type":"string","minLength":1,"maxLength":2000},
+          "companyName": {"type":"string","minLength":1,"maxLength":240},
+          "email": {"type":"string","format":"email","maxLength":254},
+          "jobPosition": {"type":"string","minLength":1,"maxLength":160},
+          "quantity": {"type":"integer","minimum":1},
+          "shift": {"type":"string","minLength":1,"maxLength":100},
+          "requiredDate": {"type":"string","format":"date"},
+          "metadata": {"$ref":"#/components/schemas/IntakeMetadata"}
+        }
+      },
+      "F02Input": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["fullName","phone"],
+        "properties": {
+          "fullName": {"type":"string","minLength":1,"maxLength":160},
+          "phone": {"$ref":"#/components/schemas/Phone"},
+          "email": {"type":"string","format":"email","maxLength":254},
+          "message": {"type":"string","minLength":1,"maxLength":2000},
+          "metadata": {"$ref":"#/components/schemas/IntakeMetadata"}
+        }
+      },
+      "F03Input": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["fullName","phone"],
+        "properties": {
+          "fullName": {"type":"string","minLength":1,"maxLength":160},
+          "phone": {"$ref":"#/components/schemas/Phone"},
+          "metadata": {"$ref":"#/components/schemas/IntakeMetadata"}
+        }
+      },
+      "F04Input": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["fullName","phone","position"],
+        "properties": {
+          "fullName": {"type":"string","minLength":1,"maxLength":160},
+          "phone": {"$ref":"#/components/schemas/Phone"},
+          "position": {"type":"string","minLength":1,"maxLength":160},
+          "email": {"type":"string","format":"email","maxLength":254},
+          "metadata": {"$ref":"#/components/schemas/IntakeMetadata"}
+        }
+      },
+      "KnownProgram": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["kind","programId"],
+        "properties": {"kind":{"type":"string","const":"PROGRAM"},"programId":{"type":"string","format":"uuid"}}
+      },
+      "OtherProgram": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["kind"],
+        "properties": {
+          "kind": {"type":"string","const":"OTHER"},
+          "interest": {"type":"string","minLength":1,"maxLength":640}
+        }
+      },
+      "F05Input": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["fullName","phone"],
+        "properties": {
+          "fullName": {"type":"string","minLength":1,"maxLength":160},
+          "phone": {"$ref":"#/components/schemas/Phone"},
+          "program": {
+            "oneOf": [{"$ref":"#/components/schemas/KnownProgram"},{"$ref":"#/components/schemas/OtherProgram"}]
+          },
+          "metadata": {"$ref":"#/components/schemas/IntakeMetadata"}
+        }
+      },
+      "F06Input": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["fullName","phone"],
+        "properties": {
+          "fullName": {"type":"string","minLength":1,"maxLength":160},
+          "phone": {"$ref":"#/components/schemas/Phone"},
+          "email": {"type":"string","format":"email","maxLength":254},
+          "program": {"$ref":"#/components/schemas/KnownProgram"},
+          "metadata": {"$ref":"#/components/schemas/IntakeMetadata"}
+        }
+      },
+      "CaseReceipt": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["receiptCode","formCode","receivedAt"],
+        "properties": {
+          "receiptCode": {"type":"string","minLength":1,"maxLength":64},
+          "formCode": {"type":"string","enum":["F01","F02","F03","F04","F05","F06"]},
+          "receivedAt": {"type":"string","format":"date-time"}
+        }
+      },
+      "UserBrief": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id","displayName","role"],
+        "properties": {
+          "id": {"type":"string","format":"uuid"},
+          "displayName": {"type":"string","minLength":1,"maxLength":160},
+          "role": {"type":"string","const":"ADMIN"}
+        }
+      },
+      "AnonymousSession": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["status","csrfToken"],
+        "properties": {
+          "status": {"type":"string","const":"ANONYMOUS"},
+          "csrfToken": {"type":"string","minLength":1,"maxLength":512}
+        }
+      },
+      "PendingSession": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["status","csrfToken","challengeId","challengeExpiresAt"],
+        "properties": {
+          "status": {"type":"string","const":"MFA_PENDING"},
+          "csrfToken": {"type":"string","minLength":1,"maxLength":512},
+          "challengeId": {"type":"string","format":"uuid"},
+          "challengeExpiresAt": {"type":"string","format":"date-time"}
+        }
+      },
+      "ActiveSession": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["status","csrfToken","user","expiresAt"],
+        "properties": {
+          "status": {"type":"string","const":"AUTHENTICATED"},
+          "csrfToken": {"type":"string","minLength":1,"maxLength":512},
+          "user": {"$ref":"#/components/schemas/UserBrief"},
+          "expiresAt": {"type":"string","format":"date-time"}
+        }
+      },
+      "Session": {
+        "oneOf": [
+          {"$ref":"#/components/schemas/AnonymousSession"},
+          {"$ref":"#/components/schemas/PendingSession"},
+          {"$ref":"#/components/schemas/ActiveSession"}
+        ]
+      },
+      "Credentials": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["login","password"],
+        "properties": {
+          "login": {"type":"string","minLength":1,"maxLength":254},
+          "password": {"type":"string","minLength":1,"maxLength":256,"writeOnly":true}
+        }
+      },
+      "MfaInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["challengeId","code"],
+        "properties": {
+          "challengeId": {"type":"string","format":"uuid"},
+          "code": {"type":"string","minLength":6,"maxLength":32,"writeOnly":true}
+        }
+      },
+      "CreateContent": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["kind","slug"],
+        "properties": {
+          "kind": {"$ref":"#/components/schemas/ContentKind"},
+          "slug": {"type":"string","pattern":"^[a-z0-9]+(?:-[a-z0-9]+)*$","minLength":1,"maxLength":160}
+        }
+      },
+      "EditorialSeo": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "title": {"type":"string","minLength":1,"maxLength":160},
+          "description": {"type":"string","minLength":1,"maxLength":320},
+          "indexable": {"type":"boolean"}
+        }
+      },
+      "CreateRevision": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["locale","title","blocks"],
+        "properties": {
+          "locale": {"$ref":"#/components/schemas/Locale"},
+          "sourceRevisionId": {"type":"string","format":"uuid"},
+          "title": {"type":"string","minLength":1,"maxLength":240},
+          "summary": {"type":"string","minLength":1,"maxLength":640},
+          "blocks": {"type":"array","items":{"$ref":"#/components/schemas/Block"},"maxItems":100,"minItems":0},
+          "seo": {"$ref":"#/components/schemas/EditorialSeo"},
+          "details": {"$ref":"#/components/schemas/ContentDetails"}
+        }
+      },
+      "Revision": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id","locale","title","blocks","version","createdAt"],
+        "properties": {
+          "id": {"type":"string","format":"uuid"},
+          "locale": {"$ref":"#/components/schemas/Locale"},
+          "sourceRevisionId": {"type":"string","format":"uuid"},
+          "title": {"type":"string","minLength":1,"maxLength":240},
+          "summary": {"type":"string","minLength":1,"maxLength":640},
+          "blocks": {"type":"array","items":{"$ref":"#/components/schemas/Block"},"maxItems":100,"minItems":0},
+          "seo": {"$ref":"#/components/schemas/EditorialSeo"},
+          "details": {"$ref":"#/components/schemas/ContentDetails"},
+          "version": {"type":"integer","minimum":1},
+          "createdAt": {"type":"string","format":"date-time"},
+          "review": {"type":"string","enum":["UNREVIEWED","APPROVED"]}
+        }
+      },
+      "LocalizedRevisionRef": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["locale","revisionId"],
+        "properties": {
+          "locale": {"$ref":"#/components/schemas/Locale"},
+          "revisionId": {"type":"string","format":"uuid"}
+        }
+      },
+      "ApproveRevision": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["sourceRevisionId"],
+        "properties": {
+          "sourceRevisionId": {"type":"string","format":"uuid"},
+          "reviewNote": {"type":"string","minLength":1,"maxLength":500}
+        }
+      },
+      "PublishInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["revisions"],
+        "properties": {
+          "revisions": {
+            "type": "array",
+            "items": {"$ref":"#/components/schemas/LocalizedRevisionRef"},
+            "maxItems": 5,
+            "minItems": 1
+          },
+          "reason": {"type":"string","minLength":1,"maxLength":500}
+        }
+      },
+      "ContentItem": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id","kind","slug","version","published","working"],
+        "properties": {
+          "id": {"type":"string","format":"uuid"},
+          "kind": {"$ref":"#/components/schemas/ContentKind"},
+          "slug": {"type":"string","pattern":"^[a-z0-9]+(?:-[a-z0-9]+)*$","minLength":1,"maxLength":160},
+          "version": {"type":"integer","minimum":1},
+          "published": {
+            "type": "array",
+            "items": {"$ref":"#/components/schemas/LocalizedRevisionRef"},
+            "maxItems": 5,
+            "minItems": 0
+          },
+          "working": {
+            "type": "array",
+            "items": {"$ref":"#/components/schemas/LocalizedRevisionRef"},
+            "maxItems": 5,
+            "minItems": 0
+          }
+        }
+      },
+      "ContentItemPage": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["items","nextCursor"],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {"$ref":"#/components/schemas/ContentItem"},
+            "maxItems": 100,
+            "minItems": 0
+          },
+          "nextCursor": {"anyOf":[{"type":"string","minLength":1,"maxLength":256},{"type":"null"}]}
+        }
+      },
+      "RevisionPage": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["items","nextCursor"],
+        "properties": {
+          "items": {"type":"array","items":{"$ref":"#/components/schemas/Revision"},"maxItems":100,"minItems":0},
+          "nextCursor": {"anyOf":[{"type":"string","minLength":1,"maxLength":256},{"type":"null"}]}
+        }
+      },
+      "MediaItem": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id","status","type","sizeBytes","createdAt","usageStatus"],
+        "properties": {
+          "id": {"type":"string","format":"uuid"},
+          "type": {"type":"string","enum":["IMAGE","VIDEO","DOCUMENT"]},
+          "status": {"type":"string","enum":["CLEAN","QUARANTINED","REJECTED","RETIRED"]},
+          "sizeBytes": {"type":"integer","minimum":1},
+          "mimeType": {"type":"string","minLength":1,"maxLength":120},
+          "createdAt": {"type":"string","format":"date-time"},
+          "usageEvidenceRef": {"type":"string","minLength":1,"maxLength":240},
+          "usageStatus": {"type":"string","enum":["PENDING","APPROVED","REVOKED"]}
+        }
+      },
+      "MediaItemPage": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["items","nextCursor"],
+        "properties": {
+          "items": {"type":"array","items":{"$ref":"#/components/schemas/MediaItem"},"maxItems":100,"minItems":0},
+          "nextCursor": {"anyOf":[{"type":"string","minLength":1,"maxLength":256},{"type":"null"}]}
+        }
+      },
+      "MediaUsage": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["status"],
+        "properties": {
+          "status": {"type":"string","enum":["PENDING","APPROVED","REVOKED"]},
+          "evidenceRef": {"type":"string","minLength":1,"maxLength":240},
+          "reason": {"type":"string","minLength":1,"maxLength":500}
+        }
+      },
+      "LeadSummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id","receiptCode","formCode","stage","receivedAt","version"],
+        "properties": {
+          "id": {"type":"string","format":"uuid"},
+          "receiptCode": {"type":"string","minLength":1,"maxLength":64},
+          "formCode": {"type":"string","enum":["F01","F02","F03","F04","F05","F06"]},
+          "stage": {
+            "type": "string",
+            "enum": [
+              "NEW",
+              "CONTACTED",
+              "CLARIFYING",
+              "PROPOSAL_SENT",
+              "COMPLETED",
+              "DISCONTINUED",
+              "IN_PROGRESS",
+              "INTERVIEW_SCHEDULED",
+              "STARTED_WORK",
+              "NOT_SUITABLE",
+              "UNREACHABLE",
+              "WITHDRAWN",
+              "SCREENING",
+              "INTERVIEW",
+              "HIRED",
+              "REJECTED",
+              "ADVISED",
+              "CHECKING",
+              "NEEDS_SUPPLEMENT",
+              "REFERRED_TO_PARTNER"
+            ]
+          },
+          "receivedAt": {"type":"string","format":"date-time"},
+          "version": {"type":"integer","minimum":1},
+          "assigneeRef": {"type":"string","minLength":1,"maxLength":100},
+          "departmentRef": {"type":"string","minLength":1,"maxLength":100},
+          "duplicateFlag": {"type":"boolean"}
+        },
+        "allOf": [
+          {
+            "if": {"properties":{"formCode":{"type":"string","const":"F01"}}},
+            "then": {
+              "properties": {
+                "stage": {
+                  "type": "string",
+                  "enum": ["NEW","CONTACTED","CLARIFYING","PROPOSAL_SENT","COMPLETED","DISCONTINUED"]
+                }
+              }
+            }
+          },
+          {
+            "if": {"properties":{"formCode":{"type":"string","const":"F02"}}},
+            "then": {"properties":{"stage":{"type":"string","enum":["NEW","IN_PROGRESS","COMPLETED"]}}}
+          },
+          {
+            "if": {"properties":{"formCode":{"type":"string","const":"F03"}}},
+            "then": {
+              "properties": {
+                "stage": {
+                  "type": "string",
+                  "enum": [
+                    "NEW",
+                    "CONTACTED",
+                    "INTERVIEW_SCHEDULED",
+                    "STARTED_WORK",
+                    "NOT_SUITABLE",
+                    "UNREACHABLE",
+                    "WITHDRAWN"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {"properties":{"formCode":{"type":"string","const":"F04"}}},
+            "then": {
+              "properties": {
+                "stage": {"type":"string","enum":["NEW","SCREENING","INTERVIEW","HIRED","REJECTED","WITHDRAWN"]}
+              }
+            }
+          },
+          {
+            "if": {"properties":{"formCode":{"type":"string","const":"F05"}}},
+            "then": {
+              "properties": {"stage":{"type":"string","enum":["NEW","CONTACTED","ADVISED","COMPLETED","DISCONTINUED"]}}
+            }
+          },
+          {
+            "if": {"properties":{"formCode":{"type":"string","const":"F06"}}},
+            "then": {
+              "properties": {
+                "stage": {
+                  "type": "string",
+                  "enum": ["NEW","CHECKING","NEEDS_SUPPLEMENT","REFERRED_TO_PARTNER","COMPLETED","DISCONTINUED"]
+                }
+              }
+            }
+          }
+        ]
+      },
+      "LeadPage": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["items","nextCursor"],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {"$ref":"#/components/schemas/LeadSummary"},
+            "maxItems": 100,
+            "minItems": 0
+          },
+          "nextCursor": {"anyOf":[{"type":"string","minLength":1,"maxLength":256},{"type":"null"}]}
+        }
+      },
+      "CaseAttachment": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id","sizeBytes","mimeType","status"],
+        "properties": {
+          "id": {"type":"string","format":"uuid"},
+          "sizeBytes": {"type":"integer","minimum":1,"maximum":5000000},
+          "mimeType": {"type":"string","minLength":1,"maxLength":120},
+          "status": {"type":"string","enum":["CLEAN","QUARANTINED","REJECTED","DELETED"]},
+          "displayName": {"type":"string","minLength":1,"maxLength":128}
+        }
+      },
+      "LeadHistory": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["fromStage","toStage","changedAt","actorId"],
+        "properties": {
+          "fromStage": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "NEW",
+                  "CONTACTED",
+                  "CLARIFYING",
+                  "PROPOSAL_SENT",
+                  "COMPLETED",
+                  "DISCONTINUED",
+                  "IN_PROGRESS",
+                  "INTERVIEW_SCHEDULED",
+                  "STARTED_WORK",
+                  "NOT_SUITABLE",
+                  "UNREACHABLE",
+                  "WITHDRAWN",
+                  "SCREENING",
+                  "INTERVIEW",
+                  "HIRED",
+                  "REJECTED",
+                  "ADVISED",
+                  "CHECKING",
+                  "NEEDS_SUPPLEMENT",
+                  "REFERRED_TO_PARTNER"
+                ]
+              },
+              {"type":"null"}
+            ]
+          },
+          "toStage": {
+            "type": "string",
+            "enum": [
+              "NEW",
+              "CONTACTED",
+              "CLARIFYING",
+              "PROPOSAL_SENT",
+              "COMPLETED",
+              "DISCONTINUED",
+              "IN_PROGRESS",
+              "INTERVIEW_SCHEDULED",
+              "STARTED_WORK",
+              "NOT_SUITABLE",
+              "UNREACHABLE",
+              "WITHDRAWN",
+              "SCREENING",
+              "INTERVIEW",
+              "HIRED",
+              "REJECTED",
+              "ADVISED",
+              "CHECKING",
+              "NEEDS_SUPPLEMENT",
+              "REFERRED_TO_PARTNER"
+            ]
+          },
+          "changedAt": {"type":"string","format":"date-time"},
+          "actorId": {"anyOf":[{"type":"string","format":"uuid"},{"type":"null"}]}
+        }
+      },
+      "LeadDetail": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["record","data","attachments","history"],
+        "properties": {
+          "record": {"$ref":"#/components/schemas/LeadSummary"},
+          "data": {"type":"object"},
+          "jobId": {"type":"string","format":"uuid"},
+          "attachments": {
+            "type": "array",
+            "items": {"$ref":"#/components/schemas/CaseAttachment"},
+            "maxItems": 3,
+            "minItems": 0
+          },
+          "history": {
+            "type": "array",
+            "items": {"$ref":"#/components/schemas/LeadHistory"},
+            "maxItems": 100,
+            "minItems": 0
+          }
+        },
+        "allOf": [
+          {
+            "if": {"properties":{"record":{"properties":{"formCode":{"type":"string","const":"F01"}}}}},
+            "then": {
+              "properties": {
+                "data": {"$ref":"#/components/schemas/F01Input"},
+                "record": {
+                  "properties": {
+                    "stage": {
+                      "type": "string",
+                      "enum": ["NEW","CONTACTED","CLARIFYING","PROPOSAL_SENT","COMPLETED","DISCONTINUED"]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {"properties":{"record":{"properties":{"formCode":{"type":"string","const":"F02"}}}}},
+            "then": {
+              "properties": {
+                "data": {"$ref":"#/components/schemas/F02Input"},
+                "record": {"properties":{"stage":{"type":"string","enum":["NEW","IN_PROGRESS","COMPLETED"]}}}
+              }
+            }
+          },
+          {
+            "if": {"properties":{"record":{"properties":{"formCode":{"type":"string","const":"F03"}}}}},
+            "then": {
+              "properties": {
+                "data": {"$ref":"#/components/schemas/F03Input"},
+                "record": {
+                  "properties": {
+                    "stage": {
+                      "type": "string",
+                      "enum": [
+                        "NEW",
+                        "CONTACTED",
+                        "INTERVIEW_SCHEDULED",
+                        "STARTED_WORK",
+                        "NOT_SUITABLE",
+                        "UNREACHABLE",
+                        "WITHDRAWN"
+                      ]
+                    }
+                  }
+                },
+                "jobId": {"type":"string","format":"uuid"}
+              },
+              "required": ["jobId"]
+            }
+          },
+          {
+            "if": {"properties":{"record":{"properties":{"formCode":{"type":"string","const":"F04"}}}}},
+            "then": {
+              "properties": {
+                "data": {"$ref":"#/components/schemas/F04Input"},
+                "record": {
+                  "properties": {
+                    "stage": {"type":"string","enum":["NEW","SCREENING","INTERVIEW","HIRED","REJECTED","WITHDRAWN"]}
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {"properties":{"record":{"properties":{"formCode":{"type":"string","const":"F05"}}}}},
+            "then": {
+              "properties": {
+                "data": {"$ref":"#/components/schemas/F05Input"},
+                "record": {
+                  "properties": {"stage":{"type":"string","enum":["NEW","CONTACTED","ADVISED","COMPLETED","DISCONTINUED"]}}
+                }
+              }
+            }
+          },
+          {
+            "if": {"properties":{"record":{"properties":{"formCode":{"type":"string","const":"F06"}}}}},
+            "then": {
+              "properties": {
+                "data": {"$ref":"#/components/schemas/F06Input"},
+                "record": {
+                  "properties": {
+                    "stage": {
+                      "type": "string",
+                      "enum": ["NEW","CHECKING","NEEDS_SUPPLEMENT","REFERRED_TO_PARTNER","COMPLETED","DISCONTINUED"]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "UpdateLead": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "stage": {
+            "type": "string",
+            "enum": [
+              "NEW",
+              "CONTACTED",
+              "CLARIFYING",
+              "PROPOSAL_SENT",
+              "COMPLETED",
+              "DISCONTINUED",
+              "IN_PROGRESS",
+              "INTERVIEW_SCHEDULED",
+              "STARTED_WORK",
+              "NOT_SUITABLE",
+              "UNREACHABLE",
+              "WITHDRAWN",
+              "SCREENING",
+              "INTERVIEW",
+              "HIRED",
+              "REJECTED",
+              "ADVISED",
+              "CHECKING",
+              "NEEDS_SUPPLEMENT",
+              "REFERRED_TO_PARTNER"
+            ]
+          },
+          "assigneeRef": {"anyOf":[{"type":"string","minLength":1,"maxLength":100},{"type":"null"}]},
+          "departmentRef": {"anyOf":[{"type":"string","minLength":1,"maxLength":100},{"type":"null"}]},
+          "reason": {"type":"string","minLength":1,"maxLength":500}
+        },
+        "minProperties": 1
+      },
+      "DeleteLead": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["reason"],
+        "properties": {"reason":{"type":"string","minLength":1,"maxLength":500}}
+      },
+      "CaseRef": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["leadId","version"],
+        "properties": {"leadId":{"type":"string","format":"uuid"},"version":{"type":"integer","minimum":1}}
+      },
+      "DuplicateGroup": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id","jobId","records"],
+        "properties": {
+          "id": {"type":"string","format":"uuid"},
+          "jobId": {"type":"string","format":"uuid"},
+          "records": {"type":"array","items":{"$ref":"#/components/schemas/CaseRef"},"maxItems":100,"minItems":2}
+        }
+      },
+      "DuplicatePage": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["items","nextCursor"],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {"$ref":"#/components/schemas/DuplicateGroup"},
+            "maxItems": 100,
+            "minItems": 0
+          },
+          "nextCursor": {"anyOf":[{"type":"string","minLength":1,"maxLength":256},{"type":"null"}]}
+        }
+      },
+      "MergeInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["primary","others","reason"],
+        "properties": {
+          "primary": {"$ref":"#/components/schemas/CaseRef"},
+          "others": {"type":"array","items":{"$ref":"#/components/schemas/CaseRef"},"maxItems":20,"minItems":1},
+          "reason": {"type":"string","minLength":1,"maxLength":500}
+        }
+      },
+      "MergePlan": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id","primary","others","expiresAt","conflicts"],
+        "properties": {
+          "id": {"type":"string","format":"uuid"},
+          "primary": {"$ref":"#/components/schemas/CaseRef"},
+          "others": {"type":"array","items":{"$ref":"#/components/schemas/CaseRef"},"maxItems":20,"minItems":1},
+          "expiresAt": {"type":"string","format":"date-time"},
+          "conflicts": {
+            "type": "array",
+            "items": {"type":"string","minLength":1,"maxLength":120},
+            "maxItems": 30,
+            "minItems": 0
+          }
+        }
+      },
+      "ExportInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["formCodes"],
+        "properties": {
+          "formCodes": {
+            "type": "array",
+            "items": {"type":"string","enum":["F01","F02","F03","F04","F05","F06"]},
+            "maxItems": 6,
+            "minItems": 1,
+            "uniqueItems": true
+          }
+        }
+      },
+      "ExportRun": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id","trigger","status","formCodes","createdAt"],
+        "properties": {
+          "id": {"type":"string","format":"uuid"},
+          "trigger": {"type":"string","enum":["MANUAL","SCHEDULED"]},
+          "status": {"type":"string","enum":["QUEUED","RUNNING","BLOCKED","FAILED","PARTIAL","SUCCEEDED"]},
+          "formCodes": {
+            "type": "array",
+            "items": {"type":"string","enum":["F01","F02","F03","F04","F05","F06"]},
+            "maxItems": 6,
+            "minItems": 1
+          },
+          "createdAt": {"type":"string","format":"date-time"},
+          "finishedAt": {"type":"string","format":"date-time"},
+          "errorCode": {"type":"string","minLength":1,"maxLength":80}
+        }
+      },
+      "ExportRunPage": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["items","nextCursor"],
+        "properties": {
+          "items": {"type":"array","items":{"$ref":"#/components/schemas/ExportRun"},"maxItems":100,"minItems":0},
+          "nextCursor": {"anyOf":[{"type":"string","minLength":1,"maxLength":256},{"type":"null"}]}
+        }
+      },
+      "ExportSchedule": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["enabled","localTime","timeZone"],
+        "properties": {
+          "enabled": {"type":"boolean"},
+          "localTime": {"type":"string","pattern":"^(?:[01][0-9]|2[0-3]):[0-5][0-9]$"},
+          "timeZone": {"type":"string","minLength":1,"maxLength":80}
+        }
+      },
+      "ConnectionStatus": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["connected","checkedAt"],
+        "properties": {
+          "connected": {"type":"boolean"},
+          "checkedAt": {"type":"string","format":"date-time"},
+          "code": {"type":"string","minLength":1,"maxLength":80}
+        }
+      },
+      "AuditItem": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id","action","resourceType","resourceId","eventAt","result"],
+        "properties": {
+          "id": {"type":"string","format":"uuid"},
+          "action": {"type":"string","minLength":1,"maxLength":100},
+          "resourceType": {"type":"string","minLength":1,"maxLength":80},
+          "resourceId": {"type":"string","format":"uuid"},
+          "eventAt": {"type":"string","format":"date-time"},
+          "result": {"type":"string","enum":["SUCCEEDED","DENIED","FAILED"]},
+          "actorId": {"type":"string","format":"uuid"},
+          "traceId": {"type":"string","minLength":1,"maxLength":128}
+        }
+      },
+      "AuditPage": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["items","nextCursor"],
+        "properties": {
+          "items": {"type":"array","items":{"$ref":"#/components/schemas/AuditItem"},"maxItems":100,"minItems":0},
+          "nextCursor": {"anyOf":[{"type":"string","minLength":1,"maxLength":256},{"type":"null"}]}
+        }
+      },
+      "Notification": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id","type","createdAt","read"],
+        "properties": {
+          "id": {"type":"string","format":"uuid"},
+          "type": {"type":"string","minLength":1,"maxLength":80},
+          "createdAt": {"type":"string","format":"date-time"},
+          "read": {"type":"boolean"},
+          "runId": {"type":"string","format":"uuid"},
+          "reasonCode": {"type":"string","minLength":1,"maxLength":80}
+        }
+      },
+      "NotificationPage": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["items","nextCursor"],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {"$ref":"#/components/schemas/Notification"},
+            "maxItems": 100,
+            "minItems": 0
+          },
+          "nextCursor": {"anyOf":[{"type":"string","minLength":1,"maxLength":256},{"type":"null"}]}
+        }
+      },
+      "F04Multipart": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["payload","attachments"],
+        "properties": {
+          "payload": {"$ref":"#/components/schemas/F04Input"},
+          "attachments": {
+            "type": "array",
+            "items": {"type":"string","format":"binary","contentMediaType":"application/octet-stream"},
+            "maxItems": 3,
+            "minItems": 1
+          }
+        }
+      },
+      "F06Multipart": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["payload","attachments"],
+        "properties": {
+          "payload": {"$ref":"#/components/schemas/F06Input"},
+          "attachments": {
+            "type": "array",
+            "items": {"type":"string","format":"binary","contentMediaType":"application/octet-stream"},
+            "maxItems": 3,
+            "minItems": 1
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "cmsSession": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "__Host-mdv_admin",
+        "description": "Phiên server-side. Cookie host-only, Secure, HttpOnly, SameSite=Lax, Path=/."
+      },
+      "csrfToken": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-CSRF-TOKEN",
+        "description": "Synchronizer token cấp từ GET /cms/session. Unsafe requests yêu cầu origin xác thực."
+      }
+    }
+  },
+  "x-candidate-notes": [
+    "F03 nhận UUID tin ở route và xác minh trạng thái trực tiếp. Không gửi trường CV.",
+    "Danh sách status H3 đã xác nhận theo từng loại F01–F06; bảng chuyển trạng thái và yêu cầu lý do còn chờ duyệt.",
+    "Thông báo xử lý dữ liệu, quy tắc đồng ý, retention, file policy, F06 gate, merge, export và auth provider phải duyệt trước production.",
+    "IdP callback, quản trị tài khoản ADMIN, AI, lịch nâng cao, CRM và analytics truyền dữ liệu cá nhân yêu cầu SDD riêng."
+  ]
+}
