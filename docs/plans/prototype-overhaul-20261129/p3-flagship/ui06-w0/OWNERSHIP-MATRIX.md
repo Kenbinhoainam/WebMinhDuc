@@ -1,6 +1,6 @@
 # Quyền sở hữu file
 
-Đọc lại [ma trận P3](https://github.com/Kenbinhoainam/WebMinhDuc/blob/eff34a4cf5dfb0a4c949830be00788d15046a0ee/docs/plans/prototype-overhaul-20261129/p3-flagship/FILE-OWNERSHIP-MATRIX.csv). 86 đường dẫn khác nhau gồm 28 SOLE, 22 SOLE_SHARED, 35 READ_GUARD và 1 SOLE_EVIDENCE. Dùng đủ 35 dòng guard khi đối chiếu diff. Trước mỗi wave, so các path với cây SHA thực tế, kiểm tra owner hiện hành và ghi chuyển quyền nếu cần. Hai role CMS mới có allowlist source rỗng chờ #46.
+Đọc lại [ma trận P3](https://github.com/Kenbinhoainam/WebMinhDuc/blob/eff34a4cf5dfb0a4c949830be00788d15046a0ee/docs/plans/prototype-overhaul-20261129/p3-flagship/FILE-OWNERSHIP-MATRIX.csv). 86 đường dẫn khác nhau gồm 28 SOLE, 22 SOLE_SHARED, 35 READ_GUARD và 1 SOLE_EVIDENCE. Dùng đủ 35 dòng guard khi đối chiếu diff. Trước mỗi wave, so các path với cây SHA thực tế, kiểm tra owner hiện hành và ghi chuyển quyền nếu cần. Option A đã được duyệt. Danh sách CMS bên dưới là phạm vi dự kiến cho receipt sau W0.
 
 | Quyền | Owner/custodian | Tệp hoặc phạm vi |
 |---|---|---|
@@ -92,3 +92,12 @@
 | READ_GUARD | UI-06 | `tests/image-fallback.mjs` |
 
 READ_GUARD cho phép đọc. Thay đổi cần diff, AC, ý kiến custodian và receipt theo thứ tự. UI-06 nhận các delta dùng chung từ UI-01..05. UI-07 có quyền ghi evidence. Mọi thay đổi tệp ngoài danh sách đi qua #43 trước khi writer bắt đầu.
+
+## Option A · allowlist cho lần cấp quyền kế tiếp
+
+| Writer | Tệp hiện có đã đối chiếu tại source W0 | Điều kiện chuyển giao |
+|---|---|---|
+| CMS-01 | `src/admin-demo/Overview.tsx`, `src/admin-demo/EditorGuard.tsx`, `src/admin-demo.css` | UI-06 giữ `src/admin-demo/AdminShell.tsx` và `src/AdminDemo.tsx`; CMS-01 gửi delta shell cho UI-06. Nếu bắt buộc đổi writer, ghi rõ việc nhả/chuyển file trước khi sửa. |
+| CMS-02 | `src/admin-demo/ContentPanel.tsx`, `src/admin-demo/MediaPanel.tsx`, `src/admin-demo/PreviewPanel.tsx`, `src/admin-demo/editorial.css`, `src/admin-demo/JobsPanel.tsx`, `src/admin-demo/LeadsPanel.tsx`, `src/admin-demo/jobs-leads.css`, `src/admin-demo/TranslationPanel.tsx`, `src/admin-demo/AiPanel.tsx`, `src/admin-demo/ai.css` | CMS-01 bàn giao full SHA, giao diện primitive, quy ước CSS, keyboard/focus, breakpoint và smoke guard/reset. UI-06 mở receipt CMS-02. |
+
+Các tệp mới bên trong foundation/, editorial/, operations/, translation/ hoặc ai/ thuộc `src/admin-demo/` phải được liệt kê theo tên khi có thiết kế triển khai cụ thể. Store/projections, public brand/i18n, asset nguồn và oracle H2 giữ owner hiện hành. Đối chiếu danh sách trên với tám file UI-01 cho kết quả giao rỗng. [Handoff quyền ghi](https://github.com/Kenbinhoainam/WebMinhDuc/blob/681ba6073ae890db55e76f82edc077401febde9e/docs/specifications/cms-flagship-20261130/CMS-FILE-OWNERSHIP-PROPOSAL.md) · [Quyết định Option A](https://github.com/Kenbinhoainam/WebMinhDuc/issues/46#issuecomment-7279154924)

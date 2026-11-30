@@ -7,7 +7,7 @@ UI-06 bàn giao remote source SHA/tree sạch, integration branch, allowlist/dif
 | Nhóm | Oracle và coverage cần ghi | Kết quả candidate |
 |---|---|---|
 | Public | Từng AC-PUB-01..25, route/state/locale, expected và actual theo SDD | 25 NOT_RUN |
-| CMS | 16 AC, 30 subcase, 5 demo/reset; chạy lại AC16-1 và SEO AC04-1, cộng AC bổ sung được PO ký nếu có | NOT_RUN |
+| CMS | 16 AC, 30 subcase, 5 demo/reset; chạy lại AC16-1 và SEO AC04-1, chạy đủ AC-CMS-UX-01..14 của Option A đã duyệt | NOT_RUN |
 | Responsive/a11y | 320×740, 390×844, 768×1024, 1024×768, 1280×800, 1440×900, 1920×1080; zoom 200%, focus/Escape, contrast, giảm chuyển động, video lỗi | NOT_RUN |
 | Hosting/locales | VI/EN/ZH/KO/JA, browser root, refresh/deep-link, MIME/404, hydration, canonical, noindex, layout, media transfer | NOT_RUN |
 | Nội dung | Nguồn copy và quyền media, DEMO/session-only, không lộ PII trong ảnh/trace | NOT_RUN |

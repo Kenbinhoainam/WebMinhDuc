@@ -12,3 +12,5 @@ Candidate SHA, integration branch thực tế, module heads và artifact hiện 
 | Accessibility, media, performance | Đối chiếu bàn phím, Escape/focus, reduced motion, 200% zoom, overflow; kiểm kích thước transfer, ảnh fallback, video 16:9, poster và quyền dùng media; lưu ảnh/trace trên cùng fixture và viewport. |
 
 Sau khi kiểm, UI-06 ghi từng lệnh với exit code, profile, SHA và evidence; chuyển đúng artifact hợp lệ lên Preview theo quyền. Chỉ ký `INTEGRATED_FOR_INDEPENDENT_QA` sau khi xác minh remote SHA và bàn giao một checkout sạch. [QA gốc](https://github.com/Kenbinhoainam/WebMinhDuc/blob/eff34a4cf5dfb0a4c949830be00788d15046a0ee/docs/plans/prototype-overhaul-20261129/p3-flagship/QA-REGRESSION-PLAN.md) · [QA handoff](QA-HANDOFF.md)
+
+Khi hai foundation đạt, UI-06 tích hợp hai lineage qua receipt độc lập và quyền ghi của từng tệp. Dành manifest riêng cho full SHA Public, CMS-01 và CMS-02. Bộ gate W4 gồm 25 Public AC + 16 CMS AC/30 subcase/5 demo + 14 CMS UX AC trên một candidate. [Quyết định Option A](https://github.com/Kenbinhoainam/WebMinhDuc/issues/46#issuecomment-7279154924)

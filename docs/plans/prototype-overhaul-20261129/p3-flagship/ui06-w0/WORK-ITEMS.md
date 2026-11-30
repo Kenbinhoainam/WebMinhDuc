@@ -1,6 +1,6 @@
 # Work items · gói chuẩn bị dispatch
 
-MASTER #40; UI-01 #42; integration #43; CMS #46; research #47. Đã rà issue và PR trước khi lập danh sách. Các mục Public W2 và UI-07 dưới đây là work item chuẩn bị trong tracker #40. Khi gate mở, tra lại issue đang mở/đã đóng và liên kết hoặc tạo sub-issue riêng theo Mode C. Hai vai trò CMS dùng chung parent #46 trong giai đoạn spec. Các issue CMS lịch sử #25–28 giữ hồ sơ v1.0.1.
+MASTER #40; UI-01 #42; integration #43; CMS #46; research #47. Đã rà issue và PR trước khi lập danh sách. Các mục Public W2 và UI-07 dưới đây là work item chuẩn bị trong tracker #40. Khi gate mở, tra lại issue đang mở/đã đóng và liên kết hoặc tạo sub-issue riêng theo Mode C. Hai vai trò CMS dùng chung parent #46 cho Option A đã duyệt. Các issue CMS lịch sử #25–28 giữ hồ sơ v1.0.1.
 
 ## UI-01 · Foundation
 
@@ -24,11 +24,11 @@ W2 · #40 · Chờ FOUNDATION_READY. AC-PUB-20..24 và phần module của 25. K
 
 ## CMS-01 · CMS Foundation
 
-#46 · Chờ PO duyệt supplemental SDD + danh sách file. Chuẩn bị mapping shell/điều hướng, tokens, focus, Unsaved Guard và session semantics với tiêu chí CMS-P01..06. Khi được giao source, nộp diff theo AC bổ sung đã ký và hồi quy store, guard, reset, Draft/Published. [Đầu bài supplemental SDD](https://github.com/Kenbinhoainam/WebMinhDuc/issues/46)
+#46 · Sẵn sàng giao sau W0 và receipt. CMS-01 sở hữu UX-01/02/04 và phần nền tảng UX-14. Đối chiếu navigation/heading, primitive, focus, responsive, guard/reset và Draft/Published. Bàn giao full SHA, API/props, class names, breakpoint/focus contract và bằng chứng smoke. UI-06 nhận delta shell. [Quyết định Option A](https://github.com/Kenbinhoainam/WebMinhDuc/issues/46#issuecomment-7279154924)
 
 ## CMS-02 · CMS Modules
 
-#46 · Chờ PO duyệt supplemental SDD + contract CMS-01 ổn định + danh sách file. Chuẩn bị mapping Content/Media/Translations, Jobs/Admissions, Leads và AI Mock theo #46. Chốt boundary editor/store với CMS-01. Khi được giao source, kiểm AC bổ sung và hồi quy 16 AC/30 subcase/5 demo. [Đầu bài supplemental SDD](https://github.com/Kenbinhoainam/WebMinhDuc/issues/46)
+#46 · Chờ foundation CMS. CMS-02 sở hữu UX-03, UX-05..13 và phần module UX-14. Content/Media/Preview, Jobs/Leads và Translation/AI dùng primitive CMS-01. Kiểm H2 16 AC/30 subcase/5 demo, quan sát các module theo UX AC và bàn giao exact SHA + evidence. CTA Tuyển sinh F07 và mở rộng guard F08 hoãn. [Handoff quyền ghi](https://github.com/Kenbinhoainam/WebMinhDuc/blob/681ba6073ae890db55e76f82edc077401febde9e/docs/specifications/cms-flagship-20261130/CMS-FILE-OWNERSHIP-PROPOSAL.md)
 
 ## UI-06 · Core Integration
 
@@ -36,6 +36,6 @@ W2 · #40 · Chờ FOUNDATION_READY. AC-PUB-20..24 và phần module của 25. K
 
 ## UI-07 · Independent QA
 
-W4 · #40 · Chờ INTEGRATED_FOR_INDEPENDENT_QA. Đối chiếu 25 Public AC, CMS 16 AC/30 subcase/5 demo cùng AC CMS bổ sung đã duyệt. Kiểm bằng checkout sạch, ghi finding và retest đúng SHA. Quyền ghi chỉ gồm thư mục evidence. [Prompt P3](https://github.com/Kenbinhoainam/WebMinhDuc/blob/eff34a4cf5dfb0a4c949830be00788d15046a0ee/docs/ai/tasks/prototype-overhaul-20261129/p3-flagship/UI-07-INDEPENDENT-QA.md)
+W4 · #40 · Chờ INTEGRATED_FOR_INDEPENDENT_QA. Đối chiếu 25 Public AC, CMS 16 AC/30 subcase/5 demo và 14 AC CMS Flagship UX. Kiểm bằng checkout sạch, ghi finding và retest đúng SHA. Quyền ghi chỉ gồm thư mục evidence. [Prompt P3](https://github.com/Kenbinhoainam/WebMinhDuc/blob/eff34a4cf5dfb0a4c949830be00788d15046a0ee/docs/ai/tasks/prototype-overhaul-20261129/p3-flagship/UI-07-INDEPENDENT-QA.md)
 
 Mỗi người nhận mở [receipt](WRITER-RECEIPTS.md), [danh sách file](OWNERSHIP-MATRIX.md), [ma trận 25 AC](https://github.com/Kenbinhoainam/WebMinhDuc/blob/eff34a4cf5dfb0a4c949830be00788d15046a0ee/docs/plans/prototype-overhaul-20261129/p3-flagship/SPEC-AC-TRACEABILITY.csv) và prompt tương ứng. Ghi stage-start và xác nhận owner trong issue trước khi sửa. PR mang evidence bằng dữ liệu demo, tái hiện được trên exact head.
