@@ -69,13 +69,19 @@ def check_in_browser(base, origin):
             page.on("console", lambda msg: errors.append(msg.text) if msg.type == "error" and
                     ("hydration" in msg.text.lower() or "react" in msg.text.lower()) else None)
 
+            validated_assets = set()
+
             def check_response(response):
                 kind = response.request.resource_type
                 if kind not in ("script", "stylesheet"):
                     return
                 mime = response.headers.get("content-type", "")
+                if response.status == 304 and response.url in validated_assets:
+                    return
                 correct_type = "javascript" in mime if kind == "script" else "text/css" in mime
-                if response.status >= 400 or "/WebMinhDuc/" in response.url or not correct_type:
+                if 200 <= response.status < 300 and correct_type and "/WebMinhDuc/" not in response.url:
+                    validated_assets.add(response.url)
+                else:
                     errors.append(f"{response.status} {mime} {response.url}")
 
             page.on("response", check_response)
