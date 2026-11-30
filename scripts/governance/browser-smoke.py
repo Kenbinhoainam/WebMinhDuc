@@ -1,4 +1,4 @@
-"""Smoke the preserved published artifact locally, not npm-build's S1 dist output."""
+"""Exercise the checked-out Pages artifact or a fresh source build under its mount."""
 import json
 from pathlib import Path
 import subprocess
@@ -11,13 +11,18 @@ root = Path.cwd()
 out = Path("/tmp/mdv2-browser")
 out.mkdir(exist_ok=True)
 serve = Path(tempfile.mkdtemp(prefix="mdv2-artifact-"))
-(serve / "WebMinhDuc").symlink_to(root, target_is_directory=True)
+published = (root / ".pages-output.json").is_file()
+artifact = root if published else root / "dist"
+if not (artifact / "jobs/index.html").is_file():
+    raise RuntimeError(f"Missing prerendered jobs page in {artifact}")
+(serve / "WebMinhDuc").symlink_to(artifact, target_is_directory=True)
 server = subprocess.Popen(["python3", "-m", "http.server", "4173", "--bind", "127.0.0.1", "--directory", str(serve)],
                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 base = "http://127.0.0.1:4173/WebMinhDuc/"
-report = {"artifact_baseline": "19ac2b365f2264399fde4312639127b8de80736f",
-          "audit_commit": subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(),
-          "scope": "Preserved branch-root artifact served locally; not production browser or new S1 build",
+tested_commit = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+report = {"artifact_baseline": tested_commit, "audit_commit": tested_commit,
+          "artifact_mode": "published" if published else "source-build",
+          "scope": f"Local Pages browser smoke of {artifact.relative_to(root)} at {tested_commit}",
           "cases": [], "failures": [], "limits": ["No physical devices", "No form submission", "No full manual WCAG/UAT", "axe findings are diagnostics, not automatic acceptance"]}
 try:
     for _ in range(50):

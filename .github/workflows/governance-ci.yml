@@ -137,6 +137,17 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
+      - name: Set up Node for a source checkout
+        if: hashFiles('.pages-output.json') == ''
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24.15.0
+          cache: npm
+      - name: Build the Pages artifact from source
+        if: hashFiles('.pages-output.json') == ''
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
       - name: Install isolated audit tools
         run: |
           python3 -m pip install --disable-pip-version-check playwright==1.55.0
