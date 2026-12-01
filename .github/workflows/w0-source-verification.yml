@@ -11,11 +11,11 @@ permissions:
   contents: read
 
 env:
-  SOURCE_SHA: a67d827119bed1d37547b0adb6e85ad21e581761
+  SOURCE_SHA: 35ad0064446f0bd5d9a291601ff2c09444f86636
   EXPECTED_ORIGIN: https://preview-webminhduc.keybinhoainam.workers.dev
   # Verified provider targets, populated after the intended source has a successful build.
   HOSTED_TARGETS: >-
-    https://feat-cms01-flagship-foundation-webminhduc.keybinhoainam.workers.dev
+    https://feat-cms02-flagship-modules-webminhduc.keybinhoainam.workers.dev
 
 jobs:
   verify:
