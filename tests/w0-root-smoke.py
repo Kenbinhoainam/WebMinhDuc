@@ -161,7 +161,7 @@ def check_uploaded_content(base, manifest, evidence):
     routes = [quote(route_for(name), safe="/") for name in manifest] + [missing]
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch()
-        page = browser.new_page(service_workers="block")
+        page = browser.new_page(service_workers="block", java_script_enabled=False)
         root = page.goto(base + "/", wait_until="domcontentloaded")
         assert root and urlsplit(page.url).netloc == urlsplit(base).netloc, "Preview root redirected"
         allowed = [
@@ -184,6 +184,13 @@ def check_uploaded_content(base, manifest, evidence):
                 return {error: error.name};
               }
             }))""", routes[start:start + 6]))
+        navigation = page.goto(base + missing, wait_until="domcontentloaded")
+        assert navigation and urlsplit(page.url).netloc == urlsplit(base).netloc, "Missing route redirected off Preview"
+        missing_navigation = {
+            "status": navigation.status,
+            "sha256": hashlib.sha256(navigation.body()).hexdigest(),
+            "mime": navigation.header_value("content-type"),
+        }
         browser.close()
 
     unknown_route = results.pop()
@@ -195,14 +202,19 @@ def check_uploaded_content(base, manifest, evidence):
     mismatch = [name for name, entry in observed.items() if not entry["match"]]
     print(f"Provider response metadata: {headers}", flush=True)
     report = {"origin": base, "files": observed, "mismatches": mismatch, "provider_headers": headers,
-              "unknown_route": unknown_route, "direct_http_root": direct}
-    report["custom_404_match"] = unknown_route == {"status": 404, "sha256": manifest["404.html"]}
+              "unknown_route_fetch": unknown_route, "unknown_route_navigation": missing_navigation,
+              "direct_http_root": direct}
+    report["custom_404_match"] = (missing_navigation["status"] == 404
+                                  and missing_navigation["sha256"] == manifest["404.html"])
     (evidence / (urlsplit(base).hostname + ".json")).write_text(json.dumps(report, indent=2))
     statuses = Counter(entry.get("status", entry.get("error", "unknown")) for entry in observed.values())
     print(f"{base}: Chromium HTTP results {dict(statuses)}; root {observed['index.html']}", flush=True)
+    print(f"{base}: unknown route fetch {unknown_route}; navigation {missing_navigation}; "
+          f"expected 404 SHA-256 {manifest['404.html']}", flush=True)
     print(f"{base}: {len(manifest) - len(mismatch)}/{len(manifest)} public files byte-identical; "
           f"custom 404 match={report['custom_404_match']}", flush=True)
-    assert not mismatch and report["custom_404_match"], mismatch[:25]
+    assert not mismatch, mismatch[:25]
+    assert report["custom_404_match"], missing_navigation
 
 
 def main():
