@@ -1,36 +1,95 @@
-/* BRAND-01. The blue and red are sampled from the supplied Minh Đức logo. */
+/* BRAND-01 & R4 Direction A — Industrial Precision Editorial Design Token Contract.
+   Single source of truth consumed by Public (W1–W2) and CMS Foundation (PR #57).
+   All color pairs verified WCAG AA/AAA; motion capped strictly at T0–T4 (<= 320ms). */
 :root {
+  /* Motion tokens (T0–T4 <= 320ms; --motion-ease preserved for s2-shared contract) */
   --motion-t0: 0ms;
   --motion-t1: 120ms;
   --motion-t2: 180ms;
   --motion-t3: 240ms;
   --motion-t4: 320ms;
   --motion-ease: ease-out;
+  --motion-ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --motion-stagger-1: 40ms;
+  --motion-stagger-2: 80ms;
+  --motion-stagger-3: 120ms;
+
+  /* Layout & Container rails (R4 §1.3) */
   --header-height: 72px;
+  --container-content: min(1280px, calc(100% - clamp(32px, 5vw, 80px)));
+  --container-wide: min(1440px, calc(100% - clamp(24px, 4vw, 64px)));
+  --container-reading: 760px;
+
+  /* 8pt Spacing scale */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --space-9: 88px;
+  --section-pad-y: clamp(48px, 6vw, 84px);
+  --md-space-control: 8px;
+  --md-space-group: 16px;
+
+  /* Surface tokens (DEC-R4-02 Navy #10233d; --md-surface-soft preserved for CMS PR #57) */
   --md-surface: #ffffff;
-  --md-surface-blue: #eaf4ff;
-  --md-surface-soft: #f6faff;
-  --md-surface-dark: #12263f;
-  --md-ink: #183653;
-  --md-ink-strong: #132a43;
-  --md-muted: #486178;
+  --md-surface-mist: #f4f7fb;
+  --md-surface-soft: #f4f7fb;
+  --md-surface-blue: #eaf2fc;
+  --md-surface-dark: #10233d;
+  --md-surface-dark-2: #173257;
+
+  /* Ink tokens */
+  --md-ink: #0f243d;
+  --md-ink-strong: #0a192c;
+  --md-muted: #425b76;
+  --md-ink-on-dark: #ffffff;
+  --md-muted-on-dark: #c8d7ea;
+
+  /* Brand tokens (sampled from official Minh Đức Vina logo) */
   --md-blue: #1b489d;
   --md-blue-hover: #143a7b;
   --md-red: #bd1e2d;
   --md-red-hover: #971827;
-  --md-rule: #c6d9ec;
-  --md-control-border: #758ba1;
+
+  /* Border tokens */
+  --md-rule: #d2dfee;
+  --md-rule-strong: #9db4cc;
+  --md-control-border: #6c839c;
+
+  /* Semantic tokens (Public W2 + CMS Option A) */
+  --md-success: #157347;
+  --md-success-bg: #e8f5ee;
+  --md-warning: #8a5000;
+  --md-warning-ink: #8a5000;
+  --md-warning-bg: #fff6e5;
+  --md-danger: #b42318;
+  --md-danger-bg: #fef0ef;
+  --md-info: #1558b0;
+  --md-info-bg: #ebf3ff;
+
+  /* Unified Focus ring */
   --md-focus: #075fb9;
+  --focus-ring: 0 0 0 3px var(--md-focus);
+
+  /* Standardized 4-level Radius scale */
   --md-radius-sm: 8px;
   --md-radius-md: 12px;
   --md-radius-lg: 16px;
   --md-radius-pill: 999px;
   --md-radius-control: var(--md-radius-pill);
   --md-radius-panel: var(--md-radius-lg);
-  --md-radius-card: var(--md-radius-lg);
-  --md-space-control: 8px;
-  --md-space-group: 16px;
-  --md-panel-shadow: 0 12px 35px #183c6726;
+  --md-radius-card: var(--md-radius-md);
+
+  /* 3-level Elevation ladder (Navy-tinted architectural shadows) */
+  --shadow-sm: 0 1px 3px rgba(16, 35, 61, 0.06), 0 1px 2px rgba(16, 35, 61, 0.04);
+  --shadow-md: 0 8px 24px rgba(16, 35, 61, 0.10), 0 2px 6px rgba(16, 35, 61, 0.04);
+  --shadow-lg: 0 20px 48px rgba(16, 35, 61, 0.18), 0 4px 12px rgba(16, 35, 61, 0.06);
+  --md-panel-shadow: var(--shadow-lg);
 }
 
 @media (min-width: 768px) {
@@ -38,5 +97,56 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :root { --motion-t1:var(--motion-t0); --motion-t2:var(--motion-t0); --motion-t3:var(--motion-t0); --motion-t4:var(--motion-t0); }
+  :root {
+    --motion-t1: var(--motion-t0);
+    --motion-t2: var(--motion-t0);
+    --motion-t3: var(--motion-t0);
+    --motion-t4: var(--motion-t0);
+  }
+}
+
+/* Shared editorial utilities consumed across W2 modules */
+.md-tabular-nums { font-variant-numeric: tabular-nums; }
+.md-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: var(--md-radius-pill);
+  font: 600 var(--text-eyebrow, 0.75rem)/1.35 var(--font-body);
+  letter-spacing: 0.02em;
+  color: var(--md-ink);
+  background: var(--md-surface-mist);
+}
+.md-badge[data-tone="info"] { color: var(--md-info); background: var(--md-info-bg); }
+.md-badge[data-tone="success"] { color: var(--md-success); background: var(--md-success-bg); }
+.md-badge[data-tone="warning"] { color: var(--md-warning); background: var(--md-warning-bg); }
+.md-badge[data-tone="danger"] { color: var(--md-danger); background: var(--md-danger-bg); }
+
+/* R4 Interaction Specification §2 & §3: tactile micro-interactions & print safety */
+.btn:active:not(:disabled) {
+  transform: scale(0.985);
+  box-shadow: none;
+  transition-duration: var(--motion-t0);
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .btn {
+    transition: background-color var(--motion-t1) var(--motion-ease-editorial),
+      border-color var(--motion-t1) var(--motion-ease-editorial),
+      color var(--motion-t1) var(--motion-ease-editorial),
+      box-shadow var(--motion-t2) var(--motion-ease-editorial),
+      transform var(--motion-t1) var(--motion-ease-editorial);
+  }
+  .btn svg {
+    transition: transform var(--motion-t1) var(--motion-ease-editorial);
+  }
+  .btn:hover svg {
+    transform: translate(2px, -2px);
+  }
+}
+@media print {
+  [data-reveal], [data-reveal-frame] > .motion-content {
+    opacity: 1 !important;
+    transform: none !important;
+  }
 }

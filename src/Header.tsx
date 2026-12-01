@@ -101,7 +101,19 @@ function SearchPanel({ onClose }: { onClose: () => void }) {
           placeholder="Việc làm, dịch vụ, liên hệ…"
           onCompositionStart={() => { composing.current = true; }}
           onCompositionEnd={() => { composing.current = false; }}
-          onKeyDown={event => { if (event.key === "Enter" && event.nativeEvent.isComposing) event.preventDefault(); }}
+          onKeyDown={event => {
+            if (event.key === "Enter" && event.nativeEvent.isComposing) {
+              event.preventDefault();
+              return;
+            }
+            if (event.key === "ArrowDown" && !event.nativeEvent.isComposing) {
+              const first = document.querySelector<HTMLAnchorElement>(".search-results a");
+              if (first) {
+                event.preventDefault();
+                first.focus();
+              }
+            }
+          }}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
         />
@@ -130,7 +142,23 @@ function SearchPanel({ onClose }: { onClose: () => void }) {
             })
           : "Khám phá nhanh"}
       </div>
-      <div className="search-results">
+      <div
+        className="search-results"
+        onKeyDown={event => {
+          if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+          const links = Array.from(event.currentTarget.querySelectorAll<HTMLAnchorElement>("a"));
+          const index = links.indexOf(document.activeElement as HTMLAnchorElement);
+          if (index < 0) return;
+          event.preventDefault();
+          if (event.key === "ArrowDown") {
+            links[Math.min(index + 1, links.length - 1)]?.focus();
+          } else if (index === 0) {
+            inputRef.current?.focus();
+          } else {
+            links[index - 1]?.focus();
+          }
+        }}
+      >
         {results.map((x) => (
           <Link to={x.url} key={x.url} onClick={onClose}>
             <span>
@@ -157,7 +185,17 @@ function NavigationDrawer({ onClose, onSearch }: { onClose: () => void; onSearch
     t = useTranslation(),
     location = useLocation();
   return (
-    <Modal title="Khám phá Minh Đức" onClose={onClose} variant="drawer">
+    <Modal
+      title={t({
+        vi: "Khám phá Minh Đức Vina",
+        en: "Explore Minh Đức Vina",
+        zh: "探索 Minh Đức Vina",
+        ko: "Minh Đức Vina 둘러보기",
+        ja: "Minh Đức Vina を探す",
+      })}
+      onClose={onClose}
+      variant="drawer"
+    >
       <nav className="drawer-nav" aria-label="Điều hướng chính" onKeyDown={event => {
         if (event.key !== 'Escape' || event.nativeEvent.isComposing || !openGroup) return;
         event.preventDefault();
