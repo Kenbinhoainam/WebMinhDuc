@@ -1,7 +1,7 @@
-name: W0 source verification
+name: CMS hosted preview verification
 on:
   pull_request:
-    branches: [preview]
+    branches: [qa/w0-preview-root-verification]
     paths:
       - '.github/workflows/w0-source-verification.yml'
       - 'tests/w0-root-smoke.py'
@@ -11,13 +11,11 @@ permissions:
   contents: read
 
 env:
-  SOURCE_SHA: 804807beab0a81b4ae521d5fdbc6fd31e5b580ec
+  SOURCE_SHA: a67d827119bed1d37547b0adb6e85ad21e581761
   EXPECTED_ORIGIN: https://preview-webminhduc.keybinhoainam.workers.dev
   # Verified provider targets, populated after the intended source has a successful build.
   HOSTED_TARGETS: >-
-    https://preview-webminhduc.keybinhoainam.workers.dev
-    https://05d04fab-webminhduc.keybinhoainam.workers.dev
-    https://fix-w0-workers-preview-webminhduc.keybinhoainam.workers.dev
+    https://feat-cms01-flagship-foundation-webminhduc.keybinhoainam.workers.dev
 
 jobs:
   verify:
@@ -80,9 +78,14 @@ jobs:
           python3 -m pip install playwright==1.55.0
           python3 -m playwright install --with-deps chromium
           python3 harness/tests/w0-root-smoke.py source/dist evidence
+      - name: Check the hosted CMS workflows in Chromium
+        run: |
+          for target in $HOSTED_TARGETS; do
+            S2_BASE_URL="$target" python3 source/tests/cms-integration-chromium.py
+          done
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: w0-candidate-${{ env.SOURCE_SHA }}
+          name: cms-candidate-${{ env.SOURCE_SHA }}
           path: evidence/
           retention-days: 7
