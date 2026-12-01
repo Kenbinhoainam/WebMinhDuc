@@ -418,3 +418,95 @@
     animation: none !important;
   }
 }
+
+.ed-cms-revisions, .ed-cms-media-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+}
+.ed-cms-revisions {
+  justify-content: flex-start;
+  color: var(--md-muted);
+  margin-block: 4px 14px;
+  font-size: 13px;
+}
+.ed-cms-revisions strong { color: var(--md-ink); display: block; }
+.ed-cms-feedback:empty { display: none; }
+.ed-cms-feedback:not(:empty) { margin-top: 12px; }
+.ed-cms-editor-main button, .ed-cms-editor-main summary, .ed-cms-panel button {
+  min-width: 44px;
+  min-height: 44px;
+}
+.ed-cms-actions button, .ed-cms-media-controls button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.ed-cms-editor-shell > :nth-child(n+3) { grid-column: 1 / -1; }
+.ed-cms-content-fields, .ed-cms-editor-side { align-self: start; }
+.ed-cms-status-bar a, .ed-cms-editor-main .admin-worklist a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  overflow-wrap: anywhere;
+}
+.ed-cms-editor-main .admin-worklist a { flex-wrap: wrap; }
+.ed-cms-media-grid[data-layout="list"] { grid-template-columns: minmax(0, 1fr); }
+.ed-cms-media-grid[data-layout="list"] .ed-cms-media-card {
+  grid-template-columns: clamp(72px, 14vw, 144px) minmax(0, 1fr);
+  grid-template-rows: auto;
+  align-items: start;
+}
+.ed-cms-media-grid[data-layout="list"] .ed-cms-media-thumb { margin: 8px; width: calc(100% - 16px); border-radius: 6px; }
+.ed-cms-media-grid[data-layout="list"] .ed-cms-media-body { justify-items: start; }
+.ed-cms-translation-status {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(126px, 100%), 1fr));
+}
+.ed-cms-translation-status button { display: grid; align-content: start; gap: 2px; text-align: left; }
+.ed-cms-translation-status span { font-size: 12px; line-height: 1.45; }
+.ed-cms-translation-status strong { font-size: 16px; }
+.ed-cms-reference {
+  min-width: 0;
+  padding-inline: 12px;
+  border-left: 3px solid var(--md-blue);
+  background: var(--md-surface-soft);
+  border-radius: 6px;
+  overflow-wrap: anywhere;
+}
+.ed-cms-reference summary { align-content: center; min-height: 44px; cursor: pointer; font-weight: 650; }
+.ed-cms-reference[open] { padding-bottom: 12px; }
+.ed-cms-reference p { margin: 4px 0 12px; }
+.ed-cms-preview-language, .ed-cms-preview-name, .ed-cms-preview-article p { overflow-wrap: anywhere; }
+.ed-cms-preview-article > :is(.ed-cms-preview-banner,.ed-cms-fallback-banner,.ed-cms-preview-language) { margin: 0; }
+.ed-cms-preview-language { font-size: 14px; }
+.ed-cms-preview-name { color: var(--md-ink); }
+.ed-cms-snippet h3 { font-size: 14px; margin: 0 0 4px; }
+.modal-panel:has(:is(.ed-cms-preview-article,.ed-cms-media-grid,.ed-cms-editor-main)) :is(button,input,select,summary,a) {
+  min-height: 44px;
+}
+.modal-panel:has(:is(.ed-cms-preview-article,.ed-cms-editor-main)) :is(button,a) { min-width: 44px; }
+.modal-panel:has(:is(.ed-cms-preview-article,.ed-cms-editor-main)) :focus-visible { outline: 3px solid var(--md-focus); outline-offset: 2px; }
+.modal-panel .ed-cms-field :is(input,textarea,select) {
+  width: 100%; min-width: 0; padding: 8px;
+  color: var(--md-ink); border: 1px solid var(--md-control-border, #758ba1); border-radius: 8px; background: white;
+}
+.modal-panel .ed-cms-locale-tabs button, .modal-panel .ed-cms-actions button,
+.modal-panel .ed-cms-media-card button {
+  padding: 8px 12px; border: 1px solid var(--md-control-border, #758ba1); border-radius: 8px; cursor: pointer;
+}
+.ed-cms-locale-tabs button:disabled { color: var(--md-muted); background: var(--md-surface-soft); cursor: default; }
+@media (min-width: 1024px) {
+  [data-translation-locale] { grid-template-columns: minmax(0, 3fr) minmax(210px, 2fr); }
+  [data-translation-locale] > * { grid-column: 1; }
+  [data-translation-locale] > .ed-cms-reference { grid-column: 2; grid-row: 2 / span 4; align-self: start; }
+}
+@media (max-width: 600px) {
+  .ed-cms-actions { gap: 6px; }
+  .ed-cms-actions button { font-size: 14px; }
+  .ed-cms-section-head { flex-wrap: wrap; }
+  .ed-cms-badge { white-space: normal; }
+}

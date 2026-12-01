@@ -35,10 +35,19 @@ function LeadDetails({record, matches, close}: {
   matches: DemoRecord[];
   close: () => void;
 }) {
+  const [notice, setNotice] = useState('');
+  function update(patch: Partial<Pick<DemoRecord, 'owner' | 'status' | 'result'>>) {
+    updateDemoSubmission(record.id, patch);
+    setNotice('Đã cập nhật hồ sơ trong phiên.');
+  }
   const fields = Object.entries(record.fields ?? {}).filter(([, value]) => value);
-  return <Modal title={`Chi tiết ${record.id} · ${record.type}`} onClose={close}>
+  return <Modal title={`Chi tiết ${record.id} · ${record.type}`} onClose={close} variant="drawer">
     <div className="admin-detail cms-leads-detail">
       <p><strong>{record.name}</strong><br/>{queueNames[record.type]} · {record.source}</p>
+      {matches.length > 0 && <div className="admin-warning">
+        Số mẫu trùng sau khi chuẩn hóa với {matches.map(match => match.id).join(', ')}. Cảnh báo minh họa, không chặn xử lý.
+      </div>}
+      <h3>Thông tin tiếp nhận</h3>
       <p>Số mẫu: {record.phone}</p>
       <p>Mã liên kết: {record.linkId} · Ngày tiếp nhận: {record.received}</p>
       {record.detail && <p>{record.detail}</p>}
@@ -46,24 +55,22 @@ function LeadDetails({record, matches, close}: {
         <dt>{fieldLabels[key] ?? key}</dt>
         <dd>{key === 'program' && value === 'other' ? 'Khác / Chưa rõ' : value}</dd>
       </div>)}</dl>}
-      {matches.length > 0 && <div className="admin-warning">
-        Số mẫu trùng sau khi chuẩn hóa với {matches.map(match => match.id).join(', ')}. Cảnh báo minh họa, không chặn xử lý.
-      </div>}
+      <h3>Xử lý hồ sơ</h3>
       <label>Người phụ trách
-        <select value={record.owner} onChange={event => updateDemoSubmission(record.id, {owner: event.target.value})}>
+        <select value={record.owner} onChange={event => update({owner: event.target.value})}>
           {owners.map(owner => <option key={owner}>{owner}</option>)}
         </select>
       </label>
       <label>Trạng thái
-        <select value={record.status} onChange={event => updateDemoSubmission(record.id, {status: event.target.value})}>
+        <select value={record.status} onChange={event => update({status: event.target.value})}>
           {statuses.map(status => <option key={status}>{status}</option>)}
         </select>
       </label>
       <label>Kết quả xử lý
         <textarea rows={3} value={record.result}
-          onChange={event => updateDemoSubmission(record.id, {result: event.target.value})}/>
+          onChange={event => update({result: event.target.value})}/>
       </label>
-      <p className="admin-count">Thay đổi được giữ trong bộ nhớ đến khi tải lại trang.</p>
+      <p className="admin-count" role="status">{notice}</p>
     </div>
   </Modal>;
 }
@@ -147,7 +154,7 @@ export function LeadsPanel() {
   const hasFilters = queue !== all || Boolean(search) || source !== all || owner !== all || status !== all;
   return <>
     {selected && !current && <p className="admin-empty" role="status">Không tìm thấy mã mô phỏng trong phiên này.</p>}
-    <div className="admin-kpis">
+    <div className="admin-kpis cms-leads-kpis">
       <div><span>Tổng hồ sơ mẫu</span><strong>{String(records.length).padStart(2, '0')}</strong><small>6 nhóm tiếp nhận</small></div>
       {statuses.map(value => <div key={value}>
         <span>{value}</span><strong>{String(records.filter(record => record.status === value).length).padStart(2, '0')}</strong>
@@ -160,6 +167,7 @@ export function LeadsPanel() {
           <p>Theo dõi, phân công và cập nhật kết quả xử lý.</p>
         </div>
         <div>
+          <p className="admin-count" role="status">Hiển thị {filtered.length} hồ sơ mẫu</p>
           <button type="button" onClick={exportCsv}>Xuất CSV mẫu</button>
           <p className="cms-leads-csv-status" role="status">
             {exportedCount !== null && `Đã xuất ${exportedCount} hồ sơ mẫu.`}
@@ -172,7 +180,7 @@ export function LeadsPanel() {
         {Object.entries(queueNames).map(([type, name]) => <button type="button" key={type}
           className={queue === type ? 'active' : undefined} aria-pressed={queue === type}
           title={name} aria-label={`${type} · ${name}`} onClick={() => setQueue(type)}>
-          {type} <b>{records.filter(record => record.type === type).length}</b>
+          <span>{type} · {name}</span> <b>{records.filter(record => record.type === type).length}</b>
         </button>)}
       </div>
       <div className="admin-filters">
@@ -191,7 +199,7 @@ export function LeadsPanel() {
           {statuses.map(value => <option key={value}>{value}</option>)}
         </select></label>
       </div>
-      <div className="admin-table-wrap" role="region" aria-labelledby="admin-records-heading" tabIndex={0}>
+      <div className="admin-table-wrap" role="region" aria-labelledby="admin-records-heading">
         <table>
           <thead><tr>
             <th scope="col">Hồ sơ</th><th scope="col">Nhóm</th><th scope="col">Nguồn</th>
@@ -205,10 +213,10 @@ export function LeadsPanel() {
                 <TriangleAlert size={14} aria-hidden="true"/> Có hồ sơ trùng
               </span>}
             </td>
-            <td><b>{record.type}</b><small>{queueNames[record.type]}</small></td>
-            <td>{record.source}</td>
-            <td>{record.owner}</td>
-            <td><span className="admin-status">{record.status}</span></td>
+            <td data-label="Nhóm"><b>{record.type}</b><small>{queueNames[record.type]}</small></td>
+            <td data-label="Nguồn">{record.source}</td>
+            <td data-label="Phụ trách">{record.owner}</td>
+            <td data-label="Trạng thái"><span className="admin-status">{record.status}</span></td>
             <td><button type="button" aria-haspopup="dialog" aria-label={`Xem hồ sơ ${record.id}`} onClick={event => {
               recordTrigger.current = event.currentTarget;
               event.currentTarget.focus();
@@ -219,7 +227,6 @@ export function LeadsPanel() {
       </div>
       {filtered.length === 0 && <p className="admin-empty">Không có hồ sơ mẫu phù hợp với bộ lọc.</p>}
       {hasFilters && <button type="button" onClick={clearFilters}>Xóa bộ lọc</button>}
-      <p className="admin-count">Hiển thị {filtered.length} hồ sơ mẫu</p>
     </section>
     {mounted && current && <LeadDetails key={current.id} record={current}
       matches={duplicateMatches.get(current.id) ?? []} close={closeRecord}/>}

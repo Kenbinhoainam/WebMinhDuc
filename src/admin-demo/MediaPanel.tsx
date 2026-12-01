@@ -1,6 +1,6 @@
 import {useEffect, useId, useMemo, useState, useSyncExternalStore} from 'react';
 import {useSearchParams} from 'react-router-dom';
-import {AlertTriangle, Check, Image as ImageIcon, Search} from 'lucide-react';
+import {AlertTriangle, Check, Grid2X2, Image as ImageIcon, List, Search} from 'lucide-react';
 import {
   getCmsServerSnapshot, getCmsSnapshot, setMediaDefaults, subscribeCms,
   type CmsEntity, type MediaAsset,
@@ -15,18 +15,18 @@ export const AI_ILLUSTRATION_NOTICE = 'Ảnh ý niệm minh họa, không mô t�
 type OriginFilter = 'all' | 'company' | 'illustration';
 
 function filterAssets(assets: MediaAsset[], origin: OriginFilter, query: string) {
-  const needle = query.trim().toLowerCase();
-  return assets.filter(asset => {
-    if (origin !== 'all' && asset.origin !== origin) return false;
-    if (!needle) return true;
-    return asset.id.toLowerCase().includes(needle)
-      || asset.defaultAlt.toLowerCase().includes(needle)
-      || asset.defaultCaption.toLowerCase().includes(needle);
-  });
+  const normalize = (value: string) => value.toLocaleLowerCase('vi').normalize('NFD')
+    .replace(/\p{M}/gu, '').replaceAll('đ', 'd');
+  const needle = normalize(query.trim());
+  return assets.filter(asset => (origin === 'all' || asset.origin === origin) &&
+    [asset.id, asset.defaultAlt, asset.defaultCaption].some(value => normalize(value).includes(needle)));
 }
 
-function originLabel(origin: MediaAsset['origin']) {
-  return origin === 'company' ? 'Ảnh thật Minh Đức' : 'Ảnh minh họa / ý niệm AI';
+export function mediaOriginLabel(asset: MediaAsset) {
+  if (asset.origin === 'company') return 'Ảnh thật Minh Đức';
+  if (asset.id === 'business-team.webp' || asset.id === 'admissions-seminar.webp') return 'Ảnh stock minh họa';
+  if (asset.id === 'industrial-campus.webp' || asset.id === 'learning-space.webp') return 'Ảnh ý niệm AI';
+  return 'Ảnh minh họa';
 }
 
 function MediaDetailModal({asset, usages, onClose}: {
@@ -44,21 +44,22 @@ function MediaDetailModal({asset, usages, onClose}: {
     event.preventDefault();
     const result = setMediaDefaults(asset.id, alt, caption);
     if (!result.ok) {
+      event.currentTarget.querySelector<HTMLInputElement>('[name=defaultAlt]')?.focus();
       setError(result.message);
       setSaved('');
       return;
     }
     setError('');
-    setSaved('Đã lưu metadata mặc định. Các bài viết đã xuất bản trước đó không bị thay đổi.');
+    setSaved('Đã lưu metadata mặc định cho lần gắn ảnh tiếp theo.');
   }
 
   return <Modal title={`Chi tiết ảnh · ${asset.id}`} onClose={onClose}>
     <div className="ed-cms-preview-article">
       <figure>
         <img src={asset.src} alt={asset.defaultAlt} width={asset.width} height={asset.height}/>
-        <figcaption>{asset.width} × {asset.height}px · {originLabel(asset.origin)}</figcaption>
+        <figcaption>{asset.width} × {asset.height}px · {mediaOriginLabel(asset)}</figcaption>
       </figure>
-      {asset.origin === 'illustration' && <p className="ed-cms-warning admin-warning" role="note">
+      {mediaOriginLabel(asset) === 'Ảnh ý niệm AI' && <p className="ed-cms-warning admin-warning" role="note">
         <AlertTriangle size={16} aria-hidden="true"/> {AI_ILLUSTRATION_NOTICE}
       </p>}
       <p className="ed-cms-hint">
@@ -93,7 +94,10 @@ function MediaDetailModal({asset, usages, onClose}: {
           {usages.map(entity => <li key={entity.id}>
             <GuardedLink to={articleEditorUrl(entity)}>
               <span>{entity.draftVersion.title}</span>
-              <small>{entity.publishedVersion ? entity.publishedVersion.revisionId : 'Chưa xuất bản'}</small>
+              {entity.draftVersion.kind === 'article' && entity.draftVersion.image?.assetId === asset.id &&
+                <small>Bản đang chỉnh · {entity.draftVersion.image.alt} · {entity.draftVersion.image.caption || 'Chưa có chú thích'}</small>}
+              {entity.publishedVersion?.kind === 'article' && entity.publishedVersion.image?.assetId === asset.id &&
+                <small>{entity.publishedVersion.revisionId} · {entity.publishedVersion.image.alt} · {entity.publishedVersion.image.caption || 'Chưa có chú thích'}</small>}
             </GuardedLink>
           </li>)}
         </ul> : <p className="ed-cms-hint">Chưa có bài viết nào trong phiên đang gắn ảnh này.</p>}
@@ -118,7 +122,7 @@ export function MediaPickerModal({selectedAssetId, onSelect, onClose}: {
   return <Modal title="Chọn ảnh từ Thư viện Media" onClose={onClose}>
     <div className="ed-cms-editor-main">
       <p className="ed-cms-hint">
-        Kho ảnh kiểm duyệt sẵn: {companyCount} ảnh thật Minh Đức và {illustrationCount} ảnh ý niệm minh họa (0 ảnh HR2B). Khi chọn, alt và chú thích mặc định được sao chép độc lập vào bài viết này.
+        Kho ảnh kiểm duyệt sẵn: {companyCount} ảnh thật Minh Đức và {illustrationCount} ảnh minh họa (0 ảnh HR2B). Khi chọn, alt và chú thích mặc định được sao chép độc lập vào bài viết này.
       </p>
       <div className="ed-cms-filters">
         <div className="ed-cms-field">
@@ -134,11 +138,12 @@ export function MediaPickerModal({selectedAssetId, onSelect, onClose}: {
             <select value={origin} onChange={event => setOrigin(event.target.value as OriginFilter)}>
               <option value="all">Tất cả ({allAssets.length})</option>
               <option value="company">Ảnh thật Minh Đức ({companyCount})</option>
-              <option value="illustration">Ảnh minh họa / ý niệm AI ({illustrationCount})</option>
+              <option value="illustration">Ảnh minh họa ({illustrationCount})</option>
             </select>
           </label>
         </div>
       </div>
+      <p className="admin-count" role="status">{filtered.length}/{allAssets.length} ảnh</p>
       {filtered.length === 0 ? <p className="admin-empty">Không có ảnh phù hợp bộ lọc hiện tại.</p> :
         <ul className="ed-cms-media-grid">
           {filtered.map(asset => {
@@ -149,10 +154,10 @@ export function MediaPickerModal({selectedAssetId, onSelect, onClose}: {
               <div className="ed-cms-media-body">
                 <strong>{asset.id}</strong>
                 <span className={asset.origin === 'company' ? 'ed-cms-badge ed-cms-badge--published' : 'ed-cms-badge ed-cms-badge--warn'}>
-                  {originLabel(asset.origin)}
+                  {mediaOriginLabel(asset)}
                 </span>
                 <small>{asset.defaultAlt}</small>
-                {asset.origin === 'illustration' && <small role="note">{AI_ILLUSTRATION_NOTICE}</small>}
+                {mediaOriginLabel(asset) === 'Ảnh ý niệm AI' && <small role="note">{AI_ILLUSTRATION_NOTICE}</small>}
                 <button type="button" className={active ? 'ed-cms-btn-primary' : undefined}
                   onClick={() => { onSelect(asset); onClose(); }}>
                   {active ? <><Check size={16} aria-hidden="true"/> Đang chọn</> : 'Chọn ảnh này'}
@@ -171,6 +176,7 @@ export function MediaPanel() {
   const [origin, setOrigin] = useState<OriginFilter>('all');
   const [query, setQuery] = useState('');
   const [mounted, setMounted] = useState(false);
+  const [layout, setLayout] = useState<'gallery' | 'list'>('gallery');
   const activeId = params.get('asset');
 
   useEffect(() => setMounted(true), []);
@@ -212,7 +218,7 @@ export function MediaPanel() {
       <div>
         <h2>Kho ảnh kiểm duyệt sẵn ({allAssets.length} ảnh)</h2>
         <p>
-          Gồm {companyCount} ảnh thật Minh Đức và {illustrationCount} ảnh ý niệm minh họa (không hiển thị ảnh mirror HR2B). Metadata mặc định chỉ áp dụng cho lần chọn ảnh mới.
+          Gồm {companyCount} ảnh thật Minh Đức và {illustrationCount} ảnh minh họa (không hiển thị ảnh mirror HR2B). Metadata mặc định chỉ áp dụng cho lần chọn ảnh mới.
         </p>
       </div>
     </div>
@@ -242,12 +248,22 @@ export function MediaPanel() {
       </button>}
     </div>
 
-    <p className="admin-count" aria-live="polite">
-      <Search size={14} aria-hidden="true"/> Hiển thị {filtered.length}/{allAssets.length} ảnh
-    </p>
+    <div className="ed-cms-media-controls">
+      <p className="admin-count" aria-live="polite">
+        <Search size={14} aria-hidden="true"/> Hiển thị {filtered.length}/{allAssets.length} ảnh
+      </p>
+      <div className="ed-cms-locale-tabs" role="group" aria-label="Cách hiển thị ảnh">
+        <button type="button" aria-pressed={layout === 'gallery'} onClick={() => setLayout('gallery')}>
+          <Grid2X2 size={16} aria-hidden="true"/> Lưới ảnh
+        </button>
+        <button type="button" aria-pressed={layout === 'list'} onClick={() => setLayout('list')}>
+          <List size={16} aria-hidden="true"/> Danh sách
+        </button>
+      </div>
+    </div>
 
     {filtered.length === 0 ? <p className="admin-empty">Không tìm thấy ảnh phù hợp bộ lọc.</p> :
-      <ul className="ed-cms-media-grid">
+      <ul className="ed-cms-media-grid" data-layout={layout}>
         {filtered.map(asset => {
           const count = usageMap.get(asset.id)?.length ?? 0;
           return <li key={asset.id} className="ed-cms-media-card">
@@ -256,11 +272,11 @@ export function MediaPanel() {
             <div className="ed-cms-media-body">
               <strong>{asset.id}</strong>
               <span className={asset.origin === 'company' ? 'ed-cms-badge ed-cms-badge--published' : 'ed-cms-badge ed-cms-badge--warn'}>
-                {originLabel(asset.origin)}
+                {mediaOriginLabel(asset)}
               </span>
               <small>{asset.defaultAlt}</small>
               {asset.defaultCaption && <small>Chú thích: {asset.defaultCaption}</small>}
-              {asset.origin === 'illustration' && <small role="note">{AI_ILLUSTRATION_NOTICE}</small>}
+              {mediaOriginLabel(asset) === 'Ảnh ý niệm AI' && <small role="note">{AI_ILLUSTRATION_NOTICE}</small>}
               <small>{asset.width}×{asset.height}px · Đang dùng: {count} bài</small>
               <button type="button" onClick={() => selectAsset(asset.id)}>
                 <ImageIcon size={15} aria-hidden="true"/> Xem &amp; sửa mặc định
