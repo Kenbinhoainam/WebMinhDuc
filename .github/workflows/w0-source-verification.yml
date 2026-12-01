@@ -16,6 +16,7 @@ env:
   # Verified provider targets, populated after the intended source has a successful build.
   HOSTED_TARGETS: >-
     https://preview-webminhduc.keybinhoainam.workers.dev
+    https://05d04fab-webminhduc.keybinhoainam.workers.dev
     https://fix-w0-workers-preview-webminhduc.keybinhoainam.workers.dev
 
 jobs:
