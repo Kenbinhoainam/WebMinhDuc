@@ -1,6 +1,6 @@
 # Preview deployment receipt · 01/12/2026
 
-**Cloudflare Workers Builds đã báo thành công cho nhánh `preview` tại `804807beab0a81b4ae521d5fdbc6fd31e5b580ec`.** Alias đã kiểm 40/40 ca Chromium và toàn bộ 553 tệp public khớp byte với CI. Còn thiếu Preview deployment ID và URL bất biến. [Cloudflare check](https://github.com/Kenbinhoainam/WebMinhDuc/runs/142004726227) · [QA #52](https://github.com/Kenbinhoainam/WebMinhDuc/pull/52)
+**Cloudflare Workers Builds đã báo thành công cho nhánh `preview` tại `804807beab0a81b4ae521d5fdbc6fd31e5b580ec`.** Alias đã kiểm 40/40 ca Chromium và toàn bộ 553 tệp public khớp byte với CI. **W0_BASELINE_VERIFIED.** Deployment `05d04fab-5f69-475d-8cc4-92fa5ec4acd6` đạt cùng phép kiểm trên [URL bất biến](https://05d04fab-webminhduc.keybinhoainam.workers.dev/). [CI immutable](https://github.com/Kenbinhoainam/WebMinhDuc/actions/runs/46605179190/job/142496048359) · [Gate W0](https://github.com/Kenbinhoainam/WebMinhDuc/issues/40#issuecomment-7305176484). [Cloudflare check](https://github.com/Kenbinhoainam/WebMinhDuc/runs/142004726227) · [QA #52](https://github.com/Kenbinhoainam/WebMinhDuc/pull/52)
 
 | Lượt build quan sát được | Source SHA | Build ID | Kết quả |
 |---|---|---|---|
@@ -30,8 +30,20 @@ Lượt fingerprint trong Chromium xác nhận mỗi alias trả HTTP 200 cho 55
 
 **QA alias PASS ngày 01/12.** 40/40 ca Chromium nội bộ và 40/40 trên mỗi alias. Từng alias khớp 553/553 tệp, cùng manifest SHA-256 đã ghi ở trên. Mở trực tiếp route thiếu trả HTTP 404 `text/html` với đúng body `404.html`, SHA-256 `2cae4b0b2add72237732aeb9e981f64a9b03eb84c89c29607affdd1f0ff4c8af`. `fetch()` cùng route trả HTTP 404 với body `Not found`, khớp quan sát về routing Preview ở Cloudflare #118. Suite kiểm riêng điều hướng thật và lưu phép đo `fetch()` để truy vết. [Alias đang phục vụ](https://preview-webminhduc.keybinhoainam.workers.dev/) · [CI đạt](https://github.com/Kenbinhoainam/WebMinhDuc/actions/runs/46576060293/job/142398718304) · [Artifact cuối](https://github.com/Kenbinhoainam/WebMinhDuc/actions/runs/46576060293/artifacts/15453365343) · [Cloudflare #118](https://github.com/cloudflare/developer-platform/issues/118)
 
-## Deployment, xác minh và rollback
+## Deployment bất biến và mốc khôi phục W1
 
-Đối chiếu output `preview_urls`, `deployment_id`, `deployment_urls` của Wrangler trong build `5397532e-f05a-4dfa-a6e9-f1c68b23d816` hoặc trong mục Deployments của Preview trên Dashboard. Chạy lại smoke và fingerprint trên URL bất biến, đối chiếu alias đã qua QA. Phiên Codex Cloud hiện hành bị giới hạn egress tới `workers.dev` và chưa có quyền đọc API Cloudflare. [Build trên Dashboard](https://dash.cloudflare.com/a4bbf8cb0273ba90e14fb57bea71b8a9/workers/services/view/webminhduc/production/previews/preview/builds/5397532e-f05a-4dfa-a6e9-f1c68b23d816)
+Wrangler 4.169.1 cập nhật Preview `preview` lúc 23:33:08 ICT ngày 30/11/2026. PO cung cấp log build và Deployment ID. UI-06 đối chiếu build nhánh Preview trên GitHub và thực thi lại smoke trên URL mà Wrangler trả về. [Cloudflare build](https://dash.cloudflare.com/a4bbf8cb0273ba90e14fb57bea71b8a9/workers/services/view/webminhduc/production/previews/preview/builds/5397532e-f05a-4dfa-a6e9-f1c68b23d816) · [Receipt W0](https://github.com/Kenbinhoainam/WebMinhDuc/issues/40#issuecomment-7305176484)
 
-`backup/preview-before-workers-w0-20261130` @ `24d8db82fb2331f7f1639c14121d9e4ce6246340` giữ source trước PR #53. Rollback hosting còn cần một deployment Preview tốt đã xác minh. GitHub Pages Live dùng ref phát hành riêng, với `prototype` và `gh-pages` được ghi ở [baseline](BASELINE-VERIFICATION.md).
+| Trường | Giá trị đã kiểm |
+|---|---|
+| Source SHA | `804807beab0a81b4ae521d5fdbc6fd31e5b580ec` |
+| Cloudflare Build ID | `5397532e-f05a-4dfa-a6e9-f1c68b23d816` |
+| Preview Deployment ID | `05d04fab-5f69-475d-8cc4-92fa5ec4acd6` |
+| Alias và snapshot | [Alias Preview](https://preview-webminhduc.keybinhoainam.workers.dev/) · [Deployment bất biến](https://05d04fab-webminhduc.keybinhoainam.workers.dev/) |
+| Harness SHA | `edaff0b2fa9180c2788272ef9dfd4fb9ce0f71ce` |
+| SHA-256 của root-dist.tar | `0872f1733e5b9716532cff7d1782b0a738584a847937c003b3ceb1cbfc603cd1` |
+| SHA-256 của manifest 553 tệp | `5431871c42aee027fb9c2ebcafa6a911728109c1e536b01c62503bf6e763b715` |
+
+Trên URL bất biến, Chromium đạt 40/40 ca (Home, Services, Jobs, Admin × 5 locale × 390/1440 px) và 553/553 tệp khớp byte. Kết quả trên alias cũng đạt. Điều hướng tới route thiếu trả 404 với body đúng `404.html`. Root trả `X-Robots-Tag: noindex`. Client HTTP Python nhận 403, còn Chromium nhận 200. `fetch()` cho route thiếu trả 404 với body `Not found` như đã ghi ở lượt trước. [Log CI](https://github.com/Kenbinhoainam/WebMinhDuc/actions/runs/46605179190/job/142496048359) · [Artifact](https://github.com/Kenbinhoainam/WebMinhDuc/actions/runs/46605179190/artifacts/15465547607)
+
+Mốc khôi phục Preview cho W1 là snapshot và source W0 trong bảng. Nếu bản W1 lỗi, PO/QA có thể mở ngay snapshot đã kiểm. Để khôi phục alias, UI-06 điều phối dựng lại exact source W0 trên nhánh Preview, ghi deployment mới và chạy lại cùng phép kiểm 553 tệp, custom 404 và 40 ca Chromium trước khi bàn giao. Lượt xác minh W0 chỉ đọc deployment hiện hành; thao tác đổi alias để rollback chưa chạy. Nhánh `backup/preview-before-workers-w0-20261130` ở `24d8db82fb2331f7f1639c14121d9e4ce6246340` lưu source trước bản sửa hosting.
