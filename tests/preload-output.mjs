@@ -3,6 +3,10 @@ import {readFile} from 'node:fs/promises';
 import assert from 'node:assert/strict';
 const {poster:posterUrl}=JSON.parse(await readFile('src/hero-assets.json','utf8'));
 const escapedPoster=posterUrl.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+const fontPreloads=[
+ `${siteBase}/assets/fonts/plus-jakarta-sans-vietnamese-wght-normal.woff2`,
+ `${siteBase}/assets/fonts/be-vietnam-pro-vietnamese-400-normal.woff2`,
+];
 for (const locale of ['', '/en', '/zh', '/ko', '/ja']) {
  const html=await readFile(`dist${locale}/index.html`,'utf8');
  const head=html.split('</head>')[0];
@@ -10,9 +14,15 @@ for (const locale of ['', '/en', '/zh', '/ko', '/ja']) {
  assert.equal([...html.matchAll(poster)].length,1,`${locale||'/'}: exactly one poster preload`);
  assert.equal([...head.matchAll(poster)].length,1,`${locale||'/'}: poster preload in head`);
  assert.match(head.match(poster)[0],/fetchpriority="high"/i,`${locale||'/'}: poster priority`);
+ for (const fontHref of fontPreloads) {
+  const escapedFont=fontHref.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  const fontRe=new RegExp(`<link\\b(?=[^>]*\\brel="preload")(?=[^>]*\\bas="font")(?=[^>]*\\btype="font/woff2")(?=[^>]*\\bhref="${escapedFont}")(?=[^>]*\\bcrossorigin\\b)[^>]*>`,'gi');
+  assert.equal([...head.matchAll(fontRe)].length,1,`${locale||'/'}: critical font preload in head (${fontHref})`);
+ }
+ assert.match(head,/<meta\s+name="robots"\s+content="noindex,nofollow"\s*\/?>/i,`${locale||'/'}: noindex preserved`);
  for(const n of [1,2,3,4])assert.doesNotMatch(html,new RegExp(`<link\\b(?=[^>]*\\brel="preload")(?=[^>]*\\bhref="[^"]*edge-${n}(?:-no-noise)?\\.png")[^>]*>`,'i'),`${locale||'/'}: decorative edge ${n} not preloaded`);
 }
-console.log('PASS homepage preload output');
+console.log('PASS homepage poster + self-hosted WOFF2 font preload output');
 const manifest=JSON.parse(await readFile('dist/.vite/manifest.json','utf8'));
 function dependencyStyles(entry,seen=new Set()) {
  if(seen.has(entry))return [];
