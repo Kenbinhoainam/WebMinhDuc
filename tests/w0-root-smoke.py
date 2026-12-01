@@ -3,13 +3,13 @@ import hashlib
 import json
 import os
 import sys
-from concurrent.futures import ThreadPoolExecutor
+from collections import Counter
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from threading import Thread
-from time import monotonic, sleep
-from urllib.error import HTTPError, URLError
+from time import monotonic
+from urllib.error import HTTPError
 from urllib.parse import quote, urlsplit
 from urllib.request import Request, urlopen
 from xml.etree import ElementTree
@@ -115,31 +115,23 @@ def sha256_file(path):
         return hashlib.file_digest(file, "sha256").hexdigest()
 
 
-def hosted_hash(base, route, receipt=None):
-    request = Request(base + quote(route, safe="/"), headers={"Accept-Encoding": "identity"})
-    for attempt in range(3):
+def direct_root_probe(base):
+    request = Request(base + "/", headers={"Accept-Encoding": "identity"})
+    try:
         try:
-            try:
-                response = urlopen(request, timeout=30)
-            except HTTPError as exc:
-                if exc.code == 429 or exc.code >= 500:
-                    raise
-                response = exc
-            with response:
-                assert urlsplit(response.url).netloc == urlsplit(base).netloc, response.url
-                if receipt is not None:
-                    allowed = {
-                        "cf-deployment-id", "cf-preview-deployment-id", "cf-worker-version",
-                        "cf-worker-version-id", "cf-version-id", "cf-preview-url", "cf-deployment-url",
-                        "x-deployment-id", "x-worker-version", "x-workers-version-id", "x-robots-tag",
-                    }
-                    receipt.update({key.lower(): value for key, value in response.headers.items()
-                                    if key.lower() in allowed})
-                return response.status, hashlib.file_digest(response, "sha256").hexdigest()
-        except (URLError, TimeoutError):
-            if attempt == 2:
-                raise
-            sleep(attempt + 1)
+            response = urlopen(request, timeout=30)
+        except HTTPError as error:
+            response = error
+        with response:
+            return {
+                "status": response.status,
+                "same_origin": urlsplit(response.url).netloc == urlsplit(base).netloc,
+                "mime": response.headers.get("content-type"),
+                "encoding": response.headers.get("content-encoding"),
+                "sha256": hashlib.sha256(response.read()).hexdigest(),
+            }
+    except OSError as error:
+        return {"error": type(error).__name__}
 
 
 def public_files(dist):
@@ -163,25 +155,51 @@ def route_for(name):
 
 
 def check_uploaded_content(base, manifest, evidence):
-    def compare(name):
-        try:
-            status, actual = hosted_hash(base, route_for(name))
-            right_status = status == 200 or (name == "404.html" and status == 404)
-            return name, {"status": status, "sha256": actual, "match": right_status and actual == manifest[name]}
-        except (OSError, ValueError, AssertionError) as error:
-            return name, {"error": str(error), "match": False}
+    direct = direct_root_probe(base)
+    print(f"{base}: direct HTTP root {direct}", flush=True)
+    missing = "/__w0_missing_route__/"
+    routes = [quote(route_for(name), safe="/") for name in manifest] + [missing]
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch()
+        page = browser.new_page(service_workers="block")
+        root = page.goto(base + "/", wait_until="domcontentloaded")
+        assert root and urlsplit(page.url).netloc == urlsplit(base).netloc, "Preview root redirected"
+        allowed = [
+            "cf-deployment-id", "cf-preview-deployment-id", "cf-worker-version",
+            "cf-worker-version-id", "cf-version-id", "cf-preview-url", "cf-deployment-url",
+            "x-deployment-id", "x-worker-version", "x-workers-version-id", "x-robots-tag",
+        ]
+        headers = {name: value for name in allowed if (value := root.header_value(name))}
+        results = []
+        # Verify the decoded bytes Chromium receives over HTTPS, with a bounded batch size.
+        for start in range(0, len(routes), 6):
+            results.extend(page.evaluate("""async paths => Promise.all(paths.map(async path => {
+              try {
+                const response = await fetch(path, {cache: 'no-store', signal: AbortSignal.timeout(30000)});
+                if (new URL(response.url).origin !== location.origin) return {error: 'Cross-origin redirect'};
+                const digest = await crypto.subtle.digest('SHA-256', await response.arrayBuffer());
+                const sha256 = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
+                return {status: response.status, sha256};
+              } catch (error) {
+                return {error: error.name};
+              }
+            }))""", routes[start:start + 6]))
+        browser.close()
 
-    with ThreadPoolExecutor(max_workers=6) as pool:
-        observed = dict(pool.map(compare, manifest))
+    unknown_route = results.pop()
+    observed = {}
+    for (name, digest), result in zip(manifest.items(), results, strict=True):
+        status = result.get("status")
+        right_status = status == 200 or (name == "404.html" and status == 404)
+        observed[name] = {**result, "match": right_status and result.get("sha256") == digest}
     mismatch = [name for name, entry in observed.items() if not entry["match"]]
-    headers = {}
-    hosted_hash(base, "/", receipt=headers)
     print(f"Provider response metadata: {headers}", flush=True)
-    report = {"origin": base, "files": observed, "mismatches": mismatch, "provider_headers": headers}
-    status, digest = hosted_hash(base, "/__w0_missing_route__/")
-    report["unknown_route"] = {"status": status, "sha256": digest}
-    report["custom_404_match"] = status == 404 and digest == manifest["404.html"]
+    report = {"origin": base, "files": observed, "mismatches": mismatch, "provider_headers": headers,
+              "unknown_route": unknown_route, "direct_http_root": direct}
+    report["custom_404_match"] = unknown_route == {"status": 404, "sha256": manifest["404.html"]}
     (evidence / (urlsplit(base).hostname + ".json")).write_text(json.dumps(report, indent=2))
+    statuses = Counter(entry.get("status", entry.get("error", "unknown")) for entry in observed.values())
+    print(f"{base}: Chromium HTTP results {dict(statuses)}; root {observed['index.html']}", flush=True)
     print(f"{base}: {len(manifest) - len(mismatch)}/{len(manifest)} public files byte-identical; "
           f"custom 404 match={report['custom_404_match']}", flush=True)
     assert not mismatch and report["custom_404_match"], mismatch[:25]
@@ -212,7 +230,7 @@ def main():
         assert host.scheme == "https" and host.hostname.endswith(".keybinhoainam.workers.dev"), base
         try:
             check_uploaded_content(base, manifest, evidence)
-        except (AssertionError, OSError) as error:
+        except (AssertionError, OSError, PlaywrightError) as error:
             failures.append(f"{base}: content check {error!r}")
         try:
             check_in_browser(base, canonical)
