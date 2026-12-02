@@ -6,6 +6,7 @@ import {
   type Translations,
 } from '../cms-demo-store';
 import {GuardedLink, useEditorGuard} from './EditorGuard';
+import {VietnameseReference} from './TranslationPanel';
 import {adminUrl} from './Overview';
 import './jobs-leads.css';
 
@@ -148,14 +149,19 @@ function EducationFields({content, change, field}: {
 
 const translationLabels = {missing: 'Chưa có bản dịch', draft: 'Bản nháp', approved: 'Đã duyệt'};
 
-function TranslationFields({content, change, field}: {
+function TranslationFields({content, published, change, field}: {
   content: EditableContent;
+  published: EditableContent | null;
   change: (locale: TranslationLocale, translation: CmsTranslation) => void;
   field: FieldProps;
 }) {
   return <fieldset>
     <legend>Bản dịch (5 ngôn ngữ)</legend>
-    <span>Tiếng Việt · Nội dung gốc</span>
+    <VietnameseReference title={content.title}
+      excerpt={content.kind === 'job' ? content.intro : content.description}
+      sections={content.kind === 'job'
+        ? jobSections.map(([key, heading]) => ({heading, paragraphs: content[key]}))
+        : [{heading: 'Nội dung chi tiết', paragraphs: [content.detail]}]}/>
     {languages.map(language => {
       const {locale} = language;
       const current = content.translations[locale];
@@ -167,7 +173,9 @@ function TranslationFields({content, change, field}: {
         change(locale, {...translation, status: translation.status === 'missing' ? 'draft' : translation.status, ...patch});
       }
       return <details className="f-cms-language" key={locale}>
-        <summary>{language.name} · {translationLabels[translation.status]}</summary>
+        <summary>{language.name} · Nháp: {translationLabels[translation.status]} · Website: {
+          !published ? 'Chưa xuất bản' : published.translations[locale]?.status === 'approved'
+            ? 'Bản dịch đã duyệt' : 'Dùng tiếng Việt'}</summary>
         <div>
           <ChoiceField label="Trạng thái bản dịch" value={translation.status} choices={translationLabels}
             field={field(prefix + 'status')} onChange={status => update({status})}/>
@@ -235,7 +243,7 @@ function ContentEditor({entity, initial, tab}: {entity: CmsEntity; initial: Edit
         ? result.field + (content.translations[language.locale]?.title.trim() ? '.excerpt' : '.title')
         : result.field;
       errorFocus.current = control;
-      setError({...result, control});
+      setError({...result, control, message: language ? language.name + ' · ' + result.message : result.message});
       setNotice('');
       return false;
     }
@@ -250,22 +258,22 @@ function ContentEditor({entity, initial, tab}: {entity: CmsEntity; initial: Edit
 
   const field: FieldProps = name => error?.control === name
     ? {name, 'aria-invalid': true, 'aria-describedby': errorId} : {name};
-  const published = entity.publishedVersion;
+  const published = entity.publishedVersion && isEditable(entity.publishedVersion) ? entity.publishedVersion : null;
+  const queue = content.kind === 'job' ? (content.internal ? 'F04' : 'F03') : 'F06';
   return <article className="admin-card admin-editor">
     <GuardedLink to={adminUrl('jobs', {tab})}>Quay lại danh sách</GuardedLink>
     <h2 ref={heading} tabIndex={-1}>{content.kind === 'job' ? 'Chỉnh sửa việc làm' : 'Chỉnh sửa chương trình'}</h2>
-    <p>{workflowLabels[entity.status]}{published && isEditable(published) &&
-      <> · Website hiện tại: {intakeLabel(published)} · {published.revisionId}</>}</p>
+    <div className="f-cms-intake">
+      <div><small>Bản đang chỉnh</small><strong>{workflowLabels[entity.status]}</strong>
+        <span>Sau khi xuất bản · {intakeLabel(content)} ({queue})</span></div>
+      <div><small>Website đang tiếp nhận</small><strong>{published ? intakeLabel(published) : 'Chưa xuất bản'}</strong>
+        <span>{published?.revisionId ?? 'Chưa có phiên bản'} · {queue}</span></div>
+    </div>
+    {content.kind === 'education' && <p>F05 tiếp tục tiếp nhận nhu cầu tư vấn.</p>}
     <form ref={form} noValidate onSubmit={event => {
       event.preventDefault();
       if (!persist()) requestAnimationFrame(focusError);
     }}>
-      {content.kind === 'job'
-        ? <JobFields content={content} field={field} change={patch => change({...content, ...patch})}/>
-        : <EducationFields content={content} field={field} change={patch => change({...content, ...patch})}/>}
-      <TranslationFields content={content} field={field}
-        change={(locale, translation) => change({...content, translations: {...content.translations, [locale]: translation}})}/>
-      {error && <p id={errorId} role="alert" tabIndex={-1}>{error.message}</p>}
       <div className="admin-editor-actions">
         <button type="submit">Lưu bản nháp</button>
         <button type="button" className="btn" onClick={() => { if (!persist(true)) requestAnimationFrame(focusError); }}>
@@ -273,6 +281,12 @@ function ContentEditor({entity, initial, tab}: {entity: CmsEntity; initial: Edit
         </button>
         <span role="status">{dirty ? 'Có thay đổi chưa lưu' : notice}</span>
       </div>
+      {content.kind === 'job'
+        ? <JobFields content={content} field={field} change={patch => change({...content, ...patch})}/>
+        : <EducationFields content={content} field={field} change={patch => change({...content, ...patch})}/>}
+      <TranslationFields content={content} published={published} field={field}
+        change={(locale, translation) => change({...content, translations: {...content.translations, [locale]: translation}})}/>
+      {error && <p id={errorId} role="alert" tabIndex={-1}>{error.message}</p>}
     </form>
   </article>;
 }
@@ -307,8 +321,9 @@ export function JobsPanel() {
           {rows.map(({id, draftVersion, publishedVersion, status}) => isEditable(draftVersion) &&
             <li key={id}>
               <GuardedLink to={adminUrl('jobs', {tab, edit: id})}>
-                <span>{draftVersion.title}</span>
-                <small>{id}{draftVersion.kind === 'job' && <> · {queueLabel(draftVersion)}</>} · {workflowLabels[status]}</small>
+                <strong>{draftVersion.title}</strong>
+                <small>{id}{draftVersion.kind === 'job' && <> · {queueLabel(draftVersion)}</>} · Biên tập: {workflowLabels[status]}</small>
+                <span className="f-cms-edit">Chỉnh sửa</span>
                 {publishedVersion && isEditable(publishedVersion) &&
                   <small>Website: {intakeLabel(publishedVersion)} · {publishedVersion.revisionId}</small>}
               </GuardedLink>

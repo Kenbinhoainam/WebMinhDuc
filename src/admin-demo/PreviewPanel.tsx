@@ -50,6 +50,7 @@ export function PreviewPanel({
 
   return <Modal title="Xem trước nội dung" onClose={onClose}>
     <div className="ed-cms-preview-article">
+      <strong className="ed-cms-preview-name">{activeVersion.title || 'Nội dung mới'}</strong>
       <div className="ed-cms-preview-bar">
         <div className="ed-cms-locale-tabs" role="group" aria-label="Chế độ xem trước">
           <button type="button" aria-pressed={effectiveMode === 'draft'} onClick={() => setMode('draft')}>
@@ -76,6 +77,8 @@ export function PreviewPanel({
         Bản đang xuất bản trên website mẫu · {publishedVersion?.revisionId}
       </p>}
 
+      <p className="ed-cms-preview-language">Đã chọn <strong>{localeDisplayNames[previewLocale]}</strong>
+        {' · '}Đang hiển thị <strong>{localeDisplayNames[localized.lang]}</strong></p>
       {localized.fallback && <p className="ed-cms-fallback-banner" role="note">
         Đang hiển thị bản gốc tiếng Việt — bản dịch {localeDisplayNames[previewLocale]} chưa có hoặc chưa được duyệt
       </p>}
@@ -103,6 +106,7 @@ export function PreviewPanel({
       </article>
 
       <div className="ed-cms-snippet" aria-label="Xem trước hiển thị tìm kiếm SEO">
+        <h3>Mẫu hiển thị SEO</h3>
         <small className="ed-cms-snippet-url">{previewUrl}</small>
         <strong className="ed-cms-snippet-title">{seoTitle || '(Chưa có tiêu đề SEO)'}</strong>
         <span className="ed-cms-snippet-desc">{seoDesc || '(Chưa có mô tả SEO)'}</span>

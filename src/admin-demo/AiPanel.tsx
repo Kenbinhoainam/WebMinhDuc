@@ -60,10 +60,6 @@ function isAiChannel(value: string | null): value is AiChannel {
   return value === 'website' || value === 'facebook' || value === 'zalo' || value === 'tiktok';
 }
 
-function prefersReducedMotion(): boolean {
-  return typeof window !== 'undefined' && Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
-}
-
 function SnapshotViewer({sourceRef, version}: {sourceRef: SourceRef; version: PublishedVersion | null}) {
   if (!version) {
     return (
@@ -115,7 +111,7 @@ export function AiPanel() {
   const ws = useSyncExternalStore(subscribeAiWorkspace, getAiWorkspaceSnapshot, getAiWorkspaceServerSnapshot);
   const [params] = useSearchParams();
   const navigate = useNavigate();
-  const timerRef = useRef<number | null>(null);
+  const bankHeading = useRef<HTMLHeadingElement>(null);
   const [inspectRef, setInspectRef] = useState<SourceRef | null>(null);
   const [actionFeedback, setActionFeedback] = useState<{ok: boolean; message: string} | null>(null);
   const [bankFeedback, setBankFeedback] = useState<{ok: boolean; message: string} | null>(null);
@@ -154,17 +150,9 @@ export function AiPanel() {
     }
   }, [querySource, queryChannel]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  useEffect(() => () => {
-    if (timerRef.current === null) return;
-    window.clearTimeout(timerRef.current);
-    timerRef.current = null;
-    const current = getAiWorkspaceSnapshot();
-    if (current.status === 'generating') {
-      updateAiWorkspace({status: current.batches.length ? 'ready' : 'idle'});
-    }
-  }, []);
-
   const activeBatch = ws.batches.find(batch => batch.id === ws.activeBatchId) ?? ws.batches[0] ?? null;
+  const activeChannel = activeBatch && !activeBatch.channels.includes(ws.activeTab) ? activeBatch.channels[0] : ws.activeTab;
+  const availableChannels = AI_CHANNELS.filter(channel => activeBatch?.channels.includes(channel.id));
 
   function runGeneration(overrideSimulateError?: boolean) {
     if (!selectedSource) return;
@@ -188,31 +176,11 @@ export function AiPanel() {
       return;
     }
 
-    const execute = () => {
-      const result = composeAiDrafts(selectedSource.id, {
-        channels: ws.selectedChannels,
-        tone: ws.tone,
-        length: ws.length,
-        simulateError: shouldSimulateError,
-      });
-      if (!result.ok) {
-        updateAiWorkspace({status: 'error', errorMessage: result.message});
-        return;
-      }
-      recordAiBatch(result.value);
-    };
-
-    if (timerRef.current !== null) window.clearTimeout(timerRef.current);
-    const delay = prefersReducedMotion() ? 0 : 320;
-    if (delay === 0) {
-      execute();
-      return;
-    }
-    updateAiWorkspace({status: 'generating', errorMessage: null});
-    timerRef.current = window.setTimeout(() => {
-      timerRef.current = null;
-      if (getAiWorkspaceSnapshot().status === 'generating') execute();
-    }, delay);
+    const result = composeAiDrafts(selectedSource.id, {
+      channels: ws.selectedChannels, tone: ws.tone, length: ws.length, simulateError: shouldSimulateError,
+    });
+    if (result.ok) recordAiBatch(result.value);
+    else updateAiWorkspace({status: 'error', errorMessage: result.message});
   }
 
   function handleToggleChannel(channel: AiChannel) {
@@ -220,7 +188,7 @@ export function AiPanel() {
     const next = exists
       ? ws.selectedChannels.filter(item => item !== channel)
       : [...ws.selectedChannels, channel];
-    updateAiWorkspace({selectedChannels: next, errorMessage: null});
+    updateAiWorkspace({selectedChannels: next});
   }
 
   function handleSaveWebsite() {
@@ -256,7 +224,7 @@ export function AiPanel() {
   }
 
   const activeSocialText =
-    activeBatch && ws.activeTab !== 'website' ? activeBatch[ws.activeTab] ?? '' : '';
+    activeBatch && activeChannel !== 'website' ? activeBatch[activeChannel] ?? '' : '';
 
   return (
     <div className="admin-ai">
@@ -265,6 +233,11 @@ export function AiPanel() {
         <span>{AI_SCOPE_DISCLOSURE}</span>
       </div>
 
+      <a className="admin-ai-bank-link" href="#cms-social-bank" onClick={event => {
+        event.preventDefault();
+        bankHeading.current?.focus();
+        bankHeading.current?.scrollIntoView?.({block: 'nearest'});
+      }}><BookmarkPlus size={17} aria-hidden="true"/> Nháp mạng xã hội ({cms.socialDrafts.length})</a>
       <div className="admin-ai-grid">
         <section className="admin-card admin-ai-config" aria-label="Thiết lập nguồn và kênh AI mô phỏng">
           <div className="admin-ai-step">
@@ -302,7 +275,6 @@ export function AiPanel() {
                   const picked = allSources.find(item => item.id === nextId);
                   updateAiWorkspace({
                     selectedSourceId: nextId,
-                    errorMessage: null,
                     ...(picked ? {tone: suggestAiTone(picked.sourceType)} : {}),
                   });
                 }}
@@ -413,19 +385,13 @@ export function AiPanel() {
             <button
               type="button"
               className="admin-ai-primary-btn"
-              disabled={!selectedSource?.eligible || ws.status === 'generating' || ws.selectedChannels.length === 0}
+              disabled={!selectedSource?.eligible || ws.selectedChannels.length === 0}
               onClick={() => runGeneration()}
             >
               <Sparkles size={18} aria-hidden="true" />
-              {ws.status === 'generating' ? 'Đang tạo bản nháp...' : 'Tạo bản nháp mô phỏng'}
+              Tạo bản nháp mô phỏng
             </button>
           </div>
-
-          {ws.status === 'generating' && (
-            <p role="status" className="admin-ai-info-note">
-              Đang tổng hợp bản nháp mô phỏng từ snapshot đã xuất bản...
-            </p>
-          )}
 
           {ws.status === 'error' && ws.errorMessage && (
             <div className="admin-ai-alert" role="alert">
@@ -434,7 +400,7 @@ export function AiPanel() {
                 <button
                   type="button"
                   onClick={() => runGeneration(false)}
-                  disabled={!selectedSource?.eligible}
+                  disabled={!selectedSource?.eligible || !ws.selectedChannels.length}
                 >
                   <RefreshCw size={16} aria-hidden="true" /> Thử lại
                 </button>
@@ -464,7 +430,7 @@ export function AiPanel() {
                     setActionFeedback(null);
                     updateAiWorkspace({
                       activeBatchId: batch.id,
-                      activeTab: batch.channels.includes(ws.activeTab) ? ws.activeTab : batch.channels[0],
+                      activeTab: batch.channels.includes(activeChannel) ? activeChannel : batch.channels[0],
                     });
                   }}
                 >
@@ -500,6 +466,11 @@ export function AiPanel() {
                 </button>
               </div>
 
+              {selectedSource && (selectedSource.id !== activeBatch.sourceRef.sourceId ||
+                selectedSource.revisionId !== activeBatch.sourceRef.revisionId) &&
+                <p className="admin-ai-warning-box">Nguồn hoặc phiên bản đang chọn khác với nguồn của kết quả này.</p>}
+              {availableChannels.length < AI_CHANNELS.length &&
+                <p className="admin-ai-info-note">Kênh chưa chọn trong lần tạo này chưa có đầu ra.</p>}
               <div className="admin-ai-channel-tabs" role="tablist" aria-label="Kênh đầu ra">
                 {AI_CHANNELS.map(channel => {
                   const available = activeBatch.channels.includes(channel.id);
@@ -509,8 +480,22 @@ export function AiPanel() {
                       id={`ai-tab-${channel.id}`}
                       type="button"
                       role="tab"
-                      aria-selected={ws.activeTab === channel.id}
-                      aria-controls={`ai-tabpanel-${channel.id}`}
+                      aria-selected={activeChannel === channel.id}
+                      aria-controls={available ? `ai-tabpanel-${channel.id}` : undefined}
+                      tabIndex={activeChannel === channel.id ? 0 : -1}
+                      onKeyDown={event => {
+                        const index = availableChannels.findIndex(item => item.id === channel.id);
+                        const count = availableChannels.length;
+                        const positions: Record<string, number> = {
+                          Home: 0, End: count - 1, ArrowLeft: (index + count - 1) % count, ArrowRight: (index + 1) % count,
+                        };
+                        if (!Object.hasOwn(positions, event.key)) return;
+                        event.preventDefault();
+                        const next = availableChannels[positions[event.key]].id;
+                        setActionFeedback(null);
+                        updateAiWorkspace({activeTab: next});
+                        document.getElementById('ai-tab-' + next)?.focus();
+                      }}
                       disabled={!available}
                       onClick={() => {
                         setActionFeedback(null);
@@ -523,7 +508,10 @@ export function AiPanel() {
                 })}
               </div>
 
-              {ws.activeTab === 'website' && activeBatch.website && (
+              {availableChannels.filter(channel => channel.id !== activeChannel).map(channel =>
+                <div key={channel.id} id={'ai-tabpanel-' + channel.id} role="tabpanel"
+                  aria-labelledby={'ai-tab-' + channel.id} hidden/>)}
+              {activeChannel === 'website' && activeBatch.website && (
                 <div
                   id="ai-tabpanel-website"
                   className="admin-ai-editor-form"
@@ -627,26 +615,26 @@ export function AiPanel() {
                 </div>
               )}
 
-              {ws.activeTab !== 'website' && (
+              {activeChannel !== 'website' && (
                 <div
-                  id={`ai-tabpanel-${ws.activeTab}`}
+                  id={`ai-tabpanel-${activeChannel}`}
                   className="admin-ai-editor-form"
                   role="tabpanel"
-                  aria-labelledby={`ai-tab-${ws.activeTab}`}
+                  aria-labelledby={`ai-tab-${activeChannel}`}
                 >
                   <div className="admin-ai-social-meta">
                     <span>Số ký tự: <strong>{activeSocialText.length}</strong></span>
-                    {ws.activeTab === 'tiktok' && <span>{AI_TIKTOK_SCRIPT_NOTE}</span>}
+                    {activeChannel === 'tiktok' && <span>{AI_TIKTOK_SCRIPT_NOTE}</span>}
                   </div>
                   <label>
-                    Nội dung {CHANNEL_LABELS[ws.activeTab]} (chỉnh sửa trực tiếp trước khi sao chép / lưu)
+                    Nội dung {CHANNEL_LABELS[activeChannel]} (chỉnh sửa trực tiếp trước khi sao chép / lưu)
                     <textarea
-                      name={`ai-${ws.activeTab}-text`}
+                      name={`ai-${activeChannel}-text`}
                       rows={12}
                       value={activeSocialText}
                       onChange={event => {
                         setActionFeedback(null);
-                        updateBatchSocial(activeBatch.id, ws.activeTab as AiSocialChannel, event.target.value);
+                        updateBatchSocial(activeBatch.id, activeChannel as AiSocialChannel, event.target.value);
                       }}
                     />
                   </label>
@@ -660,7 +648,7 @@ export function AiPanel() {
                     </button>
                     <button
                       type="button"
-                      onClick={() => handleSaveSocial(ws.activeTab as AiSocialChannel)}
+                      onClick={() => handleSaveSocial(activeChannel as AiSocialChannel)}
                     >
                       <BookmarkPlus size={16} aria-hidden="true" /> Lưu vào danh sách nháp mạng xã hội
                     </button>
@@ -683,7 +671,7 @@ export function AiPanel() {
 
       <section className="admin-card admin-ai-social-bank" aria-label="Danh sách nháp mạng xã hội trong phiên">
         <div className="admin-card-head">
-          <h2>Danh sách nháp mạng xã hội trong phiên ({cms.socialDrafts.length})</h2>
+          <h2 id="cms-social-bank" ref={bankHeading} tabIndex={-1}>Danh sách nháp mạng xã hội trong phiên ({cms.socialDrafts.length})</h2>
           <span className="admin-ai-info-note">Không tự động đăng bài · Reset phiên sẽ khôi phục về 0</span>
         </div>
 
