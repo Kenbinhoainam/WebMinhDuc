@@ -1,4 +1,6 @@
 import {useSyncExternalStore} from 'react';
+import {ArrowRight, ArrowUpRight, BriefcaseBusiness, ClipboardList, ContactRound, FilePlus2, FileText, Globe2, ListChecks, Sparkles, Zap} from 'lucide-react';
+import {WorkspacePanel} from './foundation/WorkspacePrimitives';
 import {duplicates} from '../admin-demo-data';
 import {getSubmissionsSnapshot, getSubmissionsServerSnapshot, subscribeSubmissions} from '../demo-submissions';
 import {getCmsSnapshot, getCmsServerSnapshot, subscribeCms, type CmsEntity} from '../cms-demo-store';
@@ -29,10 +31,10 @@ export function Overview() {
   const drafts = articles.filter(entity => entity.status !== 'published');
   const aiDrafts = cms.socialDrafts.length + articles.filter(entity => entity.sourceRef).length;
   const cards = [
-    {label: 'Hồ sơ F01–F06', count: records.length, detail: newRecords.length + ' hồ sơ Mới · ' + records.filter(row => row.status === 'Đang xử lý').length + ' Đang xử lý', section: 'leads'},
-    {label: 'Nội dung website', count: sources.length, detail: drafts.length + ' bản nháp / chờ kiểm tra', section: 'content'},
-    {label: 'Việc làm & Tuyển sinh', count: openJobs.length + '/' + jobs.length, detail: 'Đang tuyển · ' + programs.length + ' chương trình', section: 'jobs'},
-    {label: 'Bản nháp AI phiên này', count: aiDrafts, detail: 'Đã lưu trong phiên', section: 'ai'},
+    {icon: ContactRound, label: 'Hồ sơ F01–F06', count: records.length, detail: newRecords.length + ' hồ sơ Mới · ' + records.filter(row => row.status === 'Đang xử lý').length + ' Đang xử lý', section: 'leads'},
+    {icon: FileText, label: 'Bài viết đã xuất bản', count: sources.length, detail: drafts.length + ' bản nháp / chờ kiểm tra', section: 'content'},
+    {icon: BriefcaseBusiness, label: 'Việc đang tuyển / tổng số', count: openJobs.length + '/' + jobs.length, detail: programs.length + ' chương trình tuyển sinh', section: 'jobs'},
+    {icon: Sparkles, label: 'Nội dung từ AI', count: aiDrafts, detail: 'Bài từ AI và nháp mạng xã hội đã lưu', section: 'ai'},
   ];
 
   const leads = records.flatMap(record => {
@@ -55,22 +57,27 @@ export function Overview() {
     revisions[0], translations[0], ...leads, ...revisions, ...translations].filter(item => item !== undefined);
   const queue = candidates.filter((item, index) => candidates.findIndex(other => other.url === item.url) === index).slice(0, 5);
   return <>
-    <div className="admin-kpis">{cards.map(card =>
+    <div className="admin-overview-columns">
+      <WorkspacePanel title="Cần kiểm tra ngay" icon={ListChecks}>
+        {queue.length ? <ul className="admin-worklist">{queue.map(item =>
+          <li key={item.url}><GuardedLink to={item.url}>
+            <span className="admin-task-icon"><ClipboardList size={18} aria-hidden="true"/></span>
+            <span className="admin-task"><strong>{item.label}</strong><small>{item.note}</small></span>
+            <ArrowRight size={16} aria-hidden="true"/>
+          </GuardedLink></li>)}</ul> :
+          <p>Đã xử lý hết các mục cần kiểm tra. Hồ sơ mới, bài viết nháp và bản dịch chờ duyệt sẽ xuất hiện ở đây.</p>}
+      </WorkspacePanel>
+      <WorkspacePanel title="Lối tắt trình diễn" icon={Zap}><nav aria-label="Lối tắt trình diễn" className="admin-shortcuts">
+        <GuardedLink to={adminUrl('content', {tab: 'articles', edit: 'new'})}><FilePlus2 aria-hidden="true"/>Tạo bài viết mới<ArrowRight aria-hidden="true"/></GuardedLink>
+        {sources[0] && <GuardedLink to={adminUrl('ai', {source: sources[0].id, channel: 'website'})}><Sparkles aria-hidden="true"/>Mở Trợ lý AI từ nguồn đã duyệt<ArrowRight aria-hidden="true"/></GuardedLink>}
+        <GuardedLink to={adminUrl('leads')}><ContactRound aria-hidden="true"/>Kiểm tra hồ sơ F01–F06<ArrowRight aria-hidden="true"/></GuardedLink>
+        <GuardedLink to="/"><Globe2 aria-hidden="true"/>Xem website mẫu<ArrowUpRight aria-hidden="true"/></GuardedLink>
+      </nav></WorkspacePanel>
+    </div>
+    <div className="admin-kpis">{cards.map(({icon: Icon, ...card}) =>
       <GuardedLink to={adminUrl(card.section)} key={card.section}>
+        <span className="admin-stat-icon"><Icon size={18} aria-hidden="true"/></span>
         <span>{card.label}</span><strong>{card.count}</strong><small>{card.detail}</small>
       </GuardedLink>)}</div>
-    <div className="admin-overview-columns">
-      <section className="admin-card"><h2>Cần kiểm tra ngay</h2>
-        {queue.length ? <ul className="admin-worklist">{queue.map(item =>
-          <li key={item.url}><GuardedLink to={item.url}><span>{item.label}</span><small>{item.note}</small></GuardedLink></li>)}</ul> :
-          <p>Đã xử lý hết các mục cần kiểm tra.</p>}
-      </section>
-      <section className="admin-card"><h2>Lối tắt trình diễn</h2><nav aria-label="Lối tắt trình diễn" className="admin-shortcuts">
-        <GuardedLink to={adminUrl('content', {tab: 'articles', edit: 'new'})}>Tạo bài viết mới</GuardedLink>
-        {sources[0] && <GuardedLink to={adminUrl('ai', {source: sources[0].id, channel: 'website'})}>Mở Trợ lý AI từ nguồn đã duyệt</GuardedLink>}
-        <GuardedLink to={adminUrl('leads')}>Kiểm tra hồ sơ F01–F06</GuardedLink>
-        <GuardedLink to="/">Xem website mẫu</GuardedLink>
-      </nav></section>
-    </div>
   </>;
 }

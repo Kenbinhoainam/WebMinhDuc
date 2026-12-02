@@ -1,4 +1,4 @@
-import {useId, useState} from 'react';
+import {useEffect, useId, useState} from 'react';
 import {Globe} from 'lucide-react';
 import type {ArticleSection} from '../editorial-data';
 import type {CmsLocale, CmsTranslation, PublishedVersion, Translations} from '../cms-demo-types';
@@ -33,6 +33,50 @@ function hasAnyText(t: CmsTranslation): boolean {
   );
 }
 
+export function focusEditorError(form: HTMLFormElement | null, field: string) {
+  if (!form) return;
+  const locale = CMS_LOCALES.find(item => field === 'translations.' + item.code);
+  const focusField = () => {
+    const input = locale
+      ? form.querySelector<HTMLElement>('[data-translation-locale="' + locale.code + '"] [aria-invalid="true"]')
+      : form.elements.namedItem(field) ?? form.elements.namedItem(field.split('.')[0]);
+    if (input instanceof HTMLElement) {
+      input.closest('details')?.setAttribute('open', '');
+      input.focus();
+    } else form.querySelector<HTMLElement>('[role="alert"]')?.focus();
+  };
+  if (locale) {
+    const trigger = form.querySelector<HTMLButtonElement>('[data-edit-locale="' + locale.code + '"]');
+    if (trigger?.getAttribute('aria-pressed') === 'false') trigger.click();
+    requestAnimationFrame(focusField);
+  } else focusField();
+}
+
+export function VietnameseReference({title, excerpt, sections}: {
+  title: string; excerpt: string; sections: ArticleSection[];
+}) {
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const wide = window.matchMedia?.('(min-width: 1024px)');
+    if (!wide) return;
+    const sync = () => setOpen(wide.matches);
+    sync();
+    wide.addEventListener?.('change', sync);
+    return () => wide.removeEventListener?.('change', sync);
+  }, []);
+  return <details className="ed-cms-reference" open={open} onToggle={event => setOpen(event.currentTarget.open)}>
+    <summary>Tham chiếu tiếng Việt</summary>
+    <div lang="vi">
+      <strong>{title || 'Chưa có tiêu đề'}</strong><p>{excerpt || 'Chưa có tóm tắt'}</p>
+      {sections.map((section, index) => <div key={index}>
+        {section.heading && <strong>{section.heading}</strong>}
+        {section.paragraphs.filter(Boolean).map((line, row) => <p key={row}>{line}</p>)}
+        {!!section.bullets?.length && <ul>{section.bullets.map((line, row) => <li key={row}>{line}</li>)}</ul>}
+      </div>)}
+    </div>
+  </details>;
+}
+
 export function TranslationPanel({
   sourceTitle,
   sourceExcerpt,
@@ -59,7 +103,7 @@ export function TranslationPanel({
     ? {title: sourceTitle, excerpt: sourceExcerpt, sections: sourceSections, status: 'approved'}
     : translations[active] ?? {title: '', excerpt: '', sections: emptySections(sourceSections), status: 'missing'};
 
-  const publishedEntry = active !== 'vi' ? publishedTranslations?.[active] : undefined;
+  const invalidTitle = !current.title.trim();
   const isErrorHere = active !== 'vi' && errorField === 'translations.' + active;
 
   function patchLocale(locale: TargetLocale, next: CmsTranslation) {
@@ -87,13 +131,18 @@ export function TranslationPanel({
       Tiếng Việt là bản gốc bắt buộc. Không có dịch AI tự động. Mọi thay đổi bản dịch hoặc tích duyệt chỉ lưu vào bản nháp và chỉ áp dụng lên website sau khi bấm <strong>Xuất bản mẫu</strong>.
     </p>
 
-    <div className="ed-cms-locale-tabs" role="group" aria-label="Chọn ngôn ngữ biên tập bản dịch">
+    <div className="ed-cms-locale-tabs ed-cms-translation-status" role="group" aria-label="Chọn ngôn ngữ biên tập bản dịch">
       {CMS_LOCALES.map(({code, short, label}) => {
         const st: CmsTranslation['status'] = code === 'vi' ? 'approved' : (translations[code]?.status ?? 'missing');
-        return <button key={code} type="button" aria-pressed={active === code}
-          aria-label={`${label} — ${code === 'vi' ? 'Bản gốc' : statusMeta[st].label}`}
+        const liveLabel = !publishedTranslations ? 'Chưa xuất bản'
+          : code === 'vi' ? 'Bản gốc VI'
+          : publishedTranslations[code]?.status === 'approved' ? 'Bản dịch đã duyệt' : 'Dùng tiếng Việt';
+        return <button key={code} type="button" data-edit-locale={code} aria-pressed={active === code}
+          aria-label={`${label} · Bản đang chỉnh: ${code === 'vi' ? 'Bản gốc' : statusMeta[st].label}. Website: ${liveLabel}`}
           onClick={() => setActive(code)}>
-          {short}
+          <strong>{short}</strong>
+          <span>Nháp · {code === 'vi' ? 'Bản gốc' : statusMeta[st].label}</span>
+          <span>Website · {liveLabel}</span>
         </button>;
       })}
     </div>
@@ -110,17 +159,15 @@ export function TranslationPanel({
       <div className="ed-cms-list-meta">
         <strong>{CMS_LOCALES.find(l => l.code === active)?.label}</strong>
         <span className={statusMeta[current.status].className}>{statusMeta[current.status].label}</span>
-        {publishedEntry && <span className="ed-cms-badge ed-cms-badge--info">
-          Đang xuất bản: {statusMeta[publishedEntry.status].label}
-        </span>}
       </div>
 
+      <VietnameseReference title={sourceTitle} excerpt={sourceExcerpt} sections={sourceSections}/>
       <div className="ed-cms-field">
         <label>
           Tiêu đề ({active})
           <input name={`translations.${active}`} value={current.title}
             placeholder={sourceTitle ? `Bản gốc VI: ${sourceTitle}` : 'Nhập tiêu đề đã dịch'}
-            aria-invalid={isErrorHere} aria-describedby={isErrorHere ? errorId : undefined}
+            aria-invalid={isErrorHere && invalidTitle} aria-describedby={isErrorHere && invalidTitle ? errorId : undefined}
             onChange={event => patchLocale(active, {...current, title: event.target.value})}/>
         </label>
       </div>
@@ -130,7 +177,7 @@ export function TranslationPanel({
           Tóm tắt ({active})
           <textarea rows={3} value={current.excerpt}
             placeholder={sourceExcerpt ? `Bản gốc VI: ${sourceExcerpt}` : 'Nhập tóm tắt đã dịch'}
-            aria-invalid={isErrorHere} aria-describedby={isErrorHere ? errorId : undefined}
+            aria-invalid={isErrorHere && !invalidTitle} aria-describedby={isErrorHere && !invalidTitle ? errorId : undefined}
             onChange={event => patchLocale(active, {...current, excerpt: event.target.value})}/>
         </label>
       </div>
@@ -168,7 +215,7 @@ export function TranslationPanel({
         <span>Đánh dấu bản dịch này đã được kiểm duyệt</span>
       </label>
 
-      {isErrorHere && errorMessage && <p id={errorId} className="ed-cms-error" role="alert">{errorMessage}</p>}
+      {isErrorHere && errorMessage && <p id={errorId} className="ed-cms-error" role="alert" tabIndex={-1}>{CMS_LOCALES.find(item => item.code === active)?.label} · {errorMessage}</p>}
     </div>}
   </section>;
 }

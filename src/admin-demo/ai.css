@@ -85,9 +85,10 @@
   color: #ffffff;
 }
 
-.admin-ai :is(input, select, textarea) {
+.admin-demo .admin-ai :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
   font-size: 16px;
   line-height: 1.5;
+  min-height: 44px;
 }
 
 .admin-ai-channels {
@@ -367,3 +368,13 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.admin-ai-bank-link {
+  justify-self: start;
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px;
+  padding: 8px 12px; color: var(--md-blue); background: white; border: 1px solid var(--admin-border);
+  border-radius: 8px; font-weight: 650; text-decoration: none;
+}
+.admin-ai-bank-link:hover { text-decoration: underline; }
+.admin-ai-channel-tabs button:disabled { color: var(--md-muted); background: var(--md-surface-soft); cursor: default; }
+.admin-ai-social-bank h2:focus-visible { outline: 3px solid var(--md-focus); outline-offset: 3px; }

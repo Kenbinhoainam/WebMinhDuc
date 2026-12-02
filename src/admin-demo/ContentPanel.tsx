@@ -13,9 +13,10 @@ import {articleHref, categories, type ArticleSection} from '../editorial-data';
 import {ORIGIN} from '../seo/routes';
 import {GuardedLink, useEditorGuard} from './EditorGuard';
 import {adminUrl, articleEditorUrl} from './Overview';
-import {AI_ILLUSTRATION_NOTICE, MediaPickerModal} from './MediaPanel';
+import {AI_ILLUSTRATION_NOTICE, MediaPickerModal, mediaOriginLabel} from './MediaPanel';
 import {PreviewPanel} from './PreviewPanel';
-import {TranslationPanel} from './TranslationPanel';
+import {WorkspacePanel} from './foundation/WorkspacePrimitives';
+import {TranslationPanel, focusEditorError} from './TranslationPanel';
 import './editorial.css';
 
 const articleCategories = categories.filter(([id]) => id !== 'all');
@@ -38,6 +39,24 @@ function StatusBadge({status, hasPublished}: {status: CmsEntity['status']; hasPu
       Có bản nháp chưa xuất bản
     </span>}
   </span>;
+}
+
+function EditorActions({title, published, dirty, notice, onPreview, onPublish}: {
+  title: string; published: PublishedVersion | null; dirty: boolean; notice: string;
+  onPreview: () => void; onPublish: () => void;
+}) {
+  return <WorkspacePanel title={title} icon={FileEdit}>
+    <div className="ed-cms-revisions">
+      <span>Bản đang chỉnh <strong>{dirty ? 'Có thay đổi chưa lưu' : 'Không có thay đổi chưa lưu'}</strong></span>
+      <span>Website đang hiển thị <strong>{published?.revisionId ?? 'Chưa xuất bản'}</strong></span>
+    </div>
+    <div className="ed-cms-actions" role="group" aria-label="Thao tác biên tập">
+      <button type="submit">Lưu bản nháp</button>
+      <button type="button" onClick={onPreview}><Eye size={16} aria-hidden="true"/> Xem trước</button>
+      <button type="button" className="ed-cms-btn-primary" onClick={onPublish}>Xuất bản mẫu</button>
+    </div>
+    <p className="ed-cms-hint ed-cms-feedback" role="status">{notice}</p>
+  </WorkspacePanel>;
 }
 
 function ArticleEditor({
@@ -75,18 +94,11 @@ function ArticleEditor({
   const published = entity?.publishedVersion?.kind === 'article' ? entity.publishedVersion : null;
   const slugLocked = Boolean(published);
   const dirty = JSON.stringify(content) !== JSON.stringify(baseline);
-  const effectiveStatus = statusMessage || (dirty ? 'Có thay đổi chưa lưu' : flashReady);
+  const effectiveStatus = statusMessage || (dirty ? '' : flashReady);
+  const pickerTrigger = useRef<HTMLButtonElement>(null);
 
   function focusError() {
-    const raw = errorFieldRef.current;
-    const candidates = [raw, raw.split('.')[0]];
-    for (const name of candidates) {
-      if (!name) continue;
-      const el = formRef.current?.elements.namedItem(name);
-      if (el instanceof HTMLElement) { el.focus(); return; }
-      if (el && 'length' in el && el[0] instanceof HTMLElement) { el[0].focus(); return; }
-    }
-    formRef.current?.querySelector<HTMLElement>('[role="alert"]')?.focus();
+    focusEditorError(formRef.current, errorFieldRef.current);
   }
 
   function fieldProps(name: string) {
@@ -205,152 +217,118 @@ function ArticleEditor({
       {!published && <small>Bài viết từ Trợ lý AI đang ở trạng thái Nháp — chỉ hiển thị ra website sau khi bấm Xuất bản mẫu.</small>}
     </div>}
 
-    <form ref={formRef} noValidate onSubmit={event => {
+    <form ref={formRef} className="ed-cms-editor-main" noValidate onSubmit={event => {
       event.preventDefault();
       const saved = performSave(draftStatus);
       if (!saved) requestAnimationFrame(focusError);
       else showSavedArticle(saved);
     }}>
+      <EditorActions title={id ? 'Chỉnh sửa bài viết' : 'Tạo bài viết mới'} published={published}
+        dirty={dirty} notice={effectiveStatus} onPreview={() => setPreviewOpen(true)} onPublish={() => {
+          const updated = performPublish();
+          if (updated) showSavedArticle(updated);
+          else requestAnimationFrame(focusError);
+        }}/>
       <div className="ed-cms-editor-shell">
-        <div className="ed-cms-editor-main">
-          <section className="ed-cms-panel">
-            <h2>{id ? 'Chỉnh sửa bài viết' : 'Tạo bài viết mới'}</h2>
+        <section className="ed-cms-panel ed-cms-content-fields">
+          <h3>Thông tin và nội dung</h3>
+          <div className="ed-cms-field">
+            <label>
+              Tiêu đề bài viết (bắt buộc, tối thiểu 5 ký tự)
+              <input name="title" value={content.title} required {...fieldProps('title')}
+                onChange={event => change({title: event.target.value})}/>
+            </label>
+            {error?.field === 'title' && <p id={errorId} className="ed-cms-error" role="alert" tabIndex={-1}>{error.message}</p>}
+          </div>
 
-            <div className="ed-cms-field">
-              <label>
-                Tiêu đề bài viết (bắt buộc, tối thiểu 5 ký tự)
-                <input name="title" value={content.title} required {...fieldProps('title')}
-                  onChange={event => change({title: event.target.value})}/>
-              </label>
-              {error?.field === 'title' && <p id={errorId} className="ed-cms-error" role="alert" tabIndex={-1}>{error.message}</p>}
+          <div className="ed-cms-field">
+            <label>
+              <span>Đường dẫn (Slug) {slugLocked && <><Lock size={14} aria-hidden="true"/> (Đã khóa sau xuất bản)</>}</span>
+              <input name="slug" value={content.slug} readOnly={slugLocked}
+                placeholder={articleSlug(content.title) || 'duong-dan-bai-viet'}
+                {...fieldProps('slug')}
+                onChange={event => {
+                  if (slugLocked) return;
+                  setSlugTouched(true);
+                  change({slug: event.target.value.toLowerCase()});
+                }}/>
+            </label>
+            <p className="ed-cms-hint">
+              {slugLocked
+                ? 'Slug của bài seed và bài đã xuất bản được khóa chỉ đọc để giữ liên kết ổn định.'
+                : 'Chỉ dùng chữ thường không dấu, số và dấu gạch ngang (-). Có thể chỉnh trước lần xuất bản đầu tiên.'}
+            </p>
+            {error?.field === 'slug' && <p id={errorId} className="ed-cms-error" role="alert" tabIndex={-1}>{error.message}</p>}
+          </div>
+
+          <div className="ed-cms-field">
+            <label>
+              Danh mục (bắt buộc)
+              <select name="category" value={content.category} {...fieldProps('category')}
+                onChange={event => change({category: event.target.value as ArticleContent['category']})}>
+                {articleCategories.map(([, label]) => <option key={label} value={label}>{label}</option>)}
+              </select>
+            </label>
+            {error?.field === 'category' && <p id={errorId} className="ed-cms-error" role="alert" tabIndex={-1}>{error.message}</p>}
+          </div>
+
+          <div className="ed-cms-field">
+            <label>
+              Tóm tắt (Excerpt — bắt buộc, tối thiểu 15 ký tự)
+              <textarea name="excerpt" rows={3} value={content.excerpt} required {...fieldProps('excerpt')}
+                onChange={event => change({excerpt: event.target.value})}/>
+            </label>
+            {error?.field === 'excerpt' && <p id={errorId} className="ed-cms-error" role="alert" tabIndex={-1}>{error.message}</p>}
+          </div>
+
+          <div className="ed-cms-editor-main">
+            <div className="ed-cms-section-head">
+              <h3>Nội dung chính ({content.sections.length} mục)</h3>
+              <button type="button" onClick={addSection}>
+                <Plus size={16} aria-hidden="true"/> Thêm mục
+              </button>
             </div>
-
-            <div className="ed-cms-field">
-              <label>
-                <span>Đường dẫn (Slug) {slugLocked && <><Lock size={14} aria-hidden="true"/> (Đã khóa sau xuất bản)</>}</span>
-                <input name="slug" value={content.slug} readOnly={slugLocked}
-                  placeholder={articleSlug(content.title) || 'duong-dan-bai-viet'}
-                  {...fieldProps('slug')}
-                  onChange={event => {
-                    if (slugLocked) return;
-                    setSlugTouched(true);
-                    change({slug: event.target.value.toLowerCase()});
-                  }}/>
-              </label>
-              <p className="ed-cms-hint">
-                {slugLocked
-                  ? 'Slug của bài seed và bài đã xuất bản được khóa chỉ đọc để giữ liên kết ổn định.'
-                  : 'Chỉ dùng chữ thường không dấu, số và dấu gạch ngang (-). Có thể chỉnh trước lần xuất bản đầu tiên.'}
-              </p>
-              {error?.field === 'slug' && <p id={errorId} className="ed-cms-error" role="alert" tabIndex={-1}>{error.message}</p>}
-            </div>
-
-            <div className="ed-cms-field">
-              <label>
-                Danh mục (bắt buộc)
-                <select name="category" value={content.category} {...fieldProps('category')}
-                  onChange={event => change({category: event.target.value as ArticleContent['category']})}>
-                  {articleCategories.map(([, label]) => <option key={label} value={label}>{label}</option>)}
-                </select>
-              </label>
-              {error?.field === 'category' && <p id={errorId} className="ed-cms-error" role="alert" tabIndex={-1}>{error.message}</p>}
-            </div>
-
-            <div className="ed-cms-field">
-              <label>
-                Tóm tắt (Excerpt — bắt buộc, tối thiểu 15 ký tự)
-                <textarea name="excerpt" rows={3} value={content.excerpt} required {...fieldProps('excerpt')}
-                  onChange={event => change({excerpt: event.target.value})}/>
-              </label>
-              {error?.field === 'excerpt' && <p id={errorId} className="ed-cms-error" role="alert" tabIndex={-1}>{error.message}</p>}
-            </div>
-
-            <div className="ed-cms-editor-main">
+            {content.sections.map((section, index) => <div key={index} className="ed-cms-section-card">
               <div className="ed-cms-section-head">
-                <h3>Nội dung chính ({content.sections.length} mục)</h3>
-                <button type="button" onClick={addSection}>
-                  <Plus size={16} aria-hidden="true"/> Thêm mục
-                </button>
+                <strong>Mục {index + 1}</strong>
+                {content.sections.length > 1 && <button type="button" className="ed-cms-btn-danger"
+                  onClick={() => removeSection(index)}>
+                  <Trash2 size={15} aria-hidden="true"/> Xóa mục
+                </button>}
               </div>
-              {content.sections.map((section, index) => <div key={index} className="ed-cms-section-card">
-                <div className="ed-cms-section-head">
-                  <strong>Mục {index + 1}</strong>
-                  {content.sections.length > 1 && <button type="button" className="ed-cms-btn-danger"
-                    onClick={() => removeSection(index)}>
-                    <Trash2 size={15} aria-hidden="true"/> Xóa mục
-                  </button>}
-                </div>
-                <div className="ed-cms-field">
-                  <label>
-                    Tiêu đề mục {index + 1} (bắt buộc)
-                    <input name={index === 0 ? 'sections' : undefined} value={section.heading}
-                      {...(index === 0 ? fieldProps('sections') : {})}
-                      onChange={event => updateSection(index, {heading: event.target.value})}/>
-                  </label>
-                </div>
-                <div className="ed-cms-field">
-                  <label>
-                    Đoạn văn (bắt buộc; cách nhau bằng 1 dòng trống để tách đoạn)
-                    <textarea rows={4} value={section.paragraphs.join('\n\n')}
-                      onChange={event => updateSection(index, {paragraphs: event.target.value.split(/\n{2,}/)})}/>
-                  </label>
-                </div>
-                <div className="ed-cms-field">
-                  <label>
-                    Gạch đầu dòng tùy chọn (mỗi dòng một ý)
-                    <textarea rows={2} value={(section.bullets ?? []).join('\n')}
-                      onChange={event => {
-                        const lines = event.target.value.split('\n').map(l => l.trim()).filter(Boolean);
-                        updateSection(index, {bullets: lines.length ? lines : undefined});
-                      }}/>
-                  </label>
-                </div>
-              </div>)}
-              {error?.field === 'sections' && <p id={errorId} className="ed-cms-error" role="alert" tabIndex={-1}>{error.message}</p>}
-            </div>
-
-            <details className="ed-cms-seo-details">
-              <summary>SEO cơ bản (Meta Title, Meta Description &amp; Google Snippet)</summary>
-              <div className="ed-cms-seo-body">
-                <div className="ed-cms-field">
-                  <label>
-                    Meta Title (gợi ý ≤ 60 ký tự · hiện {metaTitle.length} ký tự)
-                    <input name="seo.title" value={metaTitle} placeholder={content.title || 'Tiêu đề hiển thị trên kết quả tìm kiếm'}
-                      onChange={event => change({seo: {...content.seo, title: event.target.value, description: metaDesc}})}/>
-                  </label>
-                </div>
-                <div className="ed-cms-field">
-                  <label>
-                    Meta Description (gợi ý ≤ 160 ký tự · hiện {metaDesc.length} ký tự)
-                    <textarea name="seo.description" rows={3} value={metaDesc}
-                      placeholder={content.excerpt || 'Mô tả ngắn hiển thị trên kết quả tìm kiếm'}
-                      onChange={event => change({seo: {...content.seo, title: metaTitle, description: event.target.value}})}/>
-                  </label>
-                </div>
-                <div className="ed-cms-snippet" aria-label="Xem trước Google snippet">
-                  <small className="ed-cms-snippet-url">{ORIGIN + articleHref(content.slug || 'duong-dan-bai-viet')}</small>
-                  <strong className="ed-cms-snippet-title">{effectiveSeoTitle}</strong>
-                  <span className="ed-cms-snippet-desc">{effectiveSeoDesc}</span>
-                </div>
+              <div className="ed-cms-field">
+                <label>
+                  Tiêu đề mục {index + 1} (bắt buộc)
+                  <input name={index === 0 ? 'sections' : undefined} value={section.heading}
+                    {...(index === 0 ? fieldProps('sections') : {})}
+                    onChange={event => updateSection(index, {heading: event.target.value})}/>
+                </label>
               </div>
-            </details>
-          </section>
+              <div className="ed-cms-field">
+                <label>
+                  Đoạn văn (bắt buộc; cách nhau bằng 1 dòng trống để tách đoạn)
+                  <textarea rows={4} value={section.paragraphs.join('\n\n')}
+                    onChange={event => updateSection(index, {paragraphs: event.target.value.split(/\n{2,}/)})}/>
+                </label>
+              </div>
+              <div className="ed-cms-field">
+                <label>
+                  Gạch đầu dòng tùy chọn (mỗi dòng một ý)
+                  <textarea rows={2} value={(section.bullets ?? []).join('\n')}
+                    onChange={event => {
+                      const lines = event.target.value.split('\n').map(l => l.trim()).filter(Boolean);
+                      updateSection(index, {bullets: lines.length ? lines : undefined});
+                    }}/>
+                </label>
+              </div>
+            </div>)}
+            {error?.field === 'sections' && <p id={errorId} className="ed-cms-error" role="alert" tabIndex={-1}>{error.message}</p>}
+          </div>
 
-          <TranslationPanel
-            sourceTitle={content.title}
-            sourceExcerpt={content.excerpt}
-            sourceSections={content.sections}
-            translations={content.translations}
-            publishedTranslations={published?.translations}
-            errorField={error?.field}
-            errorMessage={error?.message}
-            onChange={translations => change({translations})}
-          />
-        </div>
-
+        </section>
         <aside className="ed-cms-editor-side">
           <section className="ed-cms-panel">
-            <h3>Trạng thái &amp; Xuất bản</h3>
+            <h3>Trạng thái biên tập</h3>
             <div className="ed-cms-field">
               <label>
                 Trạng thái khi lưu nháp
@@ -360,26 +338,10 @@ function ArticleEditor({
                 </select>
               </label>
             </div>
-            <div className="ed-cms-actions">
-              <button type="submit">Lưu bản nháp</button>
-              <button type="button" onClick={() => setPreviewOpen(true)}>
-                <Eye size={16} aria-hidden="true"/> Xem trước
-              </button>
-              <button type="button" className="ed-cms-btn-primary" onClick={() => {
-                const updated = performPublish();
-                if (!updated) requestAnimationFrame(focusError);
-                else showSavedArticle(updated);
-              }}>
-                Xuất bản mẫu
-              </button>
-            </div>
             {error && !['title', 'slug', 'category', 'excerpt', 'sections', 'image.alt'].includes(error.field)
               && !error.field.startsWith('translations.') && (
               <p id={errorId} className="ed-cms-error" role="alert" tabIndex={-1}>{error.message}</p>
             )}
-            <p className="ed-cms-hint" role="status">
-              {effectiveStatus}
-            </p>
           </section>
 
           <section className="ed-cms-panel">
@@ -392,10 +354,10 @@ function ArticleEditor({
                   {selectedAsset && <span className={selectedAsset.origin === 'company'
                     ? 'ed-cms-badge ed-cms-badge--published'
                     : 'ed-cms-badge ed-cms-badge--warn'}>
-                    {selectedAsset.origin === 'company' ? 'Ảnh thật Minh Đức' : 'Ảnh minh họa AI'}
+                    {mediaOriginLabel(selectedAsset)}
                   </span>}
                 </div>
-                {selectedAsset?.origin === 'illustration' && <p className="admin-warning" role="note">
+                {selectedAsset && mediaOriginLabel(selectedAsset) === 'Ảnh ý niệm AI' && <p className="admin-warning" role="note">
                   <AlertTriangle size={15} aria-hidden="true"/> {AI_ILLUSTRATION_NOTICE}
                 </p>}
                 <div className="ed-cms-field">
@@ -417,7 +379,7 @@ function ArticleEditor({
                   Alt và chú thích lưu độc lập theo bài viết này; thay đổi không ảnh hưởng bài khác dùng cùng ảnh.
                 </p>
                 <div className="ed-cms-actions">
-                  <button type="button" onClick={() => setPickerOpen(true)}>
+                  <button type="button" ref={pickerTrigger} onClick={() => setPickerOpen(true)}>
                     <ImageIcon size={16} aria-hidden="true"/> Đổi ảnh từ Thư viện
                   </button>
                   <button type="button" className="ed-cms-btn-danger" onClick={() => change({image: undefined})}>
@@ -425,21 +387,58 @@ function ArticleEditor({
                   </button>
                 </div>
               </> : <>
-                <p className="ed-cms-hint">Chưa gắn ảnh đại diện. Chọn ảnh từ kho đã kiểm duyệt (21 ảnh thật + 4 ảnh minh họa).</p>
-                <button type="button" onClick={() => setPickerOpen(true)}>
+                <p className="ed-cms-hint">Chưa gắn ảnh đại diện. Chọn ảnh trong thư viện của phiên.</p>
+                <button type="button" ref={pickerTrigger} onClick={() => setPickerOpen(true)}>
                   <ImageIcon size={16} aria-hidden="true"/> Chọn ảnh từ Thư viện
                 </button>
               </>}
             </div>
           </section>
         </aside>
+        <section className="ed-cms-panel">
+          <details className="ed-cms-seo-details">
+            <summary>SEO cơ bản (Meta Title, Meta Description &amp; Google Snippet)</summary>
+            <div className="ed-cms-seo-body">
+              <div className="ed-cms-field">
+                <label>
+                  Meta Title (gợi ý ≤ 60 ký tự · hiện {metaTitle.length} ký tự)
+                  <input name="seo.title" value={metaTitle} placeholder={content.title || 'Tiêu đề hiển thị trên kết quả tìm kiếm'}
+                    onChange={event => change({seo: {...content.seo, title: event.target.value, description: metaDesc}})}/>
+                </label>
+              </div>
+              <div className="ed-cms-field">
+                <label>
+                  Meta Description (gợi ý ≤ 160 ký tự · hiện {metaDesc.length} ký tự)
+                  <textarea name="seo.description" rows={3} value={metaDesc}
+                    placeholder={content.excerpt || 'Mô tả ngắn hiển thị trên kết quả tìm kiếm'}
+                    onChange={event => change({seo: {...content.seo, title: metaTitle, description: event.target.value}})}/>
+                </label>
+              </div>
+              <div className="ed-cms-snippet" aria-label="Xem trước Google snippet">
+                <small className="ed-cms-snippet-url">{ORIGIN + articleHref(content.slug || 'duong-dan-bai-viet')}</small>
+                <strong className="ed-cms-snippet-title">{effectiveSeoTitle}</strong>
+                <span className="ed-cms-snippet-desc">{effectiveSeoDesc}</span>
+              </div>
+            </div>
+          </details>
+        </section>
+        <TranslationPanel
+          sourceTitle={content.title}
+          sourceExcerpt={content.excerpt}
+          sourceSections={content.sections}
+          translations={content.translations}
+          publishedTranslations={published?.translations}
+          errorField={error?.field}
+          errorMessage={error?.message}
+          onChange={translations => change({translations})}
+        />
       </div>
     </form>
 
     {pickerOpen && <MediaPickerModal
       selectedAssetId={content.image?.assetId}
       onSelect={handleSelectAsset}
-      onClose={() => setPickerOpen(false)}
+      onClose={() => { setPickerOpen(false); requestAnimationFrame(() => pickerTrigger.current?.focus()); }}
     />}
 
     {previewOpen && <PreviewPanel
@@ -473,10 +472,7 @@ function BlockEditor({
   const publicHref = isHomeIntro ? '/' : `/services/${content.slug}`;
 
   function focusError() {
-    const raw = errorFieldRef.current;
-    const el = formRef.current?.elements.namedItem(raw) ?? formRef.current?.elements.namedItem(raw.split('.')[0]);
-    if (el instanceof HTMLElement) el.focus();
-    else formRef.current?.querySelector<HTMLElement>('[role="alert"]')?.focus();
+    focusEditorError(formRef.current, errorFieldRef.current);
   }
 
   function performSave(): CmsEntity | null {
@@ -537,8 +533,10 @@ function BlockEditor({
       event.preventDefault();
       if (!performSave()) requestAnimationFrame(focusError);
     }}>
+      <EditorActions title={isHomeIntro ? 'Thông điệp giới thiệu Trang chủ' : `Dịch vụ: ${content.title}`}
+        published={published} dirty={dirty} notice={statusMessage} onPreview={() => setPreviewOpen(true)}
+        onPublish={() => { if (!performPublish()) requestAnimationFrame(focusError); }}/>
       <section className="ed-cms-panel">
-        <h2>{isHomeIntro ? 'Thông điệp giới thiệu Trang chủ' : `Dịch vụ: ${content.title}`}</h2>
         <p className="ed-cms-hint">
           {isHomeIntro
             ? 'Hiển thị tại khối giới thiệu ngay dưới Hero trên Trang chủ (không tác động Video Hero hay 4 thẻ chỉ số).'
@@ -573,18 +571,6 @@ function BlockEditor({
           </label>
         </div>
 
-        <div className="ed-cms-actions">
-          <button type="submit">Lưu bản nháp</button>
-          <button type="button" onClick={() => setPreviewOpen(true)}>
-            <Eye size={16} aria-hidden="true"/> Xem trước
-          </button>
-          <button type="button" className="ed-cms-btn-primary" onClick={() => {
-            if (!performPublish()) requestAnimationFrame(focusError);
-          }}>
-            Xuất bản mẫu
-          </button>
-        </div>
-        <p className="ed-cms-hint" role="status">{statusMessage || (dirty ? 'Có thay đổi chưa lưu' : '')}</p>
       </section>
 
       <TranslationPanel
@@ -717,7 +703,7 @@ function ArticlesSection({entities, media, params}: {
               <div className="ed-cms-list-meta">
                 <small>{draft.category}</small>
                 <small>/{draft.slug}</small>
-                <small>{pub ? pub.revisionId : 'Chưa xuất bản'}</small>
+                <small>Website · {pub ? pub.revisionId : 'Chưa xuất bản'}</small>
                 {entity.sourceRef && <span className="ed-cms-badge ed-cms-badge--info">Từ AI ({entity.sourceRef.revisionId})</span>}
               </div>
             </GuardedLink>

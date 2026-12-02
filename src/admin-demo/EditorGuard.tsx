@@ -134,6 +134,7 @@ export function EditorGuard({children, onPrompt}: {children: ReactNode; onPrompt
   }
   return <GuardContext.Provider value={guard}>{children}
     {leave && <Modal title="Bạn có thay đổi chưa lưu" onClose={() => setLeave(null)}>
+      <p>Chọn lưu bản nháp để tiếp tục ở nơi khác. Bỏ thay đổi sẽ giữ lại bản đã lưu gần nhất.</p>
       <div className="admin-dialog-actions">
         <button type="button" onClick={() => setLeave(null)}>Tiếp tục chỉnh sửa</button>
         <button type="button" onClick={() => resolve(true)}>Lưu nháp &amp; rời đi</button>

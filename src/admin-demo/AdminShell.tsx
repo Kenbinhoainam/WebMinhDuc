@@ -1,6 +1,6 @@
-import {useEffect, useState} from 'react';
+import {useEffect, useRef, useState} from 'react';
 import {useNavigate, useSearchParams} from 'react-router-dom';
-import {Menu} from 'lucide-react';
+import {ArrowUpRight, BriefcaseBusiness, ContactRound, FileText, Globe2, Image, Info, LayoutDashboard, Menu, RotateCcw, ShieldCheck, Sparkles} from 'lucide-react';
 import {resetCmsSession} from '../cms-demo-store';
 import {Modal} from '../shared';
 import {EditorGuard, GuardedLink} from './EditorGuard';
@@ -19,6 +19,13 @@ const sections = {
   leads: 'Hồ sơ & Nhu cầu',
   ai: 'Trợ lý nội dung AI',
 } as const;
+
+const sectionIcons = {overview: LayoutDashboard, content: FileText, jobs: BriefcaseBusiness, media: Image, leads: ContactRound, ai: Sparkles};
+const groups = [
+  {label: '', items: ['overview']},
+  {label: 'Nội dung', items: ['content', 'media', 'ai']},
+  {label: 'Vận hành', items: ['jobs', 'leads']},
+] as const;
 
 const panels = {
   overview: Overview,
@@ -40,6 +47,16 @@ export function AdminShell() {
   const [confirmReset, setConfirmReset] = useState(false);
   const [generation, setGeneration] = useState(0);
   const [resetMessage, setResetMessage] = useState('');
+  const title = useRef<HTMLHeadingElement>(null);
+  const previousView = useRef({section, generation});
+  useEffect(() => {
+    const previous = previousView.current;
+    previousView.current = {section, generation};
+    if (section === previous.section && generation === previous.generation) return;
+    // Opening a record from its receipt can move directly into a modal detail.
+    if (!document.querySelector('[role="dialog"]')) title.current?.focus();
+  }, [section, generation]);
+
   useEffect(() => {
     if (raw !== section) {
       const canonical = new URLSearchParams(params);
@@ -63,26 +80,43 @@ export function AdminShell() {
     void navigate(adminUrl('overview'), {replace: true});
   }
   const navigation = <nav className="admin-menu" aria-label="Menu quản trị">
-    {Object.entries(sections).map(([id, label]) => <GuardedLink key={id} to={adminUrl(id)}
-      aria-current={section === id ? 'page' : undefined} onClick={() => setDrawer(false)}>{label}</GuardedLink>)}
+    {groups.map(group => <div className="admin-nav-group" key={group.items[0]}>
+      {group.label && <div className="admin-nav-label">{group.label}</div>}
+      {group.items.map(id => {
+        const Icon = sectionIcons[id];
+        return <GuardedLink key={id} to={adminUrl(id)} aria-current={section === id ? 'page' : undefined}
+          onClick={() => setDrawer(false)}><Icon size={19} aria-hidden="true"/>{sections[id]}</GuardedLink>;
+      })}
+    </div>)}
   </nav>;
   return <EditorGuard onPrompt={() => { setDrawer(false); setConfirmReset(false); }}><div className="admin-demo" lang="vi">
-    <aside className="admin-side"><div className="admin-brand">MINH ĐỨC VINA</div>{navigation}</aside>
+    <a className="admin-skip" href="#admin-title">Đến nội dung quản trị</a>
+    <aside className="admin-side"><div className="admin-rail">
+      <div className="admin-brand">
+        <img src="/WebMinhDuc/assets/minh-duc-logo-transparent.webp" alt="" width="48" height="42"/>
+        <div><strong>Minh Đức Vina</strong><small>Quản trị nội dung</small></div>
+      </div>
+      {navigation}
+    </div></aside>
     <div className="admin-main">
       <header className="admin-top">
         <button className="admin-menu-trigger" type="button" aria-haspopup="dialog" aria-expanded={drawer}
-          onClick={event => { event.currentTarget.focus(); setDrawer(true); }}><Menu size={20} aria-hidden="true"/>Menu quản trị</button>
-        <h1 id="admin-title">{sections[section]}</h1>
-        <span className="admin-role">ADMIN mô phỏng</span>
-        <GuardedLink to="/">Xem website mẫu</GuardedLink>
-        <button type="button" aria-haspopup="dialog"
-          onClick={event => { event.currentTarget.focus(); setResetMessage(''); setConfirmReset(true); }}>Khôi phục mẫu</button>
+          onClick={event => { event.currentTarget.focus(); setDrawer(true); }}><Menu size={19} aria-hidden="true"/>Menu quản trị</button>
+        <span className="admin-role"><ShieldCheck size={17} aria-hidden="true"/>ADMIN mô phỏng</span>
+        <div className="admin-utilities">
+          <GuardedLink to="/"><Globe2 size={16} aria-hidden="true"/>Xem website mẫu<ArrowUpRight size={14} aria-hidden="true"/></GuardedLink>
+          <button type="button" aria-haspopup="dialog"
+            onClick={event => { event.currentTarget.focus(); setResetMessage(''); setConfirmReset(true); }}>
+            <RotateCcw size={16} aria-hidden="true"/>Khôi phục mẫu
+          </button>
+        </div>
       </header>
-      <div className="admin-notice">Giao diện ADMIN dùng tiếng Việt. CMS quản lý nội dung website bằng 5 ngôn ngữ. Dữ liệu mẫu chỉ lưu trong bộ nhớ phiên, không gửi ra ngoài.</div>
-      <div className="admin-reset-status" role="status">{resetMessage}</div>
-      <section key={generation} id="admin-panel" aria-labelledby="admin-title">
-        <Panel/>
-      </section>
+      <div className="admin-workspace">
+        <h1 ref={title} tabIndex={-1} id="admin-title">{sections[section]}</h1>
+        <div className="admin-notice"><Info size={16} aria-hidden="true"/><span>Giao diện ADMIN dùng tiếng Việt. CMS quản lý nội dung website bằng 5 ngôn ngữ. Dữ liệu mẫu chỉ lưu trong bộ nhớ phiên, không gửi ra ngoài.</span></div>
+        <div className="admin-reset-status" role="status">{resetMessage}</div>
+        <section key={generation} id="admin-panel" aria-labelledby="admin-title"><Panel/></section>
+      </div>
     </div>
     {drawer && <Modal title="Menu quản trị" variant="drawer" onClose={() => setDrawer(false)}>{navigation}</Modal>}
     {confirmReset && <Modal title="Khôi phục mẫu" onClose={() => setConfirmReset(false)}>
