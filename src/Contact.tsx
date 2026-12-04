@@ -31,7 +31,7 @@ const services = [
 ];
 const businessFields = ['company', 'email', 'location', 'jobrole', 'quantity', 'shift', 'needdate', 'service', 'notes'];
 
-function ModeSelector({mode, choose, generalFirst = false}: {mode: Mode; choose: (value: Mode) => void; generalFirst?: boolean}) {
+export function ModeSelector({mode, choose, generalFirst = false}: {mode: Mode; choose: (value: Mode) => void; generalFirst?: boolean}) {
   const modes: Mode[] = generalFirst ? ['F02', 'F01'] : ['F01', 'F02'];
   return <div className="form-mode" role="group" aria-label="Loại yêu cầu">
     {modes.map(value => <button key={value} type="button" data-contact-mode={value} aria-pressed={mode === value}

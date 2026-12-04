@@ -29,9 +29,16 @@ function routeStyles(path){
  if(entry)visit(entry);
  return styles;
 }
+const escape=s=>s.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 const heroAssets=JSON.parse(adaptHostingPaths(await readFile('src/hero-assets.json','utf8')));
 const posterPreload=`<link rel="preload" as="image" href="${heroAssets.poster}" fetchPriority="high"/>`;
-const escape=s=>s.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+const interFontPreload=`<link rel="preload" as="font" type="font/woff2" href="${escape(`${hostingBase}/assets/fonts/inter-latin-wght-normal.woff2`)}" crossorigin/>`;
+const avifSources=heroAssets.posterSources?.avif;
+const avifSorted=avifSources?Object.entries(avifSources).sort(([a],[b])=>Number(a)-Number(b)):[];
+const homePosterHref=avifSources?(avifSources['1024']??avifSorted.at(-1)?.[1]??heroAssets.poster):heroAssets.poster;
+const homePosterPreload=avifSources&&avifSorted.length
+ ? `<link rel="preload" as="image" href="${escape(homePosterHref)}" imagesrcset="${escape(avifSorted.map(([w,src])=>`${src} ${w}w`).join(', '))}" imagesizes="100vw" type="image/avif" fetchpriority="high"/>`
+ : `<link rel="preload" as="image" href="${escape(heroAssets.poster)}" fetchpriority="high"/>`;
 const sitemapUrls = [];
 for(const page of pages) for(const locale of locales){
  const path=localizedPath(page.path,locale);
@@ -49,12 +56,13 @@ for(const page of pages) for(const locale of locales){
   `<link rel="alternate" hreflang="${hrefLang}" href="${escape(href)}"/>`
  ).join('');
  html=html.replace('</head>',alternates+'</head>');
+ html=html.replace('</head>',interFontPreload+'</head>');
  sitemapUrls.push(s.url);
- if(page.path==='/') html=html.replace('</head>',`<link rel="preload" as="image" href="${escape(heroAssets.poster)}" fetchpriority="high"/>`+'</head>');
+ if(page.path==='/') html=html.replace('</head>',homePosterPreload+'</head>');
  let body=await render(path);
  // React emits a matching image preload in the rendered root. Keep the earlier
  // head preload for discovery and remove only this redundant generated hint.
- if(page.path==='/') body=body.replace(posterPreload,'');
+ if(page.path==='/') body=body.replace(posterPreload,'').replace(new RegExp(`<link\\b(?=[^>]*\\brel="preload")(?=[^>]*\\bhref="${heroAssets.poster.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}")[^>]*/>`,'i'),'');
  // React 19 static prerender still emits a completed Suspense segment; inline it
  // to expose content without relying on the streaming replacement script.
  const segment=body.match(/<script>requestAnimationFrame[\s\S]*?<\/script><div hidden id="S:0">([\s\S]*)<\/div><script>\$RB=[\s\S]*?<\/script>$/);
