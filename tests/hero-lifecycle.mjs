@@ -20,12 +20,15 @@ if(!mode){
  for(const key of ['window','document','navigator','HTMLElement','Element','Node','Event','MutationObserver','requestAnimationFrame','cancelAnimationFrame'])Object.defineProperty(globalThis,key,{value:dom.window[key],configurable:true,writable:true});
  globalThis.IS_REACT_ACT_ENVIRONMENT=true;
  let observer,observedTarget,disconnected=false,hidden=false,paused=true,plays=0,denyPlayback=mode==='blocked';
- const motion={matches:mode==='reduced',addEventListener(){},removeEventListener(){}};window.matchMedia=()=>motion;
+ const motion={media:'(prefers-reduced-motion: reduce)',matches:mode==='reduced',addEventListener(){},removeEventListener(){}};window.matchMedia=()=>motion;
  Object.defineProperty(document,'hidden',{configurable:true,get:()=>hidden});
  Object.defineProperty(window.HTMLMediaElement.prototype,'paused',{configurable:true,get:()=>paused});
  window.HTMLMediaElement.prototype.canPlayType=()=> 'probably';
  window.HTMLMediaElement.prototype.play=function(){plays++;if(denyPlayback)return Promise.reject(Error('autoplay denied'));paused=false;return Promise.resolve()};
  window.HTMLMediaElement.prototype.pause=function(){paused=true;this.dispatchEvent(new Event('pause'))};
+ const idleQueue=[];
+ window.requestIdleCallback=cb=>{const id=idleQueue.length+1;idleQueue.push({id,cb});return id};
+ window.cancelIdleCallback=id=>{const idx=idleQueue.findIndex(item=>item.id===id);if(idx>=0)idleQueue.splice(idx,1)};
  globalThis.IntersectionObserver=mode.startsWith('noio')?undefined:class{constructor(cb){observer=cb}observe(target){observedTarget=target;if(mode==='observe-failure')throw Error('observer unavailable')}disconnect(){disconnected=true}};
  // Geometry is explicit test data, not a JSDOM layout assertion.
  let onScreen=true;
@@ -37,7 +40,8 @@ if(!mode){
   return React.createElement('output',{id:'current-route'},pathname+hash);
  }
  const root=createRoot(document.getElementById('root'));
- const observe=async value=>{onScreen=value;await act(async()=>observer?.([{isIntersecting:value,intersectionRatio:value?1:0}]))};
+ const flushIdle=async()=>act(async()=>{while(idleQueue.length){const next=idleQueue.shift();next.cb({didTimeout:false,timeRemaining:()=>50})}});
+ const observe=async value=>{onScreen=value;await act(async()=>observer?.([{isIntersecting:value,intersectionRatio:value?1:0}]));if(value)await flushIdle()};
  try{
   await act(async()=>root.render(React.createElement(MemoryRouter,null,React.createElement(Hero),React.createElement(CurrentRoute))));
   const video=document.querySelector('video'),stage=document.querySelector('.home-hero'),play=document.querySelector('.video-control'),sound=document.querySelector('.video-sound');
