@@ -10,11 +10,15 @@ const workerPillars = [
 ] as const;
 
 export function HomeSolutions() {
-  return <section className="section-home-solution" aria-labelledby="home-services-title">
+  return <section className="section-home-solution pub-solutions pub-type" aria-labelledby="home-services-title">
     <div className="home-content-width">
-      <RevealFrame effect="zoom"><h2 className="home-heading" id="home-services-title">Giải pháp nhân lực toàn diện</h2></RevealFrame>
-      <ServiceCards/>
-      <Link to="/services" className="home-index-link">Xem tất cả dịch vụ <ArrowRight aria-hidden="true" size={18}/></Link>
+      <RevealFrame effect="up">
+        <div className="pub-section-head pub-section-head--center">
+          <h2 id="home-services-title">Giải pháp nhân lực toàn diện</h2>
+        </div>
+      </RevealFrame>
+      <ServiceCards variant="home"/>
+      <Link to="/services" className="home-index-link pub-text-link">Xem tất cả dịch vụ <ArrowRight aria-hidden="true" size={18}/></Link>
       <div className="home-worker-strip" aria-labelledby="home-worker-heading">
         <div className="home-worker-head">
           <div>
@@ -28,7 +32,7 @@ export function HomeSolutions() {
         </div>
         <div className="home-worker-pillars">
           {workerPillars.map(({icon:Icon, title, text}) => <article key={title} className="home-worker-card">
-            <Icon size={22} aria-hidden="true"/>
+            <span className="home-worker-icon" aria-hidden="true"><Icon size={20}/></span>
             <h4>{title}</h4>
             <p>{text}</p>
           </article>)}
