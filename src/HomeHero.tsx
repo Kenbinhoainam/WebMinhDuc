@@ -7,6 +7,50 @@ import './hero-media.css';
 
 type Connection = {saveData?: boolean; effectiveType?: string; addEventListener?: (type: string, listener: () => void) => void; removeEventListener?: (type: string, listener: () => void) => void};
 type Stage = 'poster' | 'playing' | 'paused' | 'fallback' | 'ended';
+type NavigatorWithConnection = Navigator & {connection?: Connection};
+
+const CONSTRAINED_NETWORKS = new Set(['slow-2g', '2g', '3g']);
+
+function getConnection(): Connection | undefined {
+  return (navigator as NavigatorWithConnection).connection;
+}
+
+function hasReducedDataPreference(): boolean {
+  if (typeof window.matchMedia !== 'function') return false;
+  const query = window.matchMedia('(prefers-reduced-data: reduce)');
+  return query.media === '(prefers-reduced-data: reduce)' && query.matches;
+}
+
+function isConstrainedConnection(connection = getConnection()): boolean {
+  return Boolean(
+    connection?.saveData ||
+    CONSTRAINED_NETWORKS.has(connection?.effectiveType || '') ||
+    hasReducedDataPreference()
+  );
+}
+
+function canAutoplayVideo(motion: MediaQueryList, connection = getConnection()): boolean {
+  return !motion.matches && !isConstrainedConnection(connection);
+}
+
+function selectVideoSource(el: HTMLVideoElement): string {
+  // MP4 is the smaller measured encode. WebM is a codec fallback, never a second parallel download.
+  if (el.canPlayType('video/mp4') === '' && el.canPlayType('video/webm') !== '') {
+    return heroAssets.webm;
+  }
+  const useMobileRung = window.innerWidth < 768 || isConstrainedConnection();
+  if (useMobileRung) {
+    return heroAssets.mp4Sources?.['480'] ?? heroAssets.video;
+  }
+  return heroAssets.mp4Sources?.['576'] ?? heroAssets.video;
+}
+
+function attachVideoSource(el: HTMLVideoElement): void {
+  if (!el.getAttribute('src')) {
+    el.src = selectVideoSource(el);
+    el.preload = 'auto';
+  }
+}
 
 export default function HomeHero() {
   const t = useTranslation();
@@ -53,16 +97,28 @@ export default function HomeHero() {
     if (!el) return;
     mounted.current = true;
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const connection = (navigator as Navigator & {connection?: Connection}).connection;
-    const dataSaving = () => !!connection?.saveData || ['slow-2g','2g'].includes(connection?.effectiveType || '');
-    const allowed = () => !motion.matches && !dataSaving();
-    setDecorativeImages(!dataSaving());
-    const play = () => {
-      if (!mounted.current || finished.current || pausedByUser.current || document.hidden) return;
-      if (!el.getAttribute('src')) {
-        // MP4 is the smaller measured encode. WebM is a codec fallback, never a second parallel download.
-        el.src = el.canPlayType('video/mp4') === '' && el.canPlayType('video/webm') !== '' ? heroAssets.webm : heroAssets.video;
+    const connection = getConnection();
+    const reducedData = typeof window.matchMedia === 'function' ? window.matchMedia('(prefers-reduced-data: reduce)') : null;
+    const trackReducedData = Boolean(reducedData && reducedData !== motion && reducedData.media === '(prefers-reduced-data: reduce)');
+    const allowed = () => canAutoplayVideo(motion, connection);
+    setDecorativeImages(!isConstrainedConnection(connection));
+    let loadReady = document.readyState === 'complete';
+    let idleReady = false;
+    let idleHandle: number | null = null;
+    let timeoutHandle: number | null = null;
+    const clearDeferredTimers = () => {
+      if (idleHandle !== null && typeof window.cancelIdleCallback === 'function') {
+        window.cancelIdleCallback(idleHandle);
+        idleHandle = null;
       }
+      if (timeoutHandle !== null) {
+        window.clearTimeout(timeoutHandle);
+        timeoutHandle = null;
+      }
+    };
+    const play = () => {
+      if (!mounted.current || finished.current || pausedByUser.current || document.hidden || document.visibilityState === 'hidden') return;
+      attachVideoSource(el);
       const id = ++attempt.current;
       void el.play().catch(() => {
         if (mounted.current && id === attempt.current && !finished.current) {
@@ -80,13 +136,35 @@ export default function HomeHero() {
         deferredCard.current = null;
       }
       if (finished.current) return;
-      if (document.hidden || !visible.current || (!manual.current && !allowed())) {
+      if (document.hidden || document.visibilityState === 'hidden' || !visible.current || (!manual.current && !allowed())) {
         attempt.current++; el.pause();
         if (!manual.current && !allowed()) setStage('fallback');
         return;
       }
+      if (!manual.current && (!loadReady || !idleReady)) return;
       if ((observerAvailable.current || manual.current) && !pausedByUser.current && !failed.current && el.paused) play();
     };
+    const scheduleIdle = () => {
+      if (!mounted.current || idleReady || idleHandle !== null || timeoutHandle !== null) return;
+      const onIdle = () => {
+        idleHandle = null;
+        timeoutHandle = null;
+        if (!mounted.current) return;
+        idleReady = true;
+        update();
+      };
+      if (typeof window.requestIdleCallback === 'function') {
+        idleHandle = window.requestIdleCallback(onIdle, {timeout: 1500});
+      } else {
+        timeoutHandle = window.setTimeout(onIdle, 150);
+      }
+    };
+    const onWindowLoad = () => {
+      loadReady = true;
+      scheduleIdle();
+    };
+    if (loadReady) scheduleIdle();
+    else window.addEventListener('load', onWindowLoad, {once: true});
     let observer: IntersectionObserver | null = null, observing = false;
     try {
       if (typeof IntersectionObserver !== 'undefined') {
@@ -99,7 +177,7 @@ export default function HomeHero() {
       } else setStage('fallback');
     } catch {observer?.disconnect(); observer = null; observerAvailable.current = false; visible.current = false; setStage('fallback');}
     const preferenceChange = () => {
-      setDecorativeImages(!dataSaving());
+      setDecorativeImages(!isConstrainedConnection(connection));
       if (!allowed()) {manual.current = false; pausedByUser.current = true;}
       update();
     };
@@ -120,15 +198,19 @@ export default function HomeHero() {
     window.addEventListener('scroll', onScroll, {passive:true});
     window.addEventListener('resize', geometryUpdate);
     motion.addEventListener('change', preferenceChange);
+    if (trackReducedData) reducedData?.addEventListener('change', preferenceChange);
     connection?.addEventListener?.('change', preferenceChange);
     update();
     return () => {
       mounted.current = false; observing = false; observerAvailable.current = false; attempt.current++;
+      clearDeferredTimers();
+      window.removeEventListener('load', onWindowLoad);
       observer?.disconnect(); el.pause(); startPlayback.current = () => {};
       document.removeEventListener('visibilitychange', update);
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', geometryUpdate);
       motion.removeEventListener('change', preferenceChange);
+      if (trackReducedData) reducedData?.removeEventListener('change', preferenceChange);
       connection?.removeEventListener?.('change', preferenceChange);
     };
   }, [measureVisible, pauseForChoices, setStage]);
@@ -148,9 +230,7 @@ export default function HomeHero() {
   const seekChapter = (seconds: number) => {
     const el = video.current;
     if (!el) return;
-    if (!el.getAttribute('src')) {
-      el.src = el.canPlayType('video/mp4') === '' && el.canPlayType('video/webm') !== '' ? heroAssets.webm : heroAssets.video;
-    }
+    attachVideoSource(el);
     finished.current = false;
     deferredCard.current = null;
     manual.current = true; pausedByUser.current = false; failed.current = false;
@@ -189,13 +269,19 @@ export default function HomeHero() {
     matchingLink?.focus({preventScroll:true});
     shortcutFocus.current = null;
   }, [showBrand]);
+  const avifPoster = heroAssets.posterSources?.avif;
+  const webpPoster = heroAssets.posterSources?.webp;
   return <section className="home-hero section-home-banner" data-stage={stage} data-show-brand={showBrand} data-decorative-images={decorativeImages} aria-label={t({vi:'Minh Đức Vina — Giới thiệu doanh nghiệp',en:'Minh Đức Vina — Company introduction',zh:'Minh Đức Vina — 企业介绍',ko:'Minh Đức Vina — 회사 소개',ja:'Minh Đức Vina — 会社紹介'})}>
     <div ref={player} className="hero-stage" onClick={event => {
       // The surface is a pointer shortcut for the native playback button.
       if (event.target instanceof Element && !event.target.closest('a,button')) togglePlayback();
     }}>
       <div className="hero-media" aria-hidden="true">
-        <img className="hero-poster" src={heroAssets.poster} width="1024" height="576" alt="" fetchPriority="high" decoding="async"/>
+        <picture>
+          {avifPoster && <source type="image/avif" srcSet={`${avifPoster['640']} 640w, ${avifPoster['1024']} 1024w`} sizes="100vw"/>}
+          {webpPoster && <source type="image/webp" srcSet={`${webpPoster['640']} 640w, ${webpPoster['1024']} 1024w`} sizes="100vw"/>}
+          <img className="hero-poster" src={heroAssets.poster} width="1024" height="576" alt="" fetchPriority="high" decoding="async"/>
+        </picture>
         <video ref={video} className={frameReady ? 'is-ready' : undefined} muted={muted} playsInline preload="none"
           onLoadedMetadata={() => {
             if (pendingSeek.current !== null && video.current) {

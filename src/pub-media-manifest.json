@@ -1,0 +1,851 @@
+{
+  "version": 1,
+  "exifStripped": true,
+  "totalFiles": 38,
+  "totalBytes": 1843859,
+  "sources": {
+    "/WebMinhDuc/assets/minhduc-poster-1s.webp": {
+      "source": "/WebMinhDuc/assets/minhduc-poster-1s.webp",
+      "width": 1024,
+      "height": 576,
+      "provenance": "authorized-live-asset",
+      "exifStripped": true,
+      "derivatives": [
+        {
+          "src": "/WebMinhDuc/assets/minhduc-pub/hero-poster-640.avif",
+          "source": "/WebMinhDuc/assets/minhduc-poster-1s.webp",
+          "format": "avif",
+          "width": 640,
+          "height": 360,
+          "bytes": 12256,
+          "quality": 58,
+          "exifStripped": true
+        },
+        {
+          "src": "/WebMinhDuc/assets/minhduc-pub/hero-poster-640.webp",
+          "source": "/WebMinhDuc/assets/minhduc-poster-1s.webp",
+          "format": "webp",
+          "width": 640,
+          "height": 360,
+          "bytes": 16188,
+          "quality": 78,
+          "exifStripped": true
+        },
+        {
+          "src": "/WebMinhDuc/assets/minhduc-pub/hero-poster-1024.avif",
+          "source": "/WebMinhDuc/assets/minhduc-poster-1s.webp",
+          "format": "avif",
+          "width": 1024,
+          "height": 576,
+          "bytes": 26118,
+          "quality": 64,
+          "exifStripped": true
+        },
+        {
+          "src": "/WebMinhDuc/assets/minhduc-pub/hero-poster-1024.webp",
+          "source": "/WebMinhDuc/assets/minhduc-poster-1s.webp",
+          "format": "webp",
+          "width": 1024,
+          "height": 576,
+          "bytes": 27478,
+          "quality": 78,
+          "exifStripped": true
+        }
+      ]
+    },
+    "/WebMinhDuc/assets/minhduc-v18/about-team.webp": {
+      "source": "/WebMinhDuc/assets/minhduc-v18/about-team.webp",
+      "width": 1600,
+      "height": 748,
+      "provenance": "authorized-live-asset",
+      "exifStripped": true,
+      "derivatives": [
+        {
+          "src": "/WebMinhDuc/assets/minhduc-pub/about-team-640.avif",
+          "source": "/WebMinhDuc/assets/minhduc-v18/about-team.webp",
+          "format": "avif",
+          "width": 640,
+          "height": 299,
+          "bytes": 37053,
+          "quality": 64,
+          "exifStripped": true
+        },
+        {
+          "src": "/WebMinhDuc/assets/minhduc-pub/about-team-640.webp",
+          "source": "/WebMinhDuc/assets/minhduc-v18/about-team.webp",
+          "format": "webp",
+          "width": 640,
+          "height": 299,
+          "bytes": 41306,
+          "quality": 78,
+          "exifStripped": true
+        },
+        {
+          "src": "/WebMinhDuc/assets/minhduc-pub/about-team-1024.avif",
+          "source": "/WebMinhDuc/assets/minhduc-v18/about-team.webp",
+          "format": "avif",
+          "width": 1024,
+          "height": 479,
+          "bytes": 81024,
+          "quality": 64,
+          "exifStripped": true
+        },
+        {
+          "src": "/WebMinhDuc/assets/minhduc-pub/about-team-1024.webp",
+          "source": "/WebMinhDuc/assets/minhduc-v18/about-team.webp",
+          "format": "webp",
+          "width": 1024,
+          "height": 479,
+          "bytes": 89776,
+          "quality": 78,
+          "exifStripped": true
+        },
+        {
+          "src": "/WebMinhDuc/assets/minhduc-pub/about-team-1600.avif",
+          "source": "/WebMinhDuc/assets/minhduc-v18/about-team.webp",
+          "format": "avif",
+          "width": 1600,
+          "height": 748,
+          "bytes": 141098,
+          "quality": 58,
+          "exifStripped": true
+        },
+        {
+          "src": "/WebMinhDuc/assets/minhduc-pub/about-team-1600.webp",
+          "source": "/WebMinhDuc/assets/minhduc-v18/about-team.webp",
+          "format": "webp",
+          "width": 1600,
+          "height": 748,
+          "bytes": 195996,
+          "quality": 78,
+          "exifStripped": true
+        }
+      ]
+    },
+    "/WebMinhDuc/assets/minhduc-v18/field-team.webp": {
+      "source": "/WebMinhDuc/assets/minhduc-v18/field-team.webp",
+      "width": 1600,
+      "height": 900,
+      "provenance": "authorized-live-asset",
+      "exifStripped": true,
+      "derivatives": [
+        {
+          "src": "/WebMinhDuc/assets/minhduc-pub/field-team-640.avif",
+          "source": "/WebMinhDuc/assets/minhduc-v18/field-team.webp",
+          "format": "avif",
+          "width": 640,
+          "height": 360,
+          "bytes": 23740,
+          "quality": 64,
+          "exifStripped": true
+        },
+        {
+          "src": "/WebMinhDuc/assets/minhduc-pub/field-team-640.webp",
+          "source": "/WebMinhDuc/assets/minhduc-v18/field-team.webp",
+          "format": "webp",
+          "width": 640,
+          "height": 360,
+          "bytes": 26060,
+          "quality": 78,
+          "exifStripped": true
+        },
+        {
+          "src": "/WebMinhDuc/assets/minhduc-pub/field-team-1024.avif",
+          "source": "/WebMinhDuc/assets/minhduc-v18/field-team.webp",
+          "format": "avif",
+          "width": 1024,
+          "height": 576,
+          "bytes": 47660,
+          "quality": 64,
+          "exifStripped": true
+        },
+        {
+          "src": "/WebMinhDuc/assets/minhduc-pub/field-team-1024.webp",
+          "source": "/WebMinhDuc/assets/minhduc-v18/field-team.webp",
+          "format": "webp",
+          "width": 1024,
+          "height": 576,
+          "bytes": 50748,
+          "quality": 78,
+          "exifStripped": true
+        }
+      ]
+    },
+    "/WebMinhDuc/assets/minhduc-meeting-10s.webp": {
+      "source": "/WebMinhDuc/assets/minhduc-meeting-10s.webp",
+      "width": 1024,
+      "height": 576,
+      "provenance": "authorized-live-asset",
+      "exifStripped": true,
+      "derivatives": [
+        {
+          "src": "/WebMinhDuc/assets/minhduc-pub/meeting-10s-640.avif",
+          "source": "/WebMinhDuc/assets/minhduc-meeting-10s.webp",
+          "format": "avif",
+          "width": 640,
+          "height": 360,
+          "bytes": 22946,
+          "quality": 64,
+          "exifStripped": true
+        },
+        {
+          "src": "/WebMinhDuc/assets/minhduc-pub/meeting-10s-640.webp",
+          "source": "/WebMinhDuc/assets/minhduc-meeting-10s.webp",
+          "format": "webp",
+          "width": 640,
+          "height": 360,
+          "bytes": 25640,
+          "quality": 78,
+          "exifStripped": true
+        },
+        {
+          "src": "/WebMinhDuc/assets/minhduc-pub/meeting-10s-1024.avif",
+          "source": "/WebMinhDuc/assets/minhduc-meeting-10s.webp",
+          "format": "avif",
+          "width": 1024,
+          "height": 576,
+          "bytes": 41959,
+          "quality": 64,
+          "exifStripped": true
+        },
+        {
+          "src": "/WebMinhDuc/assets/minhduc-pub/meeting-10s-1024.webp",
+          "source": "/WebMinhDuc/assets/minhduc-meeting-10s.webp",
+          "format": "webp",
+          "width": 1024,
+          "height": 576,
+          "bytes": 45046,
+          "quality": 78,
+          "exifStripped": true
+        }
+      ]
+    },
+    "/WebMinhDuc/assets/minhduc-v16/team-yearend.webp": {
+      "source": "/WebMinhDuc/assets/minhduc-v16/team-yearend.webp",
+      "width": 1600,
+      "height": 1066,
+      "provenance": "authorized-live-asset",
+      "exifStripped": true,
+      "derivatives": [
+        {
+          "src": "/WebMinhDuc/assets/minhduc-pub/team-yearend-640.avif",
+          "source": "/WebMinhDuc/assets/minhduc-v16/team-yearend.webp",
+          "format": "avif",
+          "width": 640,
+          "height": 426,
+          "bytes": 40097,
+          "quality": 64,
+          "exifStripped": true
+        },
+        {
+          "src": "/WebMinhDuc/assets/minhduc-pub/team-yearend-640.webp",
+          "source": "/WebMinhDuc/assets/minhduc-v16/team-yearend.webp",
+          "format": "webp",
+          "width": 640,
+          "height": 426,
+          "bytes": 43432,
+          "quality": 78,
+          "exifStripped": true
+        },
+        {
+          "src": "/WebMinhDuc/assets/minhduc-pub/team-yearend-1024.avif",
+          "source": "/WebMinhDuc/assets/minhduc-v16/team-yearend.webp",
+          "format": "avif",
+          "width": 1024,
+          "height": 682,
+          "bytes": 81290,
+          "quality": 64,
+          "exifStripped": true
+        },
+        {
+          "src": "/WebMinhDuc/assets/minhduc-pub/team-yearend-1024.webp",
+          "source": "/WebMinhDuc/assets/minhduc-v16/team-yearend.webp",
+          "format": "webp",
+          "width": 1024,
+          "height": 682,
+          "bytes": 83912,
+          "quality": 78,
+          "exifStripped": true
+        }
+      ]
+    },
+    "/WebMinhDuc/assets/minhduc-v18/industrial-campus.webp": {
+      "source": "/WebMinhDuc/assets/minhduc-v18/industrial-campus.webp",
+      "width": 1600,
+      "height": 900,
+      "provenance": "authorized-live-asset",
+      "exifStripped": true,
+      "derivatives": [
+        {
+          "src": "/WebMinhDuc/assets/minhduc-pub/industrial-campus-640.avif",
+          "source": "/WebMinhDuc/assets/minhduc-v18/industrial-campus.webp",
+          "format": "avif",
+          "width": 640,
+          "height": 360,
+          "bytes": 28585,
+          "quality": 64,
+          "exifStripped": true
+        },
+        {
+          "src": "/WebMinhDuc/assets/minhduc-pub/industrial-campus-640.webp",
+          "source": "/WebMinhDuc/assets/minhduc-v18/industrial-campus.webp",
+          "format": "webp",
+          "width": 640,
+          "height": 360,
+          "bytes": 34500,
+          "quality": 78,
+          "exifStripped": true
+        },
+        {
+          "src": "/WebMinhDuc/assets/minhduc-pub/industrial-campus-1024.avif",
+          "source": "/WebMinhDuc/assets/minhduc-v18/industrial-campus.webp",
+          "format": "avif",
+          "width": 1024,
+          "height": 576,
+          "bytes": 64288,
+          "quality": 64,
+          "exifStripped": true
+        },
+        {
+          "src": "/WebMinhDuc/assets/minhduc-pub/industrial-campus-1024.webp",
+          "source": "/WebMinhDuc/assets/minhduc-v18/industrial-campus.webp",
+          "format": "webp",
+          "width": 1024,
+          "height": 576,
+          "bytes": 75760,
+          "quality": 78,
+          "exifStripped": true
+        }
+      ]
+    },
+    "/WebMinhDuc/assets/editorial/business-team.webp": {
+      "source": "/WebMinhDuc/assets/editorial/business-team.webp",
+      "width": 960,
+      "height": 780,
+      "provenance": "authorized-live-asset",
+      "exifStripped": true,
+      "derivatives": [
+        {
+          "src": "/WebMinhDuc/assets/minhduc-pub/business-team-640.avif",
+          "source": "/WebMinhDuc/assets/editorial/business-team.webp",
+          "format": "avif",
+          "width": 640,
+          "height": 520,
+          "bytes": 29899,
+          "quality": 64,
+          "exifStripped": true
+        },
+        {
+          "src": "/WebMinhDuc/assets/minhduc-pub/business-team-640.webp",
+          "source": "/WebMinhDuc/assets/editorial/business-team.webp",
+          "format": "webp",
+          "width": 640,
+          "height": 520,
+          "bytes": 35390,
+          "quality": 78,
+          "exifStripped": true
+        },
+        {
+          "src": "/WebMinhDuc/assets/minhduc-pub/business-team-960.avif",
+          "source": "/WebMinhDuc/assets/editorial/business-team.webp",
+          "format": "avif",
+          "width": 960,
+          "height": 780,
+          "bytes": 52237,
+          "quality": 64,
+          "exifStripped": true
+        },
+        {
+          "src": "/WebMinhDuc/assets/minhduc-pub/business-team-960.webp",
+          "source": "/WebMinhDuc/assets/editorial/business-team.webp",
+          "format": "webp",
+          "width": 960,
+          "height": 780,
+          "bytes": 59782,
+          "quality": 78,
+          "exifStripped": true
+        }
+      ]
+    },
+    "/WebMinhDuc/assets/editorial/admissions-seminar.webp": {
+      "source": "/WebMinhDuc/assets/editorial/admissions-seminar.webp",
+      "width": 960,
+      "height": 788,
+      "provenance": "authorized-live-asset",
+      "exifStripped": true,
+      "derivatives": [
+        {
+          "src": "/WebMinhDuc/assets/minhduc-pub/admissions-seminar-640.avif",
+          "source": "/WebMinhDuc/assets/editorial/admissions-seminar.webp",
+          "format": "avif",
+          "width": 640,
+          "height": 525,
+          "bytes": 14692,
+          "quality": 64,
+          "exifStripped": true
+        },
+        {
+          "src": "/WebMinhDuc/assets/minhduc-pub/admissions-seminar-640.webp",
+          "source": "/WebMinhDuc/assets/editorial/admissions-seminar.webp",
+          "format": "webp",
+          "width": 640,
+          "height": 525,
+          "bytes": 16528,
+          "quality": 78,
+          "exifStripped": true
+        },
+        {
+          "src": "/WebMinhDuc/assets/minhduc-pub/admissions-seminar-960.avif",
+          "source": "/WebMinhDuc/assets/editorial/admissions-seminar.webp",
+          "format": "avif",
+          "width": 960,
+          "height": 788,
+          "bytes": 24284,
+          "quality": 64,
+          "exifStripped": true
+        },
+        {
+          "src": "/WebMinhDuc/assets/minhduc-pub/admissions-seminar-960.webp",
+          "source": "/WebMinhDuc/assets/editorial/admissions-seminar.webp",
+          "format": "webp",
+          "width": 960,
+          "height": 788,
+          "bytes": 28280,
+          "quality": 78,
+          "exifStripped": true
+        }
+      ]
+    },
+    "/WebMinhDuc/assets/minhduc-v18/learning-space.webp": {
+      "source": "/WebMinhDuc/assets/minhduc-v18/learning-space.webp",
+      "width": 1600,
+      "height": 900,
+      "provenance": "authorized-live-asset",
+      "exifStripped": true,
+      "derivatives": [
+        {
+          "src": "/WebMinhDuc/assets/minhduc-pub/learning-space-640.avif",
+          "source": "/WebMinhDuc/assets/minhduc-v18/learning-space.webp",
+          "format": "avif",
+          "width": 640,
+          "height": 360,
+          "bytes": 25791,
+          "quality": 64,
+          "exifStripped": true
+        },
+        {
+          "src": "/WebMinhDuc/assets/minhduc-pub/learning-space-640.webp",
+          "source": "/WebMinhDuc/assets/minhduc-v18/learning-space.webp",
+          "format": "webp",
+          "width": 640,
+          "height": 360,
+          "bytes": 31122,
+          "quality": 78,
+          "exifStripped": true
+        },
+        {
+          "src": "/WebMinhDuc/assets/minhduc-pub/learning-space-1024.avif",
+          "source": "/WebMinhDuc/assets/minhduc-v18/learning-space.webp",
+          "format": "avif",
+          "width": 1024,
+          "height": 576,
+          "bytes": 56494,
+          "quality": 64,
+          "exifStripped": true
+        },
+        {
+          "src": "/WebMinhDuc/assets/minhduc-pub/learning-space-1024.webp",
+          "source": "/WebMinhDuc/assets/minhduc-v18/learning-space.webp",
+          "format": "webp",
+          "width": 1024,
+          "height": 576,
+          "bytes": 65404,
+          "quality": 78,
+          "exifStripped": true
+        }
+      ]
+    }
+  },
+  "files": [
+    {
+      "src": "/WebMinhDuc/assets/minhduc-pub/hero-poster-640.avif",
+      "source": "/WebMinhDuc/assets/minhduc-poster-1s.webp",
+      "format": "avif",
+      "width": 640,
+      "height": 360,
+      "bytes": 12256,
+      "quality": 58,
+      "exifStripped": true
+    },
+    {
+      "src": "/WebMinhDuc/assets/minhduc-pub/hero-poster-640.webp",
+      "source": "/WebMinhDuc/assets/minhduc-poster-1s.webp",
+      "format": "webp",
+      "width": 640,
+      "height": 360,
+      "bytes": 16188,
+      "quality": 78,
+      "exifStripped": true
+    },
+    {
+      "src": "/WebMinhDuc/assets/minhduc-pub/hero-poster-1024.avif",
+      "source": "/WebMinhDuc/assets/minhduc-poster-1s.webp",
+      "format": "avif",
+      "width": 1024,
+      "height": 576,
+      "bytes": 26118,
+      "quality": 64,
+      "exifStripped": true
+    },
+    {
+      "src": "/WebMinhDuc/assets/minhduc-pub/hero-poster-1024.webp",
+      "source": "/WebMinhDuc/assets/minhduc-poster-1s.webp",
+      "format": "webp",
+      "width": 1024,
+      "height": 576,
+      "bytes": 27478,
+      "quality": 78,
+      "exifStripped": true
+    },
+    {
+      "src": "/WebMinhDuc/assets/minhduc-pub/about-team-640.avif",
+      "source": "/WebMinhDuc/assets/minhduc-v18/about-team.webp",
+      "format": "avif",
+      "width": 640,
+      "height": 299,
+      "bytes": 37053,
+      "quality": 64,
+      "exifStripped": true
+    },
+    {
+      "src": "/WebMinhDuc/assets/minhduc-pub/about-team-640.webp",
+      "source": "/WebMinhDuc/assets/minhduc-v18/about-team.webp",
+      "format": "webp",
+      "width": 640,
+      "height": 299,
+      "bytes": 41306,
+      "quality": 78,
+      "exifStripped": true
+    },
+    {
+      "src": "/WebMinhDuc/assets/minhduc-pub/about-team-1024.avif",
+      "source": "/WebMinhDuc/assets/minhduc-v18/about-team.webp",
+      "format": "avif",
+      "width": 1024,
+      "height": 479,
+      "bytes": 81024,
+      "quality": 64,
+      "exifStripped": true
+    },
+    {
+      "src": "/WebMinhDuc/assets/minhduc-pub/about-team-1024.webp",
+      "source": "/WebMinhDuc/assets/minhduc-v18/about-team.webp",
+      "format": "webp",
+      "width": 1024,
+      "height": 479,
+      "bytes": 89776,
+      "quality": 78,
+      "exifStripped": true
+    },
+    {
+      "src": "/WebMinhDuc/assets/minhduc-pub/about-team-1600.avif",
+      "source": "/WebMinhDuc/assets/minhduc-v18/about-team.webp",
+      "format": "avif",
+      "width": 1600,
+      "height": 748,
+      "bytes": 141098,
+      "quality": 58,
+      "exifStripped": true
+    },
+    {
+      "src": "/WebMinhDuc/assets/minhduc-pub/about-team-1600.webp",
+      "source": "/WebMinhDuc/assets/minhduc-v18/about-team.webp",
+      "format": "webp",
+      "width": 1600,
+      "height": 748,
+      "bytes": 195996,
+      "quality": 78,
+      "exifStripped": true
+    },
+    {
+      "src": "/WebMinhDuc/assets/minhduc-pub/field-team-640.avif",
+      "source": "/WebMinhDuc/assets/minhduc-v18/field-team.webp",
+      "format": "avif",
+      "width": 640,
+      "height": 360,
+      "bytes": 23740,
+      "quality": 64,
+      "exifStripped": true
+    },
+    {
+      "src": "/WebMinhDuc/assets/minhduc-pub/field-team-640.webp",
+      "source": "/WebMinhDuc/assets/minhduc-v18/field-team.webp",
+      "format": "webp",
+      "width": 640,
+      "height": 360,
+      "bytes": 26060,
+      "quality": 78,
+      "exifStripped": true
+    },
+    {
+      "src": "/WebMinhDuc/assets/minhduc-pub/field-team-1024.avif",
+      "source": "/WebMinhDuc/assets/minhduc-v18/field-team.webp",
+      "format": "avif",
+      "width": 1024,
+      "height": 576,
+      "bytes": 47660,
+      "quality": 64,
+      "exifStripped": true
+    },
+    {
+      "src": "/WebMinhDuc/assets/minhduc-pub/field-team-1024.webp",
+      "source": "/WebMinhDuc/assets/minhduc-v18/field-team.webp",
+      "format": "webp",
+      "width": 1024,
+      "height": 576,
+      "bytes": 50748,
+      "quality": 78,
+      "exifStripped": true
+    },
+    {
+      "src": "/WebMinhDuc/assets/minhduc-pub/meeting-10s-640.avif",
+      "source": "/WebMinhDuc/assets/minhduc-meeting-10s.webp",
+      "format": "avif",
+      "width": 640,
+      "height": 360,
+      "bytes": 22946,
+      "quality": 64,
+      "exifStripped": true
+    },
+    {
+      "src": "/WebMinhDuc/assets/minhduc-pub/meeting-10s-640.webp",
+      "source": "/WebMinhDuc/assets/minhduc-meeting-10s.webp",
+      "format": "webp",
+      "width": 640,
+      "height": 360,
+      "bytes": 25640,
+      "quality": 78,
+      "exifStripped": true
+    },
+    {
+      "src": "/WebMinhDuc/assets/minhduc-pub/meeting-10s-1024.avif",
+      "source": "/WebMinhDuc/assets/minhduc-meeting-10s.webp",
+      "format": "avif",
+      "width": 1024,
+      "height": 576,
+      "bytes": 41959,
+      "quality": 64,
+      "exifStripped": true
+    },
+    {
+      "src": "/WebMinhDuc/assets/minhduc-pub/meeting-10s-1024.webp",
+      "source": "/WebMinhDuc/assets/minhduc-meeting-10s.webp",
+      "format": "webp",
+      "width": 1024,
+      "height": 576,
+      "bytes": 45046,
+      "quality": 78,
+      "exifStripped": true
+    },
+    {
+      "src": "/WebMinhDuc/assets/minhduc-pub/team-yearend-640.avif",
+      "source": "/WebMinhDuc/assets/minhduc-v16/team-yearend.webp",
+      "format": "avif",
+      "width": 640,
+      "height": 426,
+      "bytes": 40097,
+      "quality": 64,
+      "exifStripped": true
+    },
+    {
+      "src": "/WebMinhDuc/assets/minhduc-pub/team-yearend-640.webp",
+      "source": "/WebMinhDuc/assets/minhduc-v16/team-yearend.webp",
+      "format": "webp",
+      "width": 640,
+      "height": 426,
+      "bytes": 43432,
+      "quality": 78,
+      "exifStripped": true
+    },
+    {
+      "src": "/WebMinhDuc/assets/minhduc-pub/team-yearend-1024.avif",
+      "source": "/WebMinhDuc/assets/minhduc-v16/team-yearend.webp",
+      "format": "avif",
+      "width": 1024,
+      "height": 682,
+      "bytes": 81290,
+      "quality": 64,
+      "exifStripped": true
+    },
+    {
+      "src": "/WebMinhDuc/assets/minhduc-pub/team-yearend-1024.webp",
+      "source": "/WebMinhDuc/assets/minhduc-v16/team-yearend.webp",
+      "format": "webp",
+      "width": 1024,
+      "height": 682,
+      "bytes": 83912,
+      "quality": 78,
+      "exifStripped": true
+    },
+    {
+      "src": "/WebMinhDuc/assets/minhduc-pub/industrial-campus-640.avif",
+      "source": "/WebMinhDuc/assets/minhduc-v18/industrial-campus.webp",
+      "format": "avif",
+      "width": 640,
+      "height": 360,
+      "bytes": 28585,
+      "quality": 64,
+      "exifStripped": true
+    },
+    {
+      "src": "/WebMinhDuc/assets/minhduc-pub/industrial-campus-640.webp",
+      "source": "/WebMinhDuc/assets/minhduc-v18/industrial-campus.webp",
+      "format": "webp",
+      "width": 640,
+      "height": 360,
+      "bytes": 34500,
+      "quality": 78,
+      "exifStripped": true
+    },
+    {
+      "src": "/WebMinhDuc/assets/minhduc-pub/industrial-campus-1024.avif",
+      "source": "/WebMinhDuc/assets/minhduc-v18/industrial-campus.webp",
+      "format": "avif",
+      "width": 1024,
+      "height": 576,
+      "bytes": 64288,
+      "quality": 64,
+      "exifStripped": true
+    },
+    {
+      "src": "/WebMinhDuc/assets/minhduc-pub/industrial-campus-1024.webp",
+      "source": "/WebMinhDuc/assets/minhduc-v18/industrial-campus.webp",
+      "format": "webp",
+      "width": 1024,
+      "height": 576,
+      "bytes": 75760,
+      "quality": 78,
+      "exifStripped": true
+    },
+    {
+      "src": "/WebMinhDuc/assets/minhduc-pub/business-team-640.avif",
+      "source": "/WebMinhDuc/assets/editorial/business-team.webp",
+      "format": "avif",
+      "width": 640,
+      "height": 520,
+      "bytes": 29899,
+      "quality": 64,
+      "exifStripped": true
+    },
+    {
+      "src": "/WebMinhDuc/assets/minhduc-pub/business-team-640.webp",
+      "source": "/WebMinhDuc/assets/editorial/business-team.webp",
+      "format": "webp",
+      "width": 640,
+      "height": 520,
+      "bytes": 35390,
+      "quality": 78,
+      "exifStripped": true
+    },
+    {
+      "src": "/WebMinhDuc/assets/minhduc-pub/business-team-960.avif",
+      "source": "/WebMinhDuc/assets/editorial/business-team.webp",
+      "format": "avif",
+      "width": 960,
+      "height": 780,
+      "bytes": 52237,
+      "quality": 64,
+      "exifStripped": true
+    },
+    {
+      "src": "/WebMinhDuc/assets/minhduc-pub/business-team-960.webp",
+      "source": "/WebMinhDuc/assets/editorial/business-team.webp",
+      "format": "webp",
+      "width": 960,
+      "height": 780,
+      "bytes": 59782,
+      "quality": 78,
+      "exifStripped": true
+    },
+    {
+      "src": "/WebMinhDuc/assets/minhduc-pub/admissions-seminar-640.avif",
+      "source": "/WebMinhDuc/assets/editorial/admissions-seminar.webp",
+      "format": "avif",
+      "width": 640,
+      "height": 525,
+      "bytes": 14692,
+      "quality": 64,
+      "exifStripped": true
+    },
+    {
+      "src": "/WebMinhDuc/assets/minhduc-pub/admissions-seminar-640.webp",
+      "source": "/WebMinhDuc/assets/editorial/admissions-seminar.webp",
+      "format": "webp",
+      "width": 640,
+      "height": 525,
+      "bytes": 16528,
+      "quality": 78,
+      "exifStripped": true
+    },
+    {
+      "src": "/WebMinhDuc/assets/minhduc-pub/admissions-seminar-960.avif",
+      "source": "/WebMinhDuc/assets/editorial/admissions-seminar.webp",
+      "format": "avif",
+      "width": 960,
+      "height": 788,
+      "bytes": 24284,
+      "quality": 64,
+      "exifStripped": true
+    },
+    {
+      "src": "/WebMinhDuc/assets/minhduc-pub/admissions-seminar-960.webp",
+      "source": "/WebMinhDuc/assets/editorial/admissions-seminar.webp",
+      "format": "webp",
+      "width": 960,
+      "height": 788,
+      "bytes": 28280,
+      "quality": 78,
+      "exifStripped": true
+    },
+    {
+      "src": "/WebMinhDuc/assets/minhduc-pub/learning-space-640.avif",
+      "source": "/WebMinhDuc/assets/minhduc-v18/learning-space.webp",
+      "format": "avif",
+      "width": 640,
+      "height": 360,
+      "bytes": 25791,
+      "quality": 64,
+      "exifStripped": true
+    },
+    {
+      "src": "/WebMinhDuc/assets/minhduc-pub/learning-space-640.webp",
+      "source": "/WebMinhDuc/assets/minhduc-v18/learning-space.webp",
+      "format": "webp",
+      "width": 640,
+      "height": 360,
+      "bytes": 31122,
+      "quality": 78,
+      "exifStripped": true
+    },
+    {
+      "src": "/WebMinhDuc/assets/minhduc-pub/learning-space-1024.avif",
+      "source": "/WebMinhDuc/assets/minhduc-v18/learning-space.webp",
+      "format": "avif",
+      "width": 1024,
+      "height": 576,
+      "bytes": 56494,
+      "quality": 64,
+      "exifStripped": true
+    },
+    {
+      "src": "/WebMinhDuc/assets/minhduc-pub/learning-space-1024.webp",
+      "source": "/WebMinhDuc/assets/minhduc-v18/learning-space.webp",
+      "format": "webp",
+      "width": 1024,
+      "height": 576,
+      "bytes": 65404,
+      "quality": 78,
+      "exifStripped": true
+    }
+  ]
+}
