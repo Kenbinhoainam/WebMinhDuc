@@ -36,6 +36,22 @@ Design decisions, scoring and synthesis were done by the planner.
 - Committed: sanitized facts, sanitized asset IDs, and Live-site baseline screenshots (a public site already).
 - No Drive sharing was changed. No `gdrive mutate` command was run.
 
+## Independent review
+
+A read-only reviewer subagent checked the first pushed revision (`701934421af55a438b777afafe53690b0b2e5b39`) against `src/` and `tests/` at base `5588a517`. It found 3 Critical, 5 High, 6 Medium and 1 privacy finding. All were resolved in the following commit:
+
+| Finding | Problem | Resolution |
+|---|---|---|
+| C1/C2 | Shared suites `home-b2b.mjs` and `reference-structure.mjs` were owned by one lane | Both now belong to G-INT; lanes send assertion diffs and accept on their own tests |
+| C3 | `ServiceCards` is shared by the About and Services pages | Redesign moved into a `variant="home"` |
+| H1 | Contradiction on the hero WebM | Existing WebM kept as the never-prefetched fallback; no new WebM |
+| H2 | `hero-assets.json` changes would break readers | Keys are additive only; G-INT owns the prerender `imagesrcset` in WP-01 |
+| H3 | `ModeSelector` export came too late for WP-06 | Moved into WP-01 |
+| H4 | Wrong claim about the F01 hash mechanism | Rewritten as new, hydration-safe parent-owned mode state |
+| H5 | `home-business-intro.mjs` change was understated | Declared a full rewrite, with the CSS-removal ordering stated |
+| M1–M6 | Carousel and counter API wording, the metric-replay rewrite, `card.photo`, budget figures, footer site-wide regression | Corrected |
+| P1 | Account-specific Cloudflare subdomain in a public doc | Replaced with a pattern |
+
 ## Verification
 
 Results are recorded in the checkpoint comment on #62 after push:

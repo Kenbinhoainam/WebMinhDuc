@@ -15,7 +15,7 @@
 | **CMS-only on Live?** | **No.** `prototype` and the Pages deployment are unchanged since 2026-11-30. The approved CMS release has not been published. This blueprint does not act on that; the PO or a release owner must handle it separately. | Deployment list |
 | Diff `prototype`(source) → `5588a517` in `src/` | Exactly 15 files, all `src/admin-demo*` (CMS). Public source identical. | `git diff --stat` |
 | **Selected implementation base** | `5588a517436677817fd0531de5a19ccfbdab070e`. It preserves the Live Public Website and the latest approved CMS. The rejected Flagship redesign branches (`feat/mdv2-r2-flagship-redesign`, `integration/ui06-flagship-preview`, etc.) are **not** used. | — |
-| Preview environment | Cloudflare Workers Git integration, worker `webminhduc`; branch previews at `<branch>-webminhduc.keybinhoainam.workers.dev`; CI `ci-preview-gate.yml` produces the deterministic `preview-dist.tar` | PR #68 bot and CI |
+| Preview environment | Cloudflare Workers Git integration, worker `webminhduc`; branch preview URLs are posted by the Cloudflare bot on each PR (pattern `<branch>-webminhduc.<account>.workers.dev`); CI `ci-preview-gate.yml` produces the deterministic `preview-dist.tar` | PR #68 bot and CI |
 | Writer ownership | Planner receipt [#62 comment 7411394133](https://github.com/Kenbinhoainam/WebMinhDuc/issues/62#issuecomment-7411394133) on `docs/pub-ref-plan-01`. No other open receipt exists on the homepage source paths (latest #62 receipts concern S3-PRE-02/03 docs and the private Platform repo). | Issue #62 thread |
 | Open PRs touching the base | #68 (CMS-only, base `preview`); #65, #66, #48, #17 (docs); #64 and #45 (chore). None edit homepage source. | GitHub API |
 

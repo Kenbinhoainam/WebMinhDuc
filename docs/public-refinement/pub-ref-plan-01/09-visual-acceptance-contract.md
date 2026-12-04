@@ -137,6 +137,7 @@ The header must be **identical** to the WP-01 fixture.
 - [ ] Hydration: `npm run test:hydration` passes (no mismatch warnings).
 - [ ] CMS Admin Demo: `npm run test:sprint` (admin-demo, admin-interaction) passes; `/admin-demo` visual spot check at 1440 and 320 equals the `5588a517` Preview.
 - [ ] Other pages: `/about-us`, `/services`, `/services/labor-supply`, `/jobs`, `/news`, `/partners`, `/contact` screenshots at 1440 and 390 equal base. Only the footer (all pages) and the font preload change site-wide.
+- [ ] Footer on inner pages (`/about-us`, `/jobs`, `/news/<slug>`, `/contact`, `/admin-demo` if it renders the footer) at 1440, 768 and 390: no overlap with page content, no overflow, links work.
 - [ ] No asset from `hr2b.com` or `minhduccorp.com.vn`; no remote hotlinks (the `reference-structure` local-image test).
 - [ ] No private data: grep the diff for Drive URLs, original photo filenames, personal names and ID numbers.
 

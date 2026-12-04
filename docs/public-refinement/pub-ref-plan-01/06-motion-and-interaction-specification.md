@@ -52,7 +52,7 @@ All tokens collapse to `0ms` / `0px` under reduced motion via the existing `:roo
 | Format | separator "." | `vi`: `10.000`; `en`: `10,000`; zh/ko/ja: locale `Intl.NumberFormat`. Item 3 pads to 2 digits ("03"). |
 | A11y | — | Visible digits `aria-hidden`; `.motion-sr-only` holds the final value and label (existing). No `aria-live`. |
 
-`motion.tsx` change, owned by PUB-WP-03: `AnimatedNumberGroup` gains optional props `duration` (default 320, keeping existing users unchanged), `easing: 'cubic-out' | 'expo-out'` (default `cubic-out`) and `staggerMs`. `AnimatedNumber` gains `pad?: number`. Tests `home-metric-replay.mjs` (intermediate-frame expectations) are updated for the homepage instance only.
+`motion.tsx` change, owned by PUB-WP-03: `AnimatedNumberGroup` already accepts `duration` (default 320); home passes 4000. It gains `easing: 'cubic-out' | 'expo-out'` (default `cubic-out`) and `staggerMs`. `AnimatedNumber` gains `pad?: number`. Tests `home-metric-replay.mjs` (intermediate-frame expectations) are updated for the homepage instance only.
 
 ## 4. Solutions
 
@@ -61,7 +61,7 @@ All tokens collapse to `0ms` / `0px` under reduced motion via the existing `:roo
 | M-SOL-01 | Heading enters | fade-up 32 px | 700 ms `--pub-ease-out` |
 | M-SOL-02 | Rail enters | Visible cards: opacity 0→1, `translateY(48px) scale(.94)` → none | 700 ms `--pub-ease-aos`, stagger 0/100/200 ms (HR2B zoom-in-up: 100 px, scale .6, which would be too strong for the brand) |
 | M-SOL-03 | `:hover` (hover:hover, ≥ 1024) or `:focus-visible`/`:focus-within` | Overlay opacity 0→1; `.wrap-content` translateY(−90 px) → 0; icon, description and CTA opacity 0→1 | **300 ms `ease` on all properties** (HR2B identical); leave transition identical (no asymmetric exit) |
-| M-SOL-04 | Rail autoplay | Advance one card | Interval **3500 ms**, slide **500 ms** `--pub-ease-std` (HR2B Swiper delay 3500 / speed 500). Existing hook constants change from 4500/180 ms. Existing stop conditions remain: off-screen, hover, focus, press, hidden tab, reduced motion, `#root[inert]`, and the user pause button. |
+| M-SOL-04 | Rail autoplay | Advance one card | Interval **3500 ms**, slide **500 ms** `--pub-ease-std` (HR2B Swiper delay 3500 / speed 500). Today: `intervalMs` 4500 is passed from `ServiceShowcase.tsx`, and the slide uses `serviceSlideDuration()` = `--motion-t2` 180 ms. The home variant passes 3500 and reads `--pub-rail-slide: 500ms`. Global tokens are unchanged. Existing stop conditions remain: off-screen, hover, focus, press, hidden tab, reduced motion, `#root[inert]`, and the user pause button. |
 | M-SOL-05 | Keyboard | ←/→/Home/End move the rail (existing); Tab moves card to card, each card revealing via focus | — |
 
 Touch: tap navigates (one link per card). No hover emulation on touch; the content is already visible at rest on touch layouts ([05 §4.4](05-homepage-section-blueprints.md#44-tablet-and-mobile)).

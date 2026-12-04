@@ -35,7 +35,7 @@ Raw JSON is kept privately (`perf/lh-*.json`). These are **lab** values, not fie
 | HTML | 12.7 KB | |
 | JS | 151 KB gz (474 KB raw, 1 file) | Unused 50.6 KB |
 | CSS | 30.9 KB gz | Render-blocking ≈ 300 ms; unused 11 KB |
-| Fonts | 117 KB | 4 files |
+| Fonts | 116 KB (115 984 B) | 4 files |
 | Images | 493 KB | 14 requests; mis-sized 146 KB |
 | Video | 3.9–9.4 MB | 83–92 % of bytes |
 
@@ -68,8 +68,8 @@ Non-video initial transfer: about 814 KB on mobile, 617 KB on desktop.
 |---|---|---|---|
 | HTML (vi home) | 12.7 KB | ≤ 16 KB | New sections add markup; keep SVG icons as lucide components, not inline data |
 | CSS (all, gz) | 30.9 KB | ≤ 34 KB | New CSS ≤ 6 KB gz total; delete dead rules from `home-reference.css` and `partners-strip-controls.css` when the homepage no longer uses them |
-| JS entry (gz) | 151 KB | ≤ 150 KB (no growth) | No new deps. Dialog and counter logic ≤ 2 KB. Remove the homepage marquee import path if tree-shakeable. |
-| Fonts | 117 KB, 4 files | ≤ 120 KB; 1 preload | Preload Inter latin only |
+| JS entry (gz) | 151 KB | ≤ 151 KB (no growth; stretch 145 KB) | No new deps. Dialog and counter logic ≤ 2 KB. Remove the homepage marquee import path if tree-shakeable. |
+| Fonts | 116 KB (115 984 B), 4 files | ≤ 120 KB; 1 preload | Preload Inter latin only |
 | Hero poster (LCP) | 34.6 KB WebP 1024w | ≤ 26 KB AVIF 1024w / ≤ 14 KB AVIF 640w; WebP fallback ≤ 35 / ≤ 18 KB | `<picture>` with srcset |
 | Other above-fold images | logo 40 KB WebP | ≤ 40 KB (unchanged: header locked) | — |
 | Below-fold images loaded before interaction | ≈ 450 KB | ≤ 120 KB | Correct `sizes`, `fetchpriority=low`, no eager partner logos |
@@ -99,7 +99,7 @@ Encode from the original MP4. It is the highest-quality source present; never re
 
 **Rules:**
 
-- **Do not** keep VP9 WebM: it is larger than H.264 at the same resolution.
+- **Do not** encode new VP9/WebM rungs: the existing WebM is larger than H.264 at the same resolution. The existing WebM file stays only as the error/codec fallback that `HomeHero` and `video-library.ts` already reference. It is never fetched unless MP4 fails.
 - An AV1 rung is **not** recommended: Safari support needs hardware, and the size gain is under 30 % at this resolution.
 - The audio bitrate rises from 32 to 64 kbps to remove the risk of audible degradation.
 - Content, length (132.13 s ± 0.05) and frame size stay identical. Gemini must verify duration, resolution, fps and faststart of every output with `ffprobe` and record the values. If they don't match, the original stays.
@@ -131,7 +131,7 @@ Off-screen while playing → pause (existing) ; ended → end card (no loop, exi
 | Reduced motion | Never autoplays. Poster/brand state with a play button. |
 | Save-Data / slow connection | Same as reduced motion |
 | Cache | GitHub Pages fixed at 600 s. Content-hashed filenames guarantee correctness on update. Do **not** add a service worker in this wave. |
-| Housekeeping | Remove from the published artifact the unused `optimized/hero-*.mp4` loops (7.0 MB), the mirrored `hr2b-intro.mp4` (5.76 MB, also an HR2B asset) and the unused WebM. Only after a grep proves they have zero references in `src/`, `scripts/` and `tests/`. Record bytes removed. |
+| Housekeeping | Remove from the published artifact the unused `optimized/hero-*.mp4` loops (7.0 MB), and the mirrored `hr2b-intro.mp4` (5.76 MB, also an HR2B asset). Keep the referenced WebM fallback. Only after a grep proves they have zero references in `src/`, `scripts/` and `tests/`. Record bytes removed. |
 
 ## 4. Below-fold resources
 

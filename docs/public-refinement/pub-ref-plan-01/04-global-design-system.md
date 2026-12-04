@@ -74,7 +74,7 @@ The prototype already self-hosts **Inter Variable (wght 100–900, OFL)** in lat
 
 ### 1.4 Scope mechanism (header-safe)
 
-1. Add the class `pub-type` to the **homepage section roots and to `footer.site-footer`**. In this wave it is not added to `<body>`, `<main>` or `.site-header`.
+1. Add the class `pub-type` to the **homepage section roots and to `footer.site-footer`**. In this wave it is not added to `<body>`, `<main>` or `.site-header`. The footer is site-wide, so its new typography and design appear on every route by design; [09 §5](09-visual-acceptance-contract.md#5-regression-checklist-whole-site) verifies it on inner pages.
 2. `.pub-type { font-family: var(--pub-font-text); color: var(--pub-ink-body); }` and `.pub-type :is(h2,h3,h4) { font-family: var(--pub-font-heading); color: var(--pub-ink-heading); }`.
 3. The header is never a descendant of `.pub-type`. **Regression proof:** `tests/header-reference.mjs` and the header computed-style snapshot in [09 §3](09-visual-acceptance-contract.md#3-header-parity-gate) must show identical values before and after.
 4. Other public pages keep their current typography in this wave. Extending `pub-type` to inner pages is out of scope and needs a PO decision.
@@ -85,7 +85,7 @@ The prototype already self-hosts **Inter Variable (wght 100–900, OFL)** in lat
 |---|---|
 | Files | Existing `public/assets/fonts/inter-{latin,vietnamese}-wght-normal.woff2` and `roboto-*`. No new files. |
 | Preload | Exactly **one** `<link rel="preload" as="font" type="font/woff2" crossorigin>` for `inter-latin-wght-normal.woff2`, emitted by `scripts/prerender.mjs`. Do not preload Roboto, which only the header uses and which is discovered after the CSS. Update `tests/preload-output.mjs` to allow exactly one poster preload plus one font preload. |
-| Subsetting | Not needed: latin is 48.3 KB and vietnamese 10.3 KB, already subset by unicode-range. Budget ≤ 120 KB for all four fonts combined, against a measured 116 KB. |
+| Subsetting | Not needed: latin is 48.3 KB and vietnamese 10.3 KB, already subset by unicode-range. Budget ≤ 120 KB for all four fonts combined, against a measured 116 KB (115 984 B). |
 | `font-display` | Keep `swap`. Add `size-adjust`/`ascent-override` fallback metrics **only if** CLS from font swap is above 0.01 (it is 0.004 today; do not add speculatively). |
 
 ## 2. Colour and surfaces
