@@ -41,7 +41,7 @@ export function LanguageSelector(){
   return () => { document.removeEventListener('header-overlay-open', otherOverlay); document.removeEventListener('pointerdown', outside); document.removeEventListener('keydown', escape); };
  }, [open]);
  return <div className="language-selector" ref={rootRef} onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setOpen(false); }}>
-  <button ref={triggerRef} type="button" className="language-trigger" data-locale={locale} aria-label={`${languageLabel[locale]} · ${localeNames[locale]}`} aria-expanded={open} aria-controls={panelId} onClick={() => { if (!open) document.dispatchEvent(new window.CustomEvent('header-overlay-open', {detail:{owner:'language'}})); setOpen(value => !value); }}>
+  <button ref={triggerRef} type="button" className="language-trigger" data-locale={locale} aria-label={`${localeCodes[locale]} · ${languageLabel[locale]} · ${localeNames[locale]}`} aria-expanded={open} aria-controls={panelId} onClick={() => { if (!open) document.dispatchEvent(new window.CustomEvent('header-overlay-open', {detail:{owner:'language'}})); setOpen(value => !value); }}>
    <LocalFlag locale={locale}/><span aria-hidden="true">{localeCodes[locale]}</span><ChevronDown className="language-chevron" size={16} aria-hidden="true"/>
   </button>
   <div id={panelId} className="language-panel" hidden={!open}>

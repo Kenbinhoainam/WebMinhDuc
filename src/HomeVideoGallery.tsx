@@ -174,6 +174,27 @@ export function HomeVideoGallery() {
     if (event.key === 'Escape') {
       event.preventDefault();
       closeModal();
+      return;
+    }
+    if (event.key !== 'Tab') return;
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    const focusables = [...dialog.querySelectorAll<HTMLElement>(
+      'button:not([disabled]), a[href], video[controls], [tabindex]:not([tabindex="-1"])',
+    )].filter(el => el.offsetParent !== null || el === document.activeElement);
+    if (!focusables.length) return;
+    const first = focusables[0];
+    const last = focusables[focusables.length - 1];
+    const active = document.activeElement as HTMLElement | null;
+    if (!active || !dialog.contains(active)) {
+      event.preventDefault();
+      first.focus({preventScroll: true});
+    } else if (event.shiftKey && active === first) {
+      event.preventDefault();
+      last.focus({preventScroll: true});
+    } else if (!event.shiftKey && active === last) {
+      event.preventDefault();
+      first.focus({preventScroll: true});
     }
   }
 
@@ -200,11 +221,11 @@ export function HomeVideoGallery() {
             <div className="home-film-screen" id="home-film-stage">
               {hydrated ? (
                 <button type="button" className="home-film-poster" onClick={event => openModal(film, event.currentTarget)}
-                  aria-label={playLabel + ' – ' + film.title[locale]}>
+                  aria-label={playLabel + ' – ' + film.title[locale] + ' · ' + durationLabel(film.duration)}>
                   <FilmThumbnail film={film} featured/>
                 </button>
               ) : (
-                <a className="home-film-poster" href={film.src} aria-label={playLabel + ' – ' + film.title[locale]}>
+                <a className="home-film-poster" href={film.src} aria-label={playLabel + ' – ' + film.title[locale] + ' · ' + durationLabel(film.duration)}>
                   <FilmThumbnail film={film} featured/>
                 </a>
               )}

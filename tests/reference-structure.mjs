@@ -41,16 +41,20 @@ try {
       }
       const serviceCards = [...doc.querySelectorAll('.service-gallery-card')].map(card => {
         const link = card.querySelector('a');
-        const [heading,action] = link.getAttribute('aria-labelledby').split(' ').map(id=>doc.getElementById(id));
-        assert.equal(action,card.querySelector('.service-card-cta'),'the visible CTA belongs to the accessible link name');
-        assert.equal(heading,card.querySelector('h3'),'single card link is named by its service');
+        const heading = link.querySelector('h3');
+        const action = link.querySelector('.service-card-cta');
+        const summary = link.querySelector('.service-card-summary');
+        const detail = link.querySelector('.service-card-detail');
+        assert.equal(link.hasAttribute('aria-labelledby'),false,'single card link uses natural visible content per WCAG 2.5.3');
+        assert.ok(action,'the visible CTA belongs to the accessible link name');
+        assert.ok(heading,'single card link is named by its service');
         assert.equal(card.querySelectorAll('a').length,1,'a whole card is one tab stop');
-        const details=link.getAttribute('aria-describedby').split(' ').map(id=>doc.getElementById(id)?.textContent);
+        const details=[summary?.textContent, detail?.textContent];
         assert.ok(details.length===2 && details.every(Boolean),'summary and expanded detail are accessible');
         return {href:link.getAttribute('href'),title:heading.textContent,details,
           photo:card.querySelector('.service-card-photo[width][height]').getAttribute('src'),
           icon:card.querySelector('.service-card-icon').className,
-          action:card.querySelector('.service-card-cta').textContent.trim()};
+          action:action.textContent.trim()};
       });
       if (name==='Home') homeServiceCards=serviceCards;
       if (name==='ServicesPage' || name==='AboutPage' || name==='ServicePage') {
@@ -92,12 +96,13 @@ try {
         const storyLinks=[...enterprise,lead,...workers];
         assert.equal(new Set(storyLinks.map(link=>link.getAttribute('href'))).size,7,'seven distinct stories across 3/6/3 columns');
         for (const link of storyLinks) {
-          const headline=doc.getElementById(link.getAttribute('aria-labelledby'));
+          const headline=link.querySelector('h4');
           const date=link.querySelector('time[datetime]');
           assert.ok(headline && headline.compareDocumentPosition(date) & dom.window.Node.DOCUMENT_POSITION_FOLLOWING,'headline comes before its publication date');
+          assert.equal(link.hasAttribute('aria-labelledby'),false,'story link uses natural visible content per WCAG 2.5.3');
           assert.equal(link.closest('article').querySelectorAll('a[href]').length,1);
         }
-        const titles=storyLinks.map(link=>doc.getElementById(link.getAttribute('aria-labelledby')).textContent.trim());
+        const titles=storyLinks.map(link=>link.querySelector('h4').textContent.trim());
         if (locale==='vi') vietnameseHomeHeadlines=titles;
         else assert.ok(titles.every((title,index)=>title && title!==vietnameseHomeHeadlines[index]),label+' all home headlines are localized');
         const illustrated=[...news.querySelectorAll('img')];

@@ -143,7 +143,7 @@ try {
     const link = links[0];
     const heading = card.querySelector('h2,h3');
     assert.ok(link.contains(heading),'headline sits inside the article link');
-    assert.equal(link.ownerDocument.getElementById(link.getAttribute('aria-labelledby')),heading,'link name comes from its headline');
+    assert.equal(link.hasAttribute('aria-labelledby'),false,'link uses natural visible content per WCAG 2.5.3');
     const date = card.querySelector('time');
     if (date) assert.match(date.dateTime,/^\d{4}-\d{2}-\d{2}$/,'metadata renders an ISO date');
     const photo = card.querySelector('img');
@@ -299,8 +299,9 @@ try {
       const links = card.querySelectorAll('a[href]');
       assert.equal(links.length, 1, `${locale}: one clickable link per homepage news card`);
       const link = links[0];
-      const heading = homeDoc.getElementById(link.getAttribute('aria-labelledby'));
-      assert.ok(heading && link.contains(heading), `${locale}: link labelled by contained heading`);
+      const heading = card.querySelector('h4');
+      assert.ok(heading && link.contains(heading), `${locale}: link contains its heading`);
+      assert.equal(link.hasAttribute('aria-labelledby'), false, `${locale}: link uses natural visible content per WCAG 2.5.3`);
       assert.ok(card.querySelector('time[datetime]'), `${locale}: ISO date present`);
       return link.getAttribute('href');
     });

@@ -1,4 +1,4 @@
-import {useId, type ReactNode} from 'react';
+import type {ReactNode} from 'react';
 import {ArrowRight} from 'lucide-react';
 import {LocaleProvider, useTranslation, type Locale} from './i18n';
 import type {ArticleSummary, EditorialImageData} from './editorial-data';
@@ -8,7 +8,6 @@ import {responsiveImage} from './media';
 type ArticleLinkProps = {
   href: string;
   className?: string;
-  'aria-labelledby': string;
   children: ReactNode;
 };
 
@@ -85,12 +84,11 @@ export function EditorialCard({article, href, locale, variant, showImage = true,
   renderLink?: (props: ArticleLinkProps) => ReactNode;
   renderArchivePhoto?: (photo: ReactNode) => ReactNode;
 }) {
-  const titleId = useId();
   const t = useTranslation();
   const layout = layouts[variant];
   const {wrapper: Wrapper, heading: Heading, sizes} = layout;
   const copy = (node: ReactNode) => contentLang ? <LocaleProvider value="vi">{node}</LocaleProvider> : node;
-  const title = copy(<Heading id={titleId} lang={contentLang}>{article.title}</Heading>);
+  const title = copy(<Heading lang={contentLang}>{article.title}</Heading>);
   const excerpt = copy(<p lang={contentLang}>{article.excerpt}</p>);
   const date = <ArticleDate date={article.date} locale={locale}/>;
   const imageClass = 'imageClass' in layout ? layout.imageClass : undefined;
@@ -109,7 +107,7 @@ export function EditorialCard({article, href, locale, variant, showImage = true,
       {excerpt}
       <div className={layouts.homeOverlay.metaClass}>
         {date}
-        <span className="pub-news-overlay-cta" aria-hidden="true">
+        <span className="pub-news-overlay-cta">
           {t({vi:'Đọc bài viết', en:'Read the article', zh:'阅读文章', ko:'글 읽기', ja:'記事を読む'})}
           <ArrowRight size={16} aria-hidden="true"/>
         </span>
@@ -147,6 +145,6 @@ export function EditorialCard({article, href, locale, variant, showImage = true,
   }
 
   return <Wrapper className={'cardClass' in layout ? layout.cardClass : undefined}>
-    {renderLink({href, className:'linkClass' in layout ? layout.linkClass : undefined, 'aria-labelledby':titleId, children})}
+    {renderLink({href, className:'linkClass' in layout ? layout.linkClass : undefined, children})}
   </Wrapper>;
 }

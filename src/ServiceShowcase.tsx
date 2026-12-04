@@ -70,7 +70,6 @@ function ServiceCard({
   variant?: ServiceShowcaseVariant;
   index?: number;
 }) {
-  const id = useId();
   const [pictureFallback, setPictureFallback] = useState(false);
   const {icon, photo} = service.card;
   const isHome = variant === 'home';
@@ -78,9 +77,9 @@ function ServiceCard({
   const fallbackSrc = photo?.src ?? service.image;
 
   const copy = <div className="service-card-copy" lang={cmsEdited ? lang : undefined}>
-    <h3 className="service-card-title" id={id + '-title'}>{service.title}</h3>
-    <p className="service-card-summary" id={id + '-summary'}>{service.short}</p>
-    <p className={isHome ? 'service-card-detail motion-sr-only' : 'service-card-detail'} id={id + '-detail'}>{service.card.detail}</p>
+    <h3 className="service-card-title">{service.title}</h3>
+    <p className="service-card-summary">{service.short}</p>
+    <p className={isHome ? 'service-card-detail motion-sr-only' : 'service-card-detail'}>{service.card.detail}</p>
   </div>;
 
   const photoNode = <img
@@ -106,8 +105,7 @@ function ServiceCard({
 
   if (isHome) {
     return <article className="service-gallery-card pub-solution-card">
-      <Link to={'/services/' + service.slug} draggable={false}
-        aria-labelledby={id + '-title ' + id + '-action'} aria-describedby={id + '-summary ' + id + '-detail'}>
+      <Link to={'/services/' + service.slug} draggable={false}>
         <picture className="service-card-media pub-solution-media" aria-hidden="true">
           {homeMedia && !pictureFallback && <>
             <source
@@ -128,7 +126,7 @@ function ServiceCard({
             <ServiceIcon icon={icon}/>
           </span>
           {cmsEdited ? <LocaleProvider value="vi">{copy}</LocaleProvider> : copy}
-          <span className="service-card-cta" id={id + '-action'}>Khám phá giải pháp <ArrowRight size={17} aria-hidden="true"/></span>
+          <span className="service-card-cta">Khám phá giải pháp <ArrowRight size={17} aria-hidden="true"/></span>
         </div>
         <span className="pub-solution-frame" aria-hidden="true">
           <span className="pub-solution-hairline"/>
@@ -138,8 +136,7 @@ function ServiceCard({
   }
 
   return <article className="service-gallery-card">
-    <Link to={'/services/' + service.slug} draggable={false}
-      aria-labelledby={id + '-title ' + id + '-action'} aria-describedby={id + '-summary ' + id + '-detail'}>
+    <Link to={'/services/' + service.slug} draggable={false}>
       <span className="service-card-media" aria-hidden="true">
         {photoNode}
       </span>
@@ -147,7 +144,7 @@ function ServiceCard({
         <ServiceIcon icon={icon}/>
       </span>
       {cmsEdited ? <LocaleProvider value="vi">{copy}</LocaleProvider> : copy}
-      <span className="service-card-cta" id={id + '-action'}>Khám phá giải pháp <ArrowUpRight size={18} aria-hidden="true"/></span>
+      <span className="service-card-cta">Khám phá giải pháp <ArrowUpRight size={18} aria-hidden="true"/></span>
     </Link>
   </article>;
 }
