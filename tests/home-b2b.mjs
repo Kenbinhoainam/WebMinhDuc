@@ -18,17 +18,26 @@ try {
   assert.equal(new Set(titles).size,5);
   assert.deepEqual(services.map(card=>card.querySelector('a').getAttribute('href')),['labor-supply','labor-leasing','recruitment','college-admissions','hr-consulting'].map(slug=>'/services/'+slug));
   assert.equal(new Set(services.map(card=>card.querySelector('img').getAttribute('src'))).size,5);
-  assert.equal(doc.querySelectorAll('.partners-strip').length,1);
+  assert.equal(doc.querySelectorAll('.partners-strip').length,0);
+  assert.equal(doc.querySelectorAll('.pub-partners-grid .pub-partner-tile').length,12);
+  assert.equal(doc.querySelectorAll('.pub-partners-grid img, .pub-partners-grid svg').length,0);
   assert.ok(doc.querySelector('#business-contact .contact-form'));
-  assert.equal(doc.querySelectorAll('#business-contact .form-mode').length,0);
+  const contactModes=[...doc.querySelectorAll('#business-contact .form-mode button')];
+  assert.deepEqual(contactModes.map(button=>button.dataset.contactMode),['F02','F01']);
+  assert.equal(contactModes[0].getAttribute('aria-pressed'),'true');
+  assert.equal(doc.querySelector('#business-contact [name="company"]'),null);
+  assert.ok(doc.querySelector('#business-contact [name="message"]'));
   assert.ok(doc.querySelector('a[href="/about-us#profile"]'));
   assert.ok(doc.querySelector('.section-home-solution > div > a[href="/services"]'));
   assert.equal(doc.querySelectorAll('video').length,1);
   assert.ok(doc.querySelector('.home-film-poster'));
-  const figures=[...doc.querySelectorAll('.home-figure .motion-sr-only')].map(node=>node.textContent);
-  assert.deepEqual(figures,[new Intl.NumberFormat(locale).format(1200)+'+','80+','15+','95%']);
+  const figureCards=[...doc.querySelectorAll('.home-figure')];
+  assert.equal(figureCards.length,4);
+  assert.ok(figureCards.every(card=>card.getAttribute('data-claim')==='unverified'));
+  const figures=figureCards.map(card=>card.querySelector('.motion-sr-only').textContent);
+  assert.deepEqual(figures,['10+','500+','03',new Intl.NumberFormat(locale==='zh'?'zh-Hans':locale).format(10000)+'+']);
   assert.doesNotMatch(doc.body.textContent,/Nhân vật giả định|Số liệu mô phỏng/);
 
  }
- console.log('PASS homepage B2B: five services, reference metrics, partner rail, on-demand film and locked F01 in five languages');
+ console.log('PASS homepage B2B: five services, illustrative metrics, typographic partners, on-demand film and F02 default contact panel in five languages');
 } finally {await rm(output,{force:true});}

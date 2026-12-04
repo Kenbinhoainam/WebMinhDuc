@@ -1,7 +1,8 @@
 import {useCallback, useEffect, useRef, useState} from 'react';
 import {Pause, Play, RotateCcw, Volume2, VolumeX} from 'lucide-react';
 import {ButtonLink} from './shared';
-import {useTranslation} from './i18n';
+import {useLocale, useTranslation} from './i18n';
+import {translate} from './i18n-runtime/catalog';
 import heroAssets from './hero-assets.json';
 import './hero-media.css';
 
@@ -54,6 +55,7 @@ function attachVideoSource(el: HTMLVideoElement): void {
 
 export default function HomeHero() {
   const t = useTranslation();
+  const locale = useLocale();
   const player = useRef<HTMLDivElement>(null), video = useRef<HTMLVideoElement>(null);
   const mounted = useRef(false), visible = useRef(false), manual = useRef(false), pausedByUser = useRef(false);
   const deferredCard = useRef<'paused' | 'ended' | null>(null), observerAvailable = useRef(false);
@@ -87,10 +89,10 @@ export default function HomeHero() {
     if (origin === 'control' || measureVisible()) setStage('paused');
     else deferredCard.current = 'paused';
   }, [measureVisible, setStage]);
-  const playLabel = t({vi:'Phát video giới thiệu',en:'Play company film',zh:'播放企业介绍视频',ko:'회사 소개 영상 재생',ja:'会社紹介動画を再生'});
-  const pauseLabel = t({vi:'Tạm dừng video',en:'Pause video',zh:'暂停视频',ko:'영상 일시 정지',ja:'動画を一時停止'});
-  const resumeLabel = t({vi:'Tiếp tục video',en:'Resume video',zh:'继续播放视频',ko:'영상 계속 재생',ja:'動画を再開'});
-  const replayLabel = t({vi:'Xem lại video',en:'Watch again',zh:'重新播放',ko:'다시 보기',ja:'もう一度見る'});
+  const playLabel = translate('Phát video giới thiệu', locale);
+  const pauseLabel = translate('Tạm dừng video', locale);
+  const resumeLabel = translate('Tiếp tục video', locale);
+  const replayLabel = translate('Xem lại video', locale);
 
   useEffect(() => {
     const el = video.current;
@@ -244,9 +246,9 @@ export default function HomeHero() {
   };
   const chapters = [
     {time: 0, stamp: '00:00', label: t({vi:'Giới thiệu',en:'Overview',zh:'企业概览',ko:'회사 소개',ja:'会社概要'})},
-    {time: 21, stamp: '00:21', label: t({vi:'Lãnh đạo',en:'Leadership',zh:'管理团队',ko:'경영진',ja:'経営陣'})},
-    {time: 57, stamp: '00:57', label: t({vi:'Hệ sinh thái',en:'Ecosystem',zh:'服务生态',ko:'서비스 생태계',ja:'事業領域'})},
-    {time: 69, stamp: '01:09', label: t({vi:'Đối tác FDI',en:'FDI Partners',zh:'外资伙伴',ko:'FDI 파트너',ja:'FDIパートナー'})},
+    {time: 21, stamp: '00:21', label: 'Lãnh đạo'},
+    {time: 57, stamp: '00:57', label: 'Hệ sinh thái'},
+    {time: 69, stamp: '01:09', label: 'Đối tác FDI'},
   ];
   const onError = () => {
     if (finished.current || !mounted.current) return;
@@ -271,7 +273,7 @@ export default function HomeHero() {
   }, [showBrand]);
   const avifPoster = heroAssets.posterSources?.avif;
   const webpPoster = heroAssets.posterSources?.webp;
-  return <section className="home-hero section-home-banner" data-stage={stage} data-show-brand={showBrand} data-decorative-images={decorativeImages} aria-label={t({vi:'Minh Đức Vina — Giới thiệu doanh nghiệp',en:'Minh Đức Vina — Company introduction',zh:'Minh Đức Vina — 企业介绍',ko:'Minh Đức Vina — 회사 소개',ja:'Minh Đức Vina — 会社紹介'})}>
+  return <section className="home-hero section-home-banner" data-stage={stage} data-show-brand={showBrand} data-decorative-images={decorativeImages} aria-label="Minh Đức Vina — Giới thiệu doanh nghiệp">
     <div ref={player} className="hero-stage" onClick={event => {
       // The surface is a pointer shortcut for the native playback button.
       if (event.target instanceof Element && !event.target.closest('a,button')) togglePlayback();
@@ -303,13 +305,13 @@ export default function HomeHero() {
         <button type="button" className={`video-control${!playing ? ' is-idle' : ''}`} onClick={togglePlayback} aria-label={playbackLabel}>
           {ending ? <RotateCcw size={17}/> : playing ? <Pause size={17}/> : <Play size={17}/>}<span>{playbackLabel}</span>
         </button>
-        <button type="button" className="video-sound" aria-pressed={!muted} aria-label={muted ? t({vi:'Bật âm thanh',en:'Enable sound',zh:'开启声音',ko:'소리 켜기',ja:'音声をオン'}) : t({vi:'Tắt âm thanh',en:'Mute sound',zh:'关闭声音',ko:'소리 끄기',ja:'音声をオフ'})} onClick={() => setMuted(value => !value)}>{muted ? <VolumeX size={17}/> : <Volume2 size={17}/>}</button>
+        <button type="button" className="video-sound" aria-pressed={!muted} aria-label={muted ? translate('Bật âm thanh', locale) : translate('Tắt âm thanh', locale)} onClick={() => setMuted(value => !value)}>{muted ? <VolumeX size={17}/> : <Volume2 size={17}/>}</button>
       </div>
       <div className={`hero-brand-finish${showBrand ? ' is-visible' : ''}`}>
        <div className="hero-end-card">
         <img className="hero-finish-logo" src="/WebMinhDuc/assets/minh-duc-logo-transparent.webp" width="384" height="274" alt="Minh Đức Vina" loading="lazy"/>
-        <p className="hero-finish-slogan">{t({vi:'Kết nối việc làm - kiến tạo tương lai',en:'Connecting Careers, Building Futures',zh:'连接就业，共创未来',ko:'일자리를 잇고 미래를 열다',ja:'仕事をつなぎ、未来を築く'})}</p>
-        <p className="hero-finish-message">{t({vi:'Nhân lực là tài sản · Đồng hành cùng nhà máy và doanh nghiệp FDI miền Bắc.',en:'People are our greatest asset · Supporting factories and FDI businesses in Northern Vietnam.',zh:'人才是宝贵的资产 · 携手越南北部工厂与外资企业。',ko:'인재는 소중한 자산 · 베트남 북부 공장 및 외국인 투자 기업과 함께합니다.',ja:'人材はかけがえのない財産 · ベトナム北部の工場・外資系企業とともに。'})}</p>
+        <p className="hero-finish-slogan">Kết nối việc làm - kiến tạo tương lai</p>
+        <p className="hero-finish-message">Nhân lực là tài sản · Đồng hành cùng nhà máy và doanh nghiệp FDI miền Bắc.</p>
         <div className="hero-actions">
           <ButtonLink to="/#business-contact">{contactLabel}</ButtonLink>
           <ButtonLink to="/jobs" secondary>{jobLabel}</ButtonLink>
@@ -320,8 +322,8 @@ export default function HomeHero() {
     </div>
     <div className="hero-introduction">
       <div className="hero-intro-copy">
-        <h1>{t({vi:'Giải pháp nhân lực cho nhà máy và doanh nghiệp FDI miền Bắc',en:'Workforce solutions for factories and FDI businesses in Northern Vietnam',zh:'越南北部工厂与外资企业的人力资源解决方案',ko:'베트남 북부 공장 및 외국인 투자 기업을 위한 인력 솔루션',ja:'ベトナム北部の工場・外資系企業向け人材ソリューション'})}</h1>
-        {!showBrand && <div className="hero-chapters" role="group" aria-label={t({vi:'Nội dung phim giới thiệu',en:'Film chapters',zh:'影片章节',ko:'영상 목차',ja:'動画チャプター'})}>
+        <h1>Giải pháp nhân lực cho nhà máy và doanh nghiệp FDI miền Bắc</h1>
+        {!showBrand && <div className="hero-chapters" role="group" aria-label="Nội dung phim giới thiệu">
           {chapters.map(chapter => <button key={chapter.stamp} type="button" className="hero-chapter-pill" onClick={() => seekChapter(chapter.time)}>
             <span>{chapter.stamp}</span> {chapter.label}
           </button>)}

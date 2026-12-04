@@ -4,7 +4,7 @@
 
 .section-home-about.pub-about {
   padding-block: clamp(30px, 2.4vw, 34px) clamp(32px, 2.6vw, 38px);
-  background: var(--pub-surface-tint, #f6faff);
+  background: var(--pub-surface-tint);
 }
 
 .pub-about .pub-about-head {
@@ -35,7 +35,7 @@
   font-weight: 800;
   line-height: 1.2;
   letter-spacing: -0.012em;
-  color: var(--pub-ink-heading, #10306b);
+  color: var(--pub-ink-heading);
   text-wrap: balance;
 }
 
@@ -48,7 +48,7 @@ html:is([lang="zh-Hans"], [lang="ko"], [lang="ja"]) .pub-about .pub-about-headin
   margin: 0;
   font-size: clamp(15.5px, 0.12vw + 14.8px, 16.5px);
   line-height: 1.5;
-  color: var(--pub-ink-heading, #10306b);
+  color: var(--pub-ink-heading);
   font-weight: 500;
 }
 
@@ -57,7 +57,7 @@ html:is([lang="zh-Hans"], [lang="ko"], [lang="ja"]) .pub-about .pub-about-headin
   margin: 6px 0 0;
   font-size: 15px;
   line-height: 1.52;
-  color: var(--pub-ink-body, #3f566e);
+  color: var(--pub-ink-body);
 }
 
 html:is([lang="zh-Hans"], [lang="ko"], [lang="ja"]) .pub-about :is(.pub-about-lead, .pub-about-body) {
@@ -80,12 +80,12 @@ html:is([lang="zh-Hans"], [lang="ko"], [lang="ja"]) .pub-about :is(.pub-about-le
   font-size: 13px;
   font-weight: 600;
   line-height: 1.35;
-  color: var(--pub-ink-heading, #10306b);
+  color: var(--pub-ink-heading);
 }
 
 .pub-about .pub-about-proof svg {
   flex: none;
-  color: var(--pub-accent, #bd1e2d);
+  color: var(--pub-accent);
 }
 
 .pub-about .pub-about-actions {
@@ -105,16 +105,16 @@ html:is([lang="zh-Hans"], [lang="ko"], [lang="ja"]) .pub-about :is(.pub-about-le
   margin-top: 0;
   padding: 10px 24px;
   border-radius: var(--md-radius-pill, 999px);
-  background: var(--pub-accent, #bd1e2d);
+  background: var(--pub-accent);
   color: #ffffff;
   font-family: var(--pub-font-text);
-  font-size: var(--pub-button, 15px);
+  font-size: var(--pub-button);
   font-weight: 600;
   line-height: 1.2;
   letter-spacing: 0.005em;
   text-decoration: none;
-  transition: background-color var(--pub-dur-ui, 150ms) var(--pub-ease-ui, cubic-bezier(.4, 0, .2, 1)),
-    transform var(--pub-dur-ui, 150ms) var(--pub-ease-ui, cubic-bezier(.4, 0, .2, 1));
+  transition: background-color var(--pub-dur-ui) var(--pub-ease-ui),
+    transform var(--pub-dur-ui) var(--pub-ease-ui);
 }
 
 .section-home-about.pub-about .home-about-action:is(:hover, :focus-visible) {
@@ -130,8 +130,8 @@ html:is([lang="zh-Hans"], [lang="ko"], [lang="ja"]) .pub-about :is(.pub-about-le
 @media (prefers-reduced-motion: no-preference) {
   .pub-about [data-reveal-frame] {
     --motion-travel: 24px;
-    --motion-t3: var(--pub-dur-reveal, 700ms);
-    --motion-ease: var(--pub-ease-out, cubic-bezier(.22, 1, .36, 1));
+    --motion-t3: var(--pub-dur-reveal);
+    --motion-ease: var(--pub-ease-out);
   }
 
   .pub-about .pub-about-head-copy[data-reveal-frame]:not(.motion-pending) > .motion-content {
@@ -146,19 +146,19 @@ html:is([lang="zh-Hans"], [lang="ko"], [lang="ja"]) .pub-about :is(.pub-about-le
   }
 
   .pub-about .pub-about-panorama {
-    clip-path: inset(0 0 0 0 round var(--pub-radius-media, 20px));
-    transition: clip-path 900ms var(--pub-ease-out, cubic-bezier(.22, 1, .36, 1)),
-      opacity 500ms var(--pub-ease-out, cubic-bezier(.22, 1, .36, 1));
+    clip-path: inset(0 0 0 0 round var(--pub-radius-media));
+    transition: clip-path 900ms var(--pub-ease-out),
+      opacity 500ms var(--pub-ease-out);
   }
 
   .pub-about .pub-about-panorama img {
     transform: scale(1);
-    transition: transform 900ms var(--pub-ease-out, cubic-bezier(.22, 1, .36, 1));
+    transition: transform 900ms var(--pub-ease-out);
   }
 
   .pub-about .pub-about-panorama-frame.motion-pending .pub-about-panorama {
     opacity: 0.01;
-    clip-path: inset(0 0 12% 0 round var(--pub-radius-media, 20px));
+    clip-path: inset(0 0 12% 0 round var(--pub-radius-media));
     transition-duration: var(--motion-t2, 180ms);
     transition-delay: 0ms;
   }
@@ -184,8 +184,8 @@ html:is([lang="zh-Hans"], [lang="ko"], [lang="ja"]) .pub-about :is(.pub-about-le
   margin: 0;
   width: 100%;
   aspect-ratio: 21 / 9;
-  max-height: 528px;
-  border-radius: var(--pub-radius-media, 20px);
+  max-height: clamp(320px, 33vw, 472px);
+  border-radius: var(--pub-radius-media);
   overflow: hidden;
   background: #0d2147;
 }
@@ -199,7 +199,7 @@ html:is([lang="zh-Hans"], [lang="ko"], [lang="ja"]) .pub-about :is(.pub-about-le
 
 .pub-about .pub-about-panorama img {
   object-fit: cover;
-  object-position: 50% 48%;
+  object-position: 50% 34%;
 }
 
 .pub-about .pub-about-caption {
@@ -211,7 +211,7 @@ html:is([lang="zh-Hans"], [lang="ko"], [lang="ja"]) .pub-about :is(.pub-about-le
   padding: 6px 14px;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.92);
-  color: var(--pub-ink-heading, #10306b);
+  color: var(--pub-ink-heading);
   font-size: 13px;
   font-weight: 600;
   line-height: 1.35;
@@ -240,10 +240,10 @@ html:is([lang="zh-Hans"], [lang="ko"], [lang="ja"]) .pub-about :is(.pub-about-le
   .pub-about .pub-stats-frame .pub-stat {
     opacity: 1;
     transform: translateY(0);
-    transition: opacity var(--pub-dur-reveal, 700ms) var(--pub-ease-aos, cubic-bezier(.455, .03, .515, .955)),
-      transform var(--pub-dur-reveal, 700ms) var(--pub-ease-aos, cubic-bezier(.455, .03, .515, .955)),
-      color var(--pub-dur-hover, 300ms) var(--pub-ease-std, ease),
-      box-shadow var(--pub-dur-hover, 300ms) var(--pub-ease-std, ease);
+    transition: opacity var(--pub-dur-reveal) var(--pub-ease-aos),
+      transform var(--pub-dur-reveal) var(--pub-ease-aos),
+      color var(--pub-dur-hover) var(--pub-ease-std),
+      box-shadow var(--pub-dur-hover) var(--pub-ease-std);
   }
 
   .pub-about .pub-stats-frame .pub-stat:nth-child(1) { transition-delay: 0ms, 0ms, 0ms, 0ms; }
@@ -253,7 +253,7 @@ html:is([lang="zh-Hans"], [lang="ko"], [lang="ja"]) .pub-about :is(.pub-about-le
 
   .pub-about .pub-stats-frame.motion-pending .pub-stat {
     opacity: 0;
-    transform: translateY(var(--pub-shift-stat, 48px));
+    transform: translateY(var(--pub-shift-stat));
     transition-duration: var(--motion-t2, 180ms);
     transition-delay: 0ms;
   }
@@ -288,11 +288,11 @@ html:is([lang="zh-Hans"], [lang="ko"], [lang="ja"]) .pub-about :is(.pub-about-le
   padding: 24px;
   border: 1px solid transparent;
   border-inline-start: 1px solid transparent;
-  border-radius: var(--pub-radius-card, 18px);
+  border-radius: var(--pub-radius-card);
   overflow: hidden;
   text-decoration: none;
   background:
-    linear-gradient(var(--pub-surface-warm, #fffdfa), var(--pub-surface-warm, #fffdfa)) padding-box,
+    linear-gradient(var(--pub-surface-warm), var(--pub-surface-warm)) padding-box,
     linear-gradient(180deg, #818181 0%, rgba(129, 129, 129, 0.2) 27%, rgba(129, 129, 129, 0) 50%, rgba(129, 129, 129, 0.2) 74%, #818181 100%) border-box;
   box-shadow: 0 8px 24px rgba(13, 33, 71, 0.08);
 }
@@ -304,11 +304,11 @@ html:is([lang="zh-Hans"], [lang="ko"], [lang="ja"]) .pub-about :is(.pub-about-le
   max-width: 19ch;
   text-align: right;
   font-family: var(--pub-font-text);
-  font-size: var(--pub-small, 14px);
+  font-size: var(--pub-small);
   font-weight: 700;
   line-height: 1.45;
   color: #333d4a;
-  transition: color var(--pub-dur-hover, 300ms) var(--pub-ease-std, ease);
+  transition: color var(--pub-dur-hover) var(--pub-ease-std);
 }
 
 .pub-about .pub-stat-foot {
@@ -328,12 +328,12 @@ html:is([lang="zh-Hans"], [lang="ko"], [lang="ja"]) .pub-about :is(.pub-about-le
   line-height: 1;
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums lining-nums;
-  color: var(--pub-accent, #bd1e2d);
-  transition: color var(--pub-dur-hover, 300ms) var(--pub-ease-std, ease);
+  color: var(--pub-accent);
+  transition: color var(--pub-dur-hover) var(--pub-ease-std);
 }
 
 .pub-about .home-figure.pub-stat strong.pub-stat-num sup {
-  font-size: var(--pub-stat-sup, 0.56em);
+  font-size: var(--pub-stat-sup);
   font-weight: 700;
   line-height: 0;
   vertical-align: baseline;
@@ -347,8 +347,8 @@ html:is([lang="zh-Hans"], [lang="ko"], [lang="ja"]) .pub-about :is(.pub-about-le
   z-index: 2;
   flex: none;
   color: #333d4a;
-  transition: color var(--pub-dur-hover, 300ms) var(--pub-ease-std, ease),
-    transform var(--pub-dur-hover, 300ms) var(--pub-ease-std, ease);
+  transition: color var(--pub-dur-hover) var(--pub-ease-std),
+    transform var(--pub-dur-hover) var(--pub-ease-std);
 }
 
 .pub-about .pub-stat-media {
@@ -359,7 +359,7 @@ html:is([lang="zh-Hans"], [lang="ko"], [lang="ja"]) .pub-about :is(.pub-about-le
   overflow: hidden;
   pointer-events: none;
   opacity: 0;
-  transition: opacity var(--pub-dur-hover, 300ms) var(--pub-ease-std, ease);
+  transition: opacity var(--pub-dur-hover) var(--pub-ease-std);
 }
 
 .pub-about .pub-stat-media::after {
@@ -524,7 +524,7 @@ html:is([lang="zh-Hans"], [lang="ko"], [lang="ja"]) .pub-about :is(.pub-about-le
     min-height: 176px;
     padding: 22px;
     scroll-snap-align: start;
-    border-radius: var(--pub-radius-card, 14px);
+    border-radius: var(--pub-radius-card);
     background: #0d2147;
     border: 1px solid rgba(255, 255, 255, 0.16);
   }

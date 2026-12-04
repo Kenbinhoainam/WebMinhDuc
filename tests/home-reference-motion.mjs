@@ -48,8 +48,9 @@ try {
    assert.ok(statLabels.every((label,i)=>label!==vietnameseStatLabels[i]),`${locale}: every stat label is localized`);
    assert.notEqual(disclaimer,vietnameseDisclaimers,`${locale}: stat disclaimer is localized`);
   }
-  assert.equal(doc.querySelector('.section-home-solution h2').closest('[data-reveal]').dataset.reveal,'zoom');
-  assert.equal(doc.querySelectorAll('.partners-strip').length,1);
+  assert.equal(doc.querySelector('.section-home-solution h2').closest('[data-reveal]').dataset.reveal,'up');
+  assert.equal(doc.querySelectorAll('.section-home-partners .pub-partners-grid .pub-partner-tile').length,12);
+  assert.equal(doc.querySelectorAll('.partners-strip').length,0);
   const titles=[...doc.querySelectorAll('.service-gallery-card h3')].map(node=>node.textContent.trim());
   assert.equal(new Set(titles).size,5,'service titles remain visible and distinct');
   if(locale==='vi')vietnameseTitles=titles;
@@ -63,9 +64,9 @@ try {
  assert.match(motion,/data-reveal-frame\]\.motion-pending > \.motion-content[^}]*transition-duration:\s*var\(--motion-t2\);\s*transition-delay:\s*0ms/,'reverse exit is short and has no stagger');
  assert.match(motion,/@media \(prefers-reduced-motion: no-preference\)/,'reveals require motion permission');
  const aboutCss=await readFile('src/home-about.css','utf8');
- assert.match(aboutCss,/clip-path:\s*inset\(0 0 12% 0 round var\(--pub-radius-media,\s*20px\)\)/,'panorama uses reversible clip reveal');
+ assert.match(aboutCss,/clip-path:\s*inset\(0 0 12% 0 round var\(--pub-radius-media(?:\s*,\s*20px)?\)\)/,'panorama uses reversible clip reveal');
  assert.match(aboutCss,/transform:\s*scale\(1\.06\)/,'panorama image zooms smoothly on reveal');
- assert.match(aboutCss,/transform:\s*translateY\(var\(--pub-shift-stat,\s*48px\)\)/,'stat cards enter from vertical lift inside single group frame');
+ assert.match(aboutCss,/transform:\s*translateY\(var\(--pub-shift-stat(?:\s*,\s*48px)?\)\)/,'stat cards enter from vertical lift inside single group frame');
  assert.match(aboutCss,/@media \(prefers-reduced-motion: reduce\)/,'about CSS explicitly collapses transitions on reduced motion');
  console.log('PASS home motion: five locales, documentary panorama reveals, 4000ms expo-out stats, disclaimers and reduced-motion guards');
 } finally {await rm(temp,{recursive:true,force:true})}

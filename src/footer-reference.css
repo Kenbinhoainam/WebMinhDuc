@@ -1,16 +1,11 @@
 /* PUB-WP-08a — Compact Deep-Navy Editorial Footer */
 .pub-footer.reference-footer {
-  background: var(--pub-surface-navy, #0f2744);
+  background: var(--pub-surface-navy);
   color: rgba(235, 242, 255, 0.88);
   border-top: 0;
-  font-family: var(--pub-font-text, var(--font-body));
+  font-family: var(--pub-font-text);
   font-size: 14px;
   line-height: 1.5;
-}
-
-.pub-footer .footer-shell {
-  width: min(1320px, calc(100% - clamp(72px, 10vw, 160px)));
-  margin-inline: auto;
 }
 
 .pub-footer .footer-grid {
@@ -65,7 +60,7 @@
 
 .pub-footer .footer-brand-copy h2 {
   margin: 0;
-  font-family: var(--pub-font-heading, var(--font-display));
+  font-family: var(--pub-font-heading);
   font-size: 15px;
   font-weight: 800;
   line-height: 1.3;
@@ -120,14 +115,14 @@
 
 .pub-footer .footer-social a:is(:hover, :focus-visible) {
   background: #ffffff;
-  color: var(--pub-surface-navy, #0d2147);
+  color: var(--pub-surface-navy);
   border-color: #ffffff;
   text-decoration: none;
 }
 
 .pub-footer .pub-footer-heading {
   margin: 0 0 8px;
-  font-family: var(--pub-font-heading, var(--font-display));
+  font-family: var(--pub-font-heading);
   font-size: 14px;
   font-weight: 800;
   line-height: 1.3;
@@ -145,7 +140,7 @@
 .pub-footer a {
   color: rgba(235, 242, 255, 0.88);
   text-decoration: none;
-  transition: color 180ms var(--pub-ease-ui, ease), background-color 180ms var(--pub-ease-ui, ease), border-color 180ms var(--pub-ease-ui, ease);
+  transition: color 180ms var(--pub-ease-ui), background-color 180ms var(--pub-ease-ui), border-color 180ms var(--pub-ease-ui);
 }
 
 .pub-footer a:hover {
@@ -250,7 +245,7 @@
   border-radius: var(--md-radius-pill, 999px);
   background: transparent;
   color: #ffffff;
-  font-family: var(--pub-font-text, var(--font-body));
+  font-family: var(--pub-font-text);
   font-size: 13.5px;
   font-weight: 600;
   line-height: 1.3;
@@ -260,7 +255,7 @@
 .pub-footer .footer-direct .footer-subscribe:is(:hover, :focus-visible) {
   background: #ffffff;
   border-color: #ffffff;
-  color: var(--pub-surface-navy, #0d2147);
+  color: var(--pub-surface-navy);
 }
 
 .pub-footer :focus-visible {
@@ -372,10 +367,6 @@
 }
 
 @media (min-width: 768px) and (max-width: 1023px) {
-  .pub-footer .footer-shell {
-    width: calc(100% - 64px);
-  }
-
   .pub-footer .footer-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 24px 32px;
@@ -415,10 +406,6 @@
 }
 
 @media (max-width: 767px) {
-  .pub-footer .footer-shell {
-    width: calc(100% - 40px);
-  }
-
   .pub-footer .footer-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px 12px;

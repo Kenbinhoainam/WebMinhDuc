@@ -5,7 +5,7 @@ import {
   getCmsServerSnapshot, getCmsSnapshot, selectPublishedArticles, subscribeCms,
 } from './cms-demo-store';
 import {articleHref, leadArticle, type ArticleSummary} from './editorial-data';
-import {useLocale, useTranslation} from './i18n';
+import {useLocale} from './i18n';
 import {RevealFrame} from './motion';
 import {RoutedEditorialCard} from './RoutedEditorialCard';
 import './home-editorial.css';
@@ -14,7 +14,6 @@ export {HomeVideoGallery} from './HomeVideoGallery';
 
 export function HomeNews() {
   const locale = useLocale();
-  const t = useTranslation();
   const cms = useSyncExternalStore(subscribeCms, getCmsSnapshot, getCmsServerSnapshot);
   const published = selectPublishedArticles(cms);
   const lead = published.find(story => story.slug === leadArticle.slug) ?? leadArticle;
@@ -64,11 +63,11 @@ export function HomeNews() {
     <div className="home-content-width home-editorial-shell">
       <header className="pub-section-head pub-section-head--split home-editorial-heading">
         <div className="pub-news-head-copy">
-          <p className="pub-eyebrow">{t({vi:'Tin tức', en:'News', zh:'新闻', ko:'뉴스', ja:'ニュース'})}</p>
-          <h2 id="home-editorial-heading">{t({vi:'Tin tức & cẩm nang', en:'News & guides', zh:'资讯与指南', ko:'소식과 가이드', ja:'ニュース・ガイド'})}</h2>
+          <p className="pub-eyebrow">Tin tức</p>
+          <h2 id="home-editorial-heading">Tin tức &amp; cẩm nang</h2>
         </div>
         <Link className="pub-text-link home-editorial-all" to="/news">
-          {t({vi:'Xem tất cả bài viết', en:'All articles', zh:'查看全部文章', ko:'모든 글 보기', ja:'記事一覧'})}
+          Xem tất cả bài viết
           <ArrowRight size={18} aria-hidden="true"/>
         </Link>
       </header>
@@ -77,7 +76,7 @@ export function HomeNews() {
         <RevealFrame effect="up" delay={1} className="pub-news-col pub-news-col--enterprise" contentClassName="pub-news-col-inner">
           <h3 id="home-news-employers" className="pub-news-colhead">
             <Link to="/news?category=employers#news-listings">
-              <span>{t({vi:'Dành cho doanh nghiệp', en:'For businesses', zh:'面向企业', ko:'기업을 위한 정보', ja:'企業向け情報'})}</span>
+              <span>Dành cho doanh nghiệp</span>
               <ArrowUpRight size={16} aria-hidden="true"/>
             </Link>
           </h3>
@@ -95,7 +94,7 @@ export function HomeNews() {
 
         <RevealFrame effect="up" delay={0} className="pub-news-col pub-news-col--featured" contentClassName="pub-news-col-inner">
           <h3 id="home-news-featured" className="pub-news-colhead">
-            <span>{t({vi:'Tin nổi bật', en:'Featured story', zh:'焦点资讯', ko:'주요 소식', ja:'注目記事'})}</span>
+            <span>Tin nổi bật</span>
           </h3>
           <RoutedEditorialCard
             article={lead}
@@ -109,7 +108,7 @@ export function HomeNews() {
         <RevealFrame effect="up" delay={2} className="pub-news-col pub-news-col--workers" contentClassName="pub-news-col-inner">
           <h3 id="home-news-workers" className="pub-news-colhead">
             <Link to="/news?category=workers#news-listings">
-              <span>{t({vi:'Người lao động & Cẩm nang', en:'Workers & Guides', zh:'劳动者资讯与指南', ko:'근로자 소식 및 가이드', ja:'働く方向け・ガイド'})}</span>
+              <span>Người lao động &amp; Cẩm nang</span>
               <ArrowUpRight size={16} aria-hidden="true"/>
             </Link>
           </h3>
@@ -132,7 +131,7 @@ export function HomeNews() {
 
       <div className="home-editorial-footer">
         <Link className="pub-text-link home-editorial-activities" to="/events">
-          {t({vi:'Hoạt động của Minh Đức Vina', en:'Minh Đức Vina activities', zh:'明德Vina活动', ko:'민득 비나 활동', ja:'ミン・ドゥック・ビナの活動'})}
+          Hoạt động của Minh Đức Vina
           <ArrowRight size={17} aria-hidden="true"/>
         </Link>
       </div>

@@ -96,7 +96,9 @@ try {
  // Compiled source guards for the reference header, not computed layout assertions.
  const builtHtml=await readFile('dist/index.html','utf8');
  const builtDocument=new window.DOMParser().parseFromString(builtHtml,'text/html');
- assert.ok([...builtDocument.querySelectorAll('link[rel="preload"][as="image"]')].some(link=>link.getAttribute('href')===poster.getAttribute('src')),'poster markup uses the same URL as the homepage preload');
+ const {posterSources}=JSON.parse(await readFile('src/hero-assets.json','utf8'));
+ const expectedPreloadHref=posterSources?.avif?.['1024']?sitePath(posterSources.avif['1024'].replace(/^\/WebMinhDuc/,'')):poster.getAttribute('src');
+ assert.ok([...builtDocument.querySelectorAll('link[rel="preload"][as="image"]')].some(link=>link.getAttribute('href')===expectedPreloadHref),'poster markup uses the configured AVIF/poster preload URL');
  const cssPath=builtDocument.querySelector('link[rel="stylesheet"]')?.getAttribute('href');
  assert.ok(cssPath?.startsWith(sitePath('/assets/')),'compiled entry stylesheet exists');
  const css=await readFile(`dist${outputPath(cssPath)}`,'utf8');

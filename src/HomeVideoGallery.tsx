@@ -4,15 +4,16 @@ import {
 } from 'react';
 import {flushSync} from 'react-dom';
 import {ArrowUpRight, Play, RotateCcw, X} from 'lucide-react';
-import {useLocale, useTranslation, type Translation} from './i18n';
+import {useLocale, useTranslation} from './i18n';
+import {translate} from './i18n-runtime/catalog';
 import {RevealFrame} from './motion';
 import {videoLibrary, type LibraryVideo} from './video-library';
 import './home-video-gallery.css';
 
-const kinds: Record<LibraryVideo['kind'], Translation> = {
-  full: {vi:'Phim đầy đủ',en:'Full film',zh:'完整影片',ko:'전체 영상',ja:'本編'},
-  excerpt: {vi:'Trích đoạn',en:'Excerpt',zh:'影片片段',ko:'발췌 영상',ja:'抜粋'},
-  photo: {vi:'Câu chuyện qua ảnh',en:'Photo story',zh:'影像故事',ko:'사진 이야기',ja:'写真で見るストーリー'},
+const kinds: Record<LibraryVideo['kind'], string> = {
+  full: 'Phim đầy đủ',
+  excerpt: 'Trích đoạn',
+  photo: 'Câu chuyện qua ảnh',
 };
 
 function durationLabel(seconds: number) {
@@ -54,10 +55,8 @@ export function HomeVideoGallery() {
   const startedInsidePanelRef = useRef(false);
   const closingRef = useRef(false);
 
-  const playLabel = t({vi:'Phát video',en:'Play video',zh:'播放视频',ko:'동영상 재생',ja:'動画を再生'});
-  const openFileLabel = t({vi:'Mở tệp video',en:'Open the video file',zh:'打开视频文件',ko:'영상 파일 열기',ja:'動画ファイルを開く'});
+  const playLabel = translate('Phát video', locale);
   const closeLabel = t({vi:'Đóng video',en:'Close video',zh:'关闭视频',ko:'영상 닫기',ja:'動画を閉じる'});
-  const retryLabel = t({vi:'Thử lại',en:'Try again',zh:'重试',ko:'다시 시도',ja:'再試行'});
   const reduceMotion = openFilm ? prefersReducedMotion() : false;
 
   useEffect(() => {
@@ -191,7 +190,7 @@ export function HomeVideoGallery() {
   return <section className="home-films pub-video pub-type" aria-labelledby="home-films-heading">
     <div className="home-content-width home-films-shell">
       <header className="pub-section-head pub-video-head">
-        <p className="pub-eyebrow">{t({vi:'Video',en:'Videos',zh:'视频',ko:'영상',ja:'動画'})}</p>
+        <p className="pub-eyebrow">Video</p>
         <h2 id="home-films-heading">{t({vi:'Video giới thiệu',en:'Company videos',zh:'企业视频',ko:'기업 소개 영상',ja:'紹介動画'})}</h2>
       </header>
 
@@ -211,18 +210,18 @@ export function HomeVideoGallery() {
               )}
             </div>
             <div className="pub-video-feature-copy">
-              <span className="pub-video-kind-badge">{t(kinds[film.kind])}</span>
+              <span className="pub-video-kind-badge">{kinds[film.kind]}</span>
               <h3 id="home-film-title">{film.title[locale]}</h3>
               <p id="home-film-description">{film.description[locale]}</p>
               <div className="pub-video-feature-actions">
                 {hydrated && (
                   <button type="button" className="pub-video-play-cta" onClick={event => openModal(film, event.currentTarget)}>
                     <Play size={16} fill="currentColor" aria-hidden="true"/>
-                    <span>{playLabel}</span>
+                    <span>Phát video</span>
                   </button>
                 )}
                 <a className="pub-text-link pub-video-file-link" href={film.src}>
-                  <span>{openFileLabel}</span>
+                  <span>Mở tệp video</span>
                   <ArrowUpRight size={16} aria-hidden="true"/>
                 </a>
               </div>
@@ -232,9 +231,7 @@ export function HomeVideoGallery() {
 
         <RevealFrame effect="up" delay={1} className="pub-video-col" contentClassName="pub-video-col-inner">
           <div className="home-film-playlist">
-            <h3 id="film-playlist-heading" className="pub-video-playlist-head">
-              {t({vi:'Danh sách phát',en:'Playlist',zh:'播放列表',ko:'재생목록',ja:'プレイリスト'})}
-            </h3>
+            <h3 id="film-playlist-heading" className="pub-video-playlist-head">Danh sách phát</h3>
             <ul aria-labelledby="film-playlist-heading">{videoLibrary.map(item =>
               <li key={item.id}>
                 {hydrated ? (
@@ -242,13 +239,13 @@ export function HomeVideoGallery() {
                     aria-current={item.id === film.id ? 'true' : undefined}
                     onClick={() => setSelectedId(item.id)}>
                     <span className="film-thumb"><FilmThumbnail film={item}/></span>
-                    <span className="film-item-copy"><span className="film-kind">{t(kinds[item.kind])}</span><strong>{item.title[locale]}</strong></span>
+                    <span className="film-item-copy"><span className="film-kind">{kinds[item.kind]}</span><strong>{item.title[locale]}</strong></span>
                   </button>
                 ) : (
                   <a className="pub-video-tab" href={item.src} aria-controls="home-film-stage"
                     aria-current={item.id === film.id ? 'true' : undefined}>
                     <span className="film-thumb"><FilmThumbnail film={item}/></span>
-                    <span className="film-item-copy"><span className="film-kind">{t(kinds[item.kind])}</span><strong>{item.title[locale]}</strong></span>
+                    <span className="film-item-copy"><span className="film-kind">{kinds[item.kind]}</span><strong>{item.title[locale]}</strong></span>
                   </a>
                 )}
               </li>)}</ul>
@@ -270,7 +267,7 @@ export function HomeVideoGallery() {
           <div className="pub-video-dialog-panel">
             <div className="pub-video-dialog-header">
               <div className="pub-video-dialog-titles">
-                <span className="pub-video-dialog-kind">{t(kinds[openFilm.kind])}</span>
+                <span className="pub-video-dialog-kind">{kinds[openFilm.kind]}</span>
                 <h3 id="pub-video-dialog-title">{openFilm.title[locale]}</h3>
               </div>
               <button ref={closeBtnRef} type="button" className="pub-video-dialog-close" aria-label={closeLabel} onClick={closeModal}>
@@ -286,27 +283,25 @@ export function HomeVideoGallery() {
               </div>
             ) : (
               <div role="status" className="home-film-notice pub-video-error-box">
-                <p>{t({vi:'Không thể phát video này.',en:'This video could not be played.',zh:'无法播放此视频。',ko:'이 영상을 재생할 수 없습니다.',ja:'この動画を再生できません。'})}</p>
+                <p>Không thể phát video này.</p>
                 <div className="pub-video-error-actions">
                   <button ref={retryBtnRef} type="button" className="pub-video-retry" onClick={retryModalVideo}>
                     <RotateCcw size={16} aria-hidden="true"/>
-                    <span>{retryLabel}</span>
+                    <span>Thử lại</span>
                   </button>
-                  <a href={openFilm.src}>{openFileLabel}</a>
+                  <a href={openFilm.src}>Mở tệp video</a>
                 </div>
               </div>
             )}
 
             {problem === 'gesture' && (
-              <p role="status" className="home-film-notice">
-                {t({vi:'Nhấn nút phát trong trình xem để bắt đầu.',en:'Press play in the player to begin.',zh:'请按播放器中的播放键开始。',ko:'플레이어의 재생 버튼을 눌러 시작하세요.',ja:'プレーヤーの再生ボタンを押してください。'})}
-              </p>
+              <p role="status" className="home-film-notice">Nhấn nút phát trong trình xem để bắt đầu.</p>
             )}
 
             <div className="pub-video-dialog-footer">
               <p id="pub-video-dialog-desc">{openFilm.description[locale]}</p>
               <a className="pub-video-dialog-source" href={openFilm.src}>
-                <span>{openFileLabel}</span>
+                <span>Mở tệp video</span>
                 <ArrowUpRight size={15} aria-hidden="true"/>
               </a>
             </div>

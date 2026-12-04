@@ -248,22 +248,12 @@ html[lang="ko"] .pub-type {
   }
 }
 
-.pub-media {
-  position: relative;
-  overflow: hidden;
-  border-radius: var(--pub-radius-card);
-}
-
-.pub-media img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: var(--focal, 50% 50%);
-}
-
 .pub-on-dark :focus-visible {
   outline: 3px solid #ffffff;
   outline-offset: 3px;
   box-shadow: 0 0 0 6px var(--md-focus, #075fb9);
+}
+
+:is(.section-home-about, .section-home-solution, .section-home-partners, .home-b2b-contact, .home-editorial, .home-films) {
+  scroll-margin-top: var(--header-height, 80px);
 }

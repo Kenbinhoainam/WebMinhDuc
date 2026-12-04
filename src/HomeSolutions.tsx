@@ -22,7 +22,7 @@ export function HomeSolutions() {
       <div className="home-worker-strip" aria-labelledby="home-worker-heading">
         <div className="home-worker-head">
           <div>
-            <p className="home-worker-kicker">Dành cho người tìm việc</p>
+            <p className="pub-eyebrow home-worker-kicker">Dành cho người tìm việc</p>
             <h3 id="home-worker-heading">Đồng hành &amp; hỗ trợ người lao động tại nhà máy miền Bắc</h3>
           </div>
           <div className="home-worker-actions">

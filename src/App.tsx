@@ -19,8 +19,6 @@ const EventPage=lazy(()=>import('./EditorialPages').then(m=>({default:m.EventPag
 const PolicyPage=lazy(()=>import('./EditorialPages').then(m=>({default:m.PolicyPage})));
 const PartnersPage=lazy(()=>import('./pages/info/PartnersPage').then(m=>({default:m.PartnersPage})));
 import {MotionController} from './motion';
-import './jobs.css';
-import './info.css';
 import {Header} from './Header';
 import {LocaleProvider} from './i18n';
 import {isAdminPath} from './i18n-runtime/paths';
