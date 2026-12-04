@@ -11,7 +11,7 @@ const temp = '.editorial-test';
 const h = React.createElement;
 await mkdir(temp, {recursive:true});
 try {
-  await build({stdin:{contents:"export * from './src/EditorialPages'; export {articles, categories, featuredArticles} from './src/editorial-data'; export {getArticle} from './src/editorial-content'; export {LocaleProvider,localeBase} from './src/i18n'; export {loadLocale,lookup} from './src/i18n-runtime/catalog';",
+  await build({stdin:{contents:"export * from './src/EditorialPages'; export {HomeNews} from './src/HomeEditorial'; export {articles, categories, featuredArticles} from './src/editorial-data'; export {getArticle} from './src/editorial-content'; export {LocaleProvider,localeBase} from './src/i18n'; export {loadLocale,lookup} from './src/i18n-runtime/catalog';",
     resolveDir:process.cwd(), sourcefile:'editorial-test.tsx'}, bundle:true, platform:'node', format:'esm', packages:'external', loader:{'.css':'empty'}, outfile:temp + '/pages.mjs', logLevel:'silent'});
   const pages = await import(pathToFileURL(process.cwd() + '/' + temp + '/pages.mjs').href);
   const {articles, categories, featuredArticles} = pages;
@@ -276,6 +276,47 @@ try {
   assert.equal(location.search,'?status=upcoming');
   assert.equal(document.querySelectorAll('.ed-event-line').length,2);
   await act(() => root.unmount()); dom.window.close();
+
+  // Verify HomeNews 3/6/3 composition, variants, unique images, and CMS selector compatibility across all 5 locales.
+  const homeTitlesByLocale = {};
+  for (const locale of ['vi', 'en', 'zh', 'ko', 'ja']) {
+    await pages.loadLocale(locale);
+    const base = pages.localeBase(locale);
+    const homeDoc = new JSDOM(renderToStaticMarkup(
+      h(pages.LocaleProvider, {value: locale}, h(StaticRouter, {location: base || '/', basename: base}, h(pages.HomeNews))),
+    )).window.document;
+    const grid = homeDoc.querySelector('.pub-news-grid');
+    assert.ok(grid, `${locale}: 3/6/3 editorial grid exists`);
+    const enterpriseCards = [...grid.querySelectorAll('.pub-news-col--enterprise .pub-news-compact')];
+    const overlayCards = [...grid.querySelectorAll('.pub-news-col--featured .pub-news-overlay-card')];
+    const workerItems = [...grid.querySelectorAll('[aria-labelledby="home-news-workers"] ul li')];
+    assert.equal(enterpriseCards.length, 2, `${locale}: 2 enterprise compact cards`);
+    assert.equal(overlayCards.length, 1, `${locale}: 1 center overlay featured card`);
+    assert.equal(workerItems.length, 4, `${locale}: 4 worker/guide list items`);
+    assert.ok(homeDoc.getElementById('home-news-workers'), `${locale}: preserved worker column id`);
+    const allCards = [...enterpriseCards, ...overlayCards, ...workerItems.map(li => li.querySelector('article'))];
+    const hrefs = allCards.map(card => {
+      const links = card.querySelectorAll('a[href]');
+      assert.equal(links.length, 1, `${locale}: one clickable link per homepage news card`);
+      const link = links[0];
+      const heading = homeDoc.getElementById(link.getAttribute('aria-labelledby'));
+      assert.ok(heading && link.contains(heading), `${locale}: link labelled by contained heading`);
+      assert.ok(card.querySelector('time[datetime]'), `${locale}: ISO date present`);
+      return link.getAttribute('href');
+    });
+    assert.equal(new Set(hrefs).size, 7, `${locale}: 7 distinct homepage stories`);
+    const imgs = [...grid.querySelectorAll('img')];
+    assert.equal(imgs.length, 7, `${locale}: all 7 homepage stories illustrated`);
+    assert.equal(new Set(imgs.map(img => img.getAttribute('src'))).size, 7, `${locale}: zero duplicate images`);
+    assert.ok(imgs.every(img => img.alt === '' && img.width > 0 && img.height > 0 && img.getAttribute('srcset')), `${locale}: decorative responsive thumbnails`);
+    homeTitlesByLocale[locale] = allCards.map(card => card.querySelector('h4').textContent.trim());
+    if (locale !== 'vi') {
+      assert.ok(homeTitlesByLocale[locale].every((title, i) => title && title !== homeTitlesByLocale.vi[i]), `${locale}: homepage news titles localized`);
+    }
+    assert.ok(homeDoc.querySelector('a.home-editorial-activities[href$="/events"]'), `${locale}: activities link preserved`);
+    homeDoc.defaultView.close();
+  }
+
   console.log('PASS editorial routes, numbered chapters, captioned images, latest and related links, real galleries, feature controls and keyboard navigation, clipboard fallback and filter history');
 } finally {
   await rm(temp,{recursive:true,force:true});

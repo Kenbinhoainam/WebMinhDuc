@@ -1,5 +1,6 @@
 import {useId, type ReactNode} from 'react';
-import {LocaleProvider, type Locale} from './i18n';
+import {ArrowRight} from 'lucide-react';
+import {LocaleProvider, useTranslation, type Locale} from './i18n';
 import type {ArticleSummary, EditorialImageData} from './editorial-data';
 import {ArticleDate} from './EditorialDate';
 import {responsiveImage} from './media';
@@ -11,7 +12,7 @@ type ArticleLinkProps = {
   children: ReactNode;
 };
 
-type Variant = 'homeLead' | 'homeList' | 'featured' | 'archive' | 'related';
+type Variant = 'homeLead' | 'homeList' | 'homeOverlay' | 'homeCompact' | 'featured' | 'archive' | 'related';
 const layouts = {
   homeLead: {
     wrapper: 'article', cardClass: 'home-editorial-lead', linkClass: 'home-editorial-lead-link',
@@ -20,6 +21,17 @@ const layouts = {
   },
   homeList: {
     wrapper: 'li', heading: 'span', sizes: '(max-width:720px) 90vw, (max-width:959px) 43vw, 280px',
+  },
+  homeOverlay: {
+    wrapper: 'article', cardClass: 'pub-news-overlay-card', linkClass: 'pub-news-overlay-link',
+    heading: 'h4', copyClass: 'pub-news-overlay-body', metaClass: 'pub-news-overlay-foot',
+    portraitClass: 'pub-news-portrait',
+    sizes: '(max-width:639px) calc(100vw - 40px), (max-width:1023px) 58vw, 636px',
+  },
+  homeCompact: {
+    wrapper: 'article', cardClass: 'pub-news-compact', linkClass: 'pub-news-compact-link',
+    heading: 'h4', copyClass: 'pub-news-compact-body', portraitClass: 'pub-news-portrait',
+    sizes: '(max-width:639px) calc(100vw - 40px), (max-width:1023px) 40vw, 312px',
   },
   featured: {
     wrapper: 'article', linkClass: 'ed-feature', heading: 'h2', copyClass: 'ed-feature-copy',
@@ -35,7 +47,7 @@ const layouts = {
   },
 } as const satisfies Record<Variant, {
   wrapper: 'article' | 'li';
-  heading: 'h2' | 'h3' | 'span';
+  heading: 'h2' | 'h3' | 'h4' | 'span';
   sizes: string;
   cardClass?: string;
   linkClass?: string;
@@ -74,6 +86,7 @@ export function EditorialCard({article, href, locale, variant, showImage = true,
   renderArchivePhoto?: (photo: ReactNode) => ReactNode;
 }) {
   const titleId = useId();
+  const t = useTranslation();
   const layout = layouts[variant];
   const {wrapper: Wrapper, heading: Heading, sizes} = layout;
   const copy = (node: ReactNode) => contentLang ? <LocaleProvider value="vi">{node}</LocaleProvider> : node;
@@ -88,6 +101,29 @@ export function EditorialCard({article, href, locale, variant, showImage = true,
   let children: ReactNode;
 
   if (variant === 'homeList') children = <>{photo}{title}{date}</>;
+  else if (variant === 'homeOverlay') children = <>
+    {photo && <div className="pub-news-overlay-media">{photo}</div>}
+    <div className={layouts.homeOverlay.copyClass}>
+      <span className="pub-news-badge">{article.category}</span>
+      {title}
+      {excerpt}
+      <div className={layouts.homeOverlay.metaClass}>
+        {date}
+        <span className="pub-news-overlay-cta" aria-hidden="true">
+          {t({vi:'Đọc bài viết', en:'Read the article', zh:'阅读文章', ko:'글 읽기', ja:'記事を読む'})}
+          <ArrowRight size={16} aria-hidden="true"/>
+        </span>
+      </div>
+    </div>
+  </>;
+  else if (variant === 'homeCompact') children = <>
+    {photo && <div className="pub-news-compact-media">{photo}</div>}
+    <div className={layouts.homeCompact.copyClass}>
+      <span className="pub-news-compact-cat">{article.category}</span>
+      {title}
+      {date}
+    </div>
+  </>;
   else if (variant === 'related') children = <>{photo}{title}</>;
   else if (variant === 'archive') children = <>
     {photo && renderArchivePhoto(photo)}
