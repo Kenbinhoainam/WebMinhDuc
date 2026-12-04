@@ -1,6 +1,6 @@
-import {createContext, useContext, useEffect, useRef, useState, type CSSProperties, type ReactNode} from 'react';
+import {createContext, useContext, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode} from 'react';
 import {useLocation} from 'react-router-dom';
-import {useLocale, languageTags} from './i18n';
+import {useLocale, languageTags, type Locale} from './i18n';
 import './motion.css';
 
 /** Observe the stable outer box. left/right name the starting side; zoom-right matches AOS zoom-in-right (from left). */
@@ -174,21 +174,77 @@ export function MotionController() {
   return null;
 }
 
-const numberProgress = createContext(1);
-const numberFormatters = Object.fromEntries(Object.entries(languageTags).map(([locale, tag]) => [locale, new Intl.NumberFormat(tag)]));
+type NumberEasing = 'cubic-out' | 'expo-out';
+type NumberTrigger = 'center' | 'bottom';
+type NumberGroupContext = {
+  elapsed: number | null;
+  duration: number;
+  easing: NumberEasing;
+  staggerMs: number;
+  indexMap: WeakMap<Element, number>;
+  count: number;
+};
+
+const emptyIndexMap = new WeakMap<Element, number>();
+const defaultNumberContext: NumberGroupContext = {
+  elapsed: null,
+  duration: 320,
+  easing: 'cubic-out',
+  staggerMs: 0,
+  indexMap: emptyIndexMap,
+  count: 1,
+};
+const numberContext = createContext<NumberGroupContext>(defaultNumberContext);
+
+type FormatterEntry = {base: Intl.NumberFormat; padded: Map<number, Intl.NumberFormat>};
+const numberFormatters = Object.fromEntries(
+  Object.entries(languageTags).map(([locale, tag]) => [
+    locale,
+    {base: new Intl.NumberFormat(tag), padded: new Map<number, Intl.NumberFormat>()} satisfies FormatterEntry,
+  ]),
+) as Record<Locale, FormatterEntry>;
+
+function formatLocalizedNumber(locale: Locale, value: number, pad?: number): string {
+  const entry = numberFormatters[locale];
+  if (!pad || pad <= 1) return entry.base.format(value);
+  let formatter = entry.padded.get(pad);
+  if (!formatter) {
+    formatter = new Intl.NumberFormat(languageTags[locale], {minimumIntegerDigits: pad});
+    entry.padded.set(pad, formatter);
+  }
+  return formatter.format(value);
+}
 
 /** One stable block, one clock: a new pass begins only after the whole block leaves. */
-export function AnimatedNumberGroup({children, className, duration = 320, 'aria-label': label}: {
+export function AnimatedNumberGroup({
+  children,
+  className,
+  duration = 320,
+  easing = 'cubic-out',
+  staggerMs = 0,
+  trigger,
+  'aria-label': label,
+}: {
   children: ReactNode;
   className?: string;
   duration?: number;
+  easing?: NumberEasing;
+  staggerMs?: number;
+  trigger?: NumberTrigger;
   'aria-label': string;
 }) {
   const ref = useRef<HTMLDivElement>(null);
+  const total = Number.isFinite(duration) ? Math.max(0, duration) : 320;
+  const cappedStagger = Number.isFinite(staggerMs) ? Math.min(300, Math.max(0, staggerMs)) : 0;
   // Server-rendered and unenhanced content always contains the final values.
-  const [progress, setProgress] = useState(1);
+  const [runState, setRunState] = useState<{elapsed: number | null; indexMap: WeakMap<Element, number>; count: number}>({
+    elapsed: null,
+    indexMap: emptyIndexMap,
+    count: 1,
+  });
+
   useEffect(() => {
-    setProgress(1);
+    setRunState({elapsed: null, indexMap: emptyIndexMap, count: 1});
     const element = ref.current;
     if (!element || typeof IntersectionObserver === 'undefined' || !window.matchMedia || typeof requestAnimationFrame === 'undefined' || typeof cancelAnimationFrame === 'undefined') return;
     let preference: MediaQueryList;
@@ -196,15 +252,44 @@ export function AnimatedNumberGroup({children, className, duration = 320, 'aria-
       preference = window.matchMedia('(prefers-reduced-motion: reduce)');
       if (!preference || typeof preference.addEventListener !== 'function' || typeof preference.removeEventListener !== 'function') return;
     } catch { return; }
-    const total = Number.isFinite(duration) ? Math.max(0, duration) : 320;
     if (total === 0) return;
+
     const edge = 8;
     let frame = 0, generation = 0, elapsed = 0;
     let last: number | null = null;
     let disposed = false, armed = true, running = false;
     let entrance: IntersectionObserver | undefined, exit: IntersectionObserver | undefined;
+    let activeMap = emptyIndexMap;
+    let activeCount = 1;
+
     const outside = (bounds: DOMRectReadOnly) => bounds.bottom <= -edge || bounds.top >= window.innerHeight + edge;
-    const inside = (bounds: DOMRectReadOnly) => bounds.bottom > edge && bounds.top < window.innerHeight - edge && bounds.right > 0 && bounds.left < window.innerWidth;
+    const fitsViewport = (bounds: DOMRectReadOnly) => bounds.height <= window.innerHeight;
+    const inside = (bounds: DOMRectReadOnly) => {
+      if (bounds.right <= 0 || bounds.left >= window.innerWidth) return false;
+      if (trigger === 'bottom') {
+        if (fitsViewport(bounds)) {
+          return bounds.top >= -2 && bounds.bottom <= window.innerHeight + 2;
+        }
+        const visibleY = Math.max(0, Math.min(bounds.bottom, window.innerHeight) - Math.max(bounds.top, 0));
+        return visibleY / Math.max(1, window.innerHeight) >= 0.6;
+      }
+      if (trigger === 'center') {
+        return bounds.bottom > window.innerHeight * 0.25 && bounds.top < window.innerHeight * 0.75;
+      }
+      return bounds.bottom > edge && bounds.top < window.innerHeight - edge;
+    };
+    const canEnter = (entry: IntersectionObserverEntry) => {
+      if (!entry.isIntersecting) return false;
+      if (trigger === 'bottom') {
+        const bounds = entry.boundingClientRect;
+        if (typeof entry.intersectionRatio === 'number' && !Number.isNaN(entry.intersectionRatio)) {
+          const needed = fitsViewport(bounds) ? 0.92 : 0.6;
+          return entry.intersectionRatio >= needed || inside(bounds);
+        }
+        return inside(bounds);
+      }
+      return true;
+    };
     const stop = () => {
       generation++;
       cancelAnimationFrame(frame);
@@ -214,15 +299,20 @@ export function AnimatedNumberGroup({children, className, duration = 320, 'aria-
     const resume = () => {
       if (disposed || frame || !running || document.hidden || preference.matches) return;
       const currentGeneration = generation;
+      const maxDelay = activeCount > 1 ? cappedStagger : 0;
+      const totalRun = total + maxDelay;
       const tick = (now: number) => {
         if (disposed || generation !== currentGeneration || !running || document.hidden || preference.matches) return;
         frame = 0;
         if (last !== null) elapsed += Math.max(0, now - last);
         last = now;
-        const position = Math.min(elapsed / total, 1);
-        setProgress(position === 1 ? 1 : Math.min(1 - Number.EPSILON, 1 - Math.pow(1 - position, 3)));
-        if (position < 1) frame = requestAnimationFrame(tick);
-        else running = false;
+        if (elapsed >= totalRun) {
+          running = false;
+          setRunState(prev => ({...prev, elapsed: null}));
+        } else {
+          setRunState({elapsed, indexMap: activeMap, count: activeCount});
+          frame = requestAnimationFrame(tick);
+        }
       };
       frame = requestAnimationFrame(tick);
     };
@@ -233,14 +323,24 @@ export function AnimatedNumberGroup({children, className, duration = 320, 'aria-
       running = false;
       elapsed = 0;
       // Preserve final values while offscreen so fast scroll, anchor jumps, or full-page views never stick at 0+.
-      setProgress(1);
+      setRunState(prev => ({...prev, elapsed: null}));
     };
     const enter = () => {
       if (!armed || disposed) return;
       armed = false;
       elapsed = 0;
-      running = !preference.matches;
-      setProgress(preference.matches ? 1 : 0);
+      const targets = element.querySelectorAll('[data-count-to]');
+      const map = new WeakMap<Element, number>();
+      targets.forEach((node, index) => map.set(node, index));
+      activeMap = map;
+      activeCount = Math.max(1, targets.length);
+      if (preference.matches) {
+        running = false;
+        setRunState({elapsed: null, indexMap: activeMap, count: activeCount});
+        return;
+      }
+      running = true;
+      setRunState({elapsed: 0, indexMap: activeMap, count: activeCount});
       resume();
     };
     const visibility = () => {
@@ -258,15 +358,21 @@ export function AnimatedNumberGroup({children, className, duration = 320, 'aria-
       elapsed = 0;
       // Changing the preference must not reset a block the reader can still see.
       armed = outside(element.getBoundingClientRect());
-      setProgress(1);
+      setRunState(prev => ({...prev, elapsed: null}));
     };
     try {
       // Separate inner/outer boundaries absorb tiny edge crossings. Neither
       // individual cards nor the mobile second row can restart this clock.
+      const entranceOptions: IntersectionObserverInit =
+        trigger === 'bottom'
+          ? {threshold: [0, 0.6, 0.92, 1], rootMargin: '0px'}
+          : trigger === 'center'
+            ? {threshold: 0, rootMargin: '-25% 0px -25% 0px'}
+            : {threshold: 0, rootMargin: `-${edge}px 0px -${edge}px 0px`};
       entrance = new IntersectionObserver(entries => {
         if (disposed) return;
-        for (const entry of entries) if (entry.isIntersecting) enter();
-      }, {threshold: 0, rootMargin: `-${edge}px 0px -${edge}px 0px`});
+        for (const entry of entries) if (canEnter(entry)) enter();
+      }, entranceOptions);
       exit = new IntersectionObserver(entries => {
         if (disposed) return;
         for (const entry of entries) if (!entry.isIntersecting && outside(entry.boundingClientRect)) rearm();
@@ -278,7 +384,7 @@ export function AnimatedNumberGroup({children, className, duration = 320, 'aria-
       stop();
       entrance?.disconnect();
       exit?.disconnect();
-      setProgress(1);
+      setRunState({elapsed: null, indexMap: emptyIndexMap, count: 1});
       return;
     }
     document.addEventListener('visibilitychange', visibility);
@@ -293,16 +399,55 @@ export function AnimatedNumberGroup({children, className, duration = 320, 'aria-
       document.removeEventListener('visibilitychange', visibility);
       preference.removeEventListener('change', preferenceChange);
     };
-  }, [duration]);
-  return <numberProgress.Provider value={progress}><div ref={ref} className={className} role="group" aria-label={label} data-count-group="">{children}</div></numberProgress.Provider>;
+  }, [total, easing, cappedStagger, trigger]);
+
+  const contextValue = useMemo<NumberGroupContext>(() => ({
+    elapsed: runState.elapsed,
+    duration: total,
+    easing,
+    staggerMs: cappedStagger,
+    indexMap: runState.indexMap,
+    count: runState.count,
+  }), [runState, total, easing, cappedStagger]);
+
+  return <numberContext.Provider value={contextValue}>
+    <div ref={ref} className={className} role="group" aria-label={label} data-count-group="">{children}</div>
+  </numberContext.Provider>;
 }
 
 /** The final value stays available to assistive technology throughout the run. */
-export function AnimatedNumber({value, suffix = ''}: {value: number; suffix?: string}) {
-  const progress = useContext(numberProgress);
+export function AnimatedNumber({
+  value,
+  suffix = '',
+  pad,
+  superscriptSuffix = false,
+}: {
+  value: number;
+  suffix?: string;
+  pad?: number;
+  superscriptSuffix?: boolean;
+}) {
+  const {elapsed, duration, easing, staggerMs, indexMap, count} = useContext(numberContext);
   const locale = useLocale();
-  // Truncation keeps all four final integers reserved for the shared last frame.
-  const display = progress >= 1 ? value : Math.trunc(value * progress);
-  const format = (number: number) => numberFormatters[locale].format(number) + suffix;
-  return <span data-count-to={value}><span className="motion-sr-only">{format(value)}</span><span aria-hidden="true">{format(display)}</span></span>;
+  const ref = useRef<HTMLSpanElement>(null);
+  // Truncation keeps final integers reserved for the last frame of each number.
+  let display = value;
+  if (elapsed !== null) {
+    const index = ref.current ? (indexMap.get(ref.current) ?? 0) : 0;
+    const delay = count > 1 && staggerMs > 0 ? Math.round((staggerMs * index) / (count - 1)) : 0;
+    const localElapsed = Math.max(0, elapsed - delay);
+    const position = duration > 0 ? Math.min(localElapsed / duration, 1) : 1;
+    const eased = position >= 1
+      ? 1
+      : easing === 'expo-out'
+        ? Math.min(1 - Number.EPSILON, 1 - Math.pow(2, -10 * position))
+        : Math.min(1 - Number.EPSILON, 1 - Math.pow(1 - position, 3));
+    display = eased >= 1 ? value : Math.trunc(value * eased);
+  }
+  const finalFormatted = formatLocalizedNumber(locale, value, pad);
+  const displayFormatted = formatLocalizedNumber(locale, display, pad);
+  return <span ref={ref} data-count-to={value}>
+    <span className="motion-sr-only">{finalFormatted}{suffix}</span>
+    <span aria-hidden="true">{displayFormatted}{suffix ? (superscriptSuffix ? <sup>{suffix}</sup> : suffix) : null}</span>
+  </span>;
 }
