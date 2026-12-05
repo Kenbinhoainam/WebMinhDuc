@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite --host 0.0.0.0",
-    "build": "tsc -b && vite build && vite build --ssr src/entry-server.tsx --outDir .ssr && node scripts/prerender.mjs",
+    "build": "tsc -b && vite build && vite build --ssr src/entry-server.tsx --outDir .ssr && node scripts/prerender.mjs && node scripts/build-cms.mjs",
     "preview": "vite preview --host 0.0.0.0",
     "test": "node tests/jobs-logic.mjs",
     "test:seo": "node tests/route-data.mjs && node tests/seo-output.mjs && node tests/preload-output.mjs",

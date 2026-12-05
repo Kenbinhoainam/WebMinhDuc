@@ -6,6 +6,8 @@ import {
   getCmsServerSnapshot, getCmsSnapshot, selectContentLocale, selectPublishedArticles, subscribeCms,
   type PublishedVersion,
 } from './cms-demo-store';
+import {isDemoPreviewMode, resolveBridgeMediaSrc, type BridgePublishedArticle} from './cms-demo-bridge';
+import {DemoPreviewBanner, useClientDemoBridge} from './DemoPreviewBanner';
 import {ButtonLink} from './shared';
 import {PageMasthead} from './PageMasthead';
 import {responsiveImage} from './media';
@@ -24,6 +26,99 @@ import './editorial-reference.css';
 const contact = company;
 
 type PublishedArticle = Extract<PublishedVersion, {kind: 'article'}>;
+
+function normalizeBridgeIsoDate(raw?: string): string {
+  const trimmed = String(raw || '').trim();
+  if (/^\d{4}-\d{2}-\d{2}/.test(trimmed)) return trimmed.slice(0, 10);
+  const dmy = trimmed.match(/^(\d{2})\/(\d{2})\/(\d{4})/);
+  if (dmy) return `${dmy[3]}-${dmy[2]}-${dmy[1]}`;
+  return '2026-12-04';
+}
+
+function mapBridgeArticleToPublished(article: BridgePublishedArticle): PublishedArticle {
+  const category: ArticleSummary['category'] =
+    article.categoryId === 'LABOR_NEWS' ? 'Dành cho người lao động' : 'Dành cho doanh nghiệp';
+  const coverSrc = resolveBridgeMediaSrc(article.coverMediaPath);
+  const sections: Article['sections'] = [];
+  let current: Article['sections'][number] | null = null;
+
+  for (const block of article.blocks || []) {
+    if (block.type === 'heading' && block.text) {
+      current = {heading: block.text, paragraphs: []};
+      sections.push(current);
+    } else if (block.type === 'list' && block.items?.length) {
+      if (!current) {
+        current = {heading: 'Nội dung chi tiết', paragraphs: []};
+        sections.push(current);
+      }
+      current.bullets = block.items;
+      current.ordered = Boolean(block.ordered);
+    } else if (block.type === 'image' && block.src) {
+      if (!current) {
+        current = {heading: 'Hình ảnh minh họa', paragraphs: []};
+        sections.push(current);
+      }
+      current.images = [
+        ...(current.images ?? []),
+        {
+          src: resolveBridgeMediaSrc(block.src),
+          alt: block.alt || article.title,
+          caption: block.caption || '',
+        },
+      ];
+    } else if (block.text) {
+      if (!current) {
+        current = {heading: 'Thông tin chi tiết', paragraphs: []};
+        sections.push(current);
+      }
+      current.paragraphs.push(block.text);
+    }
+  }
+  if (sections.length === 0) {
+    sections.push({heading: 'Thông tin tổng quan', paragraphs: [article.sapo]});
+  }
+
+  const translations: PublishedArticle['translations'] = {};
+  for (const loc of ['en', 'zh-Hans', 'ko', 'ja'] as const) {
+    const entry = article.translations?.[loc];
+    if (entry && entry.title.trim()) {
+      translations[loc] = {
+        status: entry.approved ? 'approved' : 'draft',
+        title: entry.title,
+        excerpt: entry.sapo,
+        sections: [
+          {
+            heading: entry.title,
+            paragraphs: (entry.body || entry.sapo)
+              .split(/\n+/)
+              .map((p) => p.trim())
+              .filter(Boolean),
+          },
+        ],
+      };
+    }
+  }
+
+  return {
+    kind: 'article',
+    slug: article.slug,
+    title: article.title,
+    category,
+    date: normalizeBridgeIsoDate(article.publishedAt),
+    excerpt: article.sapo,
+    image: {
+      assetId: article.id,
+      src: coverSrc,
+      alt: article.coverAlt || article.title,
+      caption: '',
+    },
+    sections,
+    translations,
+    revisionId: 'REV-BRIDGE',
+    publishedSeq: 99,
+    publishedAt: article.publishedAt || '2026-12-04T08:35:00+07:00',
+  };
+}
 
 const publicLocaleNames: Record<Locale, string> = {
   vi: 'Tiếng Việt',
@@ -101,7 +196,15 @@ export function NewsPage({entries}: {entries?: readonly ArticleSummary[]} = {}) 
   const [featuredPaused,setFeaturedPaused] = useState(false);
   const locale = useLocale();
   const cms = useSyncExternalStore(subscribeCms, getCmsSnapshot, getCmsServerSnapshot);
-  const publishedList = selectPublishedArticles(cms);
+  const {demoPreview, bridge} = useClientDemoBridge();
+  const basePublished = selectPublishedArticles(cms);
+  const bridgedArticles =
+    demoPreview && bridge?.publishedArticles?.length
+      ? bridge.publishedArticles.map(mapBridgeArticleToPublished)
+      : [];
+  const publishedList = bridgedArticles.length
+    ? [...bridgedArticles, ...basePublished.filter((item) => !bridgedArticles.some((b) => b.slug === item.slug))]
+    : basePublished;
   const sourceEntries: readonly (ArticleSummary | PublishedArticle)[] = entries ?? publishedList;
   const {params, update, url} = useListingQuery();
   const resultsHeading = useRef<HTMLHeadingElement>(null);
@@ -114,7 +217,7 @@ export function NewsPage({entries}: {entries?: readonly ArticleSummary[]} = {}) 
     update({page: next === 1 ? null : String(next)});
     resultsHeading.current?.focus();
   }
-  return <div className="ed-pages ed-news"><PageMasthead title="Tin tức & cẩm nang"
+  return <div className="ed-pages ed-news">{demoPreview && <DemoPreviewBanner cmsSection="articles"/>}<PageMasthead title="Tin tức & cẩm nang"
     description="Hướng dẫn chuẩn bị hồ sơ, tiếp nhận lao động và lập kế hoạch nhân lực cho nhà máy."
     image={leadArticle.image?.src} imageAlt={leadArticle.image?.alt}>
       <Link className="btn" to={url.split('#')[0] + '#news-listings'}>Danh mục bài viết</Link>
@@ -127,7 +230,7 @@ export function NewsPage({entries}: {entries?: readonly ArticleSummary[]} = {}) 
         <button type="button" key={key} aria-pressed={selected[0] === key} onClick={() => update({category: key === 'all' ? null : key, page: null})}>{label}</button>)}</div>
       <p className="info-result-count ed-result" aria-live="polite">{filtered.length} bài viết · Trang {page}/{totalPages}</p>
       <div className="info-news-grid ed-archive">{filtered.slice((page - 1) * 3, page * 3).map(article =>
-        <RoutedEditorialCard key={article.slug} article={article} href={articleHref(article.slug)} locale={locale} variant="archive" archive={url}/>)}</div>
+        <RoutedEditorialCard key={article.slug} article={article} href={articleHref(article.slug) + (demoPreview ? '?demoPreview=1' : '')} locale={locale} variant="archive" archive={url}/>)}</div>
       {filtered.length === 0 && <p>Chưa có bài trong chuyên mục này. <button className="ed-control" onClick={() => update({category:null, page:null})}>Xem tất cả</button></p>}
       {totalPages > 1 && <nav className="info-pagination ed-pagination" aria-label="Phân trang tin tức">
         <button type="button" aria-label="Trang trước" disabled={page === 1} onClick={() => changePage(page - 1)}><ChevronLeft size={18}/></button>
@@ -297,10 +400,28 @@ function ArticleReader({article, allPublished, publishedVersion}: {
 export function ArticlePage() {
   const {slug} = useParams();
   const cms = useSyncExternalStore(subscribeCms, getCmsSnapshot, getCmsServerSnapshot);
-  const allPublished = selectPublishedArticles(cms);
+  const {demoPreview, bridge} = useClientDemoBridge();
+  const basePublished = selectPublishedArticles(cms);
+  const bridgedArticles =
+    demoPreview && bridge?.publishedArticles?.length
+      ? bridge.publishedArticles.map(mapBridgeArticleToPublished)
+      : [];
+  const allPublished = bridgedArticles.length
+    ? [...bridgedArticles, ...basePublished.filter((item) => !bridgedArticles.some((b) => b.slug === item.slug))]
+    : basePublished;
   const published = slug ? allPublished.find(item => item.slug === slug) : undefined;
   const article: Article | undefined = published ?? (slug ? getArticle(slug) : undefined);
-  return article ? <ArticleReader key={article.slug} article={article} allPublished={allPublished} publishedVersion={published}/> : <NotFoundEditorial/>;
+  return article ? (
+    <>
+      {demoPreview && <DemoPreviewBanner cmsSection="articles"/>}
+      <ArticleReader key={article.slug} article={article} allPublished={allPublished} publishedVersion={published}/>
+    </>
+  ) : (
+    <>
+      {demoPreview && <DemoPreviewBanner cmsSection="articles"/>}
+      <NotFoundEditorial/>
+    </>
+  );
 }
 type EventData = { slug: string; title: string; tag: string; date: string; time: string; location: string; summary: string; agenda: [string, string][] };
 const events: EventData[] = [

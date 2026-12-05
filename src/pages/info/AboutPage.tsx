@@ -11,6 +11,7 @@ import {advanceHomeRail, useHomeCarousel} from '../../useHomeCarousel';
 import {PartnersGrid} from '../../PartnersGrid';
 import {contact, services} from './data';
 import {InfoContact} from './components';
+import {DemoPreviewBanner, useClientDemoBridge} from '../../DemoPreviewBanner';
 import './about-reference.css';
 import './info-v16.css';
 
@@ -282,6 +283,7 @@ function AboutMilestones(){
 export function AboutPage(){
   const t=useTranslation();
   const {hash,key,state}=useLocation();
+  const {demoPreview, bridge} = useClientDemoBridge();
   const [formRequestKey,setFormRequestKey]=useState<string>();
   const navType=useNavigationType();
   const previousKey=useRef<string|null>(null);
@@ -301,6 +303,7 @@ export function AboutPage(){
     ['FDI',t({vi:'Định hướng kết nối',en:'Connection focus',zh:'连接方向',ko:'연결 지향',ja:'つながりへの取り組み'})],
   ];
   return <div className="about-page">
+    {demoPreview && <DemoPreviewBanner cmsSection="services"/>}
     <PageMasthead variant="photo" title="Về Minh Đức" image="/WebMinhDuc/assets/minhduc-r2/team-flag-salute.webp" imageAlt="Tập thể Công ty TNHH Nhân lực Minh Đức Vina dưới biển hiệu trụ sở"/>
     <ChapterNav/>
     <section id="profile" className="section container about-profile" aria-labelledby="about-profile-title">
@@ -315,6 +318,16 @@ export function AboutPage(){
             <Link className="btn" {...staffingInquiry}>Gửi nhu cầu nhân lực</Link>
             <Link className="about-text-action" to="/services">Xem các dịch vụ <ArrowRight size={18} aria-hidden="true"/></Link>
           </div>
+          {demoPreview && bridge?.corporateProfile && (
+            <div className="about-profile-demo-card" data-testid="demo-corporate-profile-preview">
+              <span className="demo-preview-badge">Hồ sơ năng lực đã cập nhật từ CMS</span>
+              <h3>{bridge.corporateProfile.heading}</h3>
+              <p>{bridge.corporateProfile.summary}</p>
+              <p className="about-profile-demo-meta">
+                Tài liệu: <strong>{bridge.corporateProfile.brochureFile}</strong> · CTA: <strong>{bridge.corporateProfile.ctaLabel}</strong> · Cập nhật: {bridge.corporateProfile.updatedAt}
+              </p>
+            </div>
+          )}
         </RevealFrame>
       </div>
       <div className="info-about-values">

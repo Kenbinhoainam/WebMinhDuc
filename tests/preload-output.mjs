@@ -34,7 +34,6 @@ for(const [entry,routes] of [
  ['src/Contact.tsx',['/contact']],
  ['src/Consultation.tsx',['/consultation']],
  ['src/Education.tsx',['/education','/education/tu-xa-quan-tri']],
- ['src/AdminDemo.tsx',['/admin-demo']],
 ]) {
  const css=dependencyStyles(entry);
  assert.ok(css.some(asset=>!globalCss.includes(asset)),`${entry}: route CSS emitted directly or in a shared imported chunk`);
@@ -43,4 +42,7 @@ for(const [entry,routes] of [
   for(const asset of css)assert.ok(head.includes(`href="${siteBase}/${asset}"`),`${locale}${route}: stylesheet available before hydration`);
  }
 }
-console.log('PASS lazy route styles in prerendered head across five locales');
+const cmsHead=(await readFile('dist/admin-demo/index.html','utf8')).split('</head>')[0];
+assert.match(cmsHead,new RegExp(`href="${siteBase}/admin-demo/assets/[^"]+\\.css"`),'isolated CMS sub-build loads its own stylesheet bundle');
+for(const asset of globalCss)assert.ok(!cmsHead.includes(`href="${siteBase}/${asset}"`),'isolated CMS sub-build excludes Public global CSS');
+console.log('PASS lazy route styles in prerendered head across five locales + isolated /admin-demo/');
