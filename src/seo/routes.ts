@@ -30,7 +30,6 @@ export const pages:Page[] = [
  page('/partners','Đối tác','Tìm hiểu về kết nối và định hướng đồng hành cùng đối tác của Minh Đức.'),
  page('/education','Tuyển sinh','Tìm hiểu các chương trình học từ xa và chính quy cùng quy trình đăng ký minh họa.'),
  ...educationPrograms.map(program=>page('/education/'+program.slug,program.seo.title,program.seo.description)),
- page('/admin-demo','Không gian quản trị mẫu','Trải nghiệm phân loại, phân công và xử lý hồ sơ cùng quản lý nội dung bằng dữ liệu giả định.'),
  page('/contact','Liên hệ Minh Đức','Xem thông tin liên hệ và gửi yêu cầu tư vấn minh họa tới Minh Đức Vina.'),
  page('/consultation','Đặt lịch tư vấn','Chọn ngày và khung giờ để trải nghiệm quy trình đặt lịch tư vấn minh họa cùng Minh Đức Vina.'),
  page('/privacy-policy','Chính sách bảo mật','Tìm hiểu cách bản prototype xử lý thông tin và lưu lựa chọn trên thiết bị.'),

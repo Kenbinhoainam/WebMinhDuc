@@ -14,7 +14,6 @@ const manifest=JSON.parse(await readFile('dist/.vite/manifest.json','utf8'));
  [/^\/contact$/,'src/Contact.tsx'],
  [/^\/education(?:\/|$)/,'src/Education.tsx'],
  [/^\/consultation$/,'src/Consultation.tsx'],
- [/^\/admin-demo$/,'src/AdminDemo.tsx'],
 ];
 function routeStyles(path){
  const entry=styledRoutes.find(([pattern])=>pattern.test(path))?.[1];
