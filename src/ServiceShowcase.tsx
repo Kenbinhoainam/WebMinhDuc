@@ -24,12 +24,12 @@ export function serviceSlideDuration(rail: HTMLElement) {
 }
 
 const HOME_SOLUTION_SIZES = '(min-width: 1200px) 420px, (min-width: 768px) 44vw, 78vw';
-const homeSolutionImages: Record<string, {stem: string; widths: readonly [number, number]}> = {
-  'labor-supply': {stem: 'field-team', widths: [640, 1024]},
-  'labor-leasing': {stem: 'industrial-campus', widths: [640, 1024]},
-  'recruitment': {stem: 'business-team', widths: [640, 960]},
-  'college-admissions': {stem: 'admissions-seminar', widths: [640, 960]},
-  'hr-consulting': {stem: 'learning-space', widths: [640, 1024]},
+const homeSolutionImages: Record<string, {stem: string; widths: readonly [number, number, number]}> = {
+  'labor-supply': {stem: 'field-team', widths: [420, 640, 1024]},
+  'labor-leasing': {stem: 'industrial-campus', widths: [420, 640, 1024]},
+  'recruitment': {stem: 'business-team', widths: [420, 640, 960]},
+  'college-admissions': {stem: 'admissions-seminar', widths: [420, 640, 960]},
+  'hr-consulting': {stem: 'learning-space', widths: [420, 640, 1024]},
 };
 
 function ServiceIcon({icon}: {icon: Service['card']['icon']}) {
@@ -110,12 +110,12 @@ function ServiceCard({
           {homeMedia && !pictureFallback && <>
             <source
               type="image/avif"
-              srcSet={`/WebMinhDuc/assets/minhduc-pub/${homeMedia.stem}-${homeMedia.widths[0]}.avif ${homeMedia.widths[0]}w, /WebMinhDuc/assets/minhduc-pub/${homeMedia.stem}-${homeMedia.widths[1]}.avif ${homeMedia.widths[1]}w`}
+              srcSet={homeMedia.widths.map(w => `/WebMinhDuc/assets/minhduc-pub/${homeMedia.stem}-${w}.avif ${w}w`).join(', ')}
               sizes={HOME_SOLUTION_SIZES}
             />
             <source
               type="image/webp"
-              srcSet={`/WebMinhDuc/assets/minhduc-pub/${homeMedia.stem}-${homeMedia.widths[0]}.webp ${homeMedia.widths[0]}w, /WebMinhDuc/assets/minhduc-pub/${homeMedia.stem}-${homeMedia.widths[1]}.webp ${homeMedia.widths[1]}w`}
+              srcSet={homeMedia.widths.map(w => `/WebMinhDuc/assets/minhduc-pub/${homeMedia.stem}-${w}.webp ${w}w`).join(', ')}
               sizes={HOME_SOLUTION_SIZES}
             />
           </>}

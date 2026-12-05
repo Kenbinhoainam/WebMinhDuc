@@ -140,14 +140,14 @@ try {
 
   // 2. PUB-WP-05 PartnersGrid & HomePartners contract (12 PO names, 0 imgs/svgs, 0 rAF/marquee)
   const expectedPartners = [
-    {mark: 'Merry & Luxshare-ICT', sub: undefined},
+    {mark: 'Merry & Luxshare', sub: 'Merry & Luxshare (Vietnam) Co., Ltd.'},
     {mark: 'Goertek', sub: 'Khoa học Kỹ thuật Goertek Vina'},
-    {mark: 'Foxconn', sub: 'Fuyu Precision'},
+    {mark: 'Foxconn', sub: 'Fuyu Precision Component Co., Ltd.'},
     {mark: 'Jinko Solar', sub: 'Jinko Solar Việt Nam'},
-    {mark: 'TCL & Tonly', sub: 'Electronics'},
+    {mark: 'TCL · Tonly', sub: 'Tonly Electronics Technology Vietnam'},
     {mark: 'CTTV', sub: undefined},
     {mark: 'Pegatron', sub: 'Công ty TNHH Pegatron Việt Nam'},
-    {mark: 'BJ Bumjin', sub: 'Bumjin Electronics'},
+    {mark: 'BJ Bumjin', sub: 'Bumjin Electronics Vina Co., Ltd.'},
     {mark: 'Jeil-Tech Vina', sub: 'Co., Ltd.'},
     {mark: 'Gelex', sub: 'Tập đoàn Gelex'},
     {mark: 'Frasers Property', sub: 'Vietnam'},

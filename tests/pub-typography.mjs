@@ -80,4 +80,17 @@ pubSheet.walkAtRules('media', at => {
 });
 assert.equal(reducedDurHover, '0ms', 'Reduced motion collapses --pub-dur-hover to 0ms');
 
-console.log('PASS pub-typography: tokens, CJK/KO overrides, Header/Hero/CMS isolation and cascade order');
+// Verify inner-page Inter diacritic safety rule preserves Header, Hero, and CMS isolation
+let innerHeadingGuardMatched = false;
+pubSheet.walkRules(rule => {
+  if (rule.selector.includes('.md-page-masthead h1') && rule.selector.includes('.ed-story .ed-story-head h1')) {
+    const props = {};
+    rule.walkDecls(d => { props[d.prop] = d.value; });
+    if (Number.parseFloat(props['line-height']) >= 1.2) {
+      innerHeadingGuardMatched = true;
+    }
+  }
+});
+assert.ok(innerHeadingGuardMatched, 'Inner-page Inter diacritic guard raises tight h1 line-height >= 1.2 without touching Header or CMS');
+
+console.log('PASS pub-typography: tokens, CJK/KO overrides, inner-page diacritic guard, Header/Hero/CMS isolation and cascade order');

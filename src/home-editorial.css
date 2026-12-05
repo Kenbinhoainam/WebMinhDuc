@@ -484,6 +484,9 @@
 
 /* Mobile single-column layout (< 640px) */
 @media (max-width: 639px) {
+  .pub-news-col--featured {
+    order: -1;
+  }
   .pub-news-overlay-card {
     min-height: 320px;
     aspect-ratio: 4 / 3;

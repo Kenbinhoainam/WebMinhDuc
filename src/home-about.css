@@ -199,7 +199,7 @@ html:is([lang="zh-Hans"], [lang="ko"], [lang="ja"]) .pub-about :is(.pub-about-le
 
 .pub-about .pub-about-panorama img {
   object-fit: cover;
-  object-position: 50% 34%;
+  object-position: 50% 18%;
 }
 
 .pub-about .pub-about-caption {

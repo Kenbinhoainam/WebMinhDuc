@@ -257,3 +257,48 @@ html[lang="ko"] .pub-type {
 :is(.section-home-about, .section-home-solution, .section-home-partners, .home-b2b-contact, .home-editorial, .home-films) {
   scroll-margin-top: var(--header-height, 80px);
 }
+
+/* Inner-page Inter diacritic safety: keep Header, Hero, Homepage .pub-type, and CMS Admin Demo untouched,
+   while giving inner-page headings >= 1.22 line-height and balanced tracking for Vietnamese stacked diacritics. */
+.site-header ~ main#main > :not(.home-hero):not(.pub-type) :is(.md-page-masthead h1, .ed-story .ed-story-head h1) {
+  line-height: 1.22;
+  letter-spacing: -0.02em;
+}
+
+.site-header ~ main#main > :not(.home-hero):not(.pub-type) :is(
+  .about-page h2,
+  .info-about-statement h2,
+  .ed-feature .ed-feature-copy h2,
+  .ed-section > h2,
+  .ed-section > .ed-frame > h2,
+  .ed-section > div > h2,
+  .ed-feature-heading,
+  .service-overview h2,
+  .service-directory h2,
+  .service-card-title,
+  .service-comparison h2,
+  .service-decision h2,
+  .service-fees h2,
+  .service-workflow h2,
+  .service-process h2,
+  .service-faq h2,
+  .service-explore h2,
+  .service-education-action h2,
+  .education-directory h2,
+  .education-form-layout h2,
+  .consultation-card h2,
+  .section-heading h2,
+  .partners-contact-layout h2,
+  .careers-page .career-block h2,
+  .jobs-browser .jobs-heading-row h2,
+  .contact-company-name,
+  .jobs-section-head h2,
+  .jobs-directory h2
+) {
+  line-height: 1.22;
+  letter-spacing: -0.015em;
+}
+
+html:is([lang="zh-Hans"], [lang="ko"], [lang="ja"]) .site-header ~ main#main > :not(.home-hero):not(.pub-type) :is(h1, h2, h3) {
+  letter-spacing: 0;
+}

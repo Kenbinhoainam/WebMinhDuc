@@ -55,12 +55,12 @@ function PanoramaPicture({alt}: {alt: string}) {
   return <picture>
     <source
       type="image/avif"
-      srcSet={`${base}-640.avif 640w, ${base}-1024.avif 1024w, ${base}-1600.avif 1600w`}
+      srcSet={`${base}-640.avif 640w, ${base}-1024.avif 1024w, ${base}-1320.avif 1320w, ${base}-1600.avif 1600w`}
       sizes={panoramaSizes}
     />
     <source
       type="image/webp"
-      srcSet={`${base}-640.webp 640w, ${base}-1024.webp 1024w, ${base}-1600.webp 1600w`}
+      srcSet={`${base}-640.webp 640w, ${base}-1024.webp 1024w, ${base}-1320.webp 1320w, ${base}-1600.webp 1600w`}
       sizes={panoramaSizes}
     />
     <img
@@ -79,13 +79,13 @@ function StatHoverPicture({slug}: {slug: StatPhoto}) {
   return <picture>
     <source
       type="image/avif"
-      srcSet={`${base}-640.avif 640w, ${base}-1024.avif 1024w`}
-      sizes="(max-width: 1023px) 80vw, 320px"
+      srcSet={`${base}-420.avif 420w, ${base}-640.avif 640w, ${base}-1024.avif 1024w`}
+      sizes="(max-width: 1023px) 80vw, 300px"
     />
     <source
       type="image/webp"
-      srcSet={`${base}-640.webp 640w, ${base}-1024.webp 1024w`}
-      sizes="(max-width: 1023px) 80vw, 320px"
+      srcSet={`${base}-420.webp 420w, ${base}-640.webp 640w, ${base}-1024.webp 1024w`}
+      sizes="(max-width: 1023px) 80vw, 300px"
     />
     <img
       src={`${base}-640.webp`}
@@ -101,6 +101,7 @@ function StatHoverPicture({slug}: {slug: StatPhoto}) {
 export function HomeAbout() {
   const locale = useLocale();
   const t = useTranslation();
+
   const cms = useSyncExternalStore(subscribeCms, getCmsSnapshot, getCmsServerSnapshot);
   const block = cms.entities['home-intro']?.publishedVersion;
   const isCmsBlock = block?.kind === 'block';
