@@ -213,4 +213,74 @@ describe("demoAdapter", () => {
         expect(shiftedSummary.totalLeads).toBe(0);
         expect(shiftedSummary.priorTotal).toBe(baseTotals.totalCurrent);
     });
+
+    it("scrubs blob: URLs from publishedSnapshot/revisions and redacts free-text PII on persist", () => {
+        const state = createDefaultPersistedCmsState();
+        const sessionMediaId = "med-session-tmp";
+        state.media = [
+            {
+                id: sessionMediaId,
+                filename: "local.png",
+                src: "blob:http://localhost/abc",
+                width: 100,
+                height: 100,
+                sizeBytes: 1200,
+                originType: "COMPANY",
+                usageStatus: "APPROVED",
+                defaultAlt: "Alt",
+                defaultCaption: "",
+                uploadedAt: "04/12/2026",
+                usedIn: [],
+                sessionOnly: true,
+            },
+            ...state.media,
+        ];
+        state.articles[0] = {
+            ...state.articles[0],
+            coverAssetId: sessionMediaId,
+            blocks: [{ id: "b-tmp", type: "image", src: "blob:http://localhost/abc", alt: "Tmp" }],
+            publishedSnapshot: {
+                ...(state.articles[0].publishedSnapshot ?? {
+                    title: state.articles[0].title,
+                    sapo: state.articles[0].sapo,
+                    seoTitle: state.articles[0].seoTitle,
+                    seoDescription: state.articles[0].seoDescription,
+                    categoryId: state.articles[0].categoryId,
+                    categoryLabel: state.articles[0].categoryLabel,
+                    tags: state.articles[0].tags,
+                    blocks: [],
+                    version: 1,
+                    publishedAt: state.articles[0].updatedAt,
+                }),
+                coverAssetId: sessionMediaId,
+                blocks: [{ id: "b-snap", type: "image", src: "blob:http://localhost/abc", alt: "Tmp" }],
+            },
+            revisions: [
+                {
+                    id: "rev-tmp",
+                    version: 1,
+                    createdAt: "04/12 09:00",
+                    author: "Test",
+                    summary: "Snap",
+                    title: state.articles[0].title,
+                    sapo: state.articles[0].sapo,
+                    coverAssetId: sessionMediaId,
+                    blocks: [{ id: "b-rev", type: "image", src: "blob:http://localhost/abc", alt: "Tmp" }],
+                },
+            ],
+        };
+        state.leads.unshift({
+            ...state.leads[0],
+            id: "lead-demo-free-text",
+            referenceCode: "MDV-F01-DFREE",
+            note: "Call 0987 654 321 or email hr.secret@realcompany.com and CCCD 001099012345",
+        });
+
+        persistCmsState(state);
+        const raw = window.localStorage.getItem(CMS_STATE_STORAGE_KEY) || "";
+        expect(raw).not.toContain("blob:");
+        expect(raw).not.toContain("0987 654 321");
+        expect(raw).not.toContain("hr.secret@realcompany.com");
+        expect(raw).not.toContain("001099012345");
+    });
 });

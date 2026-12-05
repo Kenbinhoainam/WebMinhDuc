@@ -652,7 +652,18 @@ export function JobDetailPage() {
         <div className="job-summary-actions">
           {closed ? <>
             <p className="job-closed">Vị trí đã đóng, không nhận ứng tuyển.</p>
-            <Link className="jobs-quiet-button" to={job.internal ? '/careers#open-positions' : '/jobs?status=active#job-listings'}>Xem vị trí đang tuyển</Link>
+            <Link
+              className="jobs-quiet-button"
+              to={
+                job.internal
+                  ? '/careers#open-positions'
+                  : demoPreview
+                    ? '/jobs?status=active&demoPreview=1#job-listings'
+                    : '/jobs?status=active#job-listings'
+              }
+            >
+              Xem vị trí đang tuyển
+            </Link>
           </> : <button ref={inlineApply} className="btn job-apply-button" aria-haspopup="dialog" type="button" onClick={() => openApplication(false)}>
             {job.internal ? 'Ứng tuyển vị trí này' : 'Ứng tuyển ngay'}
           </button>}

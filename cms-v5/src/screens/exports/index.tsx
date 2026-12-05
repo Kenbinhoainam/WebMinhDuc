@@ -362,8 +362,8 @@ export function ExportsScreen() {
                                         />
                                         <RadioButton
                                             value="XLSX"
-                                            label="XLSX (giả lập cấu trúc)"
-                                            hint="Bản mẫu xuất bảng cấu trúc tương đương XLSX kèm chống tiêm công thức."
+                                            label="XLSX (Excel .xlsx)"
+                                            hint="Tải tệp Excel (.xlsx OOXML) kèm bảo vệ chống tiêm công thức."
                                         />
                                     </RadioGroup>
                                 </div>
@@ -479,6 +479,13 @@ export function ExportsScreen() {
                                     size="sm"
                                     iconLeading={Download01}
                                     onClick={() => {
+                                        if (!piiConfirmed) {
+                                            const msg = "Vui lòng xác nhận đã kiểm tra quy tắc che PII và giữ trùng F03 trước khi xuất.";
+                                            setConfirmError(msg);
+                                            mdvToast.error("Chưa xác nhận kiểm tra PII", msg);
+                                            return;
+                                        }
+                                        setConfirmError(null);
                                         const sheets = sheetsPreviewTabs.map((t) => ({
                                             name: `${t.formCode}_${FORM_META[t.formCode].shortLabel}`,
                                             headers: EXPORT_HEADERS,

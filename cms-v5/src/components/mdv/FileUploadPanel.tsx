@@ -21,9 +21,28 @@ export interface UploadedFileEntry {
 
 const MAX_IMAGE_BYTES = 5_000_000;
 
-async function readLocalImageMeta(file: File): Promise<{ previewUrl?: string; width?: number; height?: number }> {
+const ALLOWED_IMAGE_MIMES = new Set(["image/jpeg", "image/png", "image/webp"]);
+const ALLOWED_IMAGE_EXT_RE = /\.(jpe?g|png|webp)$/i;
+
+function isAllowedImageFile(file: File): { ok: boolean; reason?: string } {
+    const lowerName = file.name.toLowerCase();
+    if (lowerName.endsWith(".svg") || lowerName.endsWith(".svgz") || file.type === "image/svg+xml") {
+        return { ok: false, reason: "Không chấp nhận tệp SVG vì lý do bảo mật." };
+    }
+    if (!ALLOWED_IMAGE_EXT_RE.test(lowerName)) {
+        return { ok: false, reason: "Chỉ nhận định dạng JPG, PNG hoặc WebP." };
+    }
+    if (file.type && !ALLOWED_IMAGE_MIMES.has(file.type.toLowerCase())) {
+        return { ok: false, reason: "Kiểu tệp MIME không khớp JPG, PNG hoặc WebP." };
+    }
+    return { ok: true };
+}
+
+async function readLocalImageMeta(
+    file: File,
+): Promise<{ previewUrl?: string; width?: number; height?: number; loadFailed?: boolean }> {
     if (typeof URL === "undefined" || typeof URL.createObjectURL !== "function") {
-        return {};
+        return { loadFailed: false };
     }
     const previewUrl = URL.createObjectURL(file);
     if (typeof Image === "undefined") {
@@ -31,7 +50,14 @@ async function readLocalImageMeta(file: File): Promise<{ previewUrl?: string; wi
     }
     return new Promise((resolve) => {
         const img = new Image();
-        const timeout = window.setTimeout(() => resolve({ previewUrl, width: 1200, height: 800 }), 400);
+        const timeout = window.setTimeout(() => {
+            try {
+                URL.revokeObjectURL(previewUrl);
+            } catch {
+                // ignore
+            }
+            resolve({ loadFailed: true });
+        }, 1200);
         img.onload = () => {
             window.clearTimeout(timeout);
             resolve({
@@ -42,7 +68,12 @@ async function readLocalImageMeta(file: File): Promise<{ previewUrl?: string; wi
         };
         img.onerror = () => {
             window.clearTimeout(timeout);
-            resolve({ previewUrl, width: 1200, height: 800 });
+            try {
+                URL.revokeObjectURL(previewUrl);
+            } catch {
+                // ignore
+            }
+            resolve({ loadFailed: true });
         };
         img.src = previewUrl;
     });
@@ -85,9 +116,10 @@ export function FileUploadPanel({
         const added: UploadedFileEntry[] = await Promise.all(
             selected.map(async (file, idx) => {
                 const tooLarge = file.size > maxBytes;
-                const badExt = file.name.toLowerCase().endsWith(".svg");
-                const isInvalid = tooLarge || badExt;
-                const meta = isInvalid ? {} : await readLocalImageMeta(file);
+                const formatCheck = isAllowedImageFile(file);
+                const preInvalid = tooLarge || !formatCheck.ok;
+                const meta = preInvalid ? {} : await readLocalImageMeta(file);
+                const isInvalid = preInvalid || Boolean(meta.loadFailed);
                 return {
                     id: `up-${Date.now()}-${idx}`,
                     name: file.name,
@@ -97,11 +129,13 @@ export function FileUploadPanel({
                     width: meta.width,
                     height: meta.height,
                     failed: isInvalid,
-                    errorMessage: badExt
-                        ? "Không chấp nhận tệp SVG vì lý do bảo mật."
+                    errorMessage: !formatCheck.ok
+                        ? formatCheck.reason
                         : tooLarge
                           ? "Vượt giới hạn 5.000.000 B."
-                          : undefined,
+                          : meta.loadFailed
+                            ? "Không đọc được dữ liệu ảnh hợp lệ."
+                            : undefined,
                 };
             }),
         );

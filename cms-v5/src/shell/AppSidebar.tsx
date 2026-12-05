@@ -6,6 +6,7 @@ import { Link, useLocation } from "react-router";
 import { Badge } from "@/components/base/badges/badges";
 import { Tooltip } from "@/components/base/tooltip/tooltip";
 import { getStatusMeta } from "@/data/lifecycles";
+import { getEffectiveDaysUntilExpiry } from "@/data/selectors";
 import { useCmsStore } from "@/data/store";
 import { cx } from "@/utils/cx";
 import { isNavItemActive, NAV_GROUPS, type NavItemConfig } from "./nav-config";
@@ -19,8 +20,9 @@ export interface AppSidebarProps {
 
 export function AppSidebar({ collapsed, mobileMode = false, onNavigate, onCloseMobile }: AppSidebarProps) {
     const location = useLocation();
-    const { notifications, articles, leads, duplicateGroups, jobs } = useCmsStore();
+    const { notifications, articles, leads, duplicateGroups, jobs, clock } = useCmsStore();
     const activeItemRef = useRef<HTMLAnchorElement | null>(null);
+    const todayIso = clock.todayIso();
 
     const counts = useMemo<Record<NonNullable<NavItemConfig["badgeKind"]>, number>>(() => {
         return {
@@ -30,9 +32,13 @@ export function AppSidebar({ collapsed, mobileMode = false, onNavigate, onCloseM
             ).length,
             openLeads: leads.filter((l) => !l.erasedAt && getStatusMeta(l.formCode, l.status).isOpen).length,
             pendingDuplicates: duplicateGroups.filter((g) => g.reviewStatus === "PENDING_REVIEW").length,
-            expiringJobs: jobs.filter((j) => j.status === "ACTIVE" && j.daysUntilExpiry >= 0 && j.daysUntilExpiry <= 7).length,
+            expiringJobs: jobs.filter((j) => {
+                if (j.status !== "ACTIVE") return false;
+                const d = getEffectiveDaysUntilExpiry(j, todayIso);
+                return d >= 0 && d <= 7;
+            }).length,
         };
-    }, [notifications, articles, leads, duplicateGroups, jobs]);
+    }, [notifications, articles, leads, duplicateGroups, jobs, todayIso]);
 
     useEffect(() => {
         activeItemRef.current?.scrollIntoView({ block: "nearest" });

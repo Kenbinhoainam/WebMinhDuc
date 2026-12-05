@@ -113,7 +113,7 @@ export function ReportsScreen() {
 
     const latestExport = exportRuns[0] ?? null;
     const periodLabel = getPeriodLabel(period);
-    const periodCoverage = getPeriodCoverageSubtitle(period, Boolean(historicalLedger));
+    const periodCoverage = getPeriodCoverageSubtitle(period, Boolean(historicalLedger), clock.todayIso());
     const totalPct = formBreakdown.reduce((sum, r) => sum + r.pct, 0);
 
     return (

@@ -140,7 +140,7 @@ export function PagesScreen() {
                     <InlineAlert
                         variant="info"
                         title="Trình chỉnh sửa theo lược đồ cố định (Không dùng kéo thả bố cục)"
-                        description="Mỗi trang công khai sử dụng danh sách khối cố định (headline, body, ctaLabel) khớp thiết kế đã phê duyệt. Không hỗ trợ thêm mới, xóa hoặc kéo thả sắp xếp lại khối."
+                        description="Mỗi trang công khai sử dụng danh sách khối cố định (headline, body, ctaLabel) và hỗ trợ xem trước trực tiếp bên trong CMS. Trên Website công khai (?demoPreview=1), cầu nối đồng bộ trực tiếp Hồ sơ năng lực (/about-us?demoPreview=1#profile), Việc làm (/jobs?demoPreview=1), Tin tức (/news?demoPreview=1) và Tuyển sinh (/education?demoPreview=1) nhằm giữ nguyên vẹn cấu trúc Public."
                     />
 
                     {/* Mobile page selector (<lg) */}

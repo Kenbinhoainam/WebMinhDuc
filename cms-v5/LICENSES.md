@@ -104,7 +104,8 @@
 - `src/components/uui/foundations/integration-icons/github-icon.tsx` — MIT (`untitleduico/react@bff7606`)
 - `src/components/uui/foundations/integration-icons/index.tsx` — MIT (`untitleduico/react@bff7606`)
 - `src/components/uui/foundations/integration-icons/nextjs-icon.tsx` — MIT (`untitleduico/react@bff7606`)
-- `src/components/uui/foundations/shared-assets` (`background-patterns/{grid,index}.tsx`) — MIT (`untitleduico/react@bff7606`)
+- `src/components/uui/shared-assets/background-patterns/{grid,grid-check,index}.tsx` — MIT (`untitleduico/react@bff7606`)
+- Plus additional vendored UUI sub-components (`foundations/integration-icons/*`, `shared-assets/illustrations/*`) totaling 74 files under `src/components/uui/`, `src/hooks/`, `src/styles/theme.css`, and `src/utils/`.
 - `src/hooks/use-breakpoint.ts` — MIT (`untitleduico/react@bff7606`)
 - `src/hooks/use-resize-observer.ts` — MIT (`untitleduico/react@bff7606`)
 - `src/styles/theme.css` — MIT (`untitleduico/react@bff7606`)

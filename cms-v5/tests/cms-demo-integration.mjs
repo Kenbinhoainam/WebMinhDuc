@@ -448,7 +448,11 @@ async function runDemoWorkflows(browser, baseUrl, label, saveScreenshots) {
         (await page.locator('[data-testid="demo-corporate-profile-preview"]').textContent()) || '',
         /Hồ sơ năng lực Minh Đức Demo 2027/,
     );
-    console.log(`PASS [${label}] DEMO-05 Services Corporate Profile persistent & bridged to ?demoPreview=1#profile`);
+    await page.goto(`${baseUrl}education?demoPreview=1`, { waitUntil: 'domcontentloaded' });
+    await page.locator('.demo-preview-banner').waitFor({ timeout: 10000 });
+    await page.goto(`${baseUrl}education`, { waitUntil: 'domcontentloaded' });
+    assert.equal(await page.locator('.demo-preview-banner').count(), 0, 'Official /education must stay clean');
+    console.log(`PASS [${label}] DEMO-05 Services Corporate Profile + Education ?demoPreview=1 isolation`);
 
     // --- DEMO-06: Media local blob upload + non-persistence + delete ---
     await page.goto(`${cmsRoot}media`, { waitUntil: 'networkidle' });
@@ -496,9 +500,11 @@ async function runDemoWorkflows(browser, baseUrl, label, saveScreenshots) {
     await page.locator('button', { hasText: '+7 ngày mô phỏng' }).click();
     await page.locator('text=11/12/2026').first().waitFor({ timeout: 10000 });
 
-    // Test Logout -> Login Validation Error -> Quick Fill -> MFA -> Reset
+    // Test Logout -> Protected Editor Route Guard -> Login Validation Error -> Quick Fill -> MFA -> Reset
     await page.locator('button[aria-label*="Tài khoản"], button:has-text("Thảo Vy")').first().click();
     await page.getByRole('menuitem', { name: /Đăng xuất/i }).click();
+    await page.waitForURL((u) => u.pathname.includes('/admin-demo/login'), { timeout: 10000 });
+    await page.goto(`${cmsRoot}articles/art-01`, { waitUntil: 'networkidle' });
     await page.waitForURL((u) => u.pathname.includes('/admin-demo/login'), { timeout: 10000 });
 
     // Validation error check (clear password)

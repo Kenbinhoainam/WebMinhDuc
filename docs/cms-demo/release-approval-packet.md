@@ -1,11 +1,11 @@
 # Release Approval Packet — CMS V5.1 Production-Like Customer Demo
 
-**Status:** `PREVIEW CANDIDATE VERIFIED LOCALLY — PENDING HOSTED PREVIEW / CI / INDEPENDENT QA / PO ACCEPTANCE`  
+**Status:** `PREVIEW CANDIDATE VERIFIED LOCALLY & IN QA REMEDIATION — AUTHORITATIVE CI / LIVE PREVIEW LINKS TRACKED ON DRAFT PR #72`  
 **Branch:** `integration/cms-v5-1-customer-demo`  
 **Target PR Base:** `feat/pub-ref-exec-01` (`3446a46b7c2abf090f37d8d5253257cbd2321435`, Frozen Public Flagship Candidate)  
 **Approved CMS V5.1 Baseline:** `7c8badfa880e4c854bf47f00209c0d7bbec87361`  
-**Draft PR:** `[PENDING STEP 5 — OPEN VIA GITHUB API]`  
-**Verified Commit SHA:** `[PENDING STEP 5 — PUSH & READ BACK REMOTE SHA]`  
+**Draft PR:** `https://github.com/Kenbinhoainam/WebMinhDuc/pull/72`  
+**Verified Pre-QA Code SHA:** `5290806f11da696214841ada626d15734049ed98` *(post-QA head SHA & final CI runs recorded directly on PR `#72` and Issue `#62`)*  
 **Live Deployment:** **BLOCKED BY POLICY UNTIL PO APPROVAL** (Strict Preview-First; zero Live promotion to `prototype` or `gh-pages`)
 
 ---
@@ -47,23 +47,32 @@
 | Suite / Check | Result | Exact Coverage |
 |---|---|---|
 | `npm --prefix cms-v5 run typecheck` | PASS | `0` TypeScript errors |
-| `npm --prefix cms-v5 run test:data` | PASS (`29/29`) | 4 files: `xlsxExport.test.ts` (3), `fixture.test.ts` (9), `editorialWorkflow.test.ts` (12), `demoAdapter.test.ts` (5) |
-| `cms-demo-integration.mjs --workers-dist=.tmp-workers-dist` | PASS (`0` errors) | Both `PAGES_BASE (/WebMinhDuc/)` & `WORKERS_BASE (/)`: **276** layout cells (`23×3×2` per base), **56** Axe WCAG 2A/2AA audits (`0` critical/serious), deep-link reload, 404 SPA recovery, Public theme isolation, `DEMO-01..08` |
-| Core Public & CMS Legacy Suites | PASS | `npm test` (22 checks), `test:hydration`, `test:seo` (240 pages + isolated `/admin-demo/`), `test:catalog`, `test:reference`, `reviewer-flows.mjs`, `admin-demo.mjs`, `admin-interaction.mjs`, `cms-jobs-leads.mjs`, `cms-w1-store.mjs`, `cms-editorial.mjs`, `cms-ai.mjs`, `test:flagship`, `test:sitemap`, `test:header`, `test:motion`, `test:hero`, `audit:i18n` |
+| `npm --prefix cms-v5 run test:data` | PASS (`30/30`) | 4 files: `xlsxExport.test.ts` (3), `fixture.test.ts` (9), `editorialWorkflow.test.ts` (12), `demoAdapter.test.ts` (6) |
+| `cms-demo-integration.mjs --workers-dist=.tmp-workers-dist` | PASS (`0` errors) | Both `PAGES_BASE (/WebMinhDuc/)` & `WORKERS_BASE (/)`: **276** layout cells (`23×3×2` per base), **56** Axe WCAG 2A/2AA audits (`0` critical/serious), deep-link reload, 404 SPA recovery, Public theme isolation, `/articles/art-01` logout guard, `/education?demoPreview=1` isolation, `DEMO-01..08` |
+| Core Public & CMS Legacy Suites | PASS | `npm test` (22 checks), `test:hydration`, `test:seo` (240 pages + isolated `/admin-demo/`), `test:catalog`, `test:reference`, `reviewer-flows.mjs`, `admin-demo.mjs`, `admin-interaction.mjs`, `cms-jobs-leads.mjs`, `cms-w1-store.mjs`, `cms-editorial.mjs`, `cms-ai.mjs`, `education-validation.mjs` (plus full pre-freeze flagship/motion/hero suites) |
 | Governance & Doc Checks | PASS | `check-docs.py` (`errors: []`), `test_relay.py` (`14` tests OK) |
-| Privacy, Forbidden Scan & EXIF Audit | PASS | **854** changed/added + `dist/` files scanned (`FORBIDDEN_HITS = 0`); `5/5` superseded partner files pruned from `dist/partners/`; all 7 evidence PNGs & logo lockup `EXIF = 0 / XMP = 0` |
+| Privacy, Forbidden Scan & EXIF Audit | PASS | **829** source/test/doc & compiled `dist/` files scanned (`FORBIDDEN_HITS = 0`); `5/5` superseded partner files pruned from `dist/partners/`; all 7 evidence PNGs & logo lockup `EXIF = 0 / XMP = 0` |
 | Dependency Audit | PASS | `npm audit --omit=dev --audit-level=high` (`0` vulnerabilities in root & `cms-v5`) |
 
 ---
 
-## 4. Hosted CI, Workers Preview & Independent QA Evidence
+## 4. Hosted CI, Workers Preview & Independent Gemini QA Evidence
 
-- **Governance CI Run:** `[PENDING STEP 5]`
-- **CI Preview Gate Run:** `[PENDING STEP 5]`
-- **Deterministic Preview Artifact (`preview-dist.tar`) SHA-256:** `[PENDING STEP 5]`
-- **Hosted Workers Preview URL:** `[PENDING STEP 5]`
-- **Live Hosted Preview E2E Verification (`--url=<preview>`):** `[PENDING STEP 5]`
-- **Independent Read-Only Gemini QA Outcome:** `[PENDING STEP 6]`
+- **Verified CI on Pre-QA Code Commit (`5290806f11da696214841ada626d15734049ed98`):**
+  - **Governance CI Run:** `https://github.com/Kenbinhoainam/WebMinhDuc/actions/runs/47518609982` (`Governance contracts`, `Source build and contracts`, `Production dependency audit`, `Preserved artifact browser smoke` — all `success`)
+  - **CI Preview Gate Run:** `https://github.com/Kenbinhoainam/WebMinhDuc/actions/runs/47518607852` (`success`)
+  - **Deterministic Preview Artifact (`preview-dist.tar`) SHA-256:** `edce4fecb6793b445655499dfd85fae2eba44de10e1259abb88485515f0cc90b`
+- **Hosted Cloudflare Workers Preview Verification (on `fb156d584cfe4c7b1fe89566d9f10a3a425edcba`):**
+  - **Hosted Preview URL:** `https://fdc0d62a-webminhduc.keybinhoainam.workers.dev/`
+  - **Live Playwright & Axe Result (`--url=`):** `PASS [HOSTED_PREVIEW]` — `138` layout cells, `28` Axe WCAG 2A/2AA audits (`0` critical/serious), deep-link reload, 404 SPA recovery, Public theme isolation, `DEMO-01..08`, zero console/page/external/HTTP `>=400` errors.
+- **Independent Read-Only Gemini QA (`research` subagent, zero Claude usage):**
+  - Audited `fb156d584cfe4c7b1fe89566d9f10a3a425edcba`: reported `0` Critical, `3` High, `5` Medium, `4` Low/Observation.
+  - **All `3` High & `5` Medium findings resolved before final push:**
+    - Scrubbed `blob:` URLs and ephemeral `sessionOnly` cover/OG asset IDs across `publishedSnapshot` and `revisions[]` (`demoAdapter.ts`), plus immutable shallow-cloned state arrays in `createDefaultPersistedCmsState`.
+    - Added `<RequireDemoAuth>` route guard protecting `/articles/new` and `/articles/:id` (`cms-v5/src/app/routes.tsx`).
+    - Wired `/education?demoPreview=1` (`src/Education.tsx`) to consume active bridged admissions programs while leaving non-preview `/education` untouched, and documented scoped Public `?demoPreview=1` projections honestly in `PagesScreen` and `functional-audit-matrix.md`.
+    - Added free-text phone/email redaction in `src/cms-demo-bridge.ts` and `demoAdapter.ts`, expanded formula-injection neutralization (`/^(?:[\t\r\n]|\s*[=+\-@])/` in `xlsxExport.ts`), preserved `?demoPreview=1` across editorial reader/featured links (`EditorialPages.tsx`, `JobsPages.tsx`), enforced strict JPG/PNG/WebP MIME upload checks + cancel object-URL revocation (`FileUploadPanel.tsx`, `MediaScreen.tsx`, `MediaPickerModal.tsx`), aligned synthetic clock displays (`JobsScreen`, `AppSidebar`, `ReportsScreen`), enforced `piiConfirmed` on the 6-tab XLSX export button (`exports/index.tsx`), and cleaned license/privacy reports.
+  - *(Final post-QA remote HEAD SHA, final CI run links, final artifact SHA-256, and final live Workers Preview check are recorded directly on Draft PR `#72` and Canonical Tracker Issue `#62`.)*
 
 ---
 

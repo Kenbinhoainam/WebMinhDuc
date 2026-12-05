@@ -35,6 +35,8 @@ describe("xlsxExport", () => {
         expect(neutralizeSpreadsheetString("-2+3")).toBe("'-2+3");
         expect(neutralizeSpreadsheetString("@SUM(1,2)")).toBe("'@SUM(1,2)");
         expect(neutralizeSpreadsheetString("\t=1+1")).toBe("'\t=1+1");
+        expect(neutralizeSpreadsheetString(" =1+1")).toBe("' =1+1");
+        expect(neutralizeSpreadsheetString("\n+SUM(1,2)")).toBe("'\n+SUM(1,2)");
         expect(neutralizeSpreadsheetString("Nguyễn Văn A")).toBe("Nguyễn Văn A");
     });
 

@@ -113,17 +113,38 @@ export function MediaPickerModal({
         mdvToast.success(`Đã thêm "${created.filename}" vào Thư viện ảnh`);
     };
 
+    const revokeAndClearPendingUploads = () => {
+        for (const f of uploadedFiles) {
+            if (f.previewUrl && typeof URL !== "undefined" && typeof URL.revokeObjectURL === "function") {
+                try {
+                    URL.revokeObjectURL(f.previewUrl);
+                } catch {
+                    // ignore
+                }
+            }
+        }
+        setUploadedFiles([]);
+        setUploadAlt("");
+        setUploadCaption("");
+        setAltError(null);
+    };
+
+    const handleModalOpenChange = (open: boolean) => {
+        if (!open) revokeAndClearPendingUploads();
+        onOpenChange(open);
+    };
+
     return (
         <MdvModal
             isOpen={isOpen}
-            onOpenChange={onOpenChange}
+            onOpenChange={handleModalOpenChange}
             size="lg"
             title={title}
             subtitle="Chọn tư liệu ảnh đã kiểm duyệt hoặc tải ảnh mới (tối đa 5 MB; không hỗ trợ SVG)."
             footer={
                 activeTab === "library" ? (
                     <>
-                        <Button color="secondary" size="md" onClick={() => onOpenChange(false)}>
+                        <Button color="secondary" size="md" onClick={() => handleModalOpenChange(false)}>
                             Hủy
                         </Button>
                         <Button

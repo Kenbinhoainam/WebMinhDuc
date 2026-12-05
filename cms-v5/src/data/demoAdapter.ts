@@ -305,24 +305,24 @@ export function createDefaultPersistedCmsState(resetNonce = 0): PersistedCmsDemo
         version: CMS_DEMO_SCHEMA_VERSION,
         resetNonce,
         clockOffsetDays: 0,
-        leads: INITIAL_LEADS,
-        duplicateGroups: INITIAL_DUPLICATE_GROUPS,
-        jobs: INITIAL_JOBS,
-        articles: INITIAL_ARTICLES,
-        taxonomies: INITIAL_TAXONOMIES,
-        media: INITIAL_MEDIA,
-        translations: INITIAL_TRANSLATIONS,
-        notifications: INITIAL_NOTIFICATIONS,
-        auditEvents: INITIAL_AUDIT_EVENTS,
-        exportRuns: INITIAL_EXPORT_RUNS,
-        publicPages: INITIAL_PUBLIC_PAGES,
-        services: INITIAL_SERVICES,
-        admissions: INITIAL_ADMISSIONS,
-        admins: ADMIN_USERS,
-        corporateProfile: DEFAULT_CORPORATE_PROFILE,
-        seoConfig: DEFAULT_SEO_CONFIG,
-        systemSettings: DEFAULT_SYSTEM_SETTINGS,
-        sessions: INITIAL_DEMO_SESSIONS,
+        leads: [...INITIAL_LEADS],
+        duplicateGroups: [...INITIAL_DUPLICATE_GROUPS],
+        jobs: [...INITIAL_JOBS],
+        articles: [...INITIAL_ARTICLES],
+        taxonomies: [...INITIAL_TAXONOMIES],
+        media: [...INITIAL_MEDIA],
+        translations: [...INITIAL_TRANSLATIONS],
+        notifications: [...INITIAL_NOTIFICATIONS],
+        auditEvents: [...INITIAL_AUDIT_EVENTS],
+        exportRuns: [...INITIAL_EXPORT_RUNS],
+        publicPages: [...INITIAL_PUBLIC_PAGES],
+        services: [...INITIAL_SERVICES],
+        admissions: [...INITIAL_ADMISSIONS],
+        admins: [...ADMIN_USERS],
+        corporateProfile: { ...DEFAULT_CORPORATE_PROFILE },
+        seoConfig: { ...DEFAULT_SEO_CONFIG },
+        systemSettings: { ...DEFAULT_SYSTEM_SETTINGS },
+        sessions: [...INITIAL_DEMO_SESSIONS],
         zaloThreads: DEMO_ZALO_THREADS.map((t) => ({
             ...t,
             messages: t.messages.map((m) => ({
@@ -331,7 +331,7 @@ export function createDefaultPersistedCmsState(resetNonce = 0): PersistedCmsDemo
                 time: m.time,
             })),
         })),
-        webhookLogs: INITIAL_WEBHOOK_LOGS,
+        webhookLogs: [...INITIAL_WEBHOOK_LOGS],
         ingestedSubmissionIds: [],
         bridgePhoneFingerprints: {},
         bridgeSubmissionMap: {},
@@ -355,11 +355,16 @@ export function computePhoneFingerprint(rawPhone: string): string {
     return `fnv:${(h1 >>> 0).toString(16).padStart(8, "0")}${(h2 >>> 0).toString(16).padStart(8, "0")}`;
 }
 
+const FREE_TEXT_PHONE_RE = /(?:\+84|0)(?:[\s.\-]*\d){8,10}\b/g;
+const FREE_TEXT_EMAIL_RE = /\b[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g;
+
 function sanitizeText(raw: unknown, maxLen = 180): string {
     if (typeof raw !== "string") return "";
     return raw
         .replace(/[\u0000-\u001F\u007F]/g, " ")
         .replace(/\b\d{12}\b/g, "[ID-REDACTED]")
+        .replace(FREE_TEXT_PHONE_RE, "[PHONE-REDACTED]")
+        .replace(FREE_TEXT_EMAIL_RE, "[EMAIL-REDACTED]")
         .replace(/\s+/g, " ")
         .trim()
         .slice(0, maxLen);
@@ -380,11 +385,48 @@ function sanitizeBlockForStorage(block: EditorialBlock): EditorialBlock {
     return block;
 }
 
+function resolveBlockAssetOnLoad(block: EditorialBlock): EditorialBlock {
+    if (block.type === "image" && block.src) {
+        return { ...block, src: cmsAsset(normalizeBridgeMediaPath(block.src)) };
+    }
+    return block;
+}
+
+function resolveCoverId(coverId: string | null, safeMediaIds: Set<string>): string | null {
+    if (!coverId) return null;
+    return safeMediaIds.has(coverId) ? coverId : safeMediaIds.has("med-hero-01") ? "med-hero-01" : null;
+}
+
+function resolveOptionalCoverId(
+    coverId: string | null | undefined,
+    safeMediaIds: Set<string>,
+): string | null | undefined {
+    if (coverId === undefined) return undefined;
+    return resolveCoverId(coverId, safeMediaIds);
+}
+
 function sanitizeStateForStorage(state: PersistedCmsDemoState): PersistedCmsDemoState {
     const safeMedia = state.media.filter((item) => !item.sessionOnly && !item.src.startsWith("blob:"));
+    const safeMediaIds = new Set(safeMedia.map((m) => m.id));
     const safeArticles = state.articles.map((article) => ({
         ...article,
+        coverAssetId: resolveCoverId(article.coverAssetId, safeMediaIds),
+        ogAssetId: resolveCoverId(article.ogAssetId, safeMediaIds),
         blocks: article.blocks.map(sanitizeBlockForStorage),
+        publishedSnapshot: article.publishedSnapshot
+            ? {
+                  ...article.publishedSnapshot,
+                  coverAssetId: resolveOptionalCoverId(article.publishedSnapshot.coverAssetId, safeMediaIds),
+                  ogAssetId: resolveOptionalCoverId(article.publishedSnapshot.ogAssetId, safeMediaIds),
+                  blocks: article.publishedSnapshot.blocks.map(sanitizeBlockForStorage),
+              }
+            : article.publishedSnapshot,
+        revisions: article.revisions.map((rev) => ({
+            ...rev,
+            coverAssetId: resolveOptionalCoverId(rev.coverAssetId, safeMediaIds),
+            ogAssetId: resolveOptionalCoverId(rev.ogAssetId, safeMediaIds),
+            blocks: rev.blocks.map(sanitizeBlockForStorage),
+        })),
     }));
     const fixtureIds = new Set(INITIAL_LEADS.map((l) => l.id));
     const safeLeads = state.leads.map((lead) => {
@@ -392,6 +434,10 @@ function sanitizeStateForStorage(state: PersistedCmsDemoState): PersistedCmsDemo
         const tail3 = lead.phoneE164.replace(/\D/g, "").slice(-3) || "000";
         return {
             ...lead,
+            contactName: sanitizeText(lead.contactName, 80) || "Khách demo",
+            company: sanitizeText(lead.company, 120) || "Khách demo Website",
+            context: sanitizeText(lead.context, 160),
+            note: sanitizeText(lead.note, 260),
             phoneE164: `+84 ••• ••• ${tail3}`,
             email: lead.email && lead.email.includes("***@") ? lead.email : null,
             attachments: lead.attachments.map((att) => ({
@@ -404,25 +450,48 @@ function sanitizeStateForStorage(state: PersistedCmsDemoState): PersistedCmsDemo
         };
     });
 
+    const safeThreads = state.zaloThreads.map((t) => ({
+        ...t,
+        messages: t.messages.map((m) => ({
+            ...m,
+            text: sanitizeText(m.text, 500),
+        })),
+    }));
+
     return {
         ...state,
         media: safeMedia,
         articles: safeArticles,
         leads: safeLeads,
+        zaloThreads: safeThreads,
     };
 }
 
 function resolveAssetsOnLoad(state: PersistedCmsDemoState): PersistedCmsDemoState {
+    const resolvedMedia = state.media.map((m) => ({ ...m, src: cmsAsset(normalizeBridgeMediaPath(m.src)) }));
+    const mediaIds = new Set(resolvedMedia.map((m) => m.id));
     return {
         ...state,
-        media: state.media.map((m) => ({ ...m, src: cmsAsset(normalizeBridgeMediaPath(m.src)) })),
+        media: resolvedMedia,
         articles: state.articles.map((a) => ({
             ...a,
-            blocks: a.blocks.map((b) =>
-                b.type === "image" && b.src
-                    ? { ...b, src: cmsAsset(normalizeBridgeMediaPath(b.src)) }
-                    : b,
-            ),
+            coverAssetId: resolveCoverId(a.coverAssetId, mediaIds),
+            ogAssetId: resolveCoverId(a.ogAssetId, mediaIds),
+            blocks: a.blocks.map(resolveBlockAssetOnLoad),
+            publishedSnapshot: a.publishedSnapshot
+                ? {
+                      ...a.publishedSnapshot,
+                      coverAssetId: resolveOptionalCoverId(a.publishedSnapshot.coverAssetId, mediaIds),
+                      ogAssetId: resolveOptionalCoverId(a.publishedSnapshot.ogAssetId, mediaIds),
+                      blocks: a.publishedSnapshot.blocks.map(resolveBlockAssetOnLoad),
+                  }
+                : a.publishedSnapshot,
+            revisions: a.revisions.map((rev) => ({
+                ...rev,
+                coverAssetId: resolveOptionalCoverId(rev.coverAssetId, mediaIds),
+                ogAssetId: resolveOptionalCoverId(rev.ogAssetId, mediaIds),
+                blocks: rev.blocks.map(resolveBlockAssetOnLoad),
+            })),
         })),
     };
 }

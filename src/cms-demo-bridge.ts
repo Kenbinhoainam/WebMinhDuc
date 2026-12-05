@@ -135,11 +135,16 @@ function emptyBridgePayload(): DemoBridgePayload {
   };
 }
 
+const FREE_TEXT_PHONE_RE = /(?:\+84|0)(?:[\s.\-]*\d){8,10}\b/g;
+const FREE_TEXT_EMAIL_RE = /\b[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g;
+
 function redactText(value: unknown, maxLen = 180): string {
   if (typeof value !== 'string') return '';
   return value
     .replace(/[\u0000-\u001F\u007F]/g, ' ')
     .replace(/\b\d{12}\b/g, '[ID-REDACTED]')
+    .replace(FREE_TEXT_PHONE_RE, '[PHONE-REDACTED]')
+    .replace(FREE_TEXT_EMAIL_RE, '[EMAIL-REDACTED]')
     .replace(/\s+/g, ' ')
     .trim()
     .slice(0, maxLen);

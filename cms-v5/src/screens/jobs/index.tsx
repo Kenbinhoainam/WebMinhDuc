@@ -317,7 +317,8 @@ export function JobsScreen() {
                                     <Table.Body items={filteredJobs}>
                                         {(job) => {
                                             const stMeta = JOB_STATUS_META[job.status];
-                                            const expiring = isExpiringSoon(job);
+                                            const expiring = isExpiringSoon(job, referenceDateIso);
+                                            const effectiveDays = getEffectiveDaysUntilExpiry(job, referenceDateIso);
                                             const closedBanner = job.status === "CLOSED" || job.status === "EXPIRED";
                                             const f03Count = f03CountsByJobCode.get(job.code) ?? 0;
 
@@ -362,9 +363,9 @@ export function JobsScreen() {
                                                                 <Badge
                                                                     type="pill-color"
                                                                     size="sm"
-                                                                    color={job.daysUntilExpiry <= 3 ? "warning" : "gray"}
+                                                                    color={effectiveDays <= 3 ? "warning" : "gray"}
                                                                 >
-                                                                    Còn {job.daysUntilExpiry} ngày
+                                                                    Còn {effectiveDays} ngày
                                                                 </Badge>
                                                             ) : closedBanner ? (
                                                                 <span className="text-[12px] text-tertiary">Không nhận hồ sơ</span>

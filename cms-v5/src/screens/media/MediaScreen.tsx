@@ -309,13 +309,49 @@ export function MediaScreen() {
             {/* Upload Modal (MdvModal size="md") */}
             <MdvModal
                 isOpen={uploadOpen}
-                onOpenChange={setUploadOpen}
+                onOpenChange={(open) => {
+                    if (!open) {
+                        for (const f of uploadFiles) {
+                            if (f.previewUrl && typeof URL !== "undefined" && typeof URL.revokeObjectURL === "function") {
+                                try {
+                                    URL.revokeObjectURL(f.previewUrl);
+                                } catch {
+                                    // ignore
+                                }
+                            }
+                        }
+                        setUploadFiles([]);
+                        setUploadAlt("");
+                        setUploadCaption("");
+                        setUploadAltError(null);
+                    }
+                    setUploadOpen(open);
+                }}
                 size="md"
                 title="Tải ảnh lên Thư viện"
                 subtitle="Chỉ nhận JPG, PNG, WebP (≤ 5 MB). Tệp SVG bị từ chối để đảm bảo an toàn."
                 footer={
                     <>
-                        <Button color="secondary" size="md" onClick={() => setUploadOpen(false)}>
+                        <Button
+                            color="secondary"
+                            size="md"
+                            onClick={() => {
+                                for (const f of uploadFiles) {
+                                    if (f.previewUrl && typeof URL !== "undefined" && typeof URL.revokeObjectURL === "function") {
+                                        try {
+                                            URL.revokeObjectURL(f.previewUrl);
+                                        } catch {
+                                            // ignore
+                                        }
+                                    }
+                                }
+                                setUploadFiles([]);
+                                setUploadAlt("");
+                                setUploadCaption("");
+                                setUploadAltError(null);
+                                setUploadOpen(false);
+                            }}
+                        >
                             Hủy
                         </Button>
                         <Button color="primary" size="md" onClick={handleUploadSave}>

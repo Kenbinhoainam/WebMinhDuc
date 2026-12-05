@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect } from "react";
+import { lazy, Suspense, useEffect, type ReactNode } from "react";
 import { AlertTriangle } from "@untitledui/icons";
 import { Navigate, Outlet, Route, Routes, useLocation } from "react-router";
 import { Button } from "@/components/base/buttons/button";
@@ -27,6 +27,14 @@ const IntegrationsScreen = lazy(() => import("@/screens/integrations").then((m) 
 const SystemScreen = lazy(() => import("@/screens/system").then((m) => ({ default: m.SystemScreen })));
 const LoginScreen = lazy(() => import("@/screens/auth").then((m) => ({ default: m.LoginScreen })));
 const MfaVerifyScreen = lazy(() => import("@/screens/auth").then((m) => ({ default: m.MfaVerifyScreen })));
+
+function RequireDemoAuth({ children }: { children: ReactNode }) {
+    const { authSession } = useCmsStore();
+    if (!authSession.authenticated) {
+        return <Navigate to="/login" replace />;
+    }
+    return <>{children}</>;
+}
 
 function ShellLayout() {
     const { authSession, storageWarning, dismissStorageWarning } = useCmsStore();
@@ -186,17 +194,21 @@ export function AppRoutes() {
                 <Route
                     path="/articles/new"
                     element={
-                        <Suspense fallback={<div className="min-h-dvh bg-[var(--mdv-editor-bg)] p-8"><DashboardSkeleton /></div>}>
-                            <ArticleEditorScreen />
-                        </Suspense>
+                        <RequireDemoAuth>
+                            <Suspense fallback={<div className="min-h-dvh bg-[var(--mdv-editor-bg)] p-8"><DashboardSkeleton /></div>}>
+                                <ArticleEditorScreen />
+                            </Suspense>
+                        </RequireDemoAuth>
                     }
                 />
                 <Route
                     path="/articles/:id"
                     element={
-                        <Suspense fallback={<div className="min-h-dvh bg-[var(--mdv-editor-bg)] p-8"><DashboardSkeleton /></div>}>
-                            <ArticleEditorScreen />
-                        </Suspense>
+                        <RequireDemoAuth>
+                            <Suspense fallback={<div className="min-h-dvh bg-[var(--mdv-editor-bg)] p-8"><DashboardSkeleton /></div>}>
+                                <ArticleEditorScreen />
+                            </Suspense>
+                        </RequireDemoAuth>
                     }
                 />
 

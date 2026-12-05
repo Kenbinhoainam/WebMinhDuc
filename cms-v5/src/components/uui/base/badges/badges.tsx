@@ -269,7 +269,7 @@ interface BadgeWithFlagProps<T extends BadgeTypes> {
     type?: T;
     /** Controls the gap, padding, and font size of the badge. */
     size?: Sizes;
-    /** The ISO country code of the flag shown before the label. It is loaded as a circular SVG from the Untitled UI flag CDN and also used for the image alt text. */
+    /** The ISO country code rendered inline as a badge prefix (no external flag CDN call). */
     flag?: FlagTypes;
     /** The color palette used for the badge background, text, and ring. The `modern` type only supports `gray`. */
     color?: BadgeTypeToColorMap<typeof withPillTypes>[T];

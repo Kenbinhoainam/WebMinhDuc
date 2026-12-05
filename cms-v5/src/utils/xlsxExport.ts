@@ -10,7 +10,7 @@ export interface XlsxSheetInput {
     rows: Array<Array<string | number | boolean | null | undefined>>;
 }
 
-const FORMULA_TRIGGER_RE = /^[=+\-@\t\r]/;
+const FORMULA_TRIGGER_RE = /^(?:[\t\r\n]|\s*[=+\-@])/;
 const XML_CONTROL_RE = /[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g;
 
 export function neutralizeSpreadsheetString(raw: unknown): string {

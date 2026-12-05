@@ -482,11 +482,12 @@ export function CmsStoreProvider({
     const nowDisplay = useCallback(() => clock.displayTimestamp(), [clock]);
 
     const addAuditEvent = useCallback((action: string, objectCode: string, detail: string) => {
+        const actor = admins.find((a) => a.id === authSession.adminId) ?? CURRENT_ADMIN;
         setAuditEvents((prev) => [
             {
                 id: `aud-${Date.now()}-${prev.length + 1}`,
                 at: nowDisplay(),
-                actorName: CURRENT_ADMIN.name,
+                actorName: actor.name,
                 action,
                 objectCode,
                 ipMasked: "113.190.•••.40",
@@ -494,7 +495,7 @@ export function CmsStoreProvider({
             },
             ...prev,
         ]);
-    }, [nowDisplay]);
+    }, [admins, authSession.adminId, nowDisplay]);
 
     const triggerConflictDemo = useCallback((refCode = "MDV-F03-9X2P1L") => {
         setConflictLeadRef(refCode);
@@ -1384,6 +1385,7 @@ export function CmsStoreProvider({
     );
 
     const logoutDemo = useCallback(() => {
+        const actor = admins.find((a) => a.id === authSession.adminId) ?? CURRENT_ADMIN;
         const next: DemoAuthSession = {
             ...authSession,
             authenticated: false,
@@ -1392,8 +1394,8 @@ export function CmsStoreProvider({
         };
         setAuthSession(next);
         saveAuthSession(next);
-        addAuditEvent("AUTH_DEMO_LOGOUT", CURRENT_ADMIN.email, "Đăng xuất khỏi phiên làm việc CMS Demo");
-    }, [authSession, addAuditEvent, nowDisplay]);
+        addAuditEvent("AUTH_DEMO_LOGOUT", actor.email, "Đăng xuất khỏi phiên làm việc CMS Demo");
+    }, [admins, authSession, addAuditEvent, nowDisplay]);
 
     const dismissStorageWarning = useCallback(() => {
         setStorageWarning(null);

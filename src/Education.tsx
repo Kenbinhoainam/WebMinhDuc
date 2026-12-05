@@ -12,6 +12,8 @@ import {
   canSubmitForm, getCmsServerSnapshot, getCmsSnapshot, selectContentLocale, subscribeCms,
   type CmsLocale, type PublishedVersion,
 } from './cms-demo-store';
+import type { BridgeAdmissionSummary } from './cms-demo-bridge';
+import { DemoPreviewBanner, useClientDemoBridge } from './DemoPreviewBanner';
 import { LocaleProvider, useLocale, useTranslation, type Translation } from './i18n';
 import { translate } from './i18n-runtime/catalog';
 export { educationPrograms } from './education-data';
@@ -53,10 +55,33 @@ type PublicProgram = PublishedProgram & {
   body: {paragraphs: string[]; lang?: CmsLocale};
 };
 
-function usePrograms(): PublicProgram[] {
+function mapBridgeAdmissionToProgram(adm: BridgeAdmissionSummary): PublicProgram {
+  const mode: 'Từ xa' | 'Chính quy' = /từ xa|trực tuyến|online/i.test(adm.title) ? 'Từ xa' : 'Chính quy';
+  const slug = adm.code.toLowerCase().replace(/[^a-z0-9-]+/g, '-');
+  const detailText = `${adm.partnerOrUnit} · ${adm.location} · Đợt ${adm.intakeWindow} · ${adm.slots} chỉ tiêu dự kiến (dữ liệu CMS Demo).`;
+  return {
+    kind: 'education',
+    slug,
+    title: adm.title,
+    mode,
+    status: adm.status === 'ACTIVE' ? 'open' : 'closed',
+    detail: detailText,
+    description: detailText,
+    seo: { title: adm.title, description: detailText },
+    translations: {},
+    revisionId: 'REV-BRIDGE',
+    publishedSeq: 99,
+    publishedAt: '2026-12-04T08:35:00+07:00',
+    fallback: false,
+    body: { paragraphs: [detailText], lang: 'vi' },
+  };
+}
+
+function usePrograms(): { programs: PublicProgram[]; demoPreview: boolean } {
   const locale = useLocale();
   const {entities} = useSyncExternalStore(subscribeCms, getCmsSnapshot, getCmsServerSnapshot);
-  return Object.values(entities).flatMap(({publishedVersion: program}): PublicProgram[] => {
+  const {demoPreview, bridge} = useClientDemoBridge();
+  const basePrograms = Object.values(entities).flatMap(({publishedVersion: program}): PublicProgram[] => {
     if (program?.kind !== 'education') return [];
     if (program.revisionId === 'REV-SEED') {
       return [{...program, fallback: false, body: {paragraphs: [program.detail]}}];
@@ -66,6 +91,15 @@ function usePrograms(): PublicProgram[] {
     const body = paragraphs.length ? {paragraphs, lang} : {paragraphs: [program.detail], lang: 'vi' as const};
     return [{...program, title, description: excerpt, lang, fallback, body}];
   });
+  if (demoPreview && bridge?.admissions?.length) {
+    const bridged = bridge.admissions.map(mapBridgeAdmissionToProgram);
+    const merged = [
+      ...bridged,
+      ...basePrograms.filter((b) => !bridged.some((m) => m.slug === b.slug)),
+    ];
+    return { programs: merged, demoPreview };
+  }
+  return { programs: basePrograms, demoPreview };
 }
 
 function programText(text: string, lang?: CmsLocale) {
@@ -84,7 +118,7 @@ function ProgramOption({program}: {program: PublicProgram}) {
   </LocaleProvider>;
 }
 
-function ProgramDirectory({programs}: {programs: PublicProgram[]}) {
+function ProgramDirectory({programs, demoPreview}: {programs: PublicProgram[]; demoPreview?: boolean}) {
   const t = useTranslation();
   return <section id="programs" tabIndex={-1} className="section container education-directory">
     <header><h2>Chương trình theo hình thức học</h2>
@@ -96,7 +130,7 @@ function ProgramDirectory({programs}: {programs: PublicProgram[]}) {
     </header>
     <div className="education-program-groups">{(['Từ xa', 'Chính quy'] as const).map(mode =>
       <section key={mode} id={mode === 'Từ xa' ? 'distance-learning' : 'full-time-learning'} tabIndex={-1}><h3>{mode}</h3><ul>{programs.filter(program => program.mode === mode).map(program =>
-        <li key={program.slug}><Link to={`/education/${program.slug}`}>
+        <li key={program.slug}><Link to={`/education/${program.slug}${demoPreview ? '?demoPreview=1' : ''}`}>
           <strong>{programText(program.title, program.lang)}</strong>
           <span>{programText(program.description, program.lang)}
             {program.status === 'closed' && <> · {t(closedLabel)}</>}
@@ -246,31 +280,33 @@ function EducationFields({type, draft, source, programs}: {
 }
 
 export function EducationPage() {
-  const programs = usePrograms();
+  const {programs, demoPreview} = usePrograms();
   return <div className="education-pages">
+    {demoPreview && <DemoPreviewBanner cmsSection="jobs&tab=education"/>}
     <PageMasthead eyebrow="Tuyển sinh" title="Tuyển sinh cao đẳng & đại học" description="Tìm hiểu hình thức học từ xa hoặc chính quy và chọn chương trình bạn muốn trao đổi." image={learningSpace} imageAlt={learningAlt} imageCaption={learningAlt}>
       <a href="#programs" className="btn">Xem chương trình</a>
-      <Link to="?form=F05#dang-ky" className="education-link">Tư vấn tuyển sinh</Link>
+      <Link to={demoPreview ? '?demoPreview=1&form=F05#dang-ky' : '?form=F05#dang-ky'} className="education-link">Tư vấn tuyển sinh</Link>
     </PageMasthead>
-    <ProgramDirectory programs={programs}/><EducationForm programs={programs}/>
+    <ProgramDirectory programs={programs} demoPreview={demoPreview}/><EducationForm programs={programs}/>
   </div>;
 }
 
 export function EducationDetailPage() {
   const {slug} = useParams();
-  const programs = usePrograms();
+  const {programs, demoPreview} = usePrograms();
   const t = useTranslation();
   const program = programs.find(item => item.slug === slug);
-  if (!program) return <PageMasthead title="Không tìm thấy chương trình" eyebrow="404"><Link className="btn" to="/education">Xem tuyển sinh</Link></PageMasthead>;
+  if (!program) return <PageMasthead title="Không tìm thấy chương trình" eyebrow="404"><Link className="btn" to={demoPreview ? '/education?demoPreview=1' : '/education'}>Xem tuyển sinh</Link></PageMasthead>;
   const questions = program.mode === 'Từ xa'
     ? ['Học trực tuyến vào khung giờ nào?', 'Thi trực tuyến hay tại điểm thi?']
     : ['Lịch học tại lớp được sắp xếp thế nào?', 'Điều kiện thực hành của chương trình là gì?'];
   return <div className="education-pages">
+    {demoPreview && <DemoPreviewBanner cmsSection="jobs&tab=education"/>}
     <PageMasthead eyebrow={program.mode} title={programText(program.title, program.lang)}
       description={programText(program.description, program.lang)}
       image={program.mode === 'Chính quy' ? learningSpace : undefined} imageAlt={learningAlt} imageCaption={learningAlt}>
-      <Link to="?form=F05#dang-ky" className="btn">Tư vấn tuyển sinh</Link>
-      <Link to="?form=F06#dang-ky" className="education-link">Nộp hồ sơ tuyển sinh</Link>
+      <Link to={demoPreview ? '?demoPreview=1&form=F05#dang-ky' : '?form=F05#dang-ky'} className="btn">Tư vấn tuyển sinh</Link>
+      <Link to={demoPreview ? '?demoPreview=1&form=F06#dang-ky' : '?form=F06#dang-ky'} className="education-link">Nộp hồ sơ tuyển sinh</Link>
     </PageMasthead>
     <section className="section container education-program-detail">
       <div><h2>Thông tin cần xác nhận</h2>
@@ -280,7 +316,7 @@ export function EducationDetailPage() {
         {program.body.paragraphs.map((paragraph, index) =>
           <p key={index}>{programText(paragraph, program.body.lang)}</p>)}
         <p>Đây là chương trình giả định, không gắn với trường cụ thể. Vui lòng xác nhận thông tin tuyển sinh trước khi đưa ra quyết định.</p>
-        <Link to="/education#programs" className="education-link">Xem tất cả chương trình</Link></div>
+        <Link to={demoPreview ? '/education?demoPreview=1#programs' : '/education#programs'} className="education-link">Xem tất cả chương trình</Link></div>
       <RevealFrame><ul>{[...questions, 'Điều kiện tuyển sinh, học phí và văn bằng do đơn vị nào xác nhận?'].map(question => <li key={question}>{question}</li>)}</ul></RevealFrame>
     </section>
     <EducationForm key={program.slug} program={program.slug} programs={programs}/>
