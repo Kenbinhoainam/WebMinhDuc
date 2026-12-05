@@ -62,7 +62,6 @@ function ServiceCard({
   cmsEdited = false,
   lang,
   variant = 'default',
-  index = 0,
 }: {
   service: Service;
   cmsEdited?: boolean;
@@ -91,7 +90,7 @@ function ServiceCard({
     alt=""
     loading="lazy"
     decoding="async"
-    fetchPriority={isHome && index >= 3 ? 'low' : undefined}
+    fetchPriority={isHome ? 'low' : undefined}
     draggable={false}
     onLoad={event => { event.currentTarget.hidden = false; }}
     onError={event => {

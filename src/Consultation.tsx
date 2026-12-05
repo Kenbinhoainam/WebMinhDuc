@@ -1,7 +1,7 @@
 import {useEffect, useRef, useState, type FormEvent} from 'react';
 import {CalendarDays, CheckCircle2} from 'lucide-react';
 import {Link} from 'react-router-dom';
-import {ContactForm} from './Contact';
+import {ContactForm} from './ContactForm';
 import {languageTags, useLocale} from './i18n';
 import {PageMasthead} from './PageMasthead';
 import './Consultation.css';

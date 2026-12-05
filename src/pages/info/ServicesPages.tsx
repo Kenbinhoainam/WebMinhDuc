@@ -39,6 +39,8 @@ const modelComparison = [
 
 export function ServicesPage() {
   const openContact = useContact();
+  const locale = useLocale();
+  const tenThousandPlus = `${new Intl.NumberFormat(locale === 'zh' ? 'zh-Hans' : locale).format(10000)}+`;
   return <>
     <PageMasthead variant="photo" title="Giải pháp nhân sự" image={industrialCampus} imageAlt={campusAlt} imageCaption={campusAlt}/>
     <section className="section container service-directory" aria-labelledby="service-directory-heading">
@@ -83,9 +85,9 @@ export function ServicesPage() {
       </div>
     </section>
     <section className="md-ref-service-metrics"><div className="container">
-      <p>Số liệu mô phỏng cho giao diện</p>
-      <div>{[['1.200+','Kết nối việc làm'],['80+','Nhu cầu doanh nghiệp'],['15+','Khu vực kết nối']].map(([value,label], i) =>
-        <RevealFrame key={label} delay={i as 0|1|2}><article><strong>{value}</strong><span>{label}</span></article></RevealFrame>)}</div>
+      <p>Năng lực triển khai Minh Đức Vina</p>
+      <div>{[['10+','Năm kinh nghiệm'],['500+','Doanh nghiệp đồng hành'],[tenThousandPlus,'Đối tác & Khách hàng']].map(([value,label], i) =>
+        <RevealFrame key={label} delay={i as 0|1|2}><article data-claim="po_confirmed"><strong>{value}</strong><span>{label}</span></article></RevealFrame>)}</div>
     </div></section>
   </>;
 }

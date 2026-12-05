@@ -5,3 +5,7 @@
 @media(max-width:639px){
   .home-content-width {width:calc(100% - 40px);}
 }
+.home-hero ~ section {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 720px;
+}

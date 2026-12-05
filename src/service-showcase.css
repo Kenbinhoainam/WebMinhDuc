@@ -260,7 +260,7 @@
   z-index: -1;
   border-radius: inherit;
   pointer-events: none;
-  background: linear-gradient(180deg, rgba(10, 24, 52, .76) 0%, rgba(10, 24, 52, .54) 28%, rgba(10, 24, 52, 0) 56%);
+  background: linear-gradient(180deg, rgba(8, 20, 44, .86) 0%, rgba(8, 20, 44, .60) 34%, rgba(8, 20, 44, .10) 68%);
   opacity: 1;
   transition: opacity var(--pub-dur-hover) var(--pub-ease-std);
 }
@@ -461,7 +461,7 @@
 
 @media (max-width: 1023px), (hover: none) {
   .pub-solutions .pub-solution-card > a::after {
-    background: linear-gradient(180deg, rgba(6, 18, 40, 0) 8%, rgba(6, 18, 40, .52) 42%, rgba(6, 18, 40, .88) 100%);
+    background: linear-gradient(180deg, rgba(6, 18, 40, .14) 0%, rgba(6, 18, 40, .62) 40%, rgba(6, 18, 40, .94) 100%);
     opacity: 1;
   }
 
@@ -726,9 +726,9 @@
   max-width: 34ch;
   font-family: var(--pub-font-heading);
   font-size: clamp(20px, calc(1.1vw + 15px), 28px);
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1.25;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.012em;
   color: var(--pub-ink-heading);
 }
 
@@ -808,11 +808,23 @@
 @media (max-width: 1023px) {
   .pub-solutions .home-worker-pillars {
     grid-template-columns: minmax(0, 1fr);
-    gap: 12px;
+    gap: 10px;
   }
 
   .pub-solutions .home-worker-strip {
+    margin-top: clamp(32px, 5vw, 56px);
+    padding: 20px 18px;
     border-radius: var(--pub-radius-card);
+  }
+
+  .pub-solutions .home-worker-head {
+    gap: 14px 20px;
+    margin-bottom: 16px;
+  }
+
+  .pub-solutions .home-worker-card {
+    padding: 15px 16px;
+    gap: 6px;
   }
 }
 

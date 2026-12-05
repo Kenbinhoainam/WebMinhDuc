@@ -1,9 +1,7 @@
-/* PUB-WP-03: Documentary Panorama About section + HR2B-matched Stat Counter.
-   High-specificity .section-home-about.pub-about rules override legacy home-reference.css
-   regardless of import order until G-INT removes dead About rules in WP-08b. */
+/* Documentary Panorama About section + HR2B-matched Stat Counter (Step 6 refined). */
 
 .section-home-about.pub-about {
-  padding-block: clamp(30px, 2.4vw, 34px) clamp(32px, 2.6vw, 38px);
+  padding-block: clamp(36px, 3vw, 48px) clamp(40px, 3.2vw, 52px);
   background: var(--pub-surface-tint);
 }
 
@@ -32,9 +30,9 @@
   margin: 0;
   font-family: var(--pub-font-heading);
   font-size: var(--pub-h2);
-  font-weight: 800;
-  line-height: 1.2;
-  letter-spacing: -0.012em;
+  font-weight: 700;
+  line-height: 1.22;
+  letter-spacing: -0.015em;
   color: var(--pub-ink-heading);
   text-wrap: balance;
 }
@@ -44,19 +42,19 @@ html:is([lang="zh-Hans"], [lang="ko"], [lang="ja"]) .pub-about .pub-about-headin
 }
 
 .pub-about .pub-about-lead {
-  max-width: 68ch;
+  max-width: 64ch;
   margin: 0;
   font-size: clamp(15.5px, 0.12vw + 14.8px, 16.5px);
-  line-height: 1.5;
+  line-height: 1.54;
   color: var(--pub-ink-heading);
   font-weight: 500;
 }
 
 .pub-about .pub-about-body {
-  max-width: 68ch;
+  max-width: 64ch;
   margin: 6px 0 0;
   font-size: 15px;
-  line-height: 1.52;
+  line-height: 1.56;
   color: var(--pub-ink-body);
 }
 
@@ -68,7 +66,7 @@ html:is([lang="zh-Hans"], [lang="ko"], [lang="ja"]) .pub-about :is(.pub-about-le
   display: flex;
   flex-wrap: wrap;
   gap: 6px 16px;
-  margin: 10px 0 0;
+  margin: 12px 0 0;
   padding: 0;
   list-style: none;
 }
@@ -93,7 +91,7 @@ html:is([lang="zh-Hans"], [lang="ko"], [lang="ja"]) .pub-about :is(.pub-about-le
   flex-wrap: wrap;
   align-items: center;
   gap: 10px 22px;
-  margin-top: 12px;
+  margin-top: 14px;
 }
 
 .section-home-about.pub-about .home-about-action {
@@ -174,20 +172,29 @@ html:is([lang="zh-Hans"], [lang="ko"], [lang="ja"]) .pub-about :is(.pub-about-le
   }
 }
 
-/* Documentary Panorama */
+/* Documentary Panorama: preserve upper office signage & full team visibility */
 .pub-about .pub-about-panorama-frame {
-  margin-top: clamp(18px, 1.4vw, 22px);
+  margin-top: clamp(20px, 1.8vw, 26px);
 }
 
 .pub-about .pub-about-panorama {
   position: relative;
   margin: 0;
   width: 100%;
-  aspect-ratio: 21 / 9;
-  max-height: clamp(320px, 33vw, 472px);
+  aspect-ratio: 2.25 / 1;
+  max-height: clamp(360px, 38vw, 510px);
   border-radius: var(--pub-radius-media);
   overflow: hidden;
   background: #0d2147;
+}
+
+.pub-about .pub-about-panorama::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 36%;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(8, 22, 48, 0) 0%, rgba(8, 22, 48, 0.34) 100%);
 }
 
 .pub-about .pub-about-panorama picture,
@@ -199,18 +206,18 @@ html:is([lang="zh-Hans"], [lang="ko"], [lang="ja"]) .pub-about :is(.pub-about-le
 
 .pub-about .pub-about-panorama img {
   object-fit: cover;
-  object-position: 50% 18%;
+  object-position: 50% 10%;
 }
 
 .pub-about .pub-about-caption {
   position: absolute;
-  left: 16px;
-  bottom: 88px;
+  left: 18px;
+  bottom: 64px;
   z-index: 1;
   margin: 0;
   padding: 6px 14px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.92);
+  background: rgba(255, 255, 255, 0.94);
   color: var(--pub-ink-heading);
   font-size: 13px;
   font-weight: 600;
@@ -222,7 +229,7 @@ html:is([lang="zh-Hans"], [lang="ko"], [lang="ja"]) .pub-about :is(.pub-about-le
 .pub-about .pub-stats-frame {
   position: relative;
   z-index: 2;
-  margin-top: -72px;
+  margin-top: -48px;
 }
 
 .pub-about .pub-stats-frame[data-reveal-frame] {
@@ -270,9 +277,9 @@ html:is([lang="zh-Hans"], [lang="ko"], [lang="ja"]) .pub-about :is(.pub-about-le
 .pub-about .home-figures.pub-stats {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 30px;
+  gap: 28px;
   margin: 0;
-  padding: 0 40px;
+  padding: 0 36px;
   border-top: 0;
 }
 
@@ -305,8 +312,8 @@ html:is([lang="zh-Hans"], [lang="ko"], [lang="ja"]) .pub-about :is(.pub-about-le
   text-align: right;
   font-family: var(--pub-font-text);
   font-size: var(--pub-small);
-  font-weight: 700;
-  line-height: 1.45;
+  font-weight: 600;
+  line-height: 1.42;
   color: #333d4a;
   transition: color var(--pub-dur-hover) var(--pub-ease-std);
 }
@@ -346,8 +353,10 @@ html:is([lang="zh-Hans"], [lang="ko"], [lang="ja"]) .pub-about :is(.pub-about-le
   position: relative;
   z-index: 2;
   flex: none;
-  color: #333d4a;
+  color: #5b6776;
+  opacity: 0.65;
   transition: color var(--pub-dur-hover) var(--pub-ease-std),
+    opacity var(--pub-dur-hover) var(--pub-ease-std),
     transform var(--pub-dur-hover) var(--pub-ease-std);
 }
 
@@ -397,6 +406,7 @@ html:is([lang="zh-Hans"], [lang="ko"], [lang="ja"]) .pub-about :is(.pub-about-le
   .pub-about .home-figure.pub-stat:is(:hover, :focus-visible) strong.pub-stat-num,
   .pub-about .home-figure.pub-stat:is(:hover, :focus-visible) .pub-stat-arrow {
     color: #ffffff;
+    opacity: 1;
   }
 
   .pub-about .home-figure.pub-stat:is(:hover, :focus-visible) .pub-stat-label {
@@ -413,16 +423,6 @@ html:is([lang="zh-Hans"], [lang="ko"], [lang="ja"]) .pub-about :is(.pub-about-le
   outline-offset: 3px;
 }
 
-.pub-about .pub-stats-note {
-  margin: 12px 0 0;
-  padding-inline: 40px;
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 1.45;
-  color: var(--md-muted, #486178);
-  text-align: center;
-}
-
 /* 1024–1199: tight 4-column desktop overlap */
 @media (min-width: 1024px) and (max-width: 1199px) {
   .pub-about .pub-about-head-copy {
@@ -430,11 +430,11 @@ html:is([lang="zh-Hans"], [lang="ko"], [lang="ja"]) .pub-about :is(.pub-about-le
   }
 
   .pub-about .pub-about-caption {
-    bottom: 72px;
+    bottom: 52px;
   }
 
   .pub-about .pub-stats-frame {
-    margin-top: -56px;
+    margin-top: -38px;
   }
 
   .pub-about .home-figures.pub-stats {
@@ -444,7 +444,7 @@ html:is([lang="zh-Hans"], [lang="ko"], [lang="ja"]) .pub-about :is(.pub-about-le
 
   .pub-about .home-figures.pub-stats > .home-figure.pub-stat,
   .pub-about .home-figures.pub-stats > .home-figure.pub-stat + .home-figure.pub-stat {
-    min-height: 162px;
+    min-height: 158px;
     padding: 20px;
   }
 
@@ -455,13 +455,9 @@ html:is([lang="zh-Hans"], [lang="ko"], [lang="ja"]) .pub-about :is(.pub-about-le
   .pub-about .home-figure.pub-stat strong.pub-stat-num {
     font-size: 46px;
   }
-
-  .pub-about .pub-stats-note {
-    padding-inline: 24px;
-  }
 }
 
-/* < 1024px or touch: stacked head, photo layer permanently on for stats rail */
+/* < 1024px or touch: stacked head, photo layer permanently on for discoverable stats grid */
 @media (max-width: 1023px), (hover: none) {
   .pub-about .pub-stat-media {
     opacity: 1;
@@ -471,12 +467,13 @@ html:is([lang="zh-Hans"], [lang="ko"], [lang="ja"]) .pub-about :is(.pub-about-le
   .pub-about .home-figure.pub-stat strong.pub-stat-num,
   .pub-about .pub-stat-arrow {
     color: #ffffff;
+    opacity: 0.92;
   }
 }
 
 @media (max-width: 1023px) {
   .section-home-about.pub-about {
-    padding-block: clamp(44px, 6vw, 68px);
+    padding-block: clamp(40px, 5.5vw, 60px);
   }
 
   .pub-about .pub-about-head {
@@ -500,43 +497,26 @@ html:is([lang="zh-Hans"], [lang="ko"], [lang="ja"]) .pub-about :is(.pub-about-le
   }
 
   .pub-about .pub-stats-frame {
-    margin-top: 20px;
+    margin-top: 16px;
   }
 
   .pub-about .home-figures.pub-stats {
-    grid-template-columns: none;
-    grid-auto-flow: column;
-    grid-auto-columns: calc((100% - 18px) / 2.2);
-    gap: 15px;
-    padding: 4px 2px 6px;
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    scroll-snap-type: x mandatory;
-    scrollbar-width: none;
-  }
-
-  .pub-about .home-figures.pub-stats::-webkit-scrollbar {
-    display: none;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    padding: 0;
   }
 
   .pub-about .home-figures.pub-stats > .home-figure.pub-stat,
   .pub-about .home-figures.pub-stats > .home-figure.pub-stat + .home-figure.pub-stat {
-    min-height: 176px;
-    padding: 22px;
-    scroll-snap-align: start;
+    min-height: 148px;
+    padding: 20px;
     border-radius: var(--pub-radius-card);
     background: #0d2147;
     border: 1px solid rgba(255, 255, 255, 0.16);
   }
-
-  .pub-about .pub-stats-note {
-    padding-inline: 0;
-    margin-top: 10px;
-    text-align: left;
-  }
 }
 
-/* Mobile < 768px: 4:3 panorama keeping signage & full group readable, 1.2 card rail */
+/* Mobile < 768px: 4:3 panorama keeping signage & full team readable + discoverable 2x2 stat grid */
 @media (max-width: 767px) {
   .pub-about .pub-about-panorama {
     aspect-ratio: 4 / 3;
@@ -545,7 +525,7 @@ html:is([lang="zh-Hans"], [lang="ko"], [lang="ja"]) .pub-about :is(.pub-about-le
   }
 
   .pub-about .pub-about-panorama img {
-    object-position: 50% 50%;
+    object-position: 50% 44%;
   }
 
   .pub-about .pub-about-proof {
@@ -568,43 +548,59 @@ html:is([lang="zh-Hans"], [lang="ko"], [lang="ja"]) .pub-about :is(.pub-about-le
   }
 
   .pub-about .home-figures.pub-stats {
-    grid-auto-columns: 80%;
-    scroll-padding-inline: 4px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    overflow: visible;
   }
 
   .pub-about .home-figures.pub-stats > .home-figure.pub-stat,
   .pub-about .home-figures.pub-stats > .home-figure.pub-stat + .home-figure.pub-stat {
+    min-height: 128px;
+    padding: 15px 14px;
+    gap: 14px;
     border-radius: 14px;
+  }
+
+  .pub-about .pub-stat-label {
+    font-size: 12.5px;
+    line-height: 1.32;
+  }
+
+  .pub-about .home-figure.pub-stat strong.pub-stat-num {
+    font-size: clamp(32px, 8.5vw, 40px);
+  }
+
+  .pub-about .pub-stat-arrow {
+    width: 17px;
+    height: 17px;
   }
 }
 
-/* Override home-reference.css 2-column grid at max-width: 639px */
+/* Override home-reference.css 2-column rules safely */
 @media (max-width: 639px) {
   .pub-about .home-figures.pub-stats {
-    grid-template-columns: none;
-    grid-auto-flow: column;
-    grid-auto-columns: 82%;
-    gap: 15px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
   }
 
   .pub-about .home-figures.pub-stats > .home-figure.pub-stat:nth-child(odd),
   .pub-about .home-figures.pub-stats > .home-figure.pub-stat:nth-child(even) {
-    padding-inline-start: 22px;
-    border-inline-start: 1px solid rgba(255, 255, 255, 0.16);
+    padding: 15px 14px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
   }
 }
 
 @media (max-width: 350px) {
   .pub-about .home-figures.pub-stats {
-    grid-auto-columns: 84%;
-    gap: 12px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
   }
 
   .pub-about .home-figures.pub-stats > .home-figure.pub-stat,
   .pub-about .home-figures.pub-stats > .home-figure.pub-stat + .home-figure.pub-stat,
   .pub-about .home-figures.pub-stats > .home-figure.pub-stat:nth-child(odd),
   .pub-about .home-figures.pub-stats > .home-figure.pub-stat:nth-child(even) {
-    padding: 18px;
+    padding: 16px;
   }
 
   .pub-about .pub-stat-label {
@@ -612,7 +608,7 @@ html:is([lang="zh-Hans"], [lang="ko"], [lang="ja"]) .pub-about :is(.pub-about-le
   }
 
   .pub-about .home-figure.pub-stat strong.pub-stat-num {
-    font-size: 44px;
+    font-size: 38px;
   }
 }
 

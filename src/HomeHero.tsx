@@ -271,8 +271,11 @@ export default function HomeHero() {
     matchingLink?.focus({preventScroll:true});
     shortcutFocus.current = null;
   }, [showBrand]);
-  const avifPoster = heroAssets.posterSources?.avif;
-  const webpPoster = heroAssets.posterSources?.webp;
+  const avifPoster = heroAssets.posterSources?.avif as Record<string, string> | undefined;
+  const webpPoster = heroAssets.posterSources?.webp as Record<string, string> | undefined;
+  const posterSrcSet = (map?: Record<string, string>) => map
+    ? Object.entries(map).sort(([a], [b]) => Number(a) - Number(b)).map(([w, src]) => `${src} ${w}w`).join(', ')
+    : '';
   return <section className="home-hero section-home-banner" data-stage={stage} data-show-brand={showBrand} data-decorative-images={decorativeImages} aria-label="Minh Đức Vina — Giới thiệu doanh nghiệp">
     <div ref={player} className="hero-stage" onClick={event => {
       // The surface is a pointer shortcut for the native playback button.
@@ -280,9 +283,9 @@ export default function HomeHero() {
     }}>
       <div className="hero-media" aria-hidden="true">
         <picture>
-          {avifPoster && <source type="image/avif" srcSet={`${avifPoster['640']} 640w, ${avifPoster['1024']} 1024w`} sizes="100vw"/>}
-          {webpPoster && <source type="image/webp" srcSet={`${webpPoster['640']} 640w, ${webpPoster['1024']} 1024w`} sizes="100vw"/>}
-          <img className="hero-poster" src={heroAssets.poster} width="1024" height="576" alt="" fetchPriority="high" decoding="async"/>
+          {avifPoster && <source type="image/avif" srcSet={posterSrcSet(avifPoster)} sizes="100vw"/>}
+          {webpPoster && <source type="image/webp" srcSet={posterSrcSet(webpPoster)} sizes="100vw"/>}
+          <img className="hero-poster" src={heroAssets.poster} width="1024" height="576" alt="" fetchPriority="high" decoding="sync"/>
         </picture>
         <video ref={video} className={frameReady ? 'is-ready' : undefined} muted={muted} playsInline preload="none"
           onLoadedMetadata={() => {

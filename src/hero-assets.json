@@ -9,10 +9,12 @@
   "posterSources": {
     "avif": {
       "640": "/WebMinhDuc/assets/minhduc-pub/hero-poster-640.avif",
+      "768": "/WebMinhDuc/assets/minhduc-pub/hero-poster-768.avif",
       "1024": "/WebMinhDuc/assets/minhduc-pub/hero-poster-1024.avif"
     },
     "webp": {
       "640": "/WebMinhDuc/assets/minhduc-pub/hero-poster-640.webp",
+      "768": "/WebMinhDuc/assets/minhduc-pub/hero-poster-768.webp",
       "1024": "/WebMinhDuc/assets/minhduc-pub/hero-poster-1024.webp"
     }
   }

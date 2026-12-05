@@ -180,16 +180,16 @@ html[lang="ko"] .pub-type {
   margin: 0;
   font-family: var(--pub-font-heading);
   font-size: var(--pub-h2);
-  font-weight: 800;
-  line-height: 1.2;
-  letter-spacing: -0.012em;
+  font-weight: 700;
+  line-height: 1.22;
+  letter-spacing: -0.015em;
   color: var(--pub-ink-heading);
   text-wrap: balance;
 }
 
 .pub-section-head .pub-lead {
-  max-width: 60ch;
-  margin: 14px 0 0;
+  max-width: 62ch;
+  margin: 12px 0 0;
   font-size: var(--pub-lead);
   line-height: 1.6;
   color: var(--pub-ink-body);

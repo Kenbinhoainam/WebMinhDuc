@@ -3,7 +3,7 @@ import {Link, useLocation} from 'react-router-dom';
 import {FileText, Mail, MapPin, Phone} from 'lucide-react';
 import {company} from './company';
 import {RevealFrame} from './motion';
-import {ContactForm, ModeSelector} from './Contact';
+import {ContactForm, ModeSelector} from './ContactForm';
 import './contact-home.css';
 
 export function HomeContact() {
@@ -65,41 +65,13 @@ export function HomeContact() {
             height={576}
             loading="lazy"
             decoding="async"
+            fetchPriority="low"
           />
         </picture>
         <RevealFrame effect="up" className="pub-contact-info pub-on-dark">
           <span className="pub-eyebrow pub-contact-eyebrow">Liên hệ</span>
           <h2 id="business-heading" className="pub-contact-heading">Liên hệ với chúng tôi</h2>
           <p className="pub-contact-lead">Dù bạn đang tìm việc làm phù hợp hay cần tư vấn cung ứng nhân lực cho nhà máy, hãy để lại thông tin để Minh Đức Vina đồng hành và trao đổi phương án phù hợp.</p>
-          <ul className="pub-contact-list">
-            <li>
-              <a className="pub-contact-item pub-contact-link" href={`tel:${company.tel}`}>
-                <span className="pub-contact-icon" aria-hidden="true"><Phone size={20}/></span>
-                <span className="pub-contact-item-body">
-                  <span className="pub-contact-item-label">Hotline</span>
-                  <strong className="pub-contact-item-value pub-contact-num">{company.phone}</strong>
-                </span>
-              </a>
-            </li>
-            <li>
-              <a className="pub-contact-item pub-contact-link" href={`mailto:${company.email}`}>
-                <span className="pub-contact-icon" aria-hidden="true"><Mail size={20}/></span>
-                <span className="pub-contact-item-body">
-                  <span className="pub-contact-item-label">Email</span>
-                  <strong className="pub-contact-item-value pub-contact-email">{emailDomain ? <>{emailUser}@<wbr/>{emailDomain}</> : company.email}</strong>
-                </span>
-              </a>
-            </li>
-            <li>
-              <div className="pub-contact-item">
-                <span className="pub-contact-icon" aria-hidden="true"><MapPin size={20}/></span>
-                <span className="pub-contact-item-body">
-                  <span className="pub-contact-item-label">Văn phòng</span>
-                  <strong className="pub-contact-item-value">{company.offices[0].address}</strong>
-                </span>
-              </div>
-            </li>
-          </ul>
         </RevealFrame>
         <RevealFrame effect="up" delayMs={400} className="pub-contact-card-frame" contentClassName="pub-contact-card">
           <div className="pub-contact-card-head">
@@ -116,6 +88,35 @@ export function HomeContact() {
           <ContactForm initialMode="F02" mode={mode} source="home-business"/>
           <Link className="pub-contact-privacy" to="/privacy-policy">Chính sách bảo mật</Link>
         </RevealFrame>
+        <ul className="pub-contact-list pub-on-dark">
+          <li>
+            <a className="pub-contact-item pub-contact-link" href={`tel:${company.tel}`}>
+              <span className="pub-contact-icon" aria-hidden="true"><Phone size={20}/></span>
+              <span className="pub-contact-item-body">
+                <span className="pub-contact-item-label">Hotline</span>
+                <strong className="pub-contact-item-value pub-contact-num">{company.phone}</strong>
+              </span>
+            </a>
+          </li>
+          <li>
+            <a className="pub-contact-item pub-contact-link" href={`mailto:${company.email}`}>
+              <span className="pub-contact-icon" aria-hidden="true"><Mail size={20}/></span>
+              <span className="pub-contact-item-body">
+                <span className="pub-contact-item-label">Email</span>
+                <strong className="pub-contact-item-value pub-contact-email">{emailDomain ? <>{emailUser}@<wbr/>{emailDomain}</> : company.email}</strong>
+              </span>
+            </a>
+          </li>
+          <li>
+            <div className="pub-contact-item">
+              <span className="pub-contact-icon" aria-hidden="true"><MapPin size={20}/></span>
+              <span className="pub-contact-item-body">
+                <span className="pub-contact-item-label">Văn phòng</span>
+                <strong className="pub-contact-item-value">{company.offices[0].address}</strong>
+              </span>
+            </div>
+          </li>
+        </ul>
       </div>
     </div>
   </section>;

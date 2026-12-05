@@ -1,9 +1,9 @@
-/* PUB-WP-05 — Success HR inspired static 12-tile typographic partner wall.
-   Compound selector (.section-home-partners.pub-partners) safely overrides legacy
-   home-reference.css background/padding until G-INT removes dead rules in WP-08b. */
+/* PUB-FINAL-02 — Success HR inspired static 12-tile Partner Logo Wall.
+   Preserves original brand colors & aspect ratios with optical size normalization
+   and zero marquee animations / keyframes. */
 
 .section-home-partners.pub-partners {
-  background: var(--pub-surface);
+  background: var(--pub-surface, #ffffff);
   border-top: 1px solid var(--pub-hairline);
   padding-block: var(--pub-section-y, clamp(64px, calc(5.7vw + 42px), 120px));
   text-align: center;
@@ -14,7 +14,7 @@
 }
 
 .pub-partners .pub-section-head .pub-partners-desc {
-  max-width: 640px;
+  max-width: 64ch;
   font-size: var(--pub-body);
   line-height: 1.65;
 }
@@ -40,12 +40,81 @@
   height: 100%;
   min-width: 0;
   min-height: 104px;
-  padding: 10px 12px;
-  background-color: var(--pub-surface);
+  padding: 16px 18px;
+  background-color: var(--pub-surface, #ffffff);
   border: 1px solid var(--pub-hairline);
-  border-radius: var(--pub-radius-tile);
+  border-radius: var(--pub-radius-tile, 12px);
   box-shadow: var(--pub-shadow-card);
   text-align: center;
+}
+
+.pub-partner-logo-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+}
+
+.pub-partner-logo {
+  display: block;
+  max-width: 100%;
+  max-height: 44px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+
+.pub-partner-logo--wide {
+  max-height: 28px;
+}
+
+.pub-partner-logo--compact {
+  max-height: 34px;
+}
+
+.pub-partner-logo--badge {
+  max-height: 46px;
+  border-radius: 5px;
+}
+
+.pub-partner-logo-group {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+}
+
+.pub-partner-logo--pair {
+  max-width: calc(50% - 8px);
+  max-height: 30px;
+}
+
+.pub-partner-logo--pair.pub-partner-logo--badge {
+  max-height: 36px;
+}
+
+.pub-partner-logo--pair.pub-partner-logo--compact {
+  max-height: 26px;
+}
+
+.pub-partner-logo-sep {
+  flex: none;
+  width: 1px;
+  height: 22px;
+  background: #dce4ef;
+}
+
+.pub-partner-text-fallback {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  max-width: 100%;
 }
 
 .pub-partner-mark {
@@ -55,33 +124,17 @@
   overflow: hidden;
   max-width: 100%;
   font-family: var(--pub-font-heading);
-  font-size: clamp(14px, calc(0.45vw + 10px), 18px);
+  font-size: clamp(15px, calc(0.45vw + 11px), 18px);
   font-weight: 700;
-  line-height: 1.22;
-  letter-spacing: -0.005em;
+  line-height: 1.24;
+  letter-spacing: -0.01em;
   color: var(--pub-ink-heading);
   overflow-wrap: break-word;
 }
 
-/* Crisp typographic weight & tracking variety strictly within --pub-* Inter tokens */
 .pub-partner-tile[data-partner="cttv"] .pub-partner-mark {
   font-weight: 800;
   letter-spacing: 0.08em;
-}
-
-.pub-partner-tile:is([data-partner="tcl-tonly"], [data-partner="bj-bumjin"]) .pub-partner-mark {
-  font-weight: 800;
-  letter-spacing: 0.02em;
-}
-
-.pub-partner-tile:is([data-partner="foxconn"], [data-partner="goertek"], [data-partner="gelex"], [data-partner="ducar"]) .pub-partner-mark {
-  font-weight: 800;
-  letter-spacing: -0.02em;
-}
-
-.pub-partner-tile:is([data-partner="merry-luxshare-ict"], [data-partner="jinko-solar"], [data-partner="pegatron"], [data-partner="jeil-tech-vina"], [data-partner="frasers-property"]) .pub-partner-mark {
-  font-weight: 700;
-  letter-spacing: -0.01em;
 }
 
 .pub-partner-sub {
@@ -122,7 +175,19 @@
 
   .pub-partner-tile {
     min-height: 98px;
-    padding: 10px 10px;
+    padding: 14px 14px;
+  }
+
+  .pub-partner-logo {
+    max-height: 40px;
+  }
+
+  .pub-partner-logo--wide {
+    max-height: 25px;
+  }
+
+  .pub-partner-logo--pair {
+    max-height: 26px;
   }
 }
 
@@ -140,12 +205,45 @@
   }
 
   .pub-partner-tile {
-    min-height: 70px;
-    padding: 8px 10px;
+    min-height: 82px;
+    padding: 12px 12px;
+  }
+
+  .pub-partner-logo {
+    max-height: 34px;
+  }
+
+  .pub-partner-logo--wide {
+    max-height: 22px;
+  }
+
+  .pub-partner-logo--badge {
+    max-height: 36px;
+  }
+
+  .pub-partner-logo-group {
+    gap: 7px;
+  }
+
+  .pub-partner-logo--pair {
+    max-width: calc(50% - 5px);
+    max-height: 22px;
+  }
+
+  .pub-partner-logo--pair.pub-partner-logo--badge {
+    max-height: 26px;
+  }
+
+  .pub-partner-logo--pair.pub-partner-logo--compact {
+    max-height: 19px;
+  }
+
+  .pub-partner-logo-sep {
+    height: 16px;
   }
 
   .pub-partner-mark {
-    font-size: 13px;
+    font-size: 14px;
   }
 
   /* Keep full entity name in the accessible tree while keeping 2x6 mobile tiles clean. */

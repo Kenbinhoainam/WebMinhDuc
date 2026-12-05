@@ -72,9 +72,10 @@ export const articles: ArticleSummary[] = [
     "date": "2026-11-25",
     "excerpt": "Xác nhận đúng cổng vào, lịch hẹn và người liên hệ để tập trung vào việc làm quen công việc mới.",
     "image": {
-      "src": "/WebMinhDuc/assets/minhduc-v16/recruitment-event.webp",
-      "alt": "Hoạt động hướng dẫn và tiếp nhận người lao động tại hội trường tuyển dụng",
-      "caption": "Hướng dẫn quy trình tiếp nhận và lịch hẹn trước ngày nhận việc."
+      "src": "/WebMinhDuc/assets/minhduc-v16/recruitment-field.webp",
+      "alt": "Nhân viên Minh Đức cầm tài liệu trong buổi làm việc ngoài trời",
+      "orientation": "portrait",
+      "caption": "Ghi nhận hoạt động của đội ngũ Minh Đức tại hiện trường."
     }
   },
   {
@@ -96,9 +97,9 @@ export const articles: ArticleSummary[] = [
     "date": "2026-11-23",
     "excerpt": "Gói nhu cầu vào một bản ngắn, có người xác nhận và cách cập nhật, thay vì nhiều tin nhắn rời rạc.",
     "image": {
-      "src": "/WebMinhDuc/assets/minhduc-r2/team-flag-salute.webp",
-      "alt": "Tập thể Công ty TNHH Nhân lực Minh Đức Vina tại trụ sở",
-      "caption": "Đội ngũ Công ty TNHH Nhân lực Minh Đức Vina sẵn sàng phối hợp cùng doanh nghiệp."
+      "src": "/WebMinhDuc/assets/minhduc-v18/industrial-campus.webp",
+      "alt": "Khuôn viên khu công nghiệp và nhà máy đối tác tại miền Bắc",
+      "caption": "Phối hợp cung ứng nhân lực theo yêu cầu thực tế tại nhà máy và khu công nghiệp."
     }
   },
   {
@@ -154,9 +155,9 @@ export const articles: ArticleSummary[] = [
     "title": "Lập kế hoạch bổ sung lao động theo từng đợt sản xuất",
     "category": "Dành cho doanh nghiệp",
     "image": {
-      "src": "/WebMinhDuc/assets/minhduc-working-60s.webp",
-      "alt": "Đội ngũ Minh Đức trao đổi tài liệu tại bàn làm việc",
-      "caption": "Tài liệu là điểm bắt đầu để các bên cùng kiểm tra thông tin."
+      "src": "/WebMinhDuc/assets/minhduc-v18/event-hall.webp",
+      "alt": "Hoạt động kết nối và trao đổi kế hoạch nhân lực tại hội trường Minh Đức Vina",
+      "caption": "Hoạt động phối hợp lập kế hoạch và tiếp nhận nhân lực cùng doanh nghiệp."
     },
     "date": "2026-11-10",
     "excerpt": "Làm rõ nhu cầu từ đầu giúp các bên phối hợp nhất quán trong quá trình tìm nguồn và tiếp nhận.",

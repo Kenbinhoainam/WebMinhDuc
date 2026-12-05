@@ -30,7 +30,7 @@ function FilmThumbnail({film, featured = false}: {film: LibraryVideo; featured?:
     <img src={featured ? film.poster : film.thumbnail.large} alt="" width={featured ? 960 : 320} height={featured ? 540 : 180}
       srcSet={featured ? undefined : film.thumbnail.small + ' 160w, ' + film.thumbnail.large + ' 320w'}
       sizes={featured ? '(min-width:1024px) 46vw, 94vw' : '(max-width:639px) 120px, (max-width:1023px) 156px, 156px'}
-      loading="lazy" decoding="async"/>
+      loading="lazy" decoding="async" fetchPriority="low"/>
     <span className="film-play-icon" aria-hidden="true"><Play fill="currentColor" strokeWidth={1.5}/></span>
     <time className="film-time" dateTime={'PT' + Math.floor(film.duration) + 'S'}>{durationLabel(film.duration)}</time>
   </>;

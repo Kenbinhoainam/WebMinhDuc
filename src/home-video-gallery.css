@@ -177,8 +177,8 @@
 }
 
 .pub-video-feature-actions {
-  margin-top: auto;
-  padding-top: 10px;
+  margin-top: 14px;
+  padding-top: 4px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -255,8 +255,8 @@
   margin: 0;
   padding: 0;
   display: grid;
-  gap: 12px;
-  flex: 1;
+  gap: 10px;
+  flex: 0 1 auto;
 }
 
 .home-film-playlist li {
@@ -268,10 +268,10 @@
   width: 100%;
   min-height: 44px;
   display: grid;
-  grid-template-columns: 156px minmax(0, 1fr);
+  grid-template-columns: 140px minmax(0, 1fr);
   gap: 14px;
   align-items: center;
-  padding: 10px;
+  padding: 8px;
   border-radius: 14px;
   border: 1.5px solid var(--pub-hairline);
   background: var(--pub-surface);
@@ -610,7 +610,7 @@
   .home-films-layout {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: 24px;
-    align-items: stretch;
+    align-items: start;
   }
 }
 

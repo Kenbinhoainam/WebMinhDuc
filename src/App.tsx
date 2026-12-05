@@ -3,7 +3,8 @@ import {Routes,Route,useLocation,useNavigationType,Navigate} from 'react-router-
 import {SupportTools} from './SupportTools';
 import Home from './Home';
 import Footer from './Footer';
-import {ContactForm,ContactPage} from './Contact';
+import {ContactForm} from './ContactForm';
+const ContactPage=lazy(()=>import('./Contact').then(m=>({default:m.ContactPage})));
 import {ContactContext,Modal,NotFound} from './shared';
 const JobsPage=lazy(()=>import('./JobsPages').then(m=>({default:m.JobsPage})));
 const JobDetailPage=lazy(()=>import('./JobsPages').then(m=>({default:m.JobDetailPage})));

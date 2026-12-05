@@ -8,8 +8,7 @@ import {responsiveImage} from '../../media';
 import {useTranslation} from '../../i18n';
 import {RevealFrame} from '../../motion';
 import {advanceHomeRail, useHomeCarousel} from '../../useHomeCarousel';
-import {partners} from '../../partners';
-import PartnerLogo from '../../PartnerLogo';
+import {PartnersGrid} from '../../PartnersGrid';
 import {contact, services} from './data';
 import {InfoContact} from './components';
 import './about-reference.css';
@@ -331,8 +330,8 @@ export function AboutPage(){
     </section>
     <HistorySection/>
     <section id="partners" className="section container md-about-partners"><h2>Đối tác tiêu biểu</h2>
-      <p className="about-intro-line">Các đối tác được giới thiệu trong hồ sơ thông tin Minh Đức.</p>
-      <div className="info-partner-list">{partners.map((name,index)=><RevealFrame key={name} effect="up" delayMs={index*80} contentClassName="info-partner"><PartnerLogo name={name}/></RevealFrame>)}</div>
+      <p className="about-intro-line">Các đối tác và doanh nghiệp sản xuất, FDI tiêu biểu đồng hành cùng Minh Đức Vina tại các khu công nghiệp phía Bắc.</p>
+      <PartnersGrid/>
       <Link className="about-text-action" to="/partners">Xem danh sách đối tác</Link></section>
     <AboutLeadership/><AboutTeam/><AboutActivities/><AboutMilestones/>
     <section className="section container about-solutions"><h2>Giải pháp nhân lực</h2><ServiceCards/></section>

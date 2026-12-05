@@ -36,7 +36,7 @@ export default function Footer() {
         <div className="footer-brand">
           <div className="footer-brand-head">
             <Link className="footer-logo" to="/" aria-label="Minh Đức — Trang chủ">
-              <img src="/WebMinhDuc/assets/minh-duc-logo-transparent.webp" alt="Minh Đức Vina" width="384" height="274" loading="lazy"/>
+              <img src="/WebMinhDuc/assets/minh-duc-logo-transparent.webp" alt="Minh Đức Vina" width="384" height="274" loading="lazy" decoding="async" fetchPriority="low"/>
             </Link>
             <div className="footer-brand-copy">
               <h2>CÔNG TY TNHH NHÂN LỰC MINH ĐỨC VINA</h2>

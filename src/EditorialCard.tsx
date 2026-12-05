@@ -64,7 +64,8 @@ export function EditorialImage({image, sizes, className, loading = 'lazy', decor
   decorative?: boolean;
 }) {
   return <img src={image.src} {...responsiveImage(image.src, sizes)} className={className}
-    alt={decorative ? '' : image.alt} loading={loading} decoding="async"/>;
+    alt={decorative ? '' : image.alt} loading={loading} decoding="async"
+    fetchPriority={loading === 'eager' ? undefined : 'low'}/>;
 }
 
 const staticArchivePhoto = (photo: ReactNode) => <div className="ed-row-photo">{photo}</div>;

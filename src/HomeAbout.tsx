@@ -16,26 +16,26 @@ export type HomeStat = {
   pad?: number;
   label: string | Translation;
   to: string;
-  claimStatus: 'unverified';
+  claimStatus: 'po_confirmed';
   image: StatPhoto;
   mediaClass?: string;
 };
 
-// Illustrative reference metrics; claimStatus="unverified" until PO verification before production release.
+// Corporate statistics confirmed by PO (#62#issuecomment-7433944772).
 export const homeStats: readonly HomeStat[] = [
-  {id: 'experience', value: 10, suffix: '+', label: 'Năm kinh nghiệm', to: '/about-us', claimStatus: 'unverified', image: 'meeting-10s'},
-  {id: 'clients', value: 500, suffix: '+', label: 'Doanh nghiệp đồng hành', to: '/partners', claimStatus: 'unverified', image: 'field-team'},
+  {id: 'experience', value: 10, suffix: '+', label: 'Năm kinh nghiệm', to: '/about-us', claimStatus: 'po_confirmed', image: 'meeting-10s'},
+  {id: 'clients', value: 500, suffix: '+', label: 'Doanh nghiệp đồng hành', to: '/partners', claimStatus: 'po_confirmed', image: 'field-team'},
   {
     id: 'branches',
     value: 3,
     pad: 2,
     label: {vi: 'Chi nhánh', en: 'Branches', zh: '分支机构', ko: '지사', ja: '拠点'},
     to: '/contact',
-    claimStatus: 'unverified',
+    claimStatus: 'po_confirmed',
     image: 'about-team',
     mediaClass: 'pub-stat-media--signage',
   },
-  {id: 'partners', value: 10000, suffix: '+', label: 'Đối tác & khách hàng', to: '/partners', claimStatus: 'unverified', image: 'team-yearend'},
+  {id: 'partners', value: 10000, suffix: '+', label: 'Đối tác & Khách hàng', to: '/partners', claimStatus: 'po_confirmed', image: 'team-yearend'},
 ];
 
 const proofItems = [
@@ -55,12 +55,12 @@ function PanoramaPicture({alt}: {alt: string}) {
   return <picture>
     <source
       type="image/avif"
-      srcSet={`${base}-640.avif 640w, ${base}-1024.avif 1024w, ${base}-1320.avif 1320w, ${base}-1600.avif 1600w`}
+      srcSet={`${base}-640.avif 640w, ${base}-720.avif 720w, ${base}-1024.avif 1024w, ${base}-1320.avif 1320w, ${base}-1600.avif 1600w`}
       sizes={panoramaSizes}
     />
     <source
       type="image/webp"
-      srcSet={`${base}-640.webp 640w, ${base}-1024.webp 1024w, ${base}-1320.webp 1320w, ${base}-1600.webp 1600w`}
+      srcSet={`${base}-640.webp 640w, ${base}-720.webp 720w, ${base}-1024.webp 1024w, ${base}-1320.webp 1320w, ${base}-1600.webp 1600w`}
       sizes={panoramaSizes}
     />
     <img
@@ -70,6 +70,7 @@ function PanoramaPicture({alt}: {alt: string}) {
       height={747}
       loading="lazy"
       decoding="async"
+      fetchPriority="low"
     />
   </picture>;
 }
@@ -80,20 +81,21 @@ function StatHoverPicture({slug}: {slug: StatPhoto}) {
     <source
       type="image/avif"
       srcSet={`${base}-420.avif 420w, ${base}-640.avif 640w, ${base}-1024.avif 1024w`}
-      sizes="(max-width: 1023px) 80vw, 300px"
+      sizes="(max-width: 767px) 46vw, (max-width: 1023px) 42vw, 300px"
     />
     <source
       type="image/webp"
       srcSet={`${base}-420.webp 420w, ${base}-640.webp 640w, ${base}-1024.webp 1024w`}
-      sizes="(max-width: 1023px) 80vw, 300px"
+      sizes="(max-width: 767px) 46vw, (max-width: 1023px) 42vw, 300px"
     />
     <img
-      src={`${base}-640.webp`}
+      src={`${base}-420.webp`}
       alt=""
-      width={640}
-      height={360}
+      width={420}
+      height={236}
       loading="lazy"
       decoding="async"
+      fetchPriority="low"
     />
   </picture>;
 }
@@ -177,7 +179,7 @@ export function HomeAbout() {
                 <strong className="pub-stat-num">
                   <AnimatedNumber value={stat.value} suffix={stat.suffix} pad={stat.pad} superscriptSuffix/>
                 </strong>
-                <ArrowUpRight className="pub-stat-arrow" size={22} aria-hidden="true"/>
+                <ArrowUpRight className="pub-stat-arrow" size={20} aria-hidden="true"/>
               </span>
               <span className={['pub-stat-media', stat.mediaClass].filter(Boolean).join(' ')} aria-hidden="true">
                 <StatHoverPicture slug={stat.image}/>
@@ -186,8 +188,6 @@ export function HomeAbout() {
           ))}
         </AnimatedNumberGroup>
       </RevealFrame>
-
-      <p className="pub-stats-note">Số liệu tham chiếu minh họa — đang trong quá trình xác minh trước khi công bố chính thức.</p>
     </div>
   </section>;
 }
