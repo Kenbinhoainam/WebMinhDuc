@@ -64,22 +64,23 @@ function advance(ms) {
 
 try {
   // 1. Existing PartnersStrip contract (/partners, /about-us, /services/*)
-  assert.deepEqual([...partners], ['Luxshare ICT', 'FOXCONN', 'SAMSUNG', 'JEILTECH VINA', 'TACU']);
+  const expectedStrip = ['Luxshare-ICT', 'Foxconn', 'Goertek', 'Jinko Solar', 'Pegatron', 'BJ Bumjin', 'GELEX', 'Frasers Property'];
+  assert.deepEqual([...partners], expectedStrip);
   await act(() => root.render(h(PartnersStrip)));
   const rail = document.querySelector('.partners-viewport');
   const set = rail.querySelector('.partners-set');
   Object.defineProperty(set, 'offsetWidth', {value: 960});
   rail.scrollTo = ({left}) => { rail.scrollLeft = left; };
   assert.equal(rail.tabIndex, 0);
-  assert.equal(rail.querySelectorAll('[aria-hidden=true] li').length, 5);
-  assert.equal(rail.querySelectorAll('ul:not([aria-hidden]) li').length, 5);
-  assert.deepEqual([...set.children].map(li => li.textContent), ['Luxshare ICT', 'FOXCONN', 'SAMSUNG', 'JEILTECH VINA', 'TACU']);
+  assert.equal(rail.querySelectorAll('[aria-hidden=true] li').length, 8);
+  assert.equal(rail.querySelectorAll('ul:not([aria-hidden]) li').length, 8);
+  assert.deepEqual([...set.children].map(li => li.textContent), expectedStrip);
   assert.equal(rail.querySelector('button'), null);
-  assert.equal(set.querySelectorAll('img').length, 5);
+  assert.equal(set.querySelectorAll('img').length, 8);
   for (const image of set.querySelectorAll('img')) {
     assert.equal(image.alt, '');
     const src = image.getAttribute('src');
-    assert.match(outputPath(src), /^\/partners\/[a-z]+\.(svg|webp)$/);
+    assert.match(outputPath(src), /^\/partners\/[a-z0-9-]+\.(svg|webp)$/);
     if (src.endsWith('.svg')) {
       assert.doesNotMatch(
         await readFile('public' + outputPath(src), 'utf8'),
@@ -89,12 +90,12 @@ try {
   }
   const mark = set.querySelector('img');
   await act(() => mark.dispatchEvent(new Event('error')));
-  assert.equal(set.querySelector('.partner-logo--text').textContent, 'Luxshare ICT');
+  assert.equal(set.querySelector('.partner-logo--text').textContent, 'Luxshare-ICT');
   assert.equal(frames.size, 0, 'starts only when seen');
   await act(() => observer.emit(true)); advance(16); advance(50);
   assert.ok(rail.scrollLeft > 0 && rail.scrollLeft < 2, 'small continuous movement at 22px/s');
   await act(() => rail.focus()); assert.equal(frames.size, 0, 'keyboard reader pauses the loop');
-  rail.dispatchEvent(new window.KeyboardEvent('keydown', {key: 'End', bubbles: true})); assert.equal(rail.scrollLeft, 768);
+  rail.dispatchEvent(new window.KeyboardEvent('keydown', {key: 'End', bubbles: true})); assert.equal(rail.scrollLeft, 840);
   rail.dispatchEvent(new window.KeyboardEvent('keydown', {key: 'ArrowRight', bubbles: true})); assert.equal(rail.scrollLeft, 0);
   await act(() => rail.blur()); assert.equal(frames.size, 1, 'focus departure resumes');
   rail.dispatchEvent(new Event('pointerenter')); assert.equal(frames.size, 0);
@@ -134,28 +135,46 @@ try {
   for (const [locale, label] of Object.entries(labels)) {
     const doc = new JSDOM(renderToStaticMarkup(h(LocaleProvider, {value: locale}, h(PartnersStrip))));
     assert.equal(doc.window.document.querySelector('[role=region]').getAttribute('aria-label'), label);
-    assert.equal(doc.window.document.querySelectorAll('.partners-set li').length, 5);
+    assert.equal(doc.window.document.querySelectorAll('.partners-set li').length, 8);
     doc.window.close();
   }
 
-  // 2. PUB-WP-05 PartnersGrid & HomePartners contract (12 PO names, 0 imgs/svgs, 0 rAF/marquee)
+  // 2. PUB-WP-05 PartnersGrid & HomePartners contract (12 PO entries: 10 verified logo tiles + 2 safe text fallbacks, 0 rAF/marquee)
   const expectedPartners = [
-    {mark: 'Merry & Luxshare', sub: 'Merry & Luxshare (Vietnam) Co., Ltd.'},
-    {mark: 'Goertek', sub: 'Khoa học Kỹ thuật Goertek Vina'},
-    {mark: 'Foxconn', sub: 'Fuyu Precision Component Co., Ltd.'},
-    {mark: 'Jinko Solar', sub: 'Jinko Solar Việt Nam'},
-    {mark: 'TCL · Tonly', sub: 'Tonly Electronics Technology Vietnam'},
-    {mark: 'CTTV', sub: undefined},
-    {mark: 'Pegatron', sub: 'Công ty TNHH Pegatron Việt Nam'},
-    {mark: 'BJ Bumjin', sub: 'Bumjin Electronics Vina Co., Ltd.'},
-    {mark: 'Jeil-Tech Vina', sub: 'Co., Ltd.'},
-    {mark: 'Gelex', sub: 'Tập đoàn Gelex'},
-    {mark: 'Frasers Property', sub: 'Vietnam'},
-    {mark: 'Ducar', sub: undefined},
+    {id: 'merry-luxshare-ict', mark: 'Merry & Luxshare-ICT', assetStatus: 'verified_official', logoCount: 2},
+    {id: 'goertek', mark: 'Goertek', assetStatus: 'verified_official', logoCount: 1},
+    {id: 'foxconn', mark: 'Foxconn', assetStatus: 'verified_official', logoCount: 1},
+    {id: 'jinko-solar', mark: 'Jinko Solar Việt Nam', assetStatus: 'verified_official', logoCount: 1},
+    {id: 'tcl-tonly', mark: 'TCL & Tonly Electronics', assetStatus: 'verified_official', logoCount: 2},
+    {id: 'cttv', mark: 'CTTV', assetStatus: 'text_fallback_pending_asset', logoCount: 0},
+    {id: 'pegatron', mark: 'Pegatron Việt Nam', assetStatus: 'verified_official', logoCount: 1},
+    {id: 'bj-bumjin', mark: 'BJ Bumjin', assetStatus: 'verified_official', logoCount: 1},
+    {id: 'jeil-tech-vina', mark: 'Jeil-Tech Vina', assetStatus: 'text_fallback_pending_asset', logoCount: 0},
+    {id: 'gelex', mark: 'Tập đoàn GELEX', assetStatus: 'verified_official', logoCount: 1},
+    {id: 'frasers-property', mark: 'Frasers Property Vietnam', assetStatus: 'verified_official', logoCount: 1},
+    {id: 'ducar', mark: 'Ducar', assetStatus: 'verified_official', logoCount: 1},
   ];
   assert.equal(homePartners.length, 12);
-  assert.deepEqual(homePartners.map(p => ({mark: p.mark, sub: p.sub})), expectedPartners);
-  assert.ok(homePartners.every(p => p.verified === false && p.logo === undefined), 'all 12 homepage marks remain unverified text marks without logo assets');
+  assert.ok(homePartners.every(p => p.rightsStatus === 'po_confirmed_rights'), 'all 12 entries carry PO-confirmed usage rights');
+  assert.deepEqual(
+    homePartners.map(p => ({id: p.id, mark: p.mark, assetStatus: p.assetStatus, logoCount: p.logos?.length ?? 0})),
+    expectedPartners,
+  );
+  for (const partner of homePartners) {
+    for (const logo of partner.logos ?? []) {
+      const localPath = outputPath(logo.src);
+      assert.match(localPath, /^\/partners\/[a-z0-9-]+\.(svg|webp)$/);
+      if (localPath.endsWith('.svg')) {
+        assert.doesNotMatch(
+          await readFile('public' + localPath, 'utf8'),
+          /<script|<foreignObject|\son\w+=|(?:href|src)=|https?:\/\/(?!www\.w3\.org\/)/i,
+        );
+      } else {
+        const bytes = await readFile('public' + localPath);
+        assert.ok(bytes.length > 0, `asset exists: public${localPath}`);
+      }
+    }
+  }
 
   motion.matches = false;
   globalThis.IntersectionObserver = TestIntersectionObserver;
@@ -165,17 +184,25 @@ try {
   assert.ok(grid, 'PartnersGrid renders ul.pub-partners-grid');
   const tiles = [...grid.querySelectorAll('li.pub-partner-tile')];
   assert.equal(tiles.length, 12);
-  assert.equal(grid.querySelectorAll('img, svg, a, button').length, 0, 'grid contains only non-interactive typographic wordmarks (no img/svg/link)');
+  assert.equal(grid.querySelectorAll('svg, a, button').length, 0, 'grid contains only local img marks or safe text fallbacks (zero inline svg/links)');
+  assert.equal(grid.querySelectorAll('.pub-partner-tile--logo img').length, 12, '10 logo tiles render 12 verified official brand images');
+  assert.equal(grid.querySelectorAll('.pub-partner-tile--text').length, 2, 'CTTV and Jeil-Tech Vina keep honest safe text fallbacks');
   assert.equal(document.querySelectorAll('.partners-strip, .partners-track, .partners-motion-toggle').length, 0, 'no marquee controls on PartnersGrid');
   assert.equal(frames.size, 0, 'PartnersGrid schedules zero rAF frames on mount');
   tiles.forEach((tile, index) => {
     const expected = expectedPartners[index];
-    assert.equal(tile.querySelector('.pub-partner-mark')?.textContent, expected.mark);
-    const expectedTitle = expected.sub ? `${expected.mark} — ${expected.sub}` : expected.mark;
-    assert.equal(tile.getAttribute('title'), expectedTitle);
-    assert.equal(tile.textContent.trim(), expectedTitle);
+    assert.equal(tile.dataset.partner, expected.id);
+    assert.equal(tile.dataset.assetStatus, expected.assetStatus);
+    assert.equal(tile.querySelectorAll('img').length, expected.logoCount);
     assert.equal(tile.dataset.row, index < 6 ? '0' : '1');
   });
+  const firstLogoImg = grid.querySelector('li[data-partner="goertek"] img');
+  await act(() => firstLogoImg.dispatchEvent(new Event('error')));
+  assert.equal(
+    grid.querySelector('li[data-partner="goertek"] .pub-partner-mark')?.textContent,
+    'Goertek',
+    'official logo img error degrades gracefully to safe text fallback',
+  );
 
   const seenHeadings = new Set();
   const seenEyebrows = new Set();
@@ -199,14 +226,16 @@ try {
     const link = section.querySelector(`a[href="${base}/partners"]`);
     assert.ok(heading?.textContent.trim(), `${locale}: heading present`);
     assert.ok(eyebrow?.textContent.trim(), `${locale}: eyebrow present`);
-    assert.ok(desc?.textContent.trim(), `${locale}: illustrative network note present`);
+    assert.ok(desc?.textContent.trim(), `${locale}: partner subtitle present`);
     assert.ok(link?.textContent.trim(), `${locale}: /partners link present`);
     seenHeadings.add(heading.textContent.trim());
     seenEyebrows.add(eyebrow.textContent.trim());
     seenDescriptions.add(desc.textContent.trim());
     seenLinks.add(link.textContent.trim());
     assert.equal(section.querySelectorAll('ul.pub-partners-grid > li.pub-partner-tile').length, 12);
-    assert.equal(section.querySelectorAll('.pub-partners-grid img, .pub-partners-grid svg').length, 0);
+    assert.equal(section.querySelectorAll('.pub-partners-grid .pub-partner-tile--logo img').length, 12);
+    assert.equal(section.querySelectorAll('.pub-partners-grid .pub-partner-tile--text').length, 2);
+    assert.equal(section.querySelectorAll('.pub-partners-grid svg').length, 0);
     assert.equal(section.querySelectorAll('.partners-strip, .partners-track').length, 0);
     assert.equal(section.querySelectorAll('[data-reveal] [data-reveal]').length, 0);
     for (const frame of section.querySelectorAll('[data-reveal-frame]')) {
@@ -219,7 +248,7 @@ try {
     ));
     const ssrDoc = ssrDom.window.document;
     assert.equal(ssrDoc.querySelectorAll('.pub-partner-tile').length, 12);
-    assert.equal(ssrDoc.querySelectorAll('.pub-partners-grid img, .pub-partners-grid svg').length, 0);
+    assert.equal(ssrDoc.querySelectorAll('.pub-partners-grid img').length, 12);
     assert.doesNotMatch(ssrDoc.querySelector('.pub-partners-grid').textContent, /SAMSUNG|TACU/i);
     ssrDom.window.close();
   }
@@ -251,7 +280,7 @@ try {
   });
   assert.ok(hasWhiteSection && hasDesktop6 && hasTablet3 && hasMobile2, 'CSS enforces white surface + 6x2 / 3x4 / 2x6 responsive grid');
 
-  console.log('PASS partners: PartnersStrip contract + PartnersGrid/HomePartners 12 PO typographic tiles, 0 imgs/svgs, 0 rAF/marquee, 5 locales, and responsive 6x2/3x4/2x6 CSS.');
+  console.log('PASS partners: PartnersStrip (8 PO partners) + PartnersGrid/HomePartners (10 verified official logos + 2 safe text fallbacks), 0 rAF/marquee, 5 locales, and responsive 6x2/3x4/2x6 CSS.');
 } finally {
   await act(() => root.unmount());
   dom.window.close();

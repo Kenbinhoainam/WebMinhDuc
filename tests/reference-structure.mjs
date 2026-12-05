@@ -74,12 +74,14 @@ try {
         assert.equal(doc.querySelectorAll('[data-reveal] [data-reveal]').length, 0, 'nested reveals must not multiply transforms or hide interactive descendants twice');
         assert.ok(doc.querySelector('#about.section-home-about.pub-about.pub-type'));
         assert.ok(doc.querySelector('#about .pub-about-panorama img[alt]'));
-        assert.equal(doc.querySelectorAll('#about .home-figure.pub-stat[data-claim="unverified"]').length, 4);
-        assert.ok(doc.querySelector('#about .pub-stats-note')?.textContent.trim());
+        assert.equal(doc.querySelectorAll('#about .home-figure.pub-stat[data-claim="po_confirmed"]').length, 4);
+        assert.equal(doc.querySelectorAll('#about .pub-stats-note').length, 0);
         assert.equal(doc.querySelectorAll('.service-gallery-card').length,5);
         assert.ok(doc.querySelector('.section-home-partners .pub-partners-grid'));
         assert.equal(doc.querySelectorAll('.section-home-partners .pub-partner-tile').length,12);
-        assert.equal(doc.querySelectorAll('.section-home-partners .pub-partners-grid img, .section-home-partners .pub-partners-grid svg').length,0);
+        assert.equal(doc.querySelectorAll('.section-home-partners .pub-partner-tile--logo img').length,12);
+        assert.equal(doc.querySelectorAll('.section-home-partners .pub-partner-tile--text').length,2);
+        assert.equal(doc.querySelectorAll('.section-home-partners .pub-partners-grid svg').length,0);
         assert.equal(doc.querySelectorAll('.partners-strip').length,0);
         assert.ok(doc.querySelector('#business-contact .pub-contact-panel .contact-form'));
         assert.equal(doc.querySelector('#business-contact .form-mode button:first-child')?.getAttribute('data-contact-mode'), 'F02');
@@ -121,7 +123,7 @@ try {
         assert.ok(footerEl.querySelector('h2')?.textContent.trim(), `${locale}: footer legal h2`);
         assert.equal(footerEl.querySelectorAll('.footer-services a').length, 5, `${locale}: 5 service links`);
         assert.equal(footerEl.querySelectorAll('.footer-offices a').length, 3, `${locale}: 3 office links`);
-        assert.ok(footerEl.querySelector('a[href="tel:0818919666"]'), `${locale}: verified tel link`);
+        assert.ok(footerEl.querySelector('a[href="tel:+84364562868"]'), `${locale}: verified tel link`);
         assert.ok(footerEl.querySelector('a[href$="/privacy-policy"]') && footerEl.querySelector('a[href$="/terms-of-use"]'), `${locale}: legal links`);
       }
       if (name === 'AboutPage') {

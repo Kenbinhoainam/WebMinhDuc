@@ -31,6 +31,7 @@ for(const [entry,routes] of [
  ['src/pages/info/PartnersPage.tsx',['/partners']],
  ['src/EditorialPages.tsx',['/news','/news/ho-so-xin-viec','/events','/events/ngay-hoi-ket-noi-viec-lam','/privacy-policy','/terms-of-use']],
  ['src/JobsPages.tsx',['/careers','/jobs','/saved-jobs','/jobs/cong-nhan-lap-rap-bac-ninh']],
+ ['src/Contact.tsx',['/contact']],
  ['src/Consultation.tsx',['/consultation']],
  ['src/Education.tsx',['/education','/education/tu-xa-quan-tri']],
  ['src/AdminDemo.tsx',['/admin-demo']],

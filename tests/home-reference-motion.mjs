@@ -11,7 +11,7 @@ const temp='.home-reference-motion';await mkdir(temp,{recursive:true});
 try {
  await build({stdin:{contents:"export {default as Home} from './src/Home'; export {LocaleProvider} from './src/i18n'; export {loadLocale} from './src/i18n-runtime/catalog';",resolveDir:process.cwd(),sourcefile:'home-reference-test.tsx'},bundle:true,platform:'node',format:'esm',packages:'external',loader:{'.css':'empty'},outfile:`${temp}/bundle.mjs`,logLevel:'silent'});
  const {Home,LocaleProvider,loadLocale}=await import(pathToFileURL(`${process.cwd()}/${temp}/bundle.mjs`).href);
- let vietnameseTitles, vietnameseAboutHeading, vietnameseStatLabels, vietnameseDisclaimers;
+ let vietnameseTitles, vietnameseAboutHeading, vietnameseStatLabels;
  const expectedMetrics={
   vi:['10+','500+','03','10.000+'],
   en:['10+','500+','03','10,000+'],
@@ -32,21 +32,18 @@ try {
   const aboutHeading=intro.querySelector('#home-about-title').textContent.trim();
   const metrics=[...intro.querySelectorAll('.home-figures.pub-stats[data-count-group] > .home-figure.pub-stat')];
   assert.equal(metrics.length,4);
-  assert.ok(metrics.every(x=>!x.hasAttribute('data-reveal') && x.getAttribute('data-claim')==='unverified' && x.querySelector('[data-count-to]') && x.querySelector('.pub-stat-media picture img[alt=""]')),'shared counter group avoids nested reveals, marks unverified claims, and carries decorative hover photos');
+  assert.ok(metrics.every(x=>!x.hasAttribute('data-reveal') && x.getAttribute('data-claim')==='po_confirmed' && x.querySelector('[data-count-to]') && x.querySelector('.pub-stat-media picture img[alt=""]')),'shared counter group avoids nested reveals, marks po_confirmed claims, and carries decorative hover photos');
   const srValues=metrics.map(x=>x.querySelector('.motion-sr-only').textContent);
   if(expectedMetrics[locale]) assert.deepEqual(srValues,expectedMetrics[locale],`${locale}: SSR stat values match authorized format`);
   else assert.deepEqual(srValues.slice(0,3),['10+','500+','03'],`${locale}: padded 03 and suffixes preserved`);
   const statLabels=metrics.map(x=>x.querySelector('.pub-stat-label').textContent.trim());
-  const disclaimer=intro.querySelector('.pub-stats-note')?.textContent.trim();
-  assert.ok(disclaimer,`${locale}: visible illustrative disclaimer rendered below stats`);
+  assert.equal(intro.querySelector('.pub-stats-note'),null,`${locale}: obsolete unverified-stat disclaimer removed after PO confirmation`);
   if(locale==='vi'){
    vietnameseAboutHeading=aboutHeading;
    vietnameseStatLabels=statLabels;
-   vietnameseDisclaimers=disclaimer;
   } else {
    assert.notEqual(aboutHeading,vietnameseAboutHeading,`${locale}: About heading is localized`);
    assert.ok(statLabels.every((label,i)=>label!==vietnameseStatLabels[i]),`${locale}: every stat label is localized`);
-   assert.notEqual(disclaimer,vietnameseDisclaimers,`${locale}: stat disclaimer is localized`);
   }
   assert.equal(doc.querySelector('.section-home-solution h2').closest('[data-reveal]').dataset.reveal,'up');
   assert.equal(doc.querySelectorAll('.section-home-partners .pub-partners-grid .pub-partner-tile').length,12);
@@ -68,5 +65,5 @@ try {
  assert.match(aboutCss,/transform:\s*scale\(1\.06\)/,'panorama image zooms smoothly on reveal');
  assert.match(aboutCss,/transform:\s*translateY\(var\(--pub-shift-stat(?:\s*,\s*48px)?\)\)/,'stat cards enter from vertical lift inside single group frame');
  assert.match(aboutCss,/@media \(prefers-reduced-motion: reduce\)/,'about CSS explicitly collapses transitions on reduced motion');
- console.log('PASS home motion: five locales, documentary panorama reveals, 4000ms expo-out stats, disclaimers and reduced-motion guards');
+ console.log('PASS home motion: five locales, documentary panorama reveals, 4000ms expo-out PO-confirmed stats and reduced-motion guards');
 } finally {await rm(temp,{recursive:true,force:true})}

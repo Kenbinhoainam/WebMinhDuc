@@ -96,9 +96,9 @@ try {
         }
       }
 
-      const telLink = section.querySelector('a[href="tel:0818919666"]');
+      const telLink = section.querySelector('a[href="tel:+84364562868"]');
       assert.ok(telLink, `${locale}: hotline link present`);
-      assert.equal(telLink.textContent.replace(/\s/g, '').includes('0818919666'), true);
+      assert.equal(telLink.textContent.replace(/\s/g, '').includes('0364562868'), true);
       assert.ok(section.querySelector('a[href="mailto:vieclamminhduc2.vpv@gmail.com"]'), `${locale}: email link present`);
       const expectedOffice = {
         vi: 'Khu dân cư dịch vụ TDP Phúc Long, Phường Nếnh, TP Bắc Ninh',
