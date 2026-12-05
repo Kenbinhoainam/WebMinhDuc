@@ -1,60 +1,37 @@
-# Public Website Typography Audit & Inner-Page Remediations (`PUB-REF-EXEC-01`)
+# Public Website Flagship — Typography & Font Delivery Audit (`PUB-FINAL`)
 
-- **Verified Code SHA:** `283cc0d7e72a9146dd8b4f708e1e9dca750cc828`
-- **Hosted Revision-Pinned Preview:** https://20575fc8-webminhduc.keybinhoainam.workers.dev/
-- **Scope:** Preserve `Inter` across all public pages, audit inner-page heading scale/weight/line-height/wrapping at Desktop (`1440`) and Mobile (`390`), and leave locked `.site-header`, `.home-hero`, and CMS `/admin-demo` untouched.
-
----
-
-## 1. Typography Architecture & Preload Accuracy
-
-Public typography is scoped in [`src/public-tokens.css`](../../../src/public-tokens.css) so `.site-header`, `.home-hero`, and CMS `/admin-demo` retain their existing token isolation:
-
-```css
-.pub-type,
-.site-header ~ main#main > :not(.home-hero) {
-  --font-body: var(--pub-font-text);
-  font-family: var(--pub-font-text);
-}
-```
-
-- **Font Stack:** `'Inter', 'Roboto', system-ui, -apple-system, 'Segoe UI', sans-serif`, locally self-hosted variable `.woff2` subsets (`src/brand-type.css`; `0` third-party font CDN requests).
-- **CJK / Korean Handling:** `html[lang="zh-Hans"]`, `html[lang="ko"]`, and `html[lang="ja"]` retain `'Inter'` first for Latin glyphs and tabular numerals alongside OS CJK/Hangul stacks, setting `letter-spacing: 0` and generous line height (`word-break: keep-all` for `ko`).
-- **SSR Font Preload (Corrected vs. Earlier Audit Note):** [`scripts/prerender.mjs`](../../../scripts/prerender.mjs) emits an early `<link rel="preload" as="font" crossorigin>` **only** for `inter-latin-wght-normal.woff2` (`48 KB`). `inter-vietnamese-wght-normal.woff2` loads cleanly via `@font-face` `unicode-range` without contending for first-packet mobile preload bandwidth alongside the Hero poster.
-- **Locked Surfaces Preserved:**
-  1. `.site-header` sits outside `main#main` and retains `--font-display` (`Inter` `15.12px / 650`) on nav links and `--font-body` (`Roboto`) on utilities (`0.0000%` Header parity).
-  2. `.home-hero` is excluded via `:not(.home-hero)`.
-  3. `/admin-demo` mounts without `.site-header` and without `.pub-type`, keeping `--font-body: Roboto`.
+- **Target:** `feat/pub-ref-exec-01` -> Draft PR `#71` (`release/cms-only-live-20261202`), verified after latest build and Playwright Chromium / `axe-core` audit.
+- **Scope:** Public website (`/` and all localized public routes across `vi`, `en`, `zh`, `ko`, `ja`), while preserving `/admin-demo` (`Roboto` SaaS aesthetic) and locked Header/Hero styling.
 
 ---
 
-## 2. Inner-Page Heading Diacritic Remediation (`src/public-tokens.css`)
+## 1. Typography System & Scoped Rules
 
-Review of inner public pages under `Inter` identified legacy heading rules in [`page-system-v18.css`](../../../src/page-system-v18.css) (`line-height: 1.12` / `1.16`, `letter-spacing: -0.035em`), [`editorial-reference.css`](../../../src/editorial-reference.css) (`1.12–1.17`, `-0.04em`), [`info.css`](../../../src/info.css) (`1.15`), and [`Careers.css`](../../../src/Careers.css) (`1.13`) where multi-line Vietnamese stacked diacritics (`Đ`, `Ứ`, `Ể`, `Ồ`) tightened inter-line vertical clearance.
-
-- **Fix Applied ([`src/public-tokens.css`](../../../src/public-tokens.css#L261-L299)):** Added a strictly scoped rule under `.site-header ~ main#main > :not(.home-hero):not(.pub-type)` raising inner-page `H1`/`H2`/`.service-card-title` `line-height` to `1.22` (`minRatio >= 1.20` everywhere), easing tracking (`-0.02em` on `H1`, `-0.015em` on `H2`/service card titles, `0` in `zh-Hans`/`ko`/`ja`), and guarding regression via [`tests/pub-typography.mjs`](../../../tests/pub-typography.mjs).
-- Header, Hero, Homepage `.pub-type`, and CMS `/admin-demo` rules remain untouched.
+| Layer | Font Family | Weights / Line-height / Tracking | Isolation Guard |
+| :--- | :--- | :--- | :--- |
+| Public Display Headings (`h1`–`h3` in `.pub-type`) | `'Inter', 'Roboto', system-ui, sans-serif` (`--pub-font-display`) | Refined heading weight `700` on section titles/metrics (reduced from `800`), `line-height: 1.15–1.25` with inner-page Vietnamese diacritic clearance (`>= 1.22`), tight negative tracking `-0.02em` | Scoped under `.pub-type` (`src/public-tokens.css`), preventing leakage into `.site-header` (`Roboto`) or `.admin-page` (`/admin-demo`) |
+| Header Navigation (Locked) | `'Roboto', system-ui, -apple-system, sans-serif` | Locked `src/Header.tsx` + `src/sprint-navigation.css` geometry (`80px` desktop bar, `72px` compact bar) | Preserved untouched (`tests/pub-header-parity.mjs` + `tests/header-reference.mjs` PASS) |
+| Partner Typographic Fallbacks (`CTTV`, `Jeil-Tech Vina`) | `var(--pub-font-display)` (`Inter`) | Bold crisp centered wordmark inside fixed `104px` tile geometry (`src/home-partners.css`) | Preserved until PO supplies verified official graphic marks (`BLK-PARTNER-ASSETS`) |
+| Admin Demo (`/admin-demo`) | `Roboto, system-ui, -apple-system, sans-serif` | Preserved independent SaaS typography & palette | Verified in Playwright: `hasHeader: false`, `bodyFont: "Roboto, system-ui, -apple-system, sans-serif"` |
+| Localized Fallbacks (`zh`, `ko`, `ja`) | `'Inter'` + `Noto Sans SC` / `Noto Sans KR` / `Noto Sans JP` | Verified computed `h1Font` and `bodyFont` across `/zh`, `/ko`, `/ja` at `1440px` and `390px` | Tested in Chromium QA (`qa-report.json`) |
 
 ---
 
-## 3. Complete 13-Route Computed Typography & Overflow Matrix (`283cc0d7`)
+## 2. Font Preload & Critical CSS Optimization (`scripts/prerender.mjs`)
 
-Measured in headless Playwright Chromium across all 12 public inner routes plus the `/admin-demo` control route at both `1440×900` and `390×844` (`tight` = any `main h1/h2/h3` with computed `lineHeight / fontSize < 1.200`):
+1. **Homepage (`/` across all 5 locales):**
+   - `interFontPreload` (`inter-latin-wght-normal.woff2`) placed immediately after `<meta name="viewport">` alongside `homePosterPreload`.
+   - On `'vi'` `/`, `interViFontPreload` (`inter-vietnamese-wght-normal.woff2`) is also preloaded right after `inter-latin-wght-normal.woff2` so Vietnamese stacked diacritics render cleanly without late swap.
+   - Inline `<style id="pub-critical-css">` embeds `@font-face` declarations (`unicode-range` split) for both **`Inter`** and **`Roboto`** (`font-display: swap`), plus above-the-fold Header & Hero layout rules so FCP paints immediately with zero flash of unstyled layout even while the entry CSS loads asynchronously (`media="print" onload="this.media='all'"`).
+   - Added `@media(max-width:1279px)` sticky header override inside `#pub-critical-css` to match `sprint-navigation.css` and prevent any `1024px–1279px` tablet header jump during first paint.
+2. **Route CSS Splitting:**
+   - Added `/contact` -> `src/Contact.tsx` (`dist/assets/Contact-p4bjqqsV.css`, `9.65 kB` / `2.34 kB` gzip) to `styledRoutes` in `scripts/prerender.mjs` and split `src/ContactForm.tsx` cleanly from `src/Contact.tsx` so full Contact page CSS stays lazy-loaded off the homepage entry stylesheet.
 
-| Route | Headings Checked (`h1/h2/h3`) | Before Fix (`Min Ratio` observed in CSS/DOM) | Remediated `1440×900` (`minRatio`, `overflow`, `headerFF`, `mainFF`) | Remediated `390×844` (`minRatio`, `overflow`, `headerFF`, `mainFF`) | Status |
-| --- | ---: | --- | --- | --- | --- |
-| `/about-us` | `28` | `1.160` (`H2`), `1.180` (`H3`) | **`1.220`**, `0px`, `Roboto`, `Inter`, `tight: []` | **`1.220`**, `0px`, `Roboto`, `Inter`, `tight: []` | PASS |
-| `/services` | `8` | `1.180` (`.service-card-title`) | **`1.220`**, `0px`, `Roboto`, `Inter`, `tight: []` | **`1.220`**, `0px`, `Roboto`, `Inter`, `tight: []` | PASS |
-| `/services/labor-supply` | `17` | `1.180` (`.service-card-title`) | **`1.220`**, `0px`, `Roboto`, `Inter`, `tight: []` | **`1.220`**, `0px`, `Roboto`, `Inter`, `tight: []` | PASS |
-| `/jobs` | `11` | `1.160–1.220` | **`1.220`**, `0px`, `Roboto`, `Inter`, `tight: []` | **`1.220`**, `0px`, `Roboto`, `Inter`, `tight: []` | PASS |
-| `/education` | `6` | `1.150` (`H2`) | **`1.200`**, `0px`, `Roboto`, `Inter`, `tight: []` | **`1.200`**, `0px`, `Roboto`, `Inter`, `tight: []` | PASS |
-| `/news` | `8` | `1.150–1.220` | **`1.220`**, `0px`, `Roboto`, `Inter`, `tight: []` | **`1.220`**, `0px`, `Roboto`, `Inter`, `tight: []` | PASS |
-| `/news/chon-cong-viec-phu-hop` | `14` | `1.120` (`H1`) | **`1.200`**, `0px`, `Roboto`, `Inter`, `tight: []` | **`1.200`**, `0px`, `Roboto`, `Inter`, `tight: []` | PASS |
-| `/consultation` | `2` | `1.160` (`H2`) | **`1.220`**, `0px`, `Roboto`, `Inter`, `tight: []` | **`1.220`**, `0px`, `Roboto`, `Inter`, `tight: []` | PASS |
-| `/partners` | `4` | `1.180` (`H2`) | **`1.220`**, `0px`, `Roboto`, `Inter`, `tight: []` | **`1.220`**, `0px`, `Roboto`, `Inter`, `tight: []` | PASS |
-| `/careers` | `25` | `1.130` (`H2`), `1.180` (`jobs-heading`) | **`1.220`**, `0px`, `Roboto`, `Inter`, `tight: []` | **`1.220`**, `0px`, `Roboto`, `Inter`, `tight: []` | PASS |
-| `/testimonials` | `4` | `1.180` (`H2`) | **`1.220`**, `0px`, `Roboto`, `Inter`, `tight: []` | **`1.220`**, `0px`, `Roboto`, `Inter`, `tight: []` | PASS |
-| `/contact` | `7` | `1.160–1.220` | **`1.220`**, `0px`, `Roboto`, `Inter`, `tight: []` | **`1.220`**, `0px`, `Roboto`, `Inter`, `tight: []` | PASS |
-| `/admin-demo` *(Isolated Control)* | `3` | `1.250` (`Roboto`) | **`1.250`**, `0px`, `headerFF: none`, `mainFF: Roboto` | **`1.250`**, `0px`, `headerFF: none`, `mainFF: Roboto` | PASS (Untouched) |
+---
 
-Visual verification captures: [preview-1440-09a-inner-about.webp](evidence/preview-1440-09a-inner-about.webp) (`/about-us`) and [preview-1440-09b-inner-article.webp](evidence/preview-1440-09b-inner-article.webp) (`/news/chon-cong-viec-phu-hop`).
+## 3. Verified Visual Captures (`EXIF = 0`)
+
+- Desktop inner About profile typography: [pub-1440-inner-about.webp](evidence/pub-1440-inner-about.webp) (`/about-us#profile`)
+- Desktop inner Article typography & Vietnamese diacritics: [pub-1440-inner-article.webp](evidence/pub-1440-inner-article.webp) (`/news/chon-cong-viec-phu-hop`)
+- Desktop CMS isolation check: [pub-1440-admin-demo.webp](evidence/pub-1440-admin-demo.webp) (`/admin-demo`)
+- Automated typography gates: `node tests/pub-typography.mjs` and `node tests/pub-header-parity.mjs` **PASS**.
