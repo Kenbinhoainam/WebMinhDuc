@@ -276,7 +276,13 @@ export function appendPublicBridgeSubmission(record: DemoRecord, locale = 'vi'):
 
 export function clearBridgeSubmissions(): void {
   if (typeof window === 'undefined') return;
+  try {
+    if (window.localStorage.getItem(DEMO_BRIDGE_STORAGE_KEY) === null) return;
+  } catch {
+    return;
+  }
   const current = readDemoBridge();
+  if (current.submissions.length === 0 && (current.submissionSeq ?? 0) === 0) return;
   writeDemoBridge({
     ...current,
     resetNonce: current.resetNonce + 1,
