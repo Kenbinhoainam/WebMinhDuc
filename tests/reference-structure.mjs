@@ -15,7 +15,7 @@ import {MemoryRouter, Routes, Route} from 'react-router-dom';
 const temp = '.reference-structure-test';
 await mkdir(temp, {recursive: true});
 try {
-  await build({stdin: {contents: "export {default as Home} from './src/Home'; export {AboutPage,ServicesPage,ServicePage,NewsPage,ArticlePage,EventPage} from './src/InfoPages'; export {JobsPage,CareersPage,JobDetailPage,jobs} from './src/JobsPages'; export {ContactPage} from './src/Contact'; export {EducationPage,EducationDetailPage,educationPrograms} from './src/Education'; export {default as ConsultationPage} from './src/Consultation'; export {LocaleProvider,localeBase} from './src/i18n'; export {loadLocale} from './src/i18n-runtime/catalog';", resolveDir: process.cwd(), sourcefile: 'reference-structure.tsx'}, bundle: true, platform: 'node', format: 'esm', packages: 'external', loader: {'.css': 'empty'}, outfile: `${temp}/bundle.mjs`, logLevel: 'silent'});
+  await build({stdin: {contents: "export {default as Home} from './src/Home'; export {default as Footer} from './src/Footer'; export {AboutPage,ServicesPage,ServicePage,NewsPage,ArticlePage,EventPage} from './src/InfoPages'; export {JobsPage,CareersPage,JobDetailPage,jobs} from './src/JobsPages'; export {ContactPage} from './src/Contact'; export {EducationPage,EducationDetailPage,educationPrograms} from './src/Education'; export {default as ConsultationPage} from './src/Consultation'; export {LocaleProvider,localeBase} from './src/i18n'; export {loadLocale} from './src/i18n-runtime/catalog';", resolveDir: process.cwd(), sourcefile: 'reference-structure.tsx'}, bundle: true, platform: 'node', format: 'esm', packages: 'external', loader: {'.css': 'empty'}, outfile: `${temp}/bundle.mjs`, logLevel: 'silent'});
   const components = await import(pathToFileURL(`${process.cwd()}/${temp}/bundle.mjs`).href);
   const {LocaleProvider, localeBase, loadLocale, jobs} = components;
   const cases = [['/', '/', 'Home'], ['/about-us', '/about-us', 'AboutPage'], ['/services', '/services', 'ServicesPage'], ...['labor-supply','labor-leasing','recruitment','college-admissions','hr-consulting'].map(slug=>[`/services/${slug}`, '/services/:slug', 'ServicePage']), ['/education','/education','EducationPage'], ...components.educationPrograms.map(program=>[`/education/${program.slug}`,'/education/:slug','EducationDetailPage']), ['/news', '/news', 'NewsPage'], ['/news?page=2', '/news', 'NewsPage'], ['/news/ho-so-xin-viec', '/news/:slug', 'ArticlePage'], ['/events/ngay-hoi-ket-noi-viec-lam', '/events/:slug', 'EventPage'], ['/jobs', '/jobs', 'JobsPage'], ['/careers', '/careers', 'CareersPage'], [`/jobs/${jobs[0].slug}`, '/jobs/:slug', 'JobDetailPage'], ['/contact', '/contact', 'ContactPage'], ['/consultation', '/consultation', 'ConsultationPage']];
@@ -41,16 +41,20 @@ try {
       }
       const serviceCards = [...doc.querySelectorAll('.service-gallery-card')].map(card => {
         const link = card.querySelector('a');
-        const [heading,action] = link.getAttribute('aria-labelledby').split(' ').map(id=>doc.getElementById(id));
-        assert.equal(action,card.querySelector('.service-card-cta'),'the visible CTA belongs to the accessible link name');
-        assert.equal(heading,card.querySelector('h3'),'single card link is named by its service');
+        const heading = link.querySelector('h3');
+        const action = link.querySelector('.service-card-cta');
+        const summary = link.querySelector('.service-card-summary');
+        const detail = link.querySelector('.service-card-detail');
+        assert.equal(link.hasAttribute('aria-labelledby'),false,'single card link uses natural visible content per WCAG 2.5.3');
+        assert.ok(action,'the visible CTA belongs to the accessible link name');
+        assert.ok(heading,'single card link is named by its service');
         assert.equal(card.querySelectorAll('a').length,1,'a whole card is one tab stop');
-        const details=link.getAttribute('aria-describedby').split(' ').map(id=>doc.getElementById(id)?.textContent);
+        const details=[summary?.textContent, detail?.textContent];
         assert.ok(details.length===2 && details.every(Boolean),'summary and expanded detail are accessible');
         return {href:link.getAttribute('href'),title:heading.textContent,details,
           photo:card.querySelector('.service-card-photo[width][height]').getAttribute('src'),
           icon:card.querySelector('.service-card-icon').className,
-          action:card.querySelector('.service-card-cta').textContent.trim()};
+          action:action.textContent.trim()};
       });
       if (name==='Home') homeServiceCards=serviceCards;
       if (name==='ServicesPage' || name==='AboutPage' || name==='ServicePage') {
@@ -68,41 +72,59 @@ try {
           assert.ok(frame.firstElementChild.classList.contains('motion-content'));
         }
         assert.equal(doc.querySelectorAll('[data-reveal] [data-reveal]').length, 0, 'nested reveals must not multiply transforms or hide interactive descendants twice');
+        assert.ok(doc.querySelector('#about.section-home-about.pub-about.pub-type'));
+        assert.ok(doc.querySelector('#about .pub-about-panorama img[alt]'));
+        assert.equal(doc.querySelectorAll('#about .home-figure.pub-stat[data-claim="po_confirmed"]').length, 4);
+        assert.equal(doc.querySelectorAll('#about .pub-stats-note').length, 0);
         assert.equal(doc.querySelectorAll('.service-gallery-card').length,5);
-        assert.ok(doc.querySelector('.section-home-partners .partners-track'));
-        assert.equal(doc.querySelectorAll('.partners-strip').length,1);
-        assert.ok(doc.querySelector('#business-contact .contact-form'));
-        const news=doc.querySelector('.home-editorial-layout');
-        const lead=news.querySelector(':scope > .home-editorial-lead a');
-        const desks=[...news.querySelectorAll('.home-editorial-desks > .home-editorial-list')];
-        assert.ok(lead.querySelector('h3') && lead.querySelector('img'), 'photo and headline open the lead');
-        assert.deepEqual(desks.map(desk=>desk.querySelector('h3 a').getAttribute('href')),['workers','employers','hr'].map(category=>base+'/news?category='+category+'#news-listings'));
-        const destinations=[lead.getAttribute('href')];
-        for (const desk of desks) {
-          const links=[...desk.querySelectorAll('li a')];
-          assert.equal(links.length,2,'each of the three topics pairs an illustrated story with another headline');
-          for (const link of links) {
-            const headline=doc.getElementById(link.getAttribute('aria-labelledby'));
-            const date=link.querySelector('time[datetime]');
-            assert.ok(headline.compareDocumentPosition(date) & dom.window.Node.DOCUMENT_POSITION_FOLLOWING,'headline comes before its publication date');
-            destinations.push(link.getAttribute('href'));
-          }
+        assert.ok(doc.querySelector('.section-home-partners .pub-partners-grid'));
+        assert.equal(doc.querySelectorAll('.section-home-partners .pub-partner-tile').length,12);
+        assert.equal(doc.querySelectorAll('.section-home-partners .pub-partner-tile--logo img').length,12);
+        assert.equal(doc.querySelectorAll('.section-home-partners .pub-partner-tile--text').length,2);
+        assert.equal(doc.querySelectorAll('.section-home-partners .pub-partners-grid svg').length,0);
+        assert.equal(doc.querySelectorAll('.partners-strip').length,0);
+        assert.ok(doc.querySelector('#business-contact .pub-contact-panel .contact-form'));
+        assert.equal(doc.querySelector('#business-contact .form-mode button:first-child')?.getAttribute('data-contact-mode'), 'F02');
+        assert.equal(doc.querySelector('#business-contact .form-mode button:first-child')?.getAttribute('aria-pressed'), 'true');
+        const news=doc.querySelector('.pub-news-grid.home-editorial-layout');
+        const enterprise=[...news.querySelectorAll('.pub-news-col--enterprise .pub-news-compact a')];
+        const lead=news.querySelector('.pub-news-col--featured .pub-news-overlay-card a');
+        const workers=[...news.querySelectorAll('[aria-labelledby="home-news-workers"] ul li .pub-news-compact a')];
+        assert.equal(enterprise.length,2,'left column shows 2 compact enterprise stories');
+        assert.ok(lead?.querySelector('h4') && lead.querySelector('img'),'center overlay card shows photo and headline');
+        assert.equal(workers.length,4,'right column shows 4 worker and guide items');
+        assert.equal(news.querySelector('.pub-news-col--enterprise h3 a')?.getAttribute('href'),base+'/news?category=employers#news-listings');
+        assert.equal(news.querySelector('#home-news-workers a')?.getAttribute('href'),base+'/news?category=workers#news-listings');
+        const storyLinks=[...enterprise,lead,...workers];
+        assert.equal(new Set(storyLinks.map(link=>link.getAttribute('href'))).size,7,'seven distinct stories across 3/6/3 columns');
+        for (const link of storyLinks) {
+          const headline=link.querySelector('h4');
+          const date=link.querySelector('time[datetime]');
+          assert.ok(headline && headline.compareDocumentPosition(date) & dom.window.Node.DOCUMENT_POSITION_FOLLOWING,'headline comes before its publication date');
+          assert.equal(link.hasAttribute('aria-labelledby'),false,'story link uses natural visible content per WCAG 2.5.3');
+          assert.equal(link.closest('article').querySelectorAll('a[href]').length,1);
         }
-        assert.equal(new Set(destinations).size,7,'lead plus two distinct stories for each topic');
-        const titles=[...news.querySelectorAll('a[aria-labelledby]')].map(link=>doc.getElementById(link.getAttribute('aria-labelledby')).textContent.trim());
+        const titles=storyLinks.map(link=>link.querySelector('h4').textContent.trim());
         if (locale==='vi') vietnameseHomeHeadlines=titles;
         else assert.ok(titles.every((title,index)=>title && title!==vietnameseHomeHeadlines[index]),label+' all home headlines are localized');
         const illustrated=[...news.querySelectorAll('img')];
-        assert.equal(illustrated.length,4,'lead and all three topics display their own article image');
-        assert.equal(new Set(illustrated.map(photo=>photo.getAttribute('src'))).size,illustrated.length,'each picture has a distinct story');
+        assert.equal(illustrated.length,7,'all seven cards display distinct article images');
+        assert.equal(new Set(illustrated.map(photo=>photo.getAttribute('src'))).size,7,'each picture belongs to a distinct story');
         for (const photo of illustrated) {
           const link=photo.closest('a');
           assert.ok(link?.getAttribute('href').startsWith(base+'/news/'));
-          assert.ok(doc.getElementById(link.getAttribute('aria-labelledby')).textContent.trim());
-          assert.equal(link.closest('article,li').querySelectorAll('a[href]').length,1);
         }
         assert.ok(doc.querySelector('.home-film-feature .home-film-poster'));
         assert.equal(doc.querySelectorAll('video').length,1,'gallery video loads only when requested');
+        const footerHtml = renderToStaticMarkup(React.createElement(LocaleProvider, {value: locale}, React.createElement(MemoryRouter, {basename: base || '/', initialEntries: [`${base}/`]}, React.createElement(components.Footer))));
+        const footerDoc = new JSDOM(footerHtml).window.document;
+        const footerEl = footerDoc.querySelector('footer.site-footer.reference-footer.pub-footer.pub-type');
+        assert.ok(footerEl, `${locale}: compact navy footer classes`);
+        assert.ok(footerEl.querySelector('h2')?.textContent.trim(), `${locale}: footer legal h2`);
+        assert.equal(footerEl.querySelectorAll('.footer-services a').length, 5, `${locale}: 5 service links`);
+        assert.equal(footerEl.querySelectorAll('.footer-offices a').length, 3, `${locale}: 3 office links`);
+        assert.ok(footerEl.querySelector('a[href="tel:+84364562868"]'), `${locale}: verified tel link`);
+        assert.ok(footerEl.querySelector('a[href$="/privacy-policy"]') && footerEl.querySelector('a[href$="/terms-of-use"]'), `${locale}: legal links`);
       }
       if (name === 'AboutPage') {
         assert.equal(doc.querySelectorAll('.info-about-values article').length, 3);

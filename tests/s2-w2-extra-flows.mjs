@@ -86,8 +86,10 @@ try {
   assert.equal(route.pathname,'/services/hr-consulting');assert.equal(q('#business-contact [name=service]').value,expectedService);
   await act(()=>navigate('/'));await settle();
   const heroContact=q('.hero-actions a[href="/#business-contact"]');await click(heroContact);await settle();
-  assert.equal(route.hash,'#business-contact');assert.equal(document.activeElement,q('#business-contact'));
-  assert.ok(scrollCalls.includes('business-contact'));assert.equal(document.querySelector('#business-contact .form-mode'),null);
+  assert.equal(route.hash,'#business-contact');
+  assert.ok(scrollCalls.includes('business-contact'));
+  assert.equal(q('#business-contact [data-contact-mode="F01"]').getAttribute('aria-pressed'),'true');
+  assert.equal(document.activeElement,q('#business-contact [name="name"]'));
   const homeForm=q('#business-contact form');await fill(homeForm,'home '+locale);await send(homeForm,3);
   const home=mod.getDemoSubmissions().at(-1);assert.equal(home.source,'home-business');assert.equal(home.type,'F01');
   assert.equal(home.fields.service,'Giới thiệu & cung ứng nhân lực');assert.equal(mod.getDemoSubmissions().length,3);

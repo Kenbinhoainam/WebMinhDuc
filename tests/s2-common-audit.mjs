@@ -318,7 +318,7 @@ function declarations(selector, properties) {
 }
 run('Spacing between and within reading groups',()=>JSON.stringify([
   declarations('.jobs-section',['padding']),declarations('.jobs-filter-selection',['gap','margin-top']),
-  declarations('.job-description-block h2',['margin']),declarations('.home-introduction',['gap','grid-template-columns']),
+  declarations('.job-description-block h2',['margin']),declarations('.pub-about .pub-about-head',['gap','grid-template-columns']),
   declarations('.job-summary-primary .job-summary-locality',['gap','align-items']),
 ]),'A06 A07 CS-A01-2 CS-A05-1 CS-A05-2 CS-A05-4 CS-A06-1 CS-A06-3',visual);
 run('Service card geometry and surfaces',()=>JSON.stringify([

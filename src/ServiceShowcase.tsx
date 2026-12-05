@@ -1,18 +1,36 @@
 import {useEffect, useId, useRef, useState, useSyncExternalStore, type CSSProperties, type PointerEvent} from 'react';
 import {Link} from 'react-router-dom';
-import {ArrowUpRight, Award, BriefcaseBusiness, ChevronLeft, ChevronRight, GraduationCap, Network, Pause, Play, Users} from 'lucide-react';
+import {ArrowRight, ArrowUpRight, Award, BriefcaseBusiness, ChevronLeft, ChevronRight, GraduationCap, Network, Pause, Play, Users} from 'lucide-react';
 import {getCmsServerSnapshot, getCmsSnapshot, selectContentLocale, subscribeCms, type CmsSnapshot} from './cms-demo-store';
 import {services, type Service} from './pages/info/data';
 import {LocaleProvider, useLocale, useTranslation, type Locale} from './i18n';
+import {RevealFrame} from './motion';
 import {adjacentRailOffset, advanceHomeRail, slideRailTo, useHomeCarousel} from './useHomeCarousel';
 import './service-showcase.css';
 
+export type ServiceShowcaseVariant = 'default' | 'home';
+
 const serviceMotionStyle = {'--service-slide-time': 'var(--motion-t2,180ms)'} as CSSProperties;
+const homeServiceMotionStyle = {'--service-slide-time': 'var(--pub-rail-slide,500ms)'} as CSSProperties;
+
 export function serviceSlideDuration(rail: HTMLElement) {
-  const token = window.getComputedStyle(rail).getPropertyValue('--motion-t2').trim();
+  const styles = window.getComputedStyle(rail);
+  const homeSlide = rail.closest('.pub-solutions, [data-solution-variant="home"]')
+    ? styles.getPropertyValue('--pub-rail-slide').trim()
+    : '';
+  const token = homeSlide || styles.getPropertyValue('--motion-t2').trim();
   const value = Number.parseFloat(token);
-  return Number.isFinite(value) ? value * (token.endsWith('ms') ? 1 : 1000) : 180;
+  return Number.isFinite(value) ? value * (token.endsWith('ms') ? 1 : 1000) : (homeSlide ? 500 : 180);
 }
+
+const HOME_SOLUTION_SIZES = '(min-width: 1200px) 420px, (min-width: 768px) 44vw, 78vw';
+const homeSolutionImages: Record<string, {stem: string; widths: readonly [number, number, number]}> = {
+  'labor-supply': {stem: 'field-team', widths: [420, 640, 1024]},
+  'labor-leasing': {stem: 'industrial-campus', widths: [420, 640, 1024]},
+  'recruitment': {stem: 'business-team', widths: [420, 640, 960]},
+  'college-admissions': {stem: 'admissions-seminar', widths: [420, 640, 960]},
+  'hr-consulting': {stem: 'learning-space', widths: [420, 640, 1024]},
+};
 
 function ServiceIcon({icon}: {icon: Service['card']['icon']}) {
   if (icon === 'sourcing') return <Users aria-hidden="true"/>;
@@ -39,46 +57,117 @@ export function resolveCmsService(service: Service, cms: CmsSnapshot, locale: Lo
   };
 }
 
-function ServiceCard({service, cmsEdited = false, lang}: {service: Service; cmsEdited?: boolean; lang?: string}) {
-  const id = useId();
+function ServiceCard({
+  service,
+  cmsEdited = false,
+  lang,
+  variant = 'default',
+}: {
+  service: Service;
+  cmsEdited?: boolean;
+  lang?: string;
+  variant?: ServiceShowcaseVariant;
+  index?: number;
+}) {
+  const [pictureFallback, setPictureFallback] = useState(false);
   const {icon, photo} = service.card;
+  const isHome = variant === 'home';
+  const homeMedia = isHome ? homeSolutionImages[service.slug] : undefined;
+  const fallbackSrc = photo?.src ?? service.image;
+
   const copy = <div className="service-card-copy" lang={cmsEdited ? lang : undefined}>
-    <h3 className="service-card-title" id={id + '-title'}>{service.title}</h3>
-    <p className="service-card-summary" id={id + '-summary'}>{service.short}</p>
-    <p className="service-card-detail" id={id + '-detail'}>{service.card.detail}</p>
+    <h3 className="service-card-title">{service.title}</h3>
+    <p className="service-card-summary">{service.short}</p>
+    <p className={isHome ? 'service-card-detail motion-sr-only' : 'service-card-detail'}>{service.card.detail}</p>
   </div>;
+
+  const photoNode = <img
+    className="service-card-photo"
+    src={fallbackSrc}
+    width={photo?.width}
+    height={photo?.height}
+    sizes={isHome ? HOME_SOLUTION_SIZES : '(max-width: 639px) calc(100vw - 40px), (max-width: 1023px) 44vw, (max-width: 1500px) 30vw, 430px'}
+    alt=""
+    loading="lazy"
+    decoding="async"
+    fetchPriority={isHome ? 'low' : undefined}
+    draggable={false}
+    onLoad={event => { event.currentTarget.hidden = false; }}
+    onError={event => {
+      if (homeMedia && !pictureFallback) {
+        setPictureFallback(true);
+        return;
+      }
+      event.currentTarget.hidden = true;
+    }}
+  />;
+
+  if (isHome) {
+    return <article className="service-gallery-card pub-solution-card">
+      <Link to={'/services/' + service.slug} draggable={false}>
+        <picture className="service-card-media pub-solution-media" aria-hidden="true">
+          {homeMedia && !pictureFallback && <>
+            <source
+              type="image/avif"
+              srcSet={homeMedia.widths.map(w => `/WebMinhDuc/assets/minhduc-pub/${homeMedia.stem}-${w}.avif ${w}w`).join(', ')}
+              sizes={HOME_SOLUTION_SIZES}
+            />
+            <source
+              type="image/webp"
+              srcSet={homeMedia.widths.map(w => `/WebMinhDuc/assets/minhduc-pub/${homeMedia.stem}-${w}.webp ${w}w`).join(', ')}
+              sizes={HOME_SOLUTION_SIZES}
+            />
+          </>}
+          {photoNode}
+        </picture>
+        <div className="pub-solution-wrap">
+          <span className={'service-card-icon service-card-icon--' + icon} aria-hidden="true">
+            <ServiceIcon icon={icon}/>
+          </span>
+          {cmsEdited ? <LocaleProvider value="vi">{copy}</LocaleProvider> : copy}
+          <span className="service-card-cta">Khám phá giải pháp <ArrowRight size={17} aria-hidden="true"/></span>
+        </div>
+        <span className="pub-solution-frame" aria-hidden="true">
+          <span className="pub-solution-hairline"/>
+        </span>
+      </Link>
+    </article>;
+  }
+
   return <article className="service-gallery-card">
-    <Link to={'/services/' + service.slug} draggable={false}
-      aria-labelledby={id + '-title ' + id + '-action'} aria-describedby={id + '-summary ' + id + '-detail'}>
+    <Link to={'/services/' + service.slug} draggable={false}>
       <span className="service-card-media" aria-hidden="true">
-        <img className="service-card-photo" src={photo?.src ?? service.image} width={photo?.width} height={photo?.height}
-          sizes="(max-width: 639px) calc(100vw - 40px), (max-width: 1023px) 44vw, (max-width: 1500px) 30vw, 430px"
-          alt="" loading="lazy" decoding="async" draggable={false}
-          onLoad={event=>{event.currentTarget.hidden=false;}} onError={event=>{event.currentTarget.hidden=true;}}/>
+        {photoNode}
       </span>
       <span className={'service-card-icon service-card-icon--' + icon} aria-hidden="true">
         <ServiceIcon icon={icon}/>
       </span>
       {cmsEdited ? <LocaleProvider value="vi">{copy}</LocaleProvider> : copy}
-      <span className="service-card-cta" id={id + '-action'}>Khám phá giải pháp <ArrowUpRight size={18} aria-hidden="true"/></span>
+      <span className="service-card-cta">Khám phá giải pháp <ArrowUpRight size={18} aria-hidden="true"/></span>
     </Link>
   </article>;
 }
 
-export function ServiceDirectory() {
+export function ServiceDirectory({variant = 'default'}: {variant?: ServiceShowcaseVariant} = {}) {
   const locale = useLocale();
   const cms = useSyncExternalStore(subscribeCms, getCmsSnapshot, getCmsServerSnapshot);
-  return <nav className="service-card-grid" style={serviceMotionStyle} aria-label="Danh sách giải pháp">
-    {services.map(item => {
+  const isHome = variant === 'home';
+  return <nav
+    className={isHome ? 'service-card-grid pub-solutions' : 'service-card-grid'}
+    data-solution-variant={isHome ? 'home' : undefined}
+    style={isHome ? homeServiceMotionStyle : serviceMotionStyle}
+    aria-label="Danh sách giải pháp"
+  >
+    {services.map((item, index) => {
       const resolved = resolveCmsService(item, cms, locale);
-      return <ServiceCard key={item.slug} service={resolved.service} cmsEdited={resolved.cmsEdited} lang={resolved.lang}/>;
+      return <ServiceCard key={item.slug} service={resolved.service} cmsEdited={resolved.cmsEdited} lang={resolved.lang} variant={variant} index={index}/>;
     })}
   </nav>;
 }
 
 type Grab = {pointer: number; startX: number; startY: number; startScroll: number; dragging: boolean};
 
-export function ServiceCards({exclude}: {exclude?: string}) {
+export function ServiceCards({exclude, variant = 'default'}: {exclude?: string; variant?: ServiceShowcaseVariant} = {}) {
   const locale = useLocale();
   const cms = useSyncExternalStore(subscribeCms, getCmsSnapshot, getCmsServerSnapshot);
   const t = useTranslation();
@@ -89,6 +178,8 @@ export function ServiceCards({exclude}: {exclude?: string}) {
   const suppressClick = useRef(false);
   const [paused,setPaused] = useState(false);
   const cancelSlide = useRef<(() => void) | undefined>(undefined);
+  const isHome = variant === 'home';
+  const intervalMs = isHome ? 3500 : 4500;
   function interruptSlide() {
     cancelSlide.current?.();
     cancelSlide.current = undefined;
@@ -110,9 +201,9 @@ export function ServiceCards({exclude}: {exclude?: string}) {
 
   useHomeCarousel(frame, () => {
     interruptSlide();
-    cancelSlide.current = advanceHomeRail(rail.current,rail.current ? serviceSlideDuration(rail.current) : 180);
+    cancelSlide.current = advanceHomeRail(rail.current,rail.current ? serviceSlideDuration(rail.current) : (isHome ? 500 : 180));
     return cancelSlide.current;
-  }, '.service-gallery', {intervalMs:4500, paused});
+  }, '.service-gallery', {intervalMs, paused});
   useEffect(()=>{
     const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
     const hidden = () => {if (document.hidden) interruptSlide();};
@@ -173,36 +264,64 @@ export function ServiceCards({exclude}: {exclude?: string}) {
     }
   }
 
+  const trackNode = <div className="service-gallery-track" id={id} ref={rail} data-auto-rail tabIndex={0} role="region" aria-label="Danh sách giải pháp"
+    onPointerEnter={event=>{if (event.pointerType !== 'touch') interruptSlide();}}
+    onWheel={interruptSlide} onKeyDownCapture={interruptSlide} onFocusCapture={interruptSlide}
+    onPointerDown={startGrab} onPointerMove={drag} onPointerUp={endGrab}
+    onPointerCancel={event=>{suppressClick.current=true;endGrab(event);}} onLostPointerCapture={endGrab}
+    onPointerLeave={event=>{if (!grab.current?.dragging) endGrab(event);}}
+    onClickCapture={event=>{
+      // Keyboard and assistive activation have no mouse click count.
+      if (suppressClick.current && event.detail > 0) {
+        event.preventDefault();
+        event.stopPropagation();
+        suppressClick.current = false;
+      }
+    }}>
+    {services.filter(service => service.slug !== exclude).map((item, index) => {
+      const resolved = resolveCmsService(item, cms, locale);
+      return <ServiceCard key={item.slug} service={resolved.service} cmsEdited={resolved.cmsEdited} lang={resolved.lang} variant={variant} index={index}/>;
+    })}
+  </div>;
+
+  const controlsNode = <div className="service-gallery-controls">
+    <button type="button" aria-label="Dịch vụ trước" aria-controls={id} onClick={()=>move(true)}><ChevronLeft aria-hidden="true"/></button>
+    <button type="button" aria-label="Dịch vụ tiếp theo" aria-controls={id} onClick={()=>move(false)}><ChevronRight aria-hidden="true"/></button>
+  </div>;
+
+  const rotationButton = <button className="service-gallery-rotation" type="button" aria-controls={id}
+    aria-label={paused
+      ? t({vi:'Phát chuyển động',en:'Play rotation',zh:'播放轮播',ko:'자동 이동 재생',ja:'自動スライドを再生'})
+      : t({vi:'Tạm dừng chuyển động',en:'Pause rotation',zh:'暂停轮播',ko:'자동 이동 일시 정지',ja:'自動スライドを一時停止'})}
+    onClick={()=>{interruptSlide();setPaused(value=>!value);}}>
+    {paused?<Play size={17} aria-hidden="true"/>:<Pause size={17} aria-hidden="true"/>}
+  </button>;
+
+  if (isHome) {
+    return <div
+      ref={frame}
+      className="service-gallery pub-solutions-gallery"
+      data-solution-variant="home"
+      style={homeServiceMotionStyle}
+      data-user-paused={paused}
+    >
+      <div className="pub-solutions-stage">
+        <RevealFrame effect="up" className="pub-solutions-rail-reveal">
+          {trackNode}
+        </RevealFrame>
+        {controlsNode}
+      </div>
+      <div className="service-gallery-toolbar">
+        {rotationButton}
+      </div>
+    </div>;
+  }
+
   return <div ref={frame} className="service-gallery" style={serviceMotionStyle} data-user-paused={paused}>
-    <div className="service-gallery-track" id={id} ref={rail} data-auto-rail tabIndex={0} role="region" aria-label="Danh sách giải pháp"
-      onPointerEnter={event=>{if (event.pointerType !== 'touch') interruptSlide();}}
-      onWheel={interruptSlide} onKeyDownCapture={interruptSlide} onFocusCapture={interruptSlide}
-      onPointerDown={startGrab} onPointerMove={drag} onPointerUp={endGrab}
-      onPointerCancel={event=>{suppressClick.current=true;endGrab(event);}} onLostPointerCapture={endGrab}
-      onPointerLeave={event=>{if (!grab.current?.dragging) endGrab(event);}}
-      onClickCapture={event=>{
-        // Keyboard and assistive activation have no mouse click count.
-        if (suppressClick.current && event.detail > 0) {
-          event.preventDefault();
-          event.stopPropagation();
-          suppressClick.current = false;
-        }
-      }}>
-      {services.filter(service => service.slug !== exclude).map(item => {
-        const resolved = resolveCmsService(item, cms, locale);
-        return <ServiceCard key={item.slug} service={resolved.service} cmsEdited={resolved.cmsEdited} lang={resolved.lang}/>;
-      })}
+    {trackNode}
+    <div className="service-gallery-toolbar">
+      {rotationButton}
+      {controlsNode}
     </div>
-    <div className="service-gallery-toolbar"><button className="service-gallery-rotation" type="button" aria-controls={id}
-      aria-label={paused
-        ? t({vi:'Phát chuyển động',en:'Play rotation',zh:'播放轮播',ko:'자동 이동 재생',ja:'自動スライドを再生'})
-        : t({vi:'Tạm dừng chuyển động',en:'Pause rotation',zh:'暂停轮播',ko:'자동 이동 일시 정지',ja:'自動スライドを一時停止'})}
-      onClick={()=>{interruptSlide();setPaused(value=>!value);}}>
-      {paused?<Play size={17} aria-hidden="true"/>:<Pause size={17} aria-hidden="true"/>}
-    </button>
-    <div className="service-gallery-controls">
-      <button type="button" aria-label="Dịch vụ trước" aria-controls={id} onClick={()=>move(true)}><ChevronLeft aria-hidden="true"/></button>
-      <button type="button" aria-label="Dịch vụ tiếp theo" aria-controls={id} onClick={()=>move(false)}><ChevronRight aria-hidden="true"/></button>
-    </div></div>
   </div>;
 }

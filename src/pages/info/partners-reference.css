@@ -1,10 +1,18 @@
+.md-partners-grid .partners-showcase .container,
 .md-partners-grid .info-service-customers .container,
 .md-partners-grid .partners-contact-layout {
   max-width:1280px;
   width:100%;
   padding-inline:clamp(20px,4.5vw,64px);
 }
-.md-partners-grid .info-service-customers { background:white; padding-block:clamp(48px,6vw,96px); }
+.md-partners-grid .partners-showcase { background:#fff; padding-block:clamp(44px,5.5vw,84px) clamp(32px,4vw,56px); }
+.md-partners-grid .partners-showcase .section-heading h2 {
+  color:var(--md-blue);
+  font:700 clamp(28px,3.1vw,44px)/1.2 var(--font-display);
+  letter-spacing:-.025em;
+  text-wrap:balance;
+}
+.md-partners-grid .info-service-customers { background:var(--pub-surface-tint,#f6faff); padding-block:clamp(44px,5.5vw,80px); }
 .md-partners-grid .info-service-customers .section-heading h2,
 .partners-contact h2 {
   color:var(--md-blue);

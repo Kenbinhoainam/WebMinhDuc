@@ -18,6 +18,7 @@ import {getArticle} from './editorial-content';
 import {EditorialImage} from './EditorialCard';
 import {RoutedEditorialCard} from './RoutedEditorialCard';
 import {ArticleDate, formatEditorialDate} from './EditorialDate';
+import './info.css';
 import './editorial-reference.css';
 
 const contact = company;

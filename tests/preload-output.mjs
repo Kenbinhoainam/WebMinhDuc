@@ -1,15 +1,20 @@
-import {siteBase} from './pages-paths.mjs';
+import {siteBase, sitePath} from './pages-paths.mjs';
 import {readFile} from 'node:fs/promises';
 import assert from 'node:assert/strict';
-const {poster:posterUrl}=JSON.parse(await readFile('src/hero-assets.json','utf8'));
-const escapedPoster=posterUrl.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+const {poster:posterUrl, posterSources}=JSON.parse(await readFile('src/hero-assets.json','utf8'));
+const expectedPosterPreloadUrl=posterSources?.avif ? Object.values(posterSources.avif).at(-1) : posterUrl;
+const escapedPoster=expectedPosterPreloadUrl.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+const fontPreloadHref=sitePath('/assets/fonts/inter-latin-wght-normal.woff2').replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 for (const locale of ['', '/en', '/zh', '/ko', '/ja']) {
  const html=await readFile(`dist${locale}/index.html`,'utf8');
  const head=html.split('</head>')[0];
- const poster=new RegExp(`<link\\b(?=[^>]*\\brel="preload")(?=[^>]*\\bhref="${escapedPoster}")[^>]*>`,'gi');
+ const poster=new RegExp(`<link\\b(?=[^>]*\\brel="preload")(?=[^>]*\\bas="image")(?=[^>]*\\bhref="${escapedPoster}")[^>]*>`,'gi');
  assert.equal([...html.matchAll(poster)].length,1,`${locale||'/'}: exactly one poster preload`);
  assert.equal([...head.matchAll(poster)].length,1,`${locale||'/'}: poster preload in head`);
  assert.match(head.match(poster)[0],/fetchpriority="high"/i,`${locale||'/'}: poster priority`);
+ const fontPreloads=[...head.matchAll(new RegExp(`<link\\b(?=[^>]*\\brel="preload")(?=[^>]*\\bas="font")(?=[^>]*\\bhref="${fontPreloadHref}")[^>]*>`,'gi'))];
+ assert.equal(fontPreloads.length,1,`${locale||'/'}: exactly one Inter latin font preload in head`);
+ assert.match(fontPreloads[0][0],/crossorigin/i,`${locale||'/'}: font preload includes crossorigin`);
  for(const n of [1,2,3,4])assert.doesNotMatch(html,new RegExp(`<link\\b(?=[^>]*\\brel="preload")(?=[^>]*\\bhref="[^"]*edge-${n}(?:-no-noise)?\\.png")[^>]*>`,'i'),`${locale||'/'}: decorative edge ${n} not preloaded`);
 }
 console.log('PASS homepage preload output');
@@ -26,6 +31,7 @@ for(const [entry,routes] of [
  ['src/pages/info/PartnersPage.tsx',['/partners']],
  ['src/EditorialPages.tsx',['/news','/news/ho-so-xin-viec','/events','/events/ngay-hoi-ket-noi-viec-lam','/privacy-policy','/terms-of-use']],
  ['src/JobsPages.tsx',['/careers','/jobs','/saved-jobs','/jobs/cong-nhan-lap-rap-bac-ninh']],
+ ['src/Contact.tsx',['/contact']],
  ['src/Consultation.tsx',['/consultation']],
  ['src/Education.tsx',['/education','/education/tu-xa-quan-tri']],
  ['src/AdminDemo.tsx',['/admin-demo']],

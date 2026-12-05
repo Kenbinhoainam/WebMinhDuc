@@ -1,0 +1,304 @@
+/* PUB-REF-EXEC-01 — Additive public design tokens & scoped Inter text system.
+   Existing :root tokens in brand-colors.css / brand-type.css keep their names and values
+   so Header, Hero, and CMS Admin Demo remain visually untouched. */
+
+:root {
+  /* Typography */
+  --pub-font-text: 'Inter', 'Roboto', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --pub-font-heading: var(--font-display);
+  --pub-eyebrow: 13px;
+  --pub-h2: clamp(28px, calc(1.43vw + 22.4px), 42px);
+  --pub-h2-compact: clamp(24px, calc(1vw + 20px), 34px);
+  --pub-h3: clamp(20px, calc(0.57vw + 17.8px), 26px);
+  --pub-h3-solution: clamp(22px, calc(0.76vw + 19px), 30px);
+  --pub-lead: clamp(16px, calc(0.19vw + 15.3px), 18px);
+  --pub-body: 16px;
+  --pub-small: 14px;
+  --pub-stat: clamp(48px, calc(0.57vw + 45.8px), 54px);
+  --pub-stat-sup: 0.56em;
+  --pub-button: 15px;
+
+  /* Colour & surfaces */
+  --pub-ink-heading: #10306b;
+  --pub-ink-body: #3f566e;
+  --pub-accent: var(--md-red, #bd1e2d);
+  --pub-link: var(--md-blue, #1b489d);
+  --pub-surface: #ffffff;
+  --pub-surface-tint: var(--md-surface-soft, #f6faff);
+  --pub-surface-blue: var(--md-surface-blue, #eaf4ff);
+  --pub-surface-warm: #fffdfa;
+  --pub-surface-navy: #0d2147;
+  --pub-overlay-solution: rgba(13, 33, 71, 0.94);
+  --pub-hairline: #e3ebf7;
+  --pub-hairline-strong: #c5d6f2;
+  --pub-gradient-contact: linear-gradient(90deg, rgba(13, 40, 98, .97) 0%, rgba(20, 58, 123, .9) 34%, rgba(27, 72, 157, .55) 58%, rgba(27, 72, 157, .22) 100%);
+  --pub-scrim-top: linear-gradient(180deg, rgba(10, 24, 52, .62), rgba(10, 24, 52, 0) 42%);
+  --pub-scrim-bottom: linear-gradient(180deg, rgba(0, 0, 0, 0) 15%, rgba(6, 18, 40, .74) 100%);
+
+  /* Spacing & rhythm */
+  --pub-section-y: clamp(64px, calc(5.7vw + 42px), 120px);
+  --pub-head-gap: clamp(28px, calc(2vw + 20px), 48px);
+  --pub-stack-sm: 8px;
+  --pub-stack-md: 16px;
+  --pub-stack-lg: 24px;
+
+  /* Shape & elevation */
+  --pub-radius-card: 18px;
+  --pub-radius-tile: 12px;
+  --pub-radius-panel: 18px;
+  --pub-radius-input: 10px;
+  --pub-radius-media: 20px;
+  --pub-shadow-tile-hover: 0 10px 24px rgba(11, 42, 102, .10);
+  --pub-shadow-panel: 0 18px 44px rgba(12, 52, 140, .18);
+  --pub-shadow-card: 0 1px 2px rgba(11, 42, 102, .04);
+
+  /* Motion */
+  --pub-ease-out: cubic-bezier(.22, 1, .36, 1);
+  --pub-ease-std: ease;
+  --pub-ease-ui: cubic-bezier(.4, 0, .2, 1);
+  --pub-ease-aos: cubic-bezier(.455, .03, .515, .955);
+  --pub-dur-hover: 300ms;
+  --pub-dur-ui: 150ms;
+  --pub-dur-reveal: 700ms;
+  --pub-dur-image-hover: 400ms;
+  --pub-shift-reveal: 32px;
+  --pub-shift-stat: 48px;
+  --pub-stagger: 100ms;
+  --pub-rail-slide: 500ms;
+}
+
+@media (max-width: 1023px) {
+  :root {
+    --pub-radius-card: 14px;
+  }
+}
+
+@media (max-width: 767px) {
+  :root {
+    --pub-eyebrow: 12px;
+    --pub-radius-tile: 10px;
+    --pub-gradient-contact: linear-gradient(180deg, rgba(13, 40, 98, .95), rgba(20, 58, 123, .88));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --pub-dur-hover: 0ms;
+    --pub-dur-ui: 0ms;
+    --pub-dur-reveal: 0ms;
+    --pub-dur-image-hover: 0ms;
+    --pub-shift-reveal: 0px;
+    --pub-shift-stat: 0px;
+    --pub-stagger: 0ms;
+    --pub-rail-slide: 0ms;
+  }
+}
+
+/* CJK / Korean font fallback stacks with Inter kept first for Latin & tabular numerals */
+html[lang="zh-Hans"] {
+  --pub-font-text: 'Inter', 'Roboto', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+}
+
+html[lang="ko"] {
+  --pub-font-text: 'Inter', 'Roboto', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
+}
+
+html[lang="ja"] {
+  --pub-font-text: 'Inter', 'Roboto', 'Noto Sans JP', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', system-ui, sans-serif;
+}
+
+/* Scoped Public Website typography (Master Review §05.A):
+   Covers .pub-type homepage/footer sections AND public inner pages inside main#main,
+   while keeping .site-header, .home-hero, and CMS /admin-demo (no .site-header) untouched. */
+.pub-type,
+.site-header ~ main#main > :not(.home-hero) {
+  --font-body: var(--pub-font-text);
+  font-family: var(--pub-font-text);
+}
+
+.pub-type {
+  color: var(--pub-ink-body);
+  font-size: var(--pub-body);
+  line-height: 1.65;
+}
+
+.pub-type :is(h2, h3, h4) {
+  font-family: var(--pub-font-heading);
+  color: var(--pub-ink-heading);
+}
+
+html:is([lang="zh-Hans"], [lang="ko"], [lang="ja"]) .pub-type {
+  line-height: 1.75;
+  --pub-h2: clamp(26px, calc(1.2vw + 21px), 38px);
+}
+
+html:is([lang="zh-Hans"], [lang="ko"], [lang="ja"]) .pub-type :is(h2, h3, h4) {
+  letter-spacing: 0;
+}
+
+html:is([lang="zh-Hans"], [lang="ko"], [lang="ja"]) .pub-type :is(.pub-eyebrow, .pub-news-colhead, .pub-footer-heading) {
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+html[lang="ko"] .pub-type {
+  word-break: keep-all;
+}
+
+/* Shared section header, eyebrow, link, media, and dark-surface focus helpers */
+.pub-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 12px;
+  font-family: var(--pub-font-text);
+  font-size: var(--pub-eyebrow);
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--pub-accent);
+}
+
+.pub-eyebrow::before {
+  content: "";
+  width: 28px;
+  height: 2px;
+  flex: none;
+  background: var(--pub-accent);
+}
+
+.pub-section-head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin-bottom: var(--pub-head-gap);
+}
+
+.pub-section-head h2,
+.pub-type .pub-section-head h2 {
+  margin: 0;
+  font-family: var(--pub-font-heading);
+  font-size: var(--pub-h2);
+  font-weight: 700;
+  line-height: 1.22;
+  letter-spacing: -0.015em;
+  color: var(--pub-ink-heading);
+  text-wrap: balance;
+}
+
+.pub-section-head .pub-lead {
+  max-width: 62ch;
+  margin: 12px 0 0;
+  font-size: var(--pub-lead);
+  line-height: 1.6;
+  color: var(--pub-ink-body);
+}
+
+.pub-section-head--center {
+  align-items: center;
+  text-align: center;
+}
+
+.pub-section-head--center .pub-eyebrow {
+  justify-content: center;
+}
+
+.pub-section-head--split {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 24px;
+}
+
+@media (max-width: 767px) {
+  .pub-section-head--split {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+.pub-text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-family: var(--pub-font-text);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--pub-link);
+  text-decoration: none;
+}
+
+.pub-text-link svg {
+  flex: none;
+  transition: transform 180ms var(--pub-ease-out);
+}
+
+.pub-text-link:is(:hover, :focus-visible) {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pub-text-link:is(:hover, :focus-visible) svg {
+    transform: translateX(4px);
+  }
+}
+
+.pub-on-dark :focus-visible {
+  outline: 3px solid #ffffff;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 6px var(--md-focus, #075fb9);
+}
+
+:is(.section-home-about, .section-home-solution, .section-home-partners, .home-b2b-contact, .home-editorial, .home-films) {
+  scroll-margin-top: var(--header-height, 80px);
+}
+
+/* Inner-page Inter diacritic safety: keep Header, Hero, Homepage .pub-type, and CMS Admin Demo untouched,
+   while giving inner-page headings >= 1.22 line-height and balanced tracking for Vietnamese stacked diacritics. */
+.site-header ~ main#main > :not(.home-hero):not(.pub-type) :is(.md-page-masthead h1, .ed-story .ed-story-head h1) {
+  line-height: 1.22;
+  letter-spacing: -0.02em;
+}
+
+.site-header ~ main#main > :not(.home-hero):not(.pub-type) :is(
+  .about-page h2,
+  .info-about-statement h2,
+  .ed-feature .ed-feature-copy h2,
+  .ed-section > h2,
+  .ed-section > .ed-frame > h2,
+  .ed-section > div > h2,
+  .ed-feature-heading,
+  .service-overview h2,
+  .service-directory h2,
+  .service-card-title,
+  .service-comparison h2,
+  .service-decision h2,
+  .service-fees h2,
+  .service-workflow h2,
+  .service-process h2,
+  .service-faq h2,
+  .service-explore h2,
+  .service-education-action h2,
+  .education-directory h2,
+  .education-form-layout h2,
+  .consultation-card h2,
+  .section-heading h2,
+  .partners-contact-layout h2,
+  .careers-page .career-block h2,
+  .jobs-browser .jobs-heading-row h2,
+  .contact-company-name,
+  .jobs-section-head h2,
+  .jobs-directory h2
+) {
+  line-height: 1.22;
+  letter-spacing: -0.015em;
+}
+
+html:is([lang="zh-Hans"], [lang="ko"], [lang="ja"]) .site-header ~ main#main > :not(.home-hero):not(.pub-type) :is(h1, h2, h3) {
+  letter-spacing: 0;
+}

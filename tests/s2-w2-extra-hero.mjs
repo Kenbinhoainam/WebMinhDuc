@@ -34,7 +34,9 @@ try {
   await act(()=>root.render(h(mod.LocaleProvider,{value:locale},h(MemoryRouter,{key:locale+type},h(mod.HomeHero),h(Route)))));mounted=true;
   const video=q('video'),stage=q('.home-hero'),play=q('.video-control');
   assert.equal(video.hasAttribute('src'),false);assert.equal(video.muted,true);
-  await act(()=>callback([{isIntersecting:true}]));assert.equal(attempts.length,1);
+  await act(()=>callback([{isIntersecting:true}]));
+  await act(()=>new Promise(resolve=>setTimeout(resolve,200)));
+  assert.equal(attempts.length,1);
   assert.ok(attempts[0].src.endsWith(type==='dual'?'.mp4':'.webm'));
   await act(()=>q('.hero-entry-bar a').focus());
   if(type==='dual') {

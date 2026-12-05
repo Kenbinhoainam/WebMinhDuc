@@ -1,0 +1,626 @@
+/* Documentary Panorama About section + HR2B-matched Stat Counter (Step 6 refined). */
+
+.section-home-about.pub-about {
+  padding-block: clamp(36px, 3vw, 48px) clamp(40px, 3.2vw, 52px);
+  background: var(--pub-surface-tint);
+}
+
+.pub-about .pub-about-head {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  align-items: end;
+  gap: 16px 24px;
+}
+
+.pub-about .pub-about-head-title {
+  grid-column: 1 / span 5;
+  min-width: 0;
+}
+
+.pub-about .pub-about-head-copy {
+  grid-column: 6 / -1;
+  min-width: 0;
+}
+
+.pub-about .pub-eyebrow {
+  margin-bottom: 8px;
+}
+
+.pub-about .pub-about-heading {
+  margin: 0;
+  font-family: var(--pub-font-heading);
+  font-size: var(--pub-h2);
+  font-weight: 700;
+  line-height: 1.22;
+  letter-spacing: -0.015em;
+  color: var(--pub-ink-heading);
+  text-wrap: balance;
+}
+
+html:is([lang="zh-Hans"], [lang="ko"], [lang="ja"]) .pub-about .pub-about-heading {
+  letter-spacing: 0;
+}
+
+.pub-about .pub-about-lead {
+  max-width: 64ch;
+  margin: 0;
+  font-size: clamp(15.5px, 0.12vw + 14.8px, 16.5px);
+  line-height: 1.54;
+  color: var(--pub-ink-heading);
+  font-weight: 500;
+}
+
+.pub-about .pub-about-body {
+  max-width: 64ch;
+  margin: 6px 0 0;
+  font-size: 15px;
+  line-height: 1.56;
+  color: var(--pub-ink-body);
+}
+
+html:is([lang="zh-Hans"], [lang="ko"], [lang="ja"]) .pub-about :is(.pub-about-lead, .pub-about-body) {
+  line-height: 1.68;
+}
+
+.pub-about .pub-about-proof {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pub-about .pub-about-proof li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--pub-ink-heading);
+}
+
+.pub-about .pub-about-proof svg {
+  flex: none;
+  color: var(--pub-accent);
+}
+
+.pub-about .pub-about-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 22px;
+  margin-top: 14px;
+}
+
+.section-home-about.pub-about .home-about-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 46px;
+  margin-top: 0;
+  padding: 10px 24px;
+  border-radius: var(--md-radius-pill, 999px);
+  background: var(--pub-accent);
+  color: #ffffff;
+  font-family: var(--pub-font-text);
+  font-size: var(--pub-button);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.005em;
+  text-decoration: none;
+  transition: background-color var(--pub-dur-ui) var(--pub-ease-ui),
+    transform var(--pub-dur-ui) var(--pub-ease-ui);
+}
+
+.section-home-about.pub-about .home-about-action:is(:hover, :focus-visible) {
+  background: var(--md-red-hover, #971827);
+  color: #ffffff;
+}
+
+.section-home-about.pub-about .home-about-action:active {
+  transform: scale(0.985);
+}
+
+/* M-ABOUT-01 & M-ABOUT-02 scoped reveal tuning */
+@media (prefers-reduced-motion: no-preference) {
+  .pub-about [data-reveal-frame] {
+    --motion-travel: 24px;
+    --motion-t3: var(--pub-dur-reveal);
+    --motion-ease: var(--pub-ease-out);
+  }
+
+  .pub-about .pub-about-head-copy[data-reveal-frame]:not(.motion-pending) > .motion-content {
+    transition-delay: 100ms;
+  }
+
+  .pub-about .pub-about-panorama-frame[data-reveal="media"] > .motion-content,
+  .pub-about .pub-about-panorama-frame[data-reveal="media"].motion-pending > .motion-content {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .pub-about .pub-about-panorama {
+    clip-path: inset(0 0 0 0 round var(--pub-radius-media));
+    transition: clip-path 900ms var(--pub-ease-out),
+      opacity 500ms var(--pub-ease-out);
+  }
+
+  .pub-about .pub-about-panorama img {
+    transform: scale(1);
+    transition: transform 900ms var(--pub-ease-out);
+  }
+
+  .pub-about .pub-about-panorama-frame.motion-pending .pub-about-panorama {
+    opacity: 0.01;
+    clip-path: inset(0 0 12% 0 round var(--pub-radius-media));
+    transition-duration: var(--motion-t2, 180ms);
+    transition-delay: 0ms;
+  }
+
+  .pub-about .pub-about-panorama-frame.motion-pending .pub-about-panorama img {
+    transform: scale(1.06);
+    transition-duration: var(--motion-t2, 180ms);
+  }
+
+  .pub-about .pub-about-panorama-frame.motion-released .pub-about-panorama,
+  .pub-about .pub-about-panorama-frame.motion-released .pub-about-panorama img {
+    transition: none;
+  }
+}
+
+/* Documentary Panorama: preserve upper office signage & full team visibility */
+.pub-about .pub-about-panorama-frame {
+  margin-top: clamp(20px, 1.8vw, 26px);
+}
+
+.pub-about .pub-about-panorama {
+  position: relative;
+  margin: 0;
+  width: 100%;
+  aspect-ratio: 2.25 / 1;
+  max-height: clamp(360px, 38vw, 510px);
+  border-radius: var(--pub-radius-media);
+  overflow: hidden;
+  background: #0d2147;
+}
+
+.pub-about .pub-about-panorama::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 36%;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(8, 22, 48, 0) 0%, rgba(8, 22, 48, 0.34) 100%);
+}
+
+.pub-about .pub-about-panorama picture,
+.pub-about .pub-about-panorama img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.pub-about .pub-about-panorama img {
+  object-fit: cover;
+  object-position: 50% 10%;
+}
+
+.pub-about .pub-about-caption {
+  position: absolute;
+  left: 18px;
+  bottom: 64px;
+  z-index: 1;
+  margin: 0;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.94);
+  color: var(--pub-ink-heading);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.35;
+  box-shadow: 0 2px 10px rgba(13, 33, 71, 0.14);
+}
+
+/* M-STAT-01: Group reveal wrapper owns bidirectional animation without nesting [data-reveal] */
+.pub-about .pub-stats-frame {
+  position: relative;
+  z-index: 2;
+  margin-top: -48px;
+}
+
+.pub-about .pub-stats-frame[data-reveal-frame] {
+  overflow: visible;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pub-about .pub-stats-frame[data-reveal-frame] > .motion-content,
+  .pub-about .pub-stats-frame[data-reveal-frame].motion-pending > .motion-content {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .pub-about .pub-stats-frame .pub-stat {
+    opacity: 1;
+    transform: translateY(0);
+    transition: opacity var(--pub-dur-reveal) var(--pub-ease-aos),
+      transform var(--pub-dur-reveal) var(--pub-ease-aos),
+      color var(--pub-dur-hover) var(--pub-ease-std),
+      box-shadow var(--pub-dur-hover) var(--pub-ease-std);
+  }
+
+  .pub-about .pub-stats-frame .pub-stat:nth-child(1) { transition-delay: 0ms, 0ms, 0ms, 0ms; }
+  .pub-about .pub-stats-frame .pub-stat:nth-child(2) { transition-delay: 60ms, 60ms, 0ms, 0ms; }
+  .pub-about .pub-stats-frame .pub-stat:nth-child(3) { transition-delay: 120ms, 120ms, 0ms, 0ms; }
+  .pub-about .pub-stats-frame .pub-stat:nth-child(4) { transition-delay: 180ms, 180ms, 0ms, 0ms; }
+
+  .pub-about .pub-stats-frame.motion-pending .pub-stat {
+    opacity: 0;
+    transform: translateY(var(--pub-shift-stat));
+    transition-duration: var(--motion-t2, 180ms);
+    transition-delay: 0ms;
+  }
+
+  .pub-about .pub-stats-frame:focus-within .pub-stat,
+  .pub-about .pub-stats-frame.motion-released .pub-stat {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* HR2B-matched 4-card stat grid overriding legacy home-reference.css */
+.pub-about .home-figures.pub-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 28px;
+  margin: 0;
+  padding: 0 36px;
+  border-top: 0;
+}
+
+.pub-about .home-figures.pub-stats > .home-figure.pub-stat,
+.pub-about .home-figures.pub-stats > .home-figure.pub-stat + .home-figure.pub-stat {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 22px;
+  min-height: 162px;
+  padding: 24px;
+  border: 1px solid transparent;
+  border-inline-start: 1px solid transparent;
+  border-radius: var(--pub-radius-card);
+  overflow: hidden;
+  text-decoration: none;
+  background:
+    linear-gradient(var(--pub-surface-warm), var(--pub-surface-warm)) padding-box,
+    linear-gradient(180deg, #818181 0%, rgba(129, 129, 129, 0.2) 27%, rgba(129, 129, 129, 0) 50%, rgba(129, 129, 129, 0.2) 74%, #818181 100%) border-box;
+  box-shadow: 0 8px 24px rgba(13, 33, 71, 0.08);
+}
+
+.pub-about .pub-stat-label {
+  position: relative;
+  z-index: 2;
+  align-self: flex-end;
+  max-width: 19ch;
+  text-align: right;
+  font-family: var(--pub-font-text);
+  font-size: var(--pub-small);
+  font-weight: 600;
+  line-height: 1.42;
+  color: #333d4a;
+  transition: color var(--pub-dur-hover) var(--pub-ease-std);
+}
+
+.pub-about .pub-stat-foot {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+}
+
+.pub-about .home-figure.pub-stat strong.pub-stat-num {
+  font-family: var(--pub-font-heading);
+  font-size: var(--pub-stat, clamp(48px, calc(0.57vw + 45.8px), 54px));
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums lining-nums;
+  color: var(--pub-accent);
+  transition: color var(--pub-dur-hover) var(--pub-ease-std);
+}
+
+.pub-about .home-figure.pub-stat strong.pub-stat-num sup {
+  font-size: var(--pub-stat-sup);
+  font-weight: 700;
+  line-height: 0;
+  vertical-align: baseline;
+  position: relative;
+  top: -0.62em;
+  margin-inline-start: 0.04em;
+}
+
+.pub-about .pub-stat-arrow {
+  position: relative;
+  z-index: 2;
+  flex: none;
+  color: #5b6776;
+  opacity: 0.65;
+  transition: color var(--pub-dur-hover) var(--pub-ease-std),
+    opacity var(--pub-dur-hover) var(--pub-ease-std),
+    transform var(--pub-dur-hover) var(--pub-ease-std);
+}
+
+.pub-about .pub-stat-media {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--pub-dur-hover) var(--pub-ease-std);
+}
+
+.pub-about .pub-stat-media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(6, 18, 40, 0.72) 0%, rgba(6, 18, 40, 0.64) 48%, rgba(6, 18, 40, 0.76) 100%);
+}
+
+.pub-about .pub-stat-media picture,
+.pub-about .pub-stat-media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.pub-about .pub-stat-media img {
+  object-fit: cover;
+  object-position: 50% 45%;
+}
+
+/* Crop Card 3 (about-team) to frame the illuminated MINH DUC VINA office signage */
+.pub-about .pub-stat-media--signage img {
+  object-position: 52% 10%;
+  transform: scale(1.48);
+  transform-origin: 52% 8%;
+}
+
+@media (min-width: 1024px) and (hover: hover) {
+  .pub-about .home-figure.pub-stat:is(:hover, :focus-visible) .pub-stat-media {
+    opacity: 1;
+  }
+
+  .pub-about .home-figure.pub-stat:is(:hover, :focus-visible) .pub-stat-label,
+  .pub-about .home-figure.pub-stat:is(:hover, :focus-visible) strong.pub-stat-num,
+  .pub-about .home-figure.pub-stat:is(:hover, :focus-visible) .pub-stat-arrow {
+    color: #ffffff;
+    opacity: 1;
+  }
+
+  .pub-about .home-figure.pub-stat:is(:hover, :focus-visible) .pub-stat-label {
+    text-shadow: 0 1px 2px rgba(6, 18, 40, 0.45);
+  }
+
+  .pub-about .home-figure.pub-stat:is(:hover, :focus-visible) .pub-stat-arrow {
+    transform: translate(2px, -2px);
+  }
+}
+
+.pub-about .home-figure.pub-stat:focus-visible {
+  outline: 3px solid var(--md-focus, #075fb9);
+  outline-offset: 3px;
+}
+
+/* 1024–1199: tight 4-column desktop overlap */
+@media (min-width: 1024px) and (max-width: 1199px) {
+  .pub-about .pub-about-head-copy {
+    grid-column: 6 / -1;
+  }
+
+  .pub-about .pub-about-caption {
+    bottom: 52px;
+  }
+
+  .pub-about .pub-stats-frame {
+    margin-top: -38px;
+  }
+
+  .pub-about .home-figures.pub-stats {
+    gap: 15px;
+    padding-inline: 24px;
+  }
+
+  .pub-about .home-figures.pub-stats > .home-figure.pub-stat,
+  .pub-about .home-figures.pub-stats > .home-figure.pub-stat + .home-figure.pub-stat {
+    min-height: 158px;
+    padding: 20px;
+  }
+
+  .pub-about .pub-stat-label {
+    font-size: 13px;
+  }
+
+  .pub-about .home-figure.pub-stat strong.pub-stat-num {
+    font-size: 46px;
+  }
+}
+
+/* < 1024px or touch: stacked head, photo layer permanently on for discoverable stats grid */
+@media (max-width: 1023px), (hover: none) {
+  .pub-about .pub-stat-media {
+    opacity: 1;
+  }
+
+  .pub-about .pub-stat-label,
+  .pub-about .home-figure.pub-stat strong.pub-stat-num,
+  .pub-about .pub-stat-arrow {
+    color: #ffffff;
+    opacity: 0.92;
+  }
+}
+
+@media (max-width: 1023px) {
+  .section-home-about.pub-about {
+    padding-block: clamp(40px, 5.5vw, 60px);
+  }
+
+  .pub-about .pub-about-head {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .pub-about .pub-about-head-title,
+  .pub-about .pub-about-head-copy {
+    grid-column: 1 / -1;
+  }
+
+  .pub-about .pub-about-panorama {
+    aspect-ratio: 16 / 9;
+    max-height: 440px;
+  }
+
+  .pub-about .pub-about-caption {
+    bottom: 14px;
+    left: 14px;
+  }
+
+  .pub-about .pub-stats-frame {
+    margin-top: 16px;
+  }
+
+  .pub-about .home-figures.pub-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    padding: 0;
+  }
+
+  .pub-about .home-figures.pub-stats > .home-figure.pub-stat,
+  .pub-about .home-figures.pub-stats > .home-figure.pub-stat + .home-figure.pub-stat {
+    min-height: 148px;
+    padding: 20px;
+    border-radius: var(--pub-radius-card);
+    background: #0d2147;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+  }
+}
+
+/* Mobile < 768px: 4:3 panorama keeping signage & full team readable + discoverable 2x2 stat grid */
+@media (max-width: 767px) {
+  .pub-about .pub-about-panorama {
+    aspect-ratio: 4 / 3;
+    max-height: none;
+    border-radius: 16px;
+  }
+
+  .pub-about .pub-about-panorama img {
+    object-position: 50% 44%;
+  }
+
+  .pub-about .pub-about-proof {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .pub-about .pub-about-actions {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .section-home-about.pub-about .home-about-action {
+    width: 100%;
+  }
+
+  .pub-about .pub-about-actions .pub-text-link {
+    justify-content: center;
+  }
+
+  .pub-about .home-figures.pub-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    overflow: visible;
+  }
+
+  .pub-about .home-figures.pub-stats > .home-figure.pub-stat,
+  .pub-about .home-figures.pub-stats > .home-figure.pub-stat + .home-figure.pub-stat {
+    min-height: 128px;
+    padding: 15px 14px;
+    gap: 14px;
+    border-radius: 14px;
+  }
+
+  .pub-about .pub-stat-label {
+    font-size: 12.5px;
+    line-height: 1.32;
+  }
+
+  .pub-about .home-figure.pub-stat strong.pub-stat-num {
+    font-size: clamp(32px, 8.5vw, 40px);
+  }
+
+  .pub-about .pub-stat-arrow {
+    width: 17px;
+    height: 17px;
+  }
+}
+
+/* Override home-reference.css 2-column rules safely */
+@media (max-width: 639px) {
+  .pub-about .home-figures.pub-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .pub-about .home-figures.pub-stats > .home-figure.pub-stat:nth-child(odd),
+  .pub-about .home-figures.pub-stats > .home-figure.pub-stat:nth-child(even) {
+    padding: 15px 14px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+  }
+}
+
+@media (max-width: 350px) {
+  .pub-about .home-figures.pub-stats {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .pub-about .home-figures.pub-stats > .home-figure.pub-stat,
+  .pub-about .home-figures.pub-stats > .home-figure.pub-stat + .home-figure.pub-stat,
+  .pub-about .home-figures.pub-stats > .home-figure.pub-stat:nth-child(odd),
+  .pub-about .home-figures.pub-stats > .home-figure.pub-stat:nth-child(even) {
+    padding: 16px;
+  }
+
+  .pub-about .pub-stat-label {
+    font-size: 13px;
+  }
+
+  .pub-about .home-figure.pub-stat strong.pub-stat-num {
+    font-size: 38px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pub-about .pub-about-panorama,
+  .pub-about .pub-about-panorama img,
+  .pub-about .pub-stats-frame .pub-stat,
+  .pub-about .pub-stat-media,
+  .pub-about .pub-stat-label,
+  .pub-about .home-figure.pub-stat strong.pub-stat-num,
+  .pub-about .pub-stat-arrow,
+  .section-home-about.pub-about .home-about-action {
+    transition-duration: 0ms;
+  }
+}

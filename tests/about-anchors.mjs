@@ -29,7 +29,7 @@ try {
   assert.ok(doc.querySelector(`.about-profile-actions a[href="${base}/about-us#business-contact"]`),'staffing CTA reaches the form on this page');
   assert.equal(doc.querySelectorAll(`#activities img[src^="${sitePath('/assets/minhduc-')}"]`).length,4);
   assert.ok([...doc.querySelectorAll('#history [role=tab]')].every(tab=>tab.textContent.trim() && !/^\d+$/.test(tab.textContent.trim())),'phases have readable names');
-  assert.equal(doc.querySelectorAll('#partners .info-partner').length,5,'only confirmed partner names');
+  assert.equal(doc.querySelectorAll('#partners .pub-partner-tile').length,12,'PO-authorized 12 partners showcase');
   assert.equal(doc.querySelectorAll('.md-team-overview img').length,1,'one genuine group image accompanies the role list');
   const teamPhoto=doc.querySelector('.md-team-photo');
   assert.equal(outputPath(originalImageSource(teamPhoto.getAttribute('src'))),'/assets/minhduc-v18/field-team.webp');
