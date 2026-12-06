@@ -770,6 +770,7 @@ export function SystemScreen() {
                                     color="secondary-destructive"
                                     size="md"
                                     iconLeading={AlertTriangle}
+                                    className="max-w-full whitespace-normal text-left"
                                     onClick={() => triggerConflictDemo("MDV-F03-9X2P1L")}
                                 >
                                     Mô phỏng lỗi xung đột dữ liệu (412 Conflict)
@@ -848,10 +849,10 @@ export function SystemScreen() {
                             <Card>
                                 <CardBody>
                                     <div className="flex items-center gap-3">
-                                        <Shield01 className="size-5 text-brand-secondary" aria-hidden="true" />
-                                        <p className="text-[14px] text-secondary">
+                                        <Shield01 className="size-5 shrink-0 text-brand-secondary" aria-hidden="true" />
+                                        <p className="min-w-0 text-[14px] text-secondary">
                                             Giao diện đang ở trạng thái <span className="font-semibold">bình thường (normal)</span>. Chọn các nút phía trên hoặc thêm tham số{" "}
-                                            <code className="font-mono-code text-[12px]">?state=loading|empty|error</code> vào đường dẫn bất kỳ để kiểm tra.
+                                            <code className="font-mono-code text-[12px] break-all">?state=loading|empty|error</code> vào đường dẫn bất kỳ để kiểm tra.
                                         </p>
                                     </div>
                                 </CardBody>
