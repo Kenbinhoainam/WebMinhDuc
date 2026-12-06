@@ -1,4 +1,5 @@
 import {siteBase} from './pages-paths.mjs';
+import {existsSync} from 'node:fs';
 import {readFile} from 'node:fs/promises';
 import assert from 'node:assert/strict';
 const {poster:posterUrl}=JSON.parse(await readFile('src/hero-assets.json','utf8'));
@@ -13,7 +14,8 @@ for (const locale of ['', '/en', '/zh', '/ko', '/ja']) {
  for(const n of [1,2,3,4])assert.doesNotMatch(html,new RegExp(`<link\\b(?=[^>]*\\brel="preload")(?=[^>]*\\bhref="[^"]*edge-${n}(?:-no-noise)?\\.png")[^>]*>`,'i'),`${locale||'/'}: decorative edge ${n} not preloaded`);
 }
 console.log('PASS homepage preload output');
-const manifest=JSON.parse(await readFile('dist/.vite/manifest.json','utf8'));
+const manifestPath=existsSync('dist/.vite/manifest.json')?'dist/.vite/manifest.json':'node_modules/.cache/vite-client-manifest.json';
+const manifest=JSON.parse(await readFile(manifestPath,'utf8'));
 function dependencyStyles(entry,seen=new Set()) {
  if(seen.has(entry))return [];
  seen.add(entry);const chunk=manifest[entry];assert.ok(chunk,`known manifest chunk: ${entry}`);
@@ -28,7 +30,6 @@ for(const [entry,routes] of [
  ['src/JobsPages.tsx',['/careers','/jobs','/saved-jobs','/jobs/cong-nhan-lap-rap-bac-ninh']],
  ['src/Consultation.tsx',['/consultation']],
  ['src/Education.tsx',['/education','/education/tu-xa-quan-tri']],
- ['src/AdminDemo.tsx',['/admin-demo']],
 ]) {
  const css=dependencyStyles(entry);
  assert.ok(css.some(asset=>!globalCss.includes(asset)),`${entry}: route CSS emitted directly or in a shared imported chunk`);
@@ -37,4 +38,7 @@ for(const [entry,routes] of [
   for(const asset of css)assert.ok(head.includes(`href="${siteBase}/${asset}"`),`${locale}${route}: stylesheet available before hydration`);
  }
 }
-console.log('PASS lazy route styles in prerendered head across five locales');
+const cmsHead=(await readFile('dist/admin-demo/index.html','utf8')).split('</head>')[0];
+assert.match(cmsHead,new RegExp(`href="${siteBase}/admin-demo/assets/[^"]+\\.css"`),'isolated CMS sub-build loads its own stylesheet bundle');
+for(const asset of globalCss)assert.ok(!cmsHead.includes(`href="${siteBase}/${asset}"`),'isolated CMS sub-build excludes Public global CSS');
+console.log('PASS lazy route styles in prerendered head across five locales + isolated /admin-demo/');

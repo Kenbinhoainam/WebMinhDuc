@@ -13,7 +13,6 @@ const styledRoutes=[
  [/^\/(?:jobs(?:\/|$)|saved-jobs$|careers$)/,'src/JobsPages.tsx'],
  [/^\/education(?:\/|$)/,'src/Education.tsx'],
  [/^\/consultation$/,'src/Consultation.tsx'],
- [/^\/admin-demo$/,'src/AdminDemo.tsx'],
 ];
 function routeStyles(path){
  const entry=styledRoutes.find(([pattern])=>pattern.test(path))?.[1];
@@ -89,22 +88,5 @@ await writeFile('dist/sitemap.xml',`<?xml version="1.0" encoding="UTF-8"?>\n<url
 await rm('.ssr',{recursive:true,force:true});
 
 if (!hostingBase) {
- // Owner-private Sprint 2 review only. QA diagnostics are intentionally absent from Pages.
- // Historical Sprint 2 QA inventory is optional on clean source branches.
- // Keep the public prerender working when the legacy inventory is absent.
- let inventory;
- try {
-  inventory=await readFile('docs/sdd/SEL-2026.11.27-v1.0.0/data/pages-and-urls.jsonl','utf8');
- } catch (error) {
-  if (error?.code !== 'ENOENT') throw error;
- }
- if (inventory !== undefined) {
-  const routes=inventory.trim().split('\n').map(line=>JSON.parse(line)).filter(row=>row.source_code!=='P41')
-   .map(row=>({id:row.source_code,path:row.fields['Đường dẫn']}));
-  await writeFile('dist/__sprint2-routes.json',JSON.stringify(routes));
-  await writeFile('dist/__sprint2-qa.html',await readFile('tests/s2-browser-matrix.html'));
- }
- for (const path of ['dist/404.html', 'dist/xem-hero/index.html']) {
-  await writeFile(path, adaptHostingPaths(await readFile(path, 'utf8')));
- }
+ await writeFile('dist/404.html', adaptHostingPaths(await readFile('dist/404.html', 'utf8')));
 }

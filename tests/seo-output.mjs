@@ -56,7 +56,7 @@ for(const url of urls){
  if(['/', '/en','/zh','/ko','/ja'].includes(path)) assert.ok(!data['@graph'].some(x=>x['@type']==='FAQPage'),'Home must not advertise an absent FAQ');
  for(const match of html.matchAll(/(?:src|href)="(\/(?!\/)[^"?#]*)/g)) {
   const target=outputPath(match[1]);
-  const isAsset=/^\/(?:assets|mirror|optimized)\//.test(target) || /^\/partners\/[^/]+\.[^/]+$/.test(target);
+  const isAsset=/^\/(?:assets|optimized)\//.test(target) || /^\/partners\/[^/]+\.[^/]+$/.test(target);
   const file=isAsset ? join('dist',target) : join('dist',target,'index.html');
   await access(file).catch(()=>{throw Error(`${path}: missing local destination ${match[1]}`)});
  }
@@ -66,4 +66,15 @@ for(const url of urls){
  }
 }
 assert.ok(!(await readFile('dist/robots.txt','utf8')).toLowerCase().includes('sitemap'));
-console.log(`SEO output audit passed: ${urls.length} pages`);
+assert.ok(urls.every(url=>!url.includes('/admin-demo')), 'CMS admin-demo is excluded from sitemap');
+const cmsHtml = await readFile('dist/admin-demo/index.html', 'utf8');
+assert.match(cmsHtml, /<meta name="robots" content="noindex,\s*nofollow"/i, 'CMS sub-build is noindex');
+for (const route of ['dashboard', 'leads', 'articles', 'jobs', 'login']) {
+ await access(join('dist/admin-demo', route, 'index.html'));
+}
+for (const loc of ['en', 'zh', 'ko', 'ja']) {
+ const locHtml = await readFile(`dist/${loc}/admin-demo/index.html`, 'utf8');
+ assert.match(locHtml, /noindex,nofollow/i, `${loc} admin handoff is noindex`);
+ assert.ok(locHtml.includes(sitePath('/admin-demo/')), `${loc} admin handoff points to CMS mount`);
+}
+console.log(`SEO output audit passed: ${urls.length} pages (+ isolated /admin-demo/)`);

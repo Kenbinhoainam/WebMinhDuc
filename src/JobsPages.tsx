@@ -12,6 +12,8 @@ import {LocaleProvider, useLocale, useTranslation, type Locale} from './i18n';
 import {translate} from './i18n-runtime/catalog';
 import {jobs, type Job} from './jobs-data';
 import {canSubmitForm, getCmsServerSnapshot, getCmsSnapshot, selectContentLocale, subscribeCms, type PublishedVersion} from './cms-demo-store';
+import {isDemoPreviewMode, type BridgePublishedJob} from './cms-demo-bridge';
+import {DemoPreviewBanner, useClientDemoBridge} from './DemoPreviewBanner';
 import {useSavedJobs} from './saved-jobs';
 import {createDemoSubmission} from './demo-submissions';
 import {type FileSummary,validateDemoFiles,identityFieldError} from './sharedformvalidation';
@@ -35,7 +37,40 @@ type JobCopy = Omit<ReturnType<typeof selectContentLocale>, 'sections'> & {
   sections: JobSection[];
   partialFallback: boolean;
 };
-export type PublicJob = Job & {localized?: JobCopy};
+export type PublicJob = Job & {localized?: JobCopy; fromBridge?: boolean};
+
+function mapBridgeJobToPublicJob(job: BridgePublishedJob): PublicJob {
+  const parkClean = job.park && job.park !== '—' ? job.park : 'Bắc Ninh';
+  return {
+    id: job.code || job.id,
+    slug: job.id,
+    title: job.title,
+    location: parkClean,
+    type: 'Toàn thời gian',
+    salary: job.perk || 'Thỏa thuận theo vị trí',
+    category: job.category || 'Sản xuất',
+    tags: [job.shift || 'Làm việc theo ca', 'CMS Demo'],
+    internal: Boolean(job.internal),
+    industrialPark: parkClean,
+    skillLevel: 'Lao động phổ thông',
+    employmentType: 'Chính thức',
+    shift: job.shift || 'Ca ngày / Ca đêm',
+    schedule: job.shift || 'Xoay ca',
+    status: 'active',
+    intro: job.summary || 'Vị trí được cập nhật từ CMS Demo V5.1.',
+    tasks: [job.summary || 'Thực hiện công việc theo phân công tại dây chuyền.'],
+    requirements: job.requirements?.length ? job.requirements : ['Tuân thủ nội quy an toàn tại nhà máy.'],
+    benefits: [job.perk || 'Đào tạo ban đầu và phúc lợi đầy đủ theo chính sách.'],
+    fromBridge: true,
+  };
+}
+
+function canApplyPosition(job: PublicJob, formType: 'F03' | 'F04'): boolean {
+  if (job.fromBridge) {
+    return job.status !== 'closed' && Boolean(job.internal) === (formType === 'F04');
+  }
+  return canSubmitForm(formType, job.id);
+}
 
 function selectJobCopy(version: Extract<PublishedVersion, {kind: 'job'}>, locale: Locale): JobCopy {
   const selected = selectContentLocale(version, locale, 'published');
@@ -56,15 +91,23 @@ function selectJobCopy(version: Extract<PublishedVersion, {kind: 'job'}>, locale
   return {...selected, sections, partialFallback};
 }
 
-function usePublishedJobs(): PublicJob[] {
+function usePublishedJobs(): {positions: PublicJob[]; demoPreview: boolean} {
   const snapshot = useSyncExternalStore(subscribeCms, getCmsSnapshot, getCmsServerSnapshot);
   const locale = useLocale();
-  return useMemo(() => jobs.flatMap<PublicJob>(job => {
-    const version = snapshot.entities[job.id]?.publishedVersion;
-    if (version?.kind !== 'job') return [];
-    if (version.revisionId === 'REV-SEED') return [job];
-    return [{...version, localized: selectJobCopy(version, locale)}];
-  }), [snapshot, locale]);
+  const {demoPreview, bridge} = useClientDemoBridge();
+  const positions = useMemo(() => {
+    const base = jobs.flatMap<PublicJob>(job => {
+      const version = snapshot.entities[job.id]?.publishedVersion;
+      if (version?.kind !== 'job') return [];
+      if (version.revisionId === 'REV-SEED') return [job];
+      return [{...version, localized: selectJobCopy(version, locale)}];
+    });
+    if (!demoPreview || !bridge?.publishedJobs?.length) return base;
+    const bridged = bridge.publishedJobs.map(mapBridgeJobToPublicJob);
+    const baseSlugs = new Set(bridged.map(item => item.slug));
+    return [...bridged, ...base.filter(item => !baseSlugs.has(item.slug))];
+  }, [snapshot, locale, demoPreview, bridge]);
+  return {positions, demoPreview};
 }
 type FilterKey = 'location' | 'type' | 'industrialPark' | 'skillLevel' | 'employmentType' | 'shift' | 'schedule' | 'status';
 const FIELD_LABELS: Record<FilterKey,string> = {
@@ -132,9 +175,11 @@ function SaveButton({job, labelled, afterRemove}: {job: PublicJob; labelled?: bo
 }
 function JobCard({job, origin, remember, afterRemove, savedIndex, cardRef}: {job:PublicJob; origin?:ListOrigin; remember?:()=>void; afterRemove?:()=>void; savedIndex?:number; cardRef?:Ref<HTMLElement>}) {
   const jobStatusLabel = useJobStatusLabel();
+  const demoPreview = isDemoPreviewMode(useLocation().search);
+  const cardHref = `/jobs/${job.slug}${demoPreview ? '?demoPreview=1' : ''}`;
   return <article className="job-card" ref={cardRef} data-saved-index={savedIndex}>
     <div className="job-card-heading"><div className="job-card-meta"><span>{job.id}</span><span className={job.status === 'closed' ? 'job-status closed' : 'job-status'}>{jobStatusLabel(job.status || 'active')}</span>{job.internal && <span>Tuyển dụng nội bộ</span>}</div>
-      <h3><Link to={`/jobs/${job.slug}`} state={origin ? {jobOrigin:origin} : undefined} data-job-link={job.id} onClick={event => {if (plainClick(event)) remember?.();}}><JobTitle job={job}/><ArrowUpRight size={17} aria-hidden="true"/></Link></h3>
+      <h3><Link to={cardHref} state={origin ? {jobOrigin:origin} : undefined} data-job-link={job.id} onClick={event => {if (plainClick(event)) remember?.();}}><JobTitle job={job}/><ArrowUpRight size={17} aria-hidden="true"/></Link></h3>
       <JobLanguageNotice job={job}/>
       <p className="job-locality"><MapPin size={16} aria-hidden="true"/>{job.industrialPark && <><span>{job.industrialPark}</span> · </>}<span>{job.location}</span></p>
     </div>
@@ -347,9 +392,10 @@ const workerSupportItems = [
 ] as const;
 
 export function JobsPage() {
-  const positions = usePublishedJobs();
+  const {positions, demoPreview} = usePublishedJobs();
   const [photoFailed, setPhotoFailed] = useState(false);
   return <div className="jobs-directory">
+    {demoPreview && <DemoPreviewBanner cmsSection="jobs"/>}
     <PageMasthead title="Tìm việc làm" description="Chọn khu công nghiệp, ca làm và mức tay nghề phù hợp."><SavedJobsLink/></PageMasthead>
     <nav className="container jobs-audience-links" aria-label="Việc làm">
       {subnavigation['/jobs'].map(([to,label]) => <Link key={to} to={to}>{label}<ArrowUpRight size={16} aria-hidden="true"/></Link>)}
@@ -384,12 +430,12 @@ export function JobsPage() {
   </div>;
 }
 export function SavedJobsPage() {
-  const positions = usePublishedJobs();
-  return <div className="jobs-saved-directory"><PageMasthead title="Việc làm đã lưu"><Link className="jobs-mast-link" to="/jobs#job-listings">Tất cả việc làm</Link></PageMasthead><section className="jobs-section"><div className="container"><JobBrowser positions={positions} savedOnly/></div></section></div>;
+  const {positions, demoPreview} = usePublishedJobs();
+  return <div className="jobs-saved-directory">{demoPreview && <DemoPreviewBanner cmsSection="jobs"/>}<PageMasthead title="Việc làm đã lưu"><Link className="jobs-mast-link" to="/jobs#job-listings">Tất cả việc làm</Link></PageMasthead><section className="jobs-section"><div className="container"><JobBrowser positions={positions} savedOnly/></div></section></div>;
 }
 export function CareersPage() {
-  const positions = usePublishedJobs();
-  return <CareersSections positions={positions} openings={<JobBrowser positions={positions} internal/>}/>;
+  const {positions, demoPreview} = usePublishedJobs();
+  return <>{demoPreview && <DemoPreviewBanner cmsSection="jobs"/>}<CareersSections positions={positions} openings={<JobBrowser positions={positions} internal/>}/></>;
 }
 
 type ApplicationErrors = Partial<Record<'name'|'phone'|'email'|'cv',string>>;
@@ -409,7 +455,7 @@ function ApplicationDialog({job,onClose}: {job:PublicJob; onClose:()=>void}) {
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (submitted.current) return;
-    const canApply = canSubmitForm(formType,job.id);
+    const canApply = canApplyPosition(job, formType);
     setBlocked(!canApply);
     if (!canApply) return;
     const form = event.currentTarget;
@@ -517,8 +563,8 @@ function JobDescription({sections}: {sections: JobSection[]}) {
 
 export function JobDetailPage() {
   const {slug} = useParams();
-  const positions = usePublishedJobs();
-  const job = positions.find(item => item.slug === slug);
+  const {positions, demoPreview} = usePublishedJobs();
+  const job = positions.find(item => item.slug === slug || item.id === slug);
   const closed = job?.status === 'closed';
   const jobStatusLabel = useJobStatusLabel();
   const [applying,setApplying] = useState(false);
@@ -588,11 +634,11 @@ export function JobDetailPage() {
     .sort((a,b) => Number(b.status === 'active')-Number(a.status === 'active') || Number(b.location === job.location)-Number(a.location === job.location)).slice(0,3);
   const formType = job.internal ? 'F04' : 'F03';
   function openApplication(mobile: boolean) {
-    if (!job || !canSubmitForm(formType,job.id)) return;
+    if (!job || !canApplyPosition(job, formType)) return;
     fromMobileBar.current = mobile;
     setApplying(true);
   }
-  return <section ref={detail} className="jobs-detail-section"><div className="container">
+  return <section ref={detail} className="jobs-detail-section">{demoPreview && <DemoPreviewBanner cmsSection="jobs"/>}<div className="container">
     <Link className="jobs-back" to={backUrl} onClick={event => {if (origin && plainClick(event)) {event.preventDefault(); navigate(-origin.steps);}}}><ChevronLeft size={18} aria-hidden="true"/>{backLabel}</Link>
     <div className="job-detail-layout">
       <header className="job-detail-intro"><div className="job-card-meta"><span>MÃ VỊ TRÍ {job.id}</span><span className={closed ? 'job-status closed' : 'job-status'}>{jobStatusLabel(job.status || 'active')}</span></div><h1><JobTitle job={job}/></h1><JobLanguageNotice job={job} includeBody/></header>
@@ -606,7 +652,18 @@ export function JobDetailPage() {
         <div className="job-summary-actions">
           {closed ? <>
             <p className="job-closed">Vị trí đã đóng, không nhận ứng tuyển.</p>
-            <Link className="jobs-quiet-button" to={job.internal ? '/careers#open-positions' : '/jobs?status=active#job-listings'}>Xem vị trí đang tuyển</Link>
+            <Link
+              className="jobs-quiet-button"
+              to={
+                job.internal
+                  ? '/careers#open-positions'
+                  : demoPreview
+                    ? '/jobs?status=active&demoPreview=1#job-listings'
+                    : '/jobs?status=active#job-listings'
+              }
+            >
+              Xem vị trí đang tuyển
+            </Link>
           </> : <button ref={inlineApply} className="btn job-apply-button" aria-haspopup="dialog" type="button" onClick={() => openApplication(false)}>
             {job.internal ? 'Ứng tuyển vị trí này' : 'Ứng tuyển ngay'}
           </button>}

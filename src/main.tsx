@@ -12,6 +12,19 @@ import './flagshipvisual.css';
 import {loadLocale} from './i18n-runtime/catalog';
 const root=document.getElementById('root')!;
 const siteBase='/WebMinhDuc';
+try {
+  const pendingPublicRedirect = sessionStorage.getItem('mdv.public.spa_redirect');
+  if (pendingPublicRedirect) {
+    sessionStorage.removeItem('mdv.public.spa_redirect');
+    const cleanRedirect = pendingPublicRedirect.trim();
+    const isSingleSlashPath = /^\/(?![/\\])[^\u0000-\u001F]*$/.test(cleanRedirect);
+    if (isSingleSlashPath && (siteBase ? (cleanRedirect === siteBase || cleanRedirect.startsWith(siteBase + '/')) : true)) {
+      window.history.replaceState(window.history.state, '', cleanRedirect);
+    }
+  }
+} catch {
+  // Ignore sessionStorage restrictions
+}
 // Pages serves directory URLs. The SSR router uses slashless paths for localized links.
 if (location.pathname.startsWith(siteBase+'/') && location.pathname !== siteBase+'/' && location.pathname.endsWith('/')) {
   window.history.replaceState(window.history.state, '', location.pathname.replace(/\/+$/, '') + location.search + location.hash);

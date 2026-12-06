@@ -1,4 +1,5 @@
 import {sampleRecords, type DemoRecord} from './admin-demo-data';
+import {appendPublicBridgeSubmission, clearBridgeSubmissions, peekNextBridgeSequence} from './cms-demo-bridge';
 
 type SubmissionInput = Pick<DemoRecord, 'type' | 'name' | 'phone' | 'source'> &
   Partial<Pick<DemoRecord, 'linkId' | 'detail' | 'fields'>>;
@@ -41,9 +42,11 @@ function refresh() {
 }
 
 export function createDemoSubmission(input: SubmissionInput): DemoRecord {
+  const nextSeq = Math.max(sequence, typeof window !== 'undefined' ? peekNextBridgeSequence() - 1 : 0) + 1;
+  sequence = nextSeq;
   const record = immutableRecord({
     ...input,
-    id: `DEMO-${String(++sequence).padStart(4, '0')}`,
+    id: `DEMO-${String(sequence).padStart(4, '0')}`,
     name: input.name.trim(),
     phone: input.phone.trim(),
     linkId: input.linkId || '—',
@@ -54,6 +57,8 @@ export function createDemoSubmission(input: SubmissionInput): DemoRecord {
     received: new Date().toLocaleDateString('vi-VN'),
   });
   records = [...records, record];
+  const docLang = typeof document !== 'undefined' ? (document.documentElement.lang || 'vi') : 'vi';
+  appendPublicBridgeSubmission(record, docLang.startsWith('zh') ? 'zh' : docLang.slice(0, 2) || 'vi');
   refresh();
   return record;
 }
@@ -84,6 +89,7 @@ export function resetDemoSubmissions(afterReset?: () => void) {
   records = [];
   edits = new Map();
   sequence = 0;
+  clearBridgeSubmissions();
   const changed = snapshot !== seed;
   snapshot = seed;
   afterReset?.();

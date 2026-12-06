@@ -15,7 +15,7 @@ function seedEntity(id: string, content: CmsContent): CmsEntity {
   };
 }
 
-// Audited picker inventory. The manifest also includes mirrored third-party assets.
+// Audited picker inventory of approved Minh Duc visual assets.
 const descriptions: Record<string, string> = {
   'team-flag-salute': 'Đội ngũ Minh Đức trong lễ chào cờ',
   'community-meeting': 'Buổi trao đổi với người lao động',
@@ -23,7 +23,6 @@ const descriptions: Record<string, string> = {
   'leader-ha-ngoc-trung': 'Chân dung Hà Ngọc Trung',
   'leader-duong-thi-luyen': 'Chân dung Dương Thị Luyến',
   'leader-do-thi-thu': 'Chân dung Đỗ Thị Thu',
-  'leader-hoang-van-truong': 'Chân dung Hoàng Văn Trường',
   'team-yearend': 'Tập thể trong dịp cuối năm', 'yearend-gifts': 'Quà tặng dịp cuối năm',
   'culture-birthday': 'Sinh nhật đồng nghiệp', 'recruitment-field': 'Đội ngũ tuyển dụng tại hiện trường',
   'recruitment-event': 'Ngày hội tuyển dụng', community: 'Hoạt động cộng đồng',

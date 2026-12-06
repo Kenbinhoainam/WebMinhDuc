@@ -1,16 +1,4 @@
 import {company} from '../../company';
-export const uploads = '/WebMinhDuc/mirror/www.hr2b.com/wp-content/uploads/';
-export const assets = {
-  about: `${uploads}2025/10/about-banner.jpg`,
-  services: `${uploads}2025/09/Staff-oursourcing.jpg`,
-  recruitment: `${uploads}2025/10/Executive-Search-banner.jpg`,
-  news: `${uploads}2025/09/Tin-tuc.jpg`,
-  logistics: `${uploads}2025/08/staffing-logictis-1.jpg`,
-  salary: `${uploads}2025/08/khung-luong-canh-tranh.jpg`,
-  privacy: `${uploads}2026/11/bao-mat-thong-tin-tien-luong.jpg`,
-  opportunity: `${uploads}2025/09/Co-hoi-viec-lam-scaled.jpg`,
-  contact: `${uploads}2025/09/Lien-he.jpg`,
-};
 export const contact = company;
 
 export const industrialCampus = '/WebMinhDuc/assets/minhduc-v18/industrial-campus.webp';
