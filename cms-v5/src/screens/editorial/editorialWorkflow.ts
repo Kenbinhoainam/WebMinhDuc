@@ -119,7 +119,12 @@ export function buildPublishedSnapshot(
         | "categoryId"
         | "categoryLabel"
         | "tags"
-    > & { publishedSnapshot?: PublishedArticleSnapshot | null },
+    > & {
+        audienceScope?: ArticleRecord["audienceScope"];
+        isFeatured?: boolean;
+        relatedArticleIds?: string[];
+        publishedSnapshot?: PublishedArticleSnapshot | null;
+    },
     version: number,
     publishedAt: string,
     opts?: {
@@ -127,6 +132,24 @@ export function buildPublishedSnapshot(
         approvedTranslations?: Partial<Record<Exclude<LocaleCode, "vi">, PublishedSnapshotTranslation>>;
     },
 ): PublishedArticleSnapshot {
+    const sourceContentHash = computeArticleContentFingerprint({
+        slug: article.slug,
+        title: article.title,
+        sapo: article.sapo,
+        categoryId: article.categoryId,
+        tags: article.tags,
+        audienceScope: article.audienceScope ?? "BOTH",
+        isFeatured: article.isFeatured ?? false,
+        coverAssetId: article.coverAssetId,
+        authorDisplay: article.authorDisplay,
+        seoTitle: article.seoTitle,
+        seoDescription: article.seoDescription,
+        ogMode: article.ogMode,
+        ogTemplateCode: article.ogTemplateCode,
+        ogAssetId: article.ogAssetId,
+        relatedArticleIds: article.relatedArticleIds ?? [],
+        blocks: article.blocks,
+    });
     return {
         slug: article.slug,
         title: article.title,
@@ -146,13 +169,16 @@ export function buildPublishedSnapshot(
         approvedTranslations: opts?.approvedTranslations ? { ...opts.approvedTranslations } : {},
         version,
         sourceVersion: version,
+        sourceContentHash,
         publishedAt,
     };
 }
 
 /**
  * Updates immutable approved translations on the live published snapshot ONLY when
- * explicitly approved or published (never leaking DRAFT / IN_REVIEW / STALE edits).
+ * the working Vietnamese copy is currently PUBLISHED without unpublished draft B edits,
+ * and sourceVersion / sourceContentHash match the live published revision A.
+ * Never lets Draft B translation edits or approvals mutate Published Revision A's snapshot.
  */
 export function syncApprovedTranslationOnSnapshot(
     article: ArticleRecord,
@@ -165,11 +191,23 @@ export function syncApprovedTranslationOnSnapshot(
         seoTitle: string;
         seoDesc: string;
         updatedAt: string;
+        sourceVersion?: number;
+        sourceContentHash?: string;
     },
 ): ArticleRecord {
     const nextLocales = { ...article.locales, [locale]: entry.status };
     const snap = article.publishedSnapshot;
     if (!snap || !hasLivePublishedSnapshot(article)) {
+        return { ...article, locales: nextLocales };
+    }
+
+    const snapVersion = snap.sourceVersion ?? snap.version;
+    const isWorkingCopyPublished = article.status === "PUBLISHED" && !article.hasUnpublishedChanges;
+    const versionMismatch = entry.sourceVersion !== undefined && entry.sourceVersion !== snapVersion;
+    const hashMismatch =
+        Boolean(snap.sourceContentHash && entry.sourceContentHash) &&
+        entry.sourceContentHash !== snap.sourceContentHash;
+    if (!isWorkingCopyPublished || versionMismatch || hashMismatch) {
         return { ...article, locales: nextLocales };
     }
 
@@ -182,7 +220,8 @@ export function syncApprovedTranslationOnSnapshot(
             seoTitle: entry.seoTitle,
             seoDesc: entry.seoDesc,
             updatedAt: entry.updatedAt,
-            sourceVersion: snap.sourceVersion ?? snap.version,
+            sourceVersion: snapVersion,
+            ...(snap.sourceContentHash ? { sourceContentHash: snap.sourceContentHash } : {}),
         };
     } else if (entry.status === "STALE" || entry.status === "ARCHIVED" || entry.status === "MISSING") {
         delete prevMap[locale];

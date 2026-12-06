@@ -19,8 +19,14 @@
           var redirectTarget = window.sessionStorage.getItem("mdv.cms.spa_redirect");
           if (redirectTarget) {
             window.sessionStorage.removeItem("mdv.cms.spa_redirect");
-            if (redirectTarget.charAt(0) === "/") {
-              window.history.replaceState(null, "", redirectTarget);
+            var cleanRedirect = String(redirectTarget).trim();
+            var cmsBase = "%BASE_URL%".replace(/\/+$/, "");
+            var pathOnly = cleanRedirect.split(/[?#]/)[0];
+            if (
+              /^\/(?![/\\])[^\u0000-\u001F]*$/.test(cleanRedirect) &&
+              (pathOnly === cmsBase || pathOnly.indexOf(cmsBase + "/") === 0)
+            ) {
+              window.history.replaceState(null, "", cleanRedirect);
             }
           }
         } catch (e) {}

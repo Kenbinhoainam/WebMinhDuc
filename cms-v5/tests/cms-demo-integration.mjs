@@ -534,6 +534,14 @@ async function runDemoWorkflows(browser, baseUrl, label, saveScreenshots) {
     await page.getByRole('menuitem', { name: 'Lưu nháp' }).click();
     await page.locator('text=/Đã lưu/i').first().waitFor({ timeout: 5000 });
 
+    // Edit & approve EN translation for unpublished Draft B -> must NOT overwrite Published Revision A's EN preview!
+    await page.goto(`${cmsRoot}translations`, { waitUntil: 'networkidle' });
+    await page.locator('button[aria-label="Mở bản dịch EN của ART-2026-03"]').click();
+    await page.locator('text=Bản nháp tiếng Việt (B) chưa xuất bản').waitFor({ timeout: 10000 });
+    await page.getByLabel('Tiêu đề (EN)').fill('Draft B Unreleased EN Title E2E');
+    await page.locator('button', { hasText: 'Phê duyệt bản dịch' }).first().click();
+    await page.locator('text=/Đã phê duyệt bản dịch/i').first().waitFor({ timeout: 5000 });
+
     await page.goto(`${baseUrl}news?demoPreview=1`, { waitUntil: 'networkidle' });
     await page.locator(`.ed-archive a[href*="${art03Slug}"]`).first().click();
     await page.locator('h1', { hasText: 'Xu hướng nhu cầu nhân lực kỹ thuật tại các khu công nghiệp miền Bắc quý I/2027' }).waitFor({ timeout: 10000 });
@@ -542,6 +550,7 @@ async function runDemoWorkflows(browser, baseUrl, label, saveScreenshots) {
     await page.goto(`${baseUrl}en/news?demoPreview=1`, { waitUntil: 'networkidle' });
     await page.locator(`.ed-archive a[href*="${art03Slug}"]`).first().click();
     await page.locator('h1', { hasText: 'Q1/2027 Technical Workforce Demand Outlook in Northern Industrial Parks' }).waitFor({ timeout: 10000 });
+    assert.equal(await page.locator('text=Draft B Unreleased EN Title E2E').count(), 0, 'Draft B EN translation must NOT leak onto Published Revision A EN preview');
 
     await page.goto(`${baseUrl}zh/news?demoPreview=1`, { waitUntil: 'networkidle' });
     await page.locator(`.ed-archive a[href*="${art03Slug}"]`).first().click();

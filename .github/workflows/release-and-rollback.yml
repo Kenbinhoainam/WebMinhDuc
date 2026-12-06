@@ -30,70 +30,132 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  verify-and-deploy-live:
-    name: PO-Approved Live GitHub Pages Release
+  verify-and-build:
+    name: Verify PO Approval, Build & Scan (Unprivileged)
     runs-on: ubuntu-24.04
     permissions:
       contents: read
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      issues: read
+      pull-requests: read
     timeout-minutes: 20
+    outputs:
+      actual_sha256: ${{ steps.verify.outputs.actual_sha256 }}
+      build_mode: ${{ steps.verify.outputs.build_mode }}
+      source_sha: ${{ steps.verify.outputs.source_sha }}
+      workflow_ref: ${{ steps.verify.outputs.workflow_ref }}
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - name: Checkout trusted release verifier tools
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: ${{ inputs.source_sha }}
+          ref: ${{ github.sha }}
+          path: .release-tools
           persist-credentials: false
 
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: 24.15.0
-          cache: npm
 
-      - name: Verify PO approval record & input safety via GitHub API
+      - name: Verify structured PO approval & revocation checks via GitHub API
         env:
           ACTION: ${{ inputs.action }}
           EXPECTED_SHA: ${{ inputs.source_sha }}
           EXPECTED_ARTIFACT_SHA256: ${{ inputs.expected_artifact_sha256 }}
+          EXPECTED_TARGET: official-github-pages
           PO_APPROVAL_URL: ${{ inputs.po_approval_url }}
           REASON: ${{ inputs.reason }}
           ALLOWED_APPROVER: Kenbinhoainam
           GH_TOKEN: ${{ github.token }}
-        run: node scripts/security/verify-po-approval.mjs
+        run: node .release-tools/scripts/security/verify-po-approval.mjs
 
-      - name: Clean build, security scan & verify exact artifact equivalence
+      - name: Checkout approved release/rollback SHA
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ inputs.source_sha }}
+          path: candidate
+          persist-credentials: false
+
+      - name: Build or prepare artifact, scan & verify exact SHA-256 equivalence
         id: verify
         env:
+          INPUT_ACTION: ${{ inputs.action }}
           EXPECTED_SHA: ${{ inputs.source_sha }}
           EXPECTED_ARTIFACT_SHA256: ${{ inputs.expected_artifact_sha256 }}
+          WORKFLOW_REF: ${{ github.ref_name }}
         run: |
-          ACTUAL_HEAD="$(git rev-parse HEAD)"
+          ACTUAL_HEAD="$(git -C candidate rev-parse HEAD)"
           if [ "$ACTUAL_HEAD" != "$EXPECTED_SHA" ]; then
             echo "::error::HEAD ($ACTUAL_HEAD) != expected source_sha ($EXPECTED_SHA)"
             exit 1
           fi
-          npm ci --no-audit --no-fund
-          npm ci --prefix cms-v5 --no-audit --no-fund
-          npm run build
-          node scripts/security/scan-artifact.mjs --dir dist
-          tar --sort=name --mtime='UTC 2026-11-29' --owner=0 --group=0 --numeric-owner -cf live-dist.tar dist
+
+          rm -rf out
+          mkdir -p out
+
+          if [ "$INPUT_ACTION" = "rollback" ] && [ -f candidate/.pages-output.json ]; then
+            BUILD_MODE="rollback-prebuilt-pages"
+            node .release-tools/scripts/security/prepare-rollback-artifact.mjs \
+              --source candidate \
+              --out out/dist
+          elif [ "$INPUT_ACTION" = "rollback" ] && [ ! -f candidate/cms-v5/package.json ]; then
+            BUILD_MODE="rollback-legacy-source"
+            (
+              cd candidate
+              npm ci --no-audit --no-fund
+              npm run build
+              npm run test:hydration
+              npm run test:seo
+            )
+            cp -a candidate/dist out/dist
+          else
+            BUILD_MODE="cms-source-build"
+            (
+              cd candidate
+              npm ci --no-audit --no-fund
+              npm ci --prefix cms-v5 --no-audit --no-fund
+              npm run build
+            )
+            node .release-tools/scripts/security/scan-artifact.mjs --dir candidate/dist
+            cp -a candidate/dist out/dist
+            (
+              cd candidate
+              npm run test:hydration
+              npm run test:seo
+              npm run test:xlsx
+            )
+          fi
+
+          (
+            cd out
+            tar --sort=name --mtime='UTC 2026-11-29' --owner=0 --group=0 --numeric-owner -cf ../live-dist.tar dist
+          )
           ACTUAL_SHA256="$(sha256sum live-dist.tar | awk '{print $1}')"
           echo "actual_sha256=$ACTUAL_SHA256" >> "$GITHUB_OUTPUT"
+          echo "build_mode=$BUILD_MODE" >> "$GITHUB_OUTPUT"
+          echo "source_sha=$ACTUAL_HEAD" >> "$GITHUB_OUTPUT"
+          echo "workflow_ref=$WORKFLOW_REF" >> "$GITHUB_OUTPUT"
+
           if [ "$ACTUAL_SHA256" != "$EXPECTED_ARTIFACT_SHA256" ]; then
             echo "::error::ARTIFACT_MISMATCH: expected=$EXPECTED_ARTIFACT_SHA256 actual=$ACTUAL_SHA256"
             exit 1
           fi
-          npm run test:hydration
-          npm run test:seo
-          npm run test:xlsx
 
-      - name: Upload Pages artifact (requires PO to migrate Pages source to GitHub Actions first)
+      - name: Upload Pages artifact (from unprivileged build job)
         uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa
         with:
-          path: dist
+          path: out/dist
 
+  deploy-live:
+    name: Deploy Verified Artifact to GitHub Pages
+    needs: [verify-and-build]
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    timeout-minutes: 10
+    steps:
       - name: Deploy to GitHub Pages (Live)
         id: deployment
         uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e
@@ -101,14 +163,18 @@ jobs:
       - name: Write immutable release/rollback receipt
         env:
           INPUT_ACTION: ${{ inputs.action }}
-          INPUT_SOURCE_SHA: ${{ inputs.source_sha }}
-          ACTUAL_SHA256: ${{ steps.verify.outputs.actual_sha256 }}
+          INPUT_SOURCE_SHA: ${{ needs.verify-and-build.outputs.source_sha }}
+          ACTUAL_SHA256: ${{ needs.verify-and-build.outputs.actual_sha256 }}
+          BUILD_MODE: ${{ needs.verify-and-build.outputs.build_mode }}
+          WORKFLOW_REF: ${{ needs.verify-and-build.outputs.workflow_ref }}
           INPUT_PO_APPROVAL_URL: ${{ inputs.po_approval_url }}
           INPUT_REASON: ${{ inputs.reason }}
           LIVE_PAGE_URL: ${{ steps.deployment.outputs.page_url }}
         run: |
           {
             printf -- "### Live %s Receipt\n" "$INPUT_ACTION"
+            printf -- "- **Workflow Dispatch Branch:** \`%s\`\n" "$WORKFLOW_REF"
+            printf -- "- **Artifact Mode:** \`%s\`\n" "$BUILD_MODE"
             printf -- "- **Source SHA:** \`%s\`\n" "$INPUT_SOURCE_SHA"
             printf -- "- **Verified Artifact SHA-256:** \`%s\`\n" "$ACTUAL_SHA256"
             printf -- "- **PO Approval:** %s\n" "$INPUT_PO_APPROVAL_URL"

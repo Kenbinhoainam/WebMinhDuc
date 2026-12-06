@@ -397,7 +397,7 @@ export function SystemScreen() {
                                                     Bắt buộc mã TOTP 6 chữ số mỗi khi đăng nhập
                                                 </p>
                                                 <p className="mt-1 text-[13px] leading-[18px] text-tertiary">
-                                                    Khóa bí mật TOTP được mã hóa trên máy chủ; không lưu trữ văn bản thuần.
+                                                    Mô phỏng giao diện xác thực 2 lớp trên trình duyệt; chưa kết nối máy chủ hay mã hóa khóa TOTP sản xuất.
                                                 </p>
                                             </div>
                                         </div>
@@ -520,7 +520,7 @@ export function SystemScreen() {
                             <InlineAlert
                                 variant="info"
                                 title="Nhật ký kiểm toán bất biến (Append-only · Không chứa PII)"
-                                description="Mọi sự kiện cập nhật, giữ trùng (DUPLICATE_*), ẩn danh hóa (LEAD_ERASED), xuất dữ liệu và thao tác quản trị được lưu vĩnh viễn theo mã tham chiếu MDV-*, không lưu tên/SĐT/email/CV."
+                                description="Mọi sự kiện cập nhật, giữ trùng (DUPLICATE_*), ẩn danh hóa (LEAD_ERASED), xuất dữ liệu và thao tác quản trị được lưu cục bộ trong trình duyệt hiện tại theo mã tham chiếu MDV-* (mô phỏng thiết kế bất biến không chứa PII; sẽ xóa khi đặt lại dữ liệu mẫu hoặc xóa bộ nhớ trình duyệt)."
                             />
 
                             <Card className="overflow-hidden">

@@ -195,7 +195,7 @@ export function AppSidebar({ collapsed, mobileMode = false, onNavigate, onCloseM
             {!isRail ? (
                 <div className="shrink-0 space-y-1.5 border-t border-secondary p-4">
                     <p className="text-[12px] leading-[18px] text-tertiary">
-                        Dữ liệu minh họa · không phải dữ liệu thật
+                        Dữ liệu minh họa · lưu cục bộ trình duyệt (không kết nối máy chủ / không nhập PII thật)
                     </p>
                     <a
                         href={publicRootUrl(readReturnLocaleFromLocation())}

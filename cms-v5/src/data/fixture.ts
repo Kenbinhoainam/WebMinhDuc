@@ -211,6 +211,7 @@ export interface PublishedSnapshotTranslation {
     seoDesc: string;
     updatedAt: string;
     sourceVersion: number;
+    sourceContentHash?: string;
 }
 
 export interface PublishedArticleSnapshot {
@@ -238,6 +239,7 @@ export interface PublishedArticleSnapshot {
     approvedTranslations?: Partial<Record<Exclude<LocaleCode, "vi">, PublishedSnapshotTranslation>>;
     version: number;
     sourceVersion?: number;
+    sourceContentHash?: string;
     publishedAt: string;
 }
 
@@ -313,6 +315,8 @@ export interface TranslationItem {
             seoDesc: string;
             updatedAt: string;
             reviewer?: string;
+            sourceVersion?: number;
+            sourceContentHash?: string;
         }
     >;
 }

@@ -9,7 +9,7 @@
     "preview": "vite preview --host 0.0.0.0",
     "scan:artifact": "node scripts/security/scan-artifact.mjs --dir dist",
     "test:xlsx": "node cms-v5/tests/verify-xlsx-ooxml.mjs",
-    "test:security": "node tests/verify-po-approval.test.mjs && npm run test:xlsx && npm run scan:artifact",
+    "test:security": "node tests/verify-po-approval.test.mjs && node tests/prepare-rollback-artifact.test.mjs && node scripts/security/sast-static-check.mjs && npm run test:xlsx && npm run scan:artifact",
     "test": "node tests/jobs-logic.mjs",
     "test:seo": "node tests/route-data.mjs && node tests/seo-output.mjs && node tests/preload-output.mjs",
     "test:hydration": "node tests/hydration.mjs",

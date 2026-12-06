@@ -1152,12 +1152,15 @@ export function syncBridgePublications(state: PersistedCmsDemoState): boolean {
                             t.titleVi === article.title),
                 );
 
-                // FINAL-01: Strictly include ONLY approved/published translations matching the published snapshot.
+                // FINAL-01: Strictly include ONLY approved/published translations matching the published snapshot version & hash.
                 const translations: BridgePublishedArticle["translations"] = {};
                 const snapVersion = snap.sourceVersion ?? snap.version;
+                const snapHash = snap.sourceContentHash;
                 for (const loc of ["en", "zh-Hans", "ko", "ja"] as const) {
                     const snapLoc = snap.approvedTranslations?.[loc];
-                    if (snapLoc && snapLoc.title.trim() && snapLoc.sourceVersion === snapVersion) {
+                    const snapLocHashMatches =
+                        !snapHash || !snapLoc?.sourceContentHash || snapLoc.sourceContentHash === snapHash;
+                    if (snapLoc && snapLoc.title.trim() && snapLoc.sourceVersion === snapVersion && snapLocHashMatches) {
                         translations[loc] = {
                             title: sanitizeText(snapLoc.title, 220),
                             sapo: sanitizeText(snapLoc.sapo, 400),
@@ -1168,12 +1171,16 @@ export function syncBridgePublications(state: PersistedCmsDemoState): boolean {
                         };
                         continue;
                     }
-                    if (!article.hasUnpublishedChanges && matchedTranslation) {
+                    if (!article.hasUnpublishedChanges && article.status === "PUBLISHED" && matchedTranslation) {
                         const entry = matchedTranslation.locales[loc];
                         const artLocStatus = article.locales[loc];
                         const isEntryApproved = entry?.status === "APPROVED" || entry?.status === "PUBLISHED";
                         const isArtLocApproved = artLocStatus === "APPROVED" || artLocStatus === "PUBLISHED";
-                        if (entry && entry.title.trim() && isEntryApproved && isArtLocApproved) {
+                        const entryVerMatches =
+                            entry?.sourceVersion === undefined || entry.sourceVersion === snapVersion;
+                        const entryHashMatches =
+                            !snapHash || !entry?.sourceContentHash || entry.sourceContentHash === snapHash;
+                        if (entry && entry.title.trim() && isEntryApproved && isArtLocApproved && entryVerMatches && entryHashMatches) {
                             translations[loc] = {
                                 title: sanitizeText(entry.title, 220),
                                 sapo: sanitizeText(entry.summary, 400),

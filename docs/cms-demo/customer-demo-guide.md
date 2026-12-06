@@ -1,7 +1,7 @@
 # Hướng Dẫn Trình Diễn Khách Hàng (Customer Demo Guide) — CMS V5.1
 
 > [!IMPORTANT]
-> **Môi trường trình diễn mô phỏng (Prototype — `noindex`):** Toàn bộ thao tác dữ liệu được lưu cục bộ trên trình duyệt (`localStorage`) của phiên xem hiện tại, không kết nối máy chủ cơ sở dữ liệu thật và không gửi/lưu thông tin cá nhân (PII) thật ra bên ngoài. Chỉ sử dụng tên, số điện thoại và email giả định trong toàn bộ buổi trình diễn.
+> **Môi trường trình diễn mô phỏng (Prototype — `noindex`):** Toàn bộ thao tác dữ liệu (hồ sơ, bài viết, bản dịch, cài đặt, nhật ký thao tác và phiên đăng nhập demo) được lưu **cục bộ trên trình duyệt (`localStorage`)** của thiết bị hiện tại, không kết nối máy chủ cơ sở dữ liệu hay dịch vụ xác thực thật và sẽ được xóa sạch khi bấm **Đặt lại dữ liệu mẫu** hoặc xóa bộ nhớ trình duyệt. Tuyệt đối chỉ sử dụng tên, số điện thoại và email giả định trong toàn bộ buổi trình diễn.
 
 ---
 

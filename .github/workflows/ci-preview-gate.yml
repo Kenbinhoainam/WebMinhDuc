@@ -35,7 +35,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: ${{ inputs.source_sha || github.sha }}
+          ref: ${{ inputs.source_sha || github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
 
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
@@ -47,16 +47,21 @@ jobs:
         id: meta
         env:
           INPUT_SOURCE_SHA: ${{ inputs.source_sha }}
+          EXPECTED_HEAD: ${{ inputs.source_sha || github.event.pull_request.head.sha || github.sha }}
         run: |
           if [ -n "$INPUT_SOURCE_SHA" ] && ! printf '%s\n' "$INPUT_SOURCE_SHA" | grep -Eq '^[0-9a-f]{40}$'; then
             echo "::error::source_sha must be a lowercase 40-character hexadecimal SHA"
             exit 1
           fi
           SHA="$(git rev-parse HEAD)"
+          if [ "$SHA" != "$EXPECTED_HEAD" ]; then
+            echo "::error::Checked-out HEAD ($SHA) != expected candidate head ($EXPECTED_HEAD)"
+            exit 1
+          fi
           BUILD_TIME="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
           echo "source_sha=$SHA" >> "$GITHUB_OUTPUT"
           echo "build_time=$BUILD_TIME" >> "$GITHUB_OUTPUT"
-          echo "Verified SHA: $SHA at $BUILD_TIME"
+          echo "Verified exact candidate SHA: $SHA at $BUILD_TIME"
           git status --short
 
       - name: Install root & CMS dependencies (lockfiles)
@@ -64,12 +69,14 @@ jobs:
           npm ci --no-audit --no-fund
           npm ci --prefix cms-v5 --no-audit --no-fund
 
-      - name: CMS V5.1 TypeScript, Vitest & Independent OOXML XLSX checks
+      - name: CMS V5.1 TypeScript, Vitest, SAST & Release-Gate checks
         run: |
           npm --prefix cms-v5 run typecheck
           npm --prefix cms-v5 run test:data
           npm run test:xlsx
           node tests/verify-po-approval.test.mjs
+          node tests/prepare-rollback-artifact.test.mjs
+          node scripts/security/sast-static-check.mjs
 
       - name: Build GitHub Pages (/WebMinhDuc/) artifact & scan for forbidden content
         run: |
@@ -130,7 +137,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: ${{ inputs.source_sha || github.sha }}
+          ref: ${{ inputs.source_sha || github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
 
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
@@ -158,3 +165,174 @@ jobs:
             assert.ok(sitemap.includes("https://preview-webminhduc.keybinhoainam.workers.dev"), "Workers sitemap must use workers preview origin");
             console.log("PASS verify-workers-profile: root-mounted / and /admin-demo/ paths verified");
           '
+
+  verify-rollback-baseline:
+    name: Verify Rollback Baseline (prototype @ 994141da)
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    timeout-minutes: 10
+    outputs:
+      rollback_source_sha: ${{ steps.rb.outputs.rollback_source_sha }}
+      rollback_artifact_sha256: ${{ steps.rb.outputs.rollback_artifact_sha256 }}
+    steps:
+      - name: Checkout trusted rollback scripts
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ inputs.source_sha || github.event.pull_request.head.sha || github.sha }}
+          path: .release-tools
+          persist-credentials: false
+
+      - name: Checkout historical live baseline (prototype @ 994141da)
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 994141da4d153c6a148e93dfde270c5578f7d39e
+          path: baseline
+          persist-credentials: false
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24.15.0
+
+      - name: Package & HTTP-smoke historical rollback baseline
+        id: rb
+        run: |
+          RB_HEAD="$(git -C baseline rev-parse HEAD)"
+          if [ "$RB_HEAD" != "994141da4d153c6a148e93dfde270c5578f7d39e" ]; then
+            echo "::error::Baseline SHA mismatch: $RB_HEAD"
+            exit 1
+          fi
+          rm -rf out
+          mkdir -p out
+          node .release-tools/scripts/security/prepare-rollback-artifact.mjs \
+            --source baseline \
+            --out out/dist \
+            --expected-index-sha256 595287a2a31d6f0c0b4cc1577eb3101481db0363b36f0a558e8aa264e9646415
+          (
+            cd out
+            tar --sort=name --mtime='UTC 2026-11-29' --owner=0 --group=0 --numeric-owner -cf ../rollback-baseline-dist.tar dist
+          )
+          ROLLBACK_SHA256="$(sha256sum rollback-baseline-dist.tar | awk '{print $1}')"
+          echo "rollback_source_sha=$RB_HEAD" >> "$GITHUB_OUTPUT"
+          echo "rollback_artifact_sha256=$ROLLBACK_SHA256" >> "$GITHUB_OUTPUT"
+          echo "ROLLBACK_BASELINE_SHA=$RB_HEAD"
+          echo "ROLLBACK_ARTIFACT_SHA256=$ROLLBACK_SHA256"
+
+          node -e '
+            const http = require("node:http");
+            const fs = require("node:fs");
+            const path = require("node:path");
+            const assert = require("node:assert/strict");
+            const root = path.resolve("out/dist");
+            const server = http.createServer((req, res) => {
+              const p = new URL(req.url, "http://127.0.0.1").pathname.replace(/^\/WebMinhDuc/, "") || "/";
+              const rel = p.replace(/^\/+/, "");
+              const target = rel ? path.join(root, rel) : path.join(root, "index.html");
+              const file = fs.existsSync(target) && fs.statSync(target).isDirectory()
+                ? path.join(target, "index.html")
+                : fs.existsSync(target) ? target : null;
+              if (!file) { res.writeHead(404); res.end("404"); return; }
+              res.writeHead(200);
+              res.end(fs.readFileSync(file));
+            });
+            server.listen(0, "127.0.0.1", async () => {
+              try {
+                const { port } = server.address();
+                for (const route of ["/WebMinhDuc/", "/WebMinhDuc/admin-demo/", "/WebMinhDuc/about-us/", "/WebMinhDuc/partners/"]) {
+                  const r = await fetch(`http://127.0.0.1:${port}${route}`);
+                  assert.equal(r.status, 200, `Expected 200 on ${route}, got ${r.status}`);
+                }
+                console.log("PASS rollback baseline HTTP smoke (/WebMinhDuc/, /admin-demo/, /about-us/, /partners/)");
+              } finally {
+                server.close();
+              }
+            });
+          '
+
+          {
+            echo "### Rollback Baseline Verification (prototype @ 994141da)"
+            echo "- **Rollback Source SHA:** \`$RB_HEAD\`"
+            echo "- **Authoritative Rollback Artifact SHA-256:** \`$ROLLBACK_SHA256\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  sast-codeql:
+    name: SAST (CodeQL — ${{ matrix.language }})
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      security-events: write
+      actions: read
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        language:
+          - javascript-typescript
+          - actions
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ inputs.source_sha || github.sha }}
+          persist-credentials: false
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: none
+
+      - name: Perform CodeQL Analysis
+        uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934
+        with:
+          category: "/language:${{ matrix.language }}"
+          output: sarif-results
+          upload: true
+
+      - name: Verify CodeQL SARIF results (fail on error-level findings)
+        env:
+          CODEQL_LANG: ${{ matrix.language }}
+        run: |
+          node -e '
+            const fs = require("node:fs");
+            const path = require("node:path");
+            const dir = "sarif-results";
+            const files = fs.readdirSync(dir).filter((f) => f.endsWith(".sarif"));
+            if (files.length === 0) {
+              console.error("No SARIF output generated");
+              process.exit(1);
+            }
+            let totalRules = 0;
+            const counts = { error: 0, warning: 0, note: 0, other: 0 };
+            for (const f of files) {
+              const sarif = JSON.parse(fs.readFileSync(path.join(dir, f), "utf8"));
+              for (const run of sarif.runs || []) {
+                totalRules += (run.tool?.driver?.rules || []).length;
+                for (const ext of run.tool?.extensions || []) {
+                  totalRules += (ext.rules || []).length;
+                }
+                for (const r of run.results || []) {
+                  const lvl = r.level || "warning";
+                  if (lvl in counts) counts[lvl] += 1;
+                  else counts.other += 1;
+                }
+              }
+            }
+            const summary = { language: process.env.CODEQL_LANG, files: files.length, rules: totalRules, results: counts };
+            console.log(JSON.stringify(summary, null, 2));
+            fs.appendFileSync(
+              process.env.GITHUB_STEP_SUMMARY,
+              `### CodeQL SAST (${process.env.CODEQL_LANG})\n- **Rules evaluated:** ${totalRules}\n- **Findings:** error=${counts.error}, warning=${counts.warning}, note=${counts.note}\n`,
+            );
+            if (counts.error > 0) {
+              console.error(`CodeQL reported ${counts.error} error-level findings!`);
+              process.exit(1);
+            }
+          '
+
+      - name: Upload CodeQL SARIF evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: sast-codeql-sarif-${{ matrix.language }}
+          path: sarif-results
+          retention-days: 14

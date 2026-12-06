@@ -235,40 +235,71 @@ describe("demoAdapter", () => {
         expect(draftEdit.ok).toBe(true);
         if (!draftEdit.ok) return;
 
-        // Even saving a working EN DRAFT translation must NOT overwrite approved live snapshot EN
+        // Even saving or approving a Draft B EN/zh-Hans translation MUST NOT overwrite Published Revision A's live snapshot
+        const draftBWithEnApproval = syncApprovedTranslationOnSnapshot(draftEdit.article, "en", {
+            status: "APPROVED",
+            title: "UNAPPROVED EN DRAFT",
+            summary: "Draft B EN summary",
+            body: "Draft B EN body",
+            seoTitle: "Draft B EN SEO",
+            seoDesc: "Draft B EN Desc",
+            updatedAt: "05/12/2026 09:05",
+        });
+        expect(draftBWithEnApproval.publishedSnapshot?.approvedTranslations?.en?.title).toBe(
+            art03.publishedSnapshot!.approvedTranslations!.en!.title,
+        );
+        expect(draftBWithEnApproval.publishedSnapshot?.approvedTranslations?.en?.sourceVersion).toBe(1);
+
+        // Marking Draft B EN as STALE or MISSING must also preserve Revision A's live snapshot EN
+        const draftBWithStale = syncApprovedTranslationOnSnapshot(draftBWithEnApproval, "en", {
+            status: "STALE",
+            title: "UNAPPROVED EN DRAFT",
+            summary: "",
+            body: "",
+            seoTitle: "",
+            seoDesc: "",
+            updatedAt: "05/12/2026 09:06",
+        });
+        expect(draftBWithStale.publishedSnapshot?.approvedTranslations?.en?.title).toBe(
+            art03.publishedSnapshot!.approvedTranslations!.en!.title,
+        );
+
+        // Mismatched sourceVersion/sourceContentHash is ignored even against PUBLISHED state
+        const mismatchedVersionSync = syncApprovedTranslationOnSnapshot(art03, "en", {
+            status: "APPROVED",
+            title: "Wrong Source Version EN",
+            summary: "Wrong",
+            body: "Wrong",
+            seoTitle: "",
+            seoDesc: "",
+            updatedAt: "05/12/2026 09:07",
+            sourceVersion: 99,
+        });
+        expect(mismatchedVersionSync.publishedSnapshot?.approvedTranslations?.en?.title).toBe(
+            art03.publishedSnapshot!.approvedTranslations!.en!.title,
+        );
+
         const stateWithDraftB = {
             ...state,
-            articles: state.articles.map((a) => (a.id === "art-03" ? draftEdit.article : a)),
+            articles: state.articles.map((a) => (a.id === "art-03" ? draftBWithEnApproval : a)),
             translations: state.translations.map((t) =>
                 t.entityCode === "ART-2026-03"
                     ? {
                           ...t,
                           locales: {
                               ...t.locales,
-                              en: { ...t.locales.en, status: "DRAFT" as const, title: "UNAPPROVED EN DRAFT" },
+                              en: { ...t.locales.en, status: "APPROVED" as const, title: "UNAPPROVED EN DRAFT" },
                           },
                       }
                     : t,
             ),
         };
-        // Snapshot still holds prior approved EN in fixture state before republish; update snapshot binding test:
-        const seededSnapshotWithApprovedEn = syncApprovedTranslationOnSnapshot(draftEdit.article, "en", {
-            status: "PUBLISHED",
-            title: state.translations.find((t) => t.entityCode === "ART-2026-03")!.locales.en.title,
-            summary: state.translations.find((t) => t.entityCode === "ART-2026-03")!.locales.en.summary,
-            body: state.translations.find((t) => t.entityCode === "ART-2026-03")!.locales.en.body,
-            seoTitle: "",
-            seoDesc: "",
-            updatedAt: "01/12/2026 14:00",
-        });
-        stateWithDraftB.articles = stateWithDraftB.articles.map((a) =>
-            a.id === "art-03" ? seededSnapshotWithApprovedEn : a,
-        );
 
         syncBridgePublications(stateWithDraftB);
         bridgedArt = readBridgePayload().publishedArticles.find((a) => a.id === "art-03")!;
         expect(bridgedArt.title).toBe(originalPublishedTitle);
         expect(bridgedArt.sapo).not.toContain("nháp B");
+        expect(bridgedArt.translations.en?.title).toBe(art03.publishedSnapshot!.approvedTranslations!.en!.title);
         expect(bridgedArt.translations.en?.title).not.toBe("UNAPPROVED EN DRAFT");
 
         // Approve & republish B -> VI updates to B and EN becomes STALE until re-approved
@@ -283,7 +314,7 @@ describe("demoAdapter", () => {
         expect(bridgedArt.title).toBe("Bản nháp B chưa duyệt");
         expect(bridgedArt.translations.en).toBeUndefined();
 
-        // Re-approve EN for new snapshot B -> EN appears again
+        // Re-approve EN for new snapshot B -> EN appears again bound to B's sourceVersion & sourceContentHash
         const withApprovedEnB = syncApprovedTranslationOnSnapshot(republished, "en", {
             status: "APPROVED",
             title: "Approved EN for B",
@@ -292,6 +323,8 @@ describe("demoAdapter", () => {
             seoTitle: "SEO B",
             seoDesc: "Desc B",
             updatedAt: "05/12/2026 09:20",
+            sourceVersion: republished.publishedSnapshot!.sourceVersion,
+            sourceContentHash: republished.publishedSnapshot!.sourceContentHash,
         });
         syncBridgePublications({
             ...stateAfterRepublish,

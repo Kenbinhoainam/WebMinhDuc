@@ -35,6 +35,7 @@ import {
     TRANSLATION_STATUS_META,
     buildAi02DraftSuggestion,
     buildArticleFallbackTranslation,
+    findMatchedArticleForTranslation,
     resolveVietnameseSource,
     type TargetLocaleCode,
 } from "./translationHelpers";
@@ -51,14 +52,7 @@ function toCoverageRecord(
 ): Record<LocaleCode, TranslationWorkflowStatus> {
     let viStatus: TranslationWorkflowStatus = "PUBLISHED";
     if (item.entityType === "ARTICLE") {
-        const match = articles.find(
-            (a) =>
-                (`ART-2026-0${a.id.replace("art-", "")}` === item.entityCode) ||
-                (item.entityCode === "ART-2026-01" && a.id === "art-01") ||
-                (item.entityCode === "ART-2026-03" && a.id === "art-03") ||
-                a.id.toLowerCase() === item.entityCode.toLowerCase() ||
-                a.title === item.titleVi,
-        );
+        const match = findMatchedArticleForTranslation(item, articles);
         if (match) {
             viStatus = match.status;
         }
@@ -103,7 +97,8 @@ export function TranslationsScreen() {
 
         const direct = translations.find((t) => t.id === paramId || t.entityCode === paramId);
         if (direct) {
-            return { item: direct, isSyntheticArticle: false, matchedArticle: null };
+            const matchedArticle = findMatchedArticleForTranslation(direct, articles);
+            return { item: direct, isSyntheticArticle: false, matchedArticle };
         }
 
         if (paramType === "ARTICLE") {
@@ -441,6 +436,16 @@ export function TranslationsScreen() {
                     </Card>
 
                     <Tabs.Panel id={targetLocale} className="flex flex-col gap-6 outline-none">
+                    {/* Draft B vs Published Revision A isolation banner */}
+                    {resolvedResolution.matchedArticle?.hasUnpublishedChanges &&
+                    hasLivePublishedSnapshot(resolvedResolution.matchedArticle) ? (
+                        <InlineAlert
+                            variant="info"
+                            title="Bản nháp tiếng Việt (B) chưa xuất bản — giữ nguyên bản dịch đã xuất bản (A)"
+                            description="Mọi chỉnh sửa hoặc phê duyệt tại đây chỉ gắn với bản nháp B và không ghi đè bản dịch đang hiển thị công khai trên ?demoPreview=1 cho tới khi bản B được xuất bản và rà soát lại."
+                        />
+                    ) : null}
+
                     {/* STALE Warning Alert */}
                     {isStale ? (
                         <InlineAlert

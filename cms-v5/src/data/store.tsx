@@ -28,6 +28,7 @@ import {
     createOffsetSyntheticClock,
     type PrototypeClock,
 } from "./clock";
+import { computeArticleContentFingerprint } from "./editorialFingerprint";
 import {
     AUTH_SESSION_STORAGE_KEY,
     CMS_STATE_STORAGE_KEY,
@@ -255,7 +256,7 @@ function syncTranslationsFromArticleList(
         const nextLocales = { ...item.locales };
         for (const loc of ["en", "zh-Hans", "ko", "ja"] as const) {
             if (nextArticle.locales[loc] === "STALE" && (item.locales[loc].status === "PUBLISHED" || item.locales[loc].status === "APPROVED")) {
-                nextLocales[loc] = { ...item.locales[loc], status: "STALE" };
+                nextLocales[loc] = { ...item.locales[loc], status: "STALE", sourceVersion: undefined };
             }
         }
         return {
@@ -325,6 +326,8 @@ export function CmsStoreProvider({
     const mediaRef = useRef<SessionMediaAsset[]>(media);
     mediaRef.current = media;
     const [translations, setTranslations] = useState<TranslationItem[]>(initialBoot.state.translations);
+    const translationsRef = useRef<TranslationItem[]>(translations);
+    translationsRef.current = translations;
     const [notifications, setNotifications] = useState<NotificationItem[]>(initialBoot.state.notifications);
     const [auditEvents, setAuditEvents] = useState<AuditEvent[]>(initialBoot.state.auditEvents);
     const [exportRuns, setExportRuns] = useState<ExportRunRecord[]>(initialBoot.state.exportRuns);
@@ -440,6 +443,7 @@ export function CmsStoreProvider({
         setTaxonomies(next.taxonomies);
         mediaRef.current = next.media;
         setMedia(next.media);
+        translationsRef.current = next.translations;
         setTranslations(next.translations);
         setNotifications(next.notifications);
         setAuditEvents(next.auditEvents);
@@ -1048,22 +1052,24 @@ export function CmsStoreProvider({
             const nextArticles = [record, ...articlesRef.current];
             articlesRef.current = nextArticles;
             setArticles(nextArticles);
-            setTranslations((prev) => [
+            const nextTranslations = [
                 {
                     id: `tr-${newId}`,
-                    entityType: "ARTICLE",
+                    entityType: "ARTICLE" as const,
                     entityCode: newId.toUpperCase(),
                     titleVi: record.title,
                     sourceUpdatedAt: stamp,
                     locales: {
-                        en: { status: "MISSING", title: "", summary: "", body: "", seoTitle: "", seoDesc: "", updatedAt: "—" },
-                        "zh-Hans": { status: "MISSING", title: "", summary: "", body: "", seoTitle: "", seoDesc: "", updatedAt: "—" },
-                        ko: { status: "MISSING", title: "", summary: "", body: "", seoTitle: "", seoDesc: "", updatedAt: "—" },
-                        ja: { status: "MISSING", title: "", summary: "", body: "", seoTitle: "", seoDesc: "", updatedAt: "—" },
+                        en: { status: "MISSING" as const, title: "", summary: "", body: "", seoTitle: "", seoDesc: "", updatedAt: "—" },
+                        "zh-Hans": { status: "MISSING" as const, title: "", summary: "", body: "", seoTitle: "", seoDesc: "", updatedAt: "—" },
+                        ko: { status: "MISSING" as const, title: "", summary: "", body: "", seoTitle: "", seoDesc: "", updatedAt: "—" },
+                        ja: { status: "MISSING" as const, title: "", summary: "", body: "", seoTitle: "", seoDesc: "", updatedAt: "—" },
                     },
                 },
-                ...prev,
-            ]);
+                ...translationsRef.current,
+            ];
+            translationsRef.current = nextTranslations;
+            setTranslations(nextTranslations);
             addAuditEvent("ARTICLE_CREATED_FROM_AI", newId, "Tạo bản nháp bài viết sau kiểm duyệt thủ công từ Xưởng AI");
             return record;
         },
@@ -1091,7 +1097,9 @@ export function CmsStoreProvider({
                 : [nextArticle, ...prevList];
             articlesRef.current = nextList;
             setArticles(nextList);
-            setTranslations((prevT) => syncTranslationsFromArticleList(prevT, nextArticle, existing?.title));
+            const nextTranslations = syncTranslationsFromArticleList(translationsRef.current, nextArticle, existing?.title);
+            translationsRef.current = nextTranslations;
+            setTranslations(nextTranslations);
             addAuditEvent(
                 demotedFromStatus ? "ARTICLE_SAVED_APPROVAL_CLEARED" : "ARTICLE_SAVED",
                 nextArticle.slug || nextArticle.id,
@@ -1150,7 +1158,9 @@ export function CmsStoreProvider({
                 : [result.article, ...prevList];
             articlesRef.current = nextList;
             setArticles(nextList);
-            setTranslations((prevT) => syncTranslationsFromArticleList(prevT, result.article, existing?.title));
+            const nextTranslations = syncTranslationsFromArticleList(translationsRef.current, result.article, existing?.title);
+            translationsRef.current = nextTranslations;
+            setTranslations(nextTranslations);
             addAuditEvent(
                 "ARTICLE_STATUS_CHANGE",
                 result.article.slug || result.article.id,
@@ -1186,7 +1196,9 @@ export function CmsStoreProvider({
                 const nextList = prevList.map((a) => (a.id === articleId ? next : a));
                 articlesRef.current = nextList;
                 setArticles(nextList);
-                setTranslations((prevT) => syncTranslationsFromArticleList(prevT, next, current.title));
+                const nextTranslations = syncTranslationsFromArticleList(translationsRef.current, next, current.title);
+                translationsRef.current = nextTranslations;
+                setTranslations(nextTranslations);
                 addAuditEvent(
                     "ARTICLE_STATUS_CHANGE",
                     next.slug || articleId,
@@ -1216,7 +1228,9 @@ export function CmsStoreProvider({
             articlesRef.current = nextList;
             setArticles(nextList);
             if (restoredArticle) {
-                setTranslations((prevT) => syncTranslationsFromArticleList(prevT, restoredArticle!));
+                const nextTranslations = syncTranslationsFromArticleList(translationsRef.current, restoredArticle);
+                translationsRef.current = nextTranslations;
+                setTranslations(nextTranslations);
             }
             addAuditEvent("ARTICLE_REVISION_RESTORED", articleId, "Khôi phục phiên bản cũ về bản nháp (kèm PRE_RESTORE)");
         },
@@ -1285,41 +1299,45 @@ export function CmsStoreProvider({
     const updateTranslationLocale = useCallback(
         (itemId: string, locale: Exclude<LocaleCode, "vi">, patch: Partial<TranslationItem["locales"]["en"]>) => {
             const stamp = nowDisplay();
-            let targetItem: TranslationItem | undefined;
-            let updatedEntry: TranslationItem["locales"]["en"] | undefined;
-            setTranslations((prev) =>
-                prev.map((item) => {
-                    if (item.id !== itemId) return item;
-                    targetItem = item;
-                    updatedEntry = {
-                        ...item.locales[locale],
-                        ...patch,
-                        updatedAt: stamp,
-                        reviewer: patch.status === "APPROVED" ? CURRENT_ADMIN.name : item.locales[locale].reviewer,
-                    };
-                    return {
-                        ...item,
-                        locales: {
-                            ...item.locales,
-                            [locale]: updatedEntry,
-                        },
-                    };
-                }),
-            );
-            const matched = translations.find((t) => t.id === itemId) ?? targetItem;
-            const effectiveEntry =
-                updatedEntry ??
-                (matched
+            const matched = translationsRef.current.find((t) => t.id === itemId);
+            if (!matched) return;
+            const matchedArticle =
+                matched.entityType === "ARTICLE"
+                    ? articlesRef.current.find((art) => matchesArticleTranslation(matched, art))
+                    : undefined;
+            const publishedSnapVersion =
+                matchedArticle &&
+                matchedArticle.status === "PUBLISHED" &&
+                !matchedArticle.hasUnpublishedChanges &&
+                matchedArticle.publishedSnapshot
+                    ? (matchedArticle.publishedSnapshot.sourceVersion ?? matchedArticle.publishedSnapshot.version)
+                    : undefined;
+            const sourceContentHash = matchedArticle ? computeArticleContentFingerprint(matchedArticle) : undefined;
+            const updatedEntry: TranslationItem["locales"]["en"] = {
+                ...matched.locales[locale],
+                ...patch,
+                updatedAt: stamp,
+                reviewer: patch.status === "APPROVED" ? CURRENT_ADMIN.name : matched.locales[locale].reviewer,
+                sourceVersion: publishedSnapVersion,
+                sourceContentHash,
+            };
+            const nextTranslations = translationsRef.current.map((item) =>
+                item.id === itemId
                     ? {
-                          ...matched.locales[locale],
-                          ...patch,
-                          updatedAt: stamp,
+                          ...item,
+                          locales: {
+                              ...item.locales,
+                              [locale]: updatedEntry,
+                          },
                       }
-                    : undefined);
-            if (matched && matched.entityType === "ARTICLE" && effectiveEntry && patch.status) {
+                    : item,
+            );
+            translationsRef.current = nextTranslations;
+            setTranslations(nextTranslations);
+            if (matched.entityType === "ARTICLE" && patch.status) {
                 const nextArts = articlesRef.current.map((art) =>
                     matchesArticleTranslation(matched, art)
-                        ? syncApprovedTranslationOnSnapshot(art, locale, effectiveEntry)
+                        ? syncApprovedTranslationOnSnapshot(art, locale, updatedEntry)
                         : art,
                 );
                 articlesRef.current = nextArts;
@@ -1327,7 +1345,7 @@ export function CmsStoreProvider({
             }
             addAuditEvent("TRANSLATION_UPDATED", `${itemId}:${locale}`, `Cập nhật bản dịch (${locale}) -> ${patch.status ?? "DRAFT"}`);
         },
-        [translations, addAuditEvent, nowDisplay],
+        [addAuditEvent, nowDisplay],
     );
 
     const updatePublicPageSection = useCallback(
@@ -1406,11 +1424,16 @@ export function CmsStoreProvider({
     const upsertArticleTranslation = useCallback(
         (article: ArticleRecord, locale: Exclude<LocaleCode, "vi">, patch: Partial<TranslationItem["locales"]["en"]>) => {
             const stamp = nowDisplay();
-            const matched = translations.find((t) => matchesArticleTranslation(t, article));
+            const matched = translationsRef.current.find((t) => matchesArticleTranslation(t, article));
             if (matched) {
                 updateTranslationLocale(matched.id, locale, patch);
                 return;
             }
+            const publishedSnapVersion =
+                article.status === "PUBLISHED" && !article.hasUnpublishedChanges && article.publishedSnapshot
+                    ? (article.publishedSnapshot.sourceVersion ?? article.publishedSnapshot.version)
+                    : undefined;
+            const sourceContentHash = computeArticleContentFingerprint(article);
             const emptyLocale = { status: "MISSING" as const, title: "", summary: "", body: "", seoTitle: "", seoDesc: "", updatedAt: "—" };
             const newItem: TranslationItem = {
                 id: `tr-${article.id}-${Date.now()}`,
@@ -1428,10 +1451,14 @@ export function CmsStoreProvider({
                         ...patch,
                         updatedAt: stamp,
                         reviewer: patch.status === "APPROVED" ? CURRENT_ADMIN.name : undefined,
+                        sourceVersion: publishedSnapVersion,
+                        sourceContentHash,
                     },
                 },
             };
-            setTranslations((prev) => [newItem, ...prev]);
+            const nextTranslations = [newItem, ...translationsRef.current];
+            translationsRef.current = nextTranslations;
+            setTranslations(nextTranslations);
             if (patch.status) {
                 const nextArts = articlesRef.current.map((art) =>
                     art.id === article.id
@@ -1443,7 +1470,7 @@ export function CmsStoreProvider({
             }
             addAuditEvent("TRANSLATION_CREATED", `${article.id}:${locale}`, `Khởi tạo bản dịch (${locale})`);
         },
-        [translations, updateTranslationLocale, addAuditEvent, nowDisplay],
+        [updateTranslationLocale, addAuditEvent, nowDisplay],
     );
 
     const publishPublicPage = useCallback(

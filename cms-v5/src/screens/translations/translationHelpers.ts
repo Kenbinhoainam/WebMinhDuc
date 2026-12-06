@@ -41,6 +41,34 @@ export interface VietnameseSourceSnapshot {
     seoDesc: string;
 }
 
+const ARTICLE_CODE_MAP: Record<string, string> = {
+    "ART-2026-01": "art-01",
+    "ART-2026-02": "art-02",
+    "ART-2026-03": "art-03",
+    "ART-2026-04": "art-04",
+};
+
+export function findMatchedArticleForTranslation(
+    item: Pick<TranslationItem, "id" | "entityType" | "entityCode" | "titleVi">,
+    articles: ArticleRecord[],
+): ArticleRecord | null {
+    if (item.entityType !== "ARTICLE") return null;
+    const mappedId = ARTICLE_CODE_MAP[item.entityCode];
+    if (mappedId) {
+        const byCodeMap = articles.find((a) => a.id === mappedId);
+        if (byCodeMap) return byCodeMap;
+    }
+    return (
+        articles.find(
+            (a) =>
+                a.id.toLowerCase() === item.entityCode.toLowerCase() ||
+                a.id === item.id ||
+                a.title === item.titleVi ||
+                a.publishedSnapshot?.title === item.titleVi,
+        ) ?? null
+    );
+}
+
 export function resolveVietnameseSource(
     item: TranslationItem,
     articles: ArticleRecord[],
@@ -48,9 +76,7 @@ export function resolveVietnameseSource(
     publicPages: PublicPageItem[],
 ): VietnameseSourceSnapshot {
     if (item.entityType === "ARTICLE") {
-        const matchedArticle = articles.find(
-            (a) => a.title === item.titleVi || a.id === item.id || a.id === item.entityCode,
-        );
+        const matchedArticle = findMatchedArticleForTranslation(item, articles);
         if (matchedArticle) {
             const bodyParts = matchedArticle.blocks
                 .map((b) => {
