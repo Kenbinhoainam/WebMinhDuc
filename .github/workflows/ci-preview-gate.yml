@@ -3,11 +3,11 @@ name: CI Preview Gate
 on:
   pull_request:
     branches:
-      - feat/cms-final-integration
-      - feat/w1-*
-      - feat/w2-*
-      - feat/w3-*
+      - preview
+      - main
+      - release/*
       - integration/*
+      - feat/*
   workflow_dispatch:
     inputs:
       source_sha:
@@ -15,8 +15,7 @@ on:
         required: false
         default: ""
 
-permissions:
-  contents: read
+permissions: {}
 
 concurrency:
   group: ci-preview-gate-${{ github.ref }}
@@ -24,27 +23,35 @@ concurrency:
 
 jobs:
   verify-and-package:
-    name: Build, Test & Package Preview Artifact
+    name: Build, Test, Scan & Package Pages Candidate
     runs-on: ubuntu-24.04
-    timeout-minutes: 18
+    permissions:
+      contents: read
+    timeout-minutes: 25
     outputs:
       source_sha: ${{ steps.meta.outputs.source_sha }}
       artifact_sha256: ${{ steps.pkg.outputs.artifact_sha256 }}
       build_time: ${{ steps.meta.outputs.build_time }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           ref: ${{ inputs.source_sha || github.sha }}
           persist-credentials: false
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
-          node-version: "22"
-          cache: "npm"
+          node-version: 24.15.0
+          cache: npm
 
-      - name: Record exact source metadata
+      - name: Validate dispatch ref & record exact source metadata
         id: meta
+        env:
+          INPUT_SOURCE_SHA: ${{ inputs.source_sha }}
         run: |
+          if [ -n "$INPUT_SOURCE_SHA" ] && ! printf '%s\n' "$INPUT_SOURCE_SHA" | grep -Eq '^[0-9a-f]{40}$'; then
+            echo "::error::source_sha must be a lowercase 40-character hexadecimal SHA"
+            exit 1
+          fi
           SHA="$(git rev-parse HEAD)"
           BUILD_TIME="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
           echo "source_sha=$SHA" >> "$GITHUB_OUTPUT"
@@ -52,46 +59,102 @@ jobs:
           echo "Verified SHA: $SHA at $BUILD_TIME"
           git status --short
 
-      - name: Install dependencies (lockfile)
-        run: npm ci --no-audit --no-fund
-
-      - name: TypeScript, client/SSR build and prerender
-        run: npm run build
-
-      - name: Core & CMS regression gates
+      - name: Install root & CMS dependencies (lockfiles)
         run: |
-          npm run test:hydration
-          if [ -f tests/cms-w1-store.mjs ]; then node tests/cms-w1-store.mjs; fi
-          if [ -f tests/cms-editorial.mjs ]; then node tests/cms-editorial.mjs; fi
-          if [ -f tests/cms-jobs-leads.mjs ]; then node tests/cms-jobs-leads.mjs; fi
-          if [ -f tests/cms-ai.mjs ]; then node tests/cms-ai.mjs; fi
-          npm test
-          npm run test:seo
-          npm run test:catalog
-          npm run audit:i18n
+          npm ci --no-audit --no-fund
+          npm ci --prefix cms-v5 --no-audit --no-fund
 
-      - name: Package deterministic preview artifact & manifest
+      - name: CMS V5.1 TypeScript, Vitest & Independent OOXML XLSX checks
+        run: |
+          npm --prefix cms-v5 run typecheck
+          npm --prefix cms-v5 run test:data
+          npm run test:xlsx
+          node tests/verify-po-approval.test.mjs
+
+      - name: Build GitHub Pages (/WebMinhDuc/) artifact & scan for forbidden content
+        run: |
+          npm run build
+          node scripts/security/scan-artifact.mjs --dir dist
+
+      - name: Production dependency vulnerability audit
+        run: |
+          npm audit --omit=dev --audit-level=high
+          npm audit --prefix cms-v5 --omit=dev --audit-level=high
+
+      - name: Package deterministic GitHub Pages artifact before E2E tests
         id: pkg
         run: |
-          tar --sort=name --mtime='UTC 2026-11-29' --owner=0 --group=0 --numeric-owner -cf preview-dist.tar dist
-          DIGEST="$(sha256sum preview-dist.tar | awk '{print $1}')"
+          tar --sort=name --mtime='UTC 2026-11-29' --owner=0 --group=0 --numeric-owner -cf pages-dist.tar dist
+          DIGEST="$(sha256sum pages-dist.tar | awk '{print $1}')"
           echo "artifact_sha256=$DIGEST" >> "$GITHUB_OUTPUT"
-          cat <<EOF > dist/preview-build-meta.json
-          {
-            "source_sha": "${{ steps.meta.outputs.source_sha }}",
-            "artifact_sha256": "$DIGEST",
-            "build_time_utc": "${{ steps.meta.outputs.build_time }}",
-            "environment": "preview-candidate",
-            "data_mode": "DEMO_ONLY_NOINDEX"
-          }
-          EOF
-          echo "Artifact SHA-256: $DIGEST"
+          echo "GitHub Pages Artifact SHA-256: $DIGEST"
+          echo "### GitHub Pages Release Candidate Checksum" >> "$GITHUB_STEP_SUMMARY"
+          echo "- **Source SHA:** \`${{ steps.meta.outputs.source_sha }}\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- **Pages Artifact SHA-256:** \`$DIGEST\`" >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Upload immutable preview candidate artifact
-        uses: actions/upload-artifact@v4
+      - name: Public Website regression & contract suites
+        run: |
+          npm test
+          npm run test:catalog
+          npm run test:seo
+          npm run test:sprint
+          npm run test:review
+          npm run test:hydration
+          npm run test:sitemap
+          npm run test:header
+          npm run test:motion
+          npm run test:hero
+          npm run audit:i18n
+
+      - name: Install Playwright Chromium & run full CMS V5.1 E2E + Axe on Pages build
+        run: |
+          npx --prefix cms-v5 playwright install --with-deps chromium
+          node cms-v5/tests/cms-demo-integration.mjs --no-screenshots
+
+      - name: Confirm tracked files remain clean after build & tests
+        run: git diff --exit-code
+
+      - name: Upload verified GitHub Pages candidate artifact
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: preview-candidate-${{ steps.meta.outputs.source_sha }}
-          path: |
-            dist/
-            preview-dist.tar
+          name: pages-candidate-${{ steps.meta.outputs.source_sha }}
+          path: pages-dist.tar
           retention-days: 30
+
+  verify-workers-profile:
+    name: Verify Workers (/) Profile Build & Artifact Scan
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ inputs.source_sha || github.sha }}
+          persist-credentials: false
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24.15.0
+          cache: npm
+
+      - name: Install dependencies & build Workers (/) artifact
+        env:
+          WORKERS_CI: "1"
+        run: |
+          npm ci --no-audit --no-fund
+          npm ci --prefix cms-v5 --no-audit --no-fund
+          npm run build
+          node scripts/security/scan-artifact.mjs --dir dist
+          node -e '
+            const fs = require("node:fs");
+            const assert = require("node:assert/strict");
+            const pubHtml = fs.readFileSync("dist/index.html", "utf8");
+            const cmsHtml = fs.readFileSync("dist/admin-demo/index.html", "utf8");
+            const sitemap = fs.readFileSync("dist/sitemap.xml", "utf8");
+            assert.ok(!cmsHtml.includes("/WebMinhDuc/"), "Workers CMS HTML must use root-mounted /admin-demo/ base");
+            assert.ok(cmsHtml.includes("/admin-demo/assets/"), "Workers CMS HTML must load /admin-demo/assets/");
+            assert.ok(!pubHtml.includes("/WebMinhDuc/"), "Workers Public HTML must use root-mounted / base");
+            assert.ok(sitemap.includes("https://preview-webminhduc.keybinhoainam.workers.dev"), "Workers sitemap must use workers preview origin");
+            console.log("PASS verify-workers-profile: root-mounted / and /admin-demo/ paths verified");
+          '

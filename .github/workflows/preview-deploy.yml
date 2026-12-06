@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       source_sha:
-        description: "Exact verified commit SHA to publish to Preview (e.g. 7c02dbb4a60d8b1557a82680e183cdb52b43526f)"
+        description: "Exact verified commit SHA to publish to Preview"
         required: true
       provider:
         description: "Preview hosting provider configured by PO"
@@ -15,8 +15,7 @@ on:
           - vercel
           - github-pages-preview-repo
 
-permissions:
-  contents: read
+permissions: {}
 
 concurrency:
   group: preview-deploy
@@ -24,11 +23,13 @@ concurrency:
 
 jobs:
   deploy-preview:
-    name: Build & Deploy Preview Candidate (Live Unchanged)
+    name: Build, Scan & Deploy Preview Candidate (Live Unchanged)
     runs-on: ubuntu-24.04
+    permissions:
+      contents: read
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           ref: ${{ inputs.source_sha }}
           persist-credentials: false
@@ -36,6 +37,8 @@ jobs:
       - name: Verify exact SHA & check preview credentials
         id: check
         env:
+          INPUT_SOURCE_SHA: ${{ inputs.source_sha }}
+          INPUT_PROVIDER: ${{ inputs.provider }}
           CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CF_PROJECT: ${{ vars.CLOUDFLARE_PAGES_PROJECT }}
@@ -45,9 +48,16 @@ jobs:
           PREVIEW_REPO: ${{ vars.PREVIEW_GITHUB_REPO }}
           PREVIEW_TOKEN: ${{ secrets.PREVIEW_REPO_TOKEN }}
         run: |
+          if ! printf '%s\n' "$INPUT_SOURCE_SHA" | grep -Eq '^[0-9a-f]{40}$'; then
+            echo "::error::source_sha must be a lowercase 40-char SHA"
+            exit 1
+          fi
           ACTUAL_SHA="$(git rev-parse HEAD)"
-          test "$ACTUAL_SHA" = "${{ inputs.source_sha }}"
-          case "${{ inputs.provider }}" in
+          if [ "$ACTUAL_SHA" != "$INPUT_SOURCE_SHA" ]; then
+            echo "::error::HEAD ($ACTUAL_SHA) does not match source_sha ($INPUT_SOURCE_SHA)"
+            exit 1
+          fi
+          case "$INPUT_PROVIDER" in
             cloudflare-pages)
               if [ -z "$CF_TOKEN" ] || [ -z "$CF_ACCOUNT" ] || [ -z "$CF_PROJECT" ]; then
                 echo "::error::BLOCKED_PREVIEW_CREDENTIALS: Missing CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, or vars.CLOUDFLARE_PAGES_PROJECT."
@@ -66,44 +76,56 @@ jobs:
                 exit 1
               fi
               ;;
+            *)
+              echo "::error::Unsupported provider: $INPUT_PROVIDER"
+              exit 1
+              ;;
           esac
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
-          node-version: "22"
-          cache: "npm"
+          node-version: 24.15.0
+          cache: npm
 
-      - name: Clean build & compute artifact SHA-256
+      - name: Clean build, artifact scan & compute SHA-256
         id: build
+        env:
+          INPUT_SOURCE_SHA: ${{ inputs.source_sha }}
+          INPUT_PROVIDER: ${{ inputs.provider }}
         run: |
           npm ci --no-audit --no-fund
+          npm ci --prefix cms-v5 --no-audit --no-fund
           npm run build
+          node scripts/security/scan-artifact.mjs --dir dist
           tar --sort=name --mtime='UTC 2026-11-29' --owner=0 --group=0 --numeric-owner -cf preview-dist.tar dist
           DIGEST="$(sha256sum preview-dist.tar | awk '{print $1}')"
           BUILD_TIME="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
-          cat <<EOF > dist/preview-build-meta.json
-          {
-            "source_sha": "${{ inputs.source_sha }}",
-            "artifact_sha256": "$DIGEST",
-            "build_time_utc": "$BUILD_TIME",
-            "provider": "${{ inputs.provider }}",
-            "data_mode": "DEMO_ONLY_NOINDEX"
-          }
-          EOF
           echo "artifact_sha256=$DIGEST" >> "$GITHUB_OUTPUT"
           echo "build_time=$BUILD_TIME" >> "$GITHUB_OUTPUT"
+          SOURCE_SHA="$INPUT_SOURCE_SHA" PROVIDER="$INPUT_PROVIDER" DIGEST="$DIGEST" BUILD_TIME="$BUILD_TIME" node -e '
+            const fs = require("node:fs");
+            fs.writeFileSync("dist/preview-build-meta.json", JSON.stringify({
+              source_sha: process.env.SOURCE_SHA,
+              artifact_sha256: process.env.DIGEST,
+              build_time_utc: process.env.BUILD_TIME,
+              provider: process.env.PROVIDER,
+              data_mode: "DEMO_ONLY_NOINDEX"
+            }, null, 2));
+          '
 
       - name: Deploy to Cloudflare Pages
         if: inputs.provider == 'cloudflare-pages'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CF_PROJECT: ${{ vars.CLOUDFLARE_PAGES_PROJECT }}
+          INPUT_SOURCE_SHA: ${{ inputs.source_sha }}
         run: |
           npx --yes wrangler@3 pages deploy dist \
-            --project-name="${{ vars.CLOUDFLARE_PAGES_PROJECT }}" \
+            --project-name="$CF_PROJECT" \
             --branch="preview" \
-            --commit-hash="${{ inputs.source_sha }}" \
-            --commit-message="Preview candidate ${{ inputs.source_sha }}"
+            --commit-hash="$INPUT_SOURCE_SHA" \
+            --commit-message="Preview candidate $INPUT_SOURCE_SHA"
 
       - name: Deploy to Vercel
         if: inputs.provider == 'vercel'
@@ -115,10 +137,17 @@ jobs:
           npx --yes vercel@39 deploy dist --prebuilt --token="$VERCEL_TOKEN" --yes
 
       - name: Record preview receipt summary
+        env:
+          INPUT_PROVIDER: ${{ inputs.provider }}
+          INPUT_SOURCE_SHA: ${{ inputs.source_sha }}
+          ARTIFACT_SHA256: ${{ steps.build.outputs.artifact_sha256 }}
+          BUILD_TIME: ${{ steps.build.outputs.build_time }}
         run: |
-          echo "### Preview Deployment Receipt" >> "$GITHUB_STEP_SUMMARY"
-          echo "- **Provider:** \`${{ inputs.provider }}\`" >> "$GITHUB_STEP_SUMMARY"
-          echo "- **Source SHA:** \`${{ inputs.source_sha }}\`" >> "$GITHUB_STEP_SUMMARY"
-          echo "- **Artifact SHA-256:** \`${{ steps.build.outputs.artifact_sha256 }}\`" >> "$GITHUB_STEP_SUMMARY"
-          echo "- **Build UTC:** \`${{ steps.build.outputs.build_time }}\`" >> "$GITHUB_STEP_SUMMARY"
-          echo "- **Live Website:** UNCHANGED (\`prototype\` / \`gh-pages\` untouched)" >> "$GITHUB_STEP_SUMMARY"
+          {
+            echo "### Preview Deployment Receipt"
+            printf -- "- **Provider:** \`%s\`\n" "$INPUT_PROVIDER"
+            printf -- "- **Source SHA:** \`%s\`\n" "$INPUT_SOURCE_SHA"
+            printf -- "- **Artifact SHA-256:** \`%s\`\n" "$ARTIFACT_SHA256"
+            printf -- "- **Build UTC:** \`%s\`\n" "$BUILD_TIME"
+            echo "- **Live Website:** UNCHANGED (\`prototype\` / \`gh-pages\` untouched)"
+          } >> "$GITHUB_STEP_SUMMARY"
