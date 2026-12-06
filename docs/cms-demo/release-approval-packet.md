@@ -1,10 +1,10 @@
 # Release Approval Packet — CMS V5.1 Official Prototype Fast Track
 
-**Status:** `PREVIEW CANDIDATE VERIFIED LOCALLY — REMOTE CI, ARTIFACT CHECKSUM & DRAFT PR TRACKED ON RELEASE PR`  
+**Status:** `CMS_V5_1_OFFICIAL_PROTOTYPE_RELEASE_READY — DIRECT OFFICIAL GITHUB PAGES RELEASE (AWAITING PO AUTHORIZATION)`  
 **Branch:** `release/cms-v5-1-official-prototype`  
-**Target PR Base:** `preview @ 804807beab0a81b4ae521d5fdbc6fd31e5b580ec` *(Live `prototype`: `994141da4d153c6a148e93dfde270c5578f7d39e`)*  
-**Official Prototype Delivery Target:** GitHub Pages (`https://kenbinhoainam.github.io/WebMinhDuc/` & `/WebMinhDuc/admin-demo/`), keeping `Kenbinhoainam/WebMinhDuc` **PUBLIC** with bounded security hardening  
-**Live Deployment:** **BLOCKED BY POLICY UNTIL EXPLICIT PO APPROVAL & GITHUB PAGES ACTIONS MIGRATION**
+**Target PR Base:** `preview @ 804807beab0a81b4ae521d5fdbc6fd31e5b580ec` *(Current Live `prototype`: `994141da4d153c6a148e93dfde270c5578f7d39e`)*  
+**Official Prototype Delivery Target:** Direct Official GitHub Pages (`https://kenbinhoainam.github.io/WebMinhDuc/` & `/WebMinhDuc/admin-demo/`), keeping `Kenbinhoainam/WebMinhDuc` **PUBLIC** with bounded security hardening (no separate hosted Preview deployment or Cloudflare Preview URL required; visual review backed by local EXIF-free evidence PNGs under `docs/cms-demo/evidence/*.png`, Playwright E2E/Axe, and `ubuntu-24.04` CI verification)  
+**Live Deployment:** **BLOCKED UNTIL EXPLICIT PO AUTHORIZATION & GITHUB PAGES ACTIONS MIGRATION**
 
 ---
 
@@ -28,7 +28,7 @@
    - Media upload protection: Extension + MIME + 12-byte JPEG/PNG/WebP magic-byte verification, relative/blob URL allowlist, and zero `blob:` storage leakage.
    - `FINAL-07`: Independent 6-sheet OOXML ZIP/CRC-32/XML validator (`cms-v5/tests/verify-xlsx-ooxml.mjs`) verifying Unicode fidelity, formula neutralization, and exclusion of erased/held rows.
 3. **Workflow & Release Gate Hardening (`FINAL-08`, `FINAL-09`):**
-   - Pinned GitHub Actions in `.github/workflows/{ci-preview-gate,preview-deploy,release-and-rollback,governance-ci}.yml` to 40-char commit SHAs with least-privilege permissions (`permissions: {}`) and `env:` input indirection (eliminating shell injection vectors).
+   - Pinned GitHub Actions in `.github/workflows/{ci-preview-gate,preview-deploy,release-and-rollback,governance-ci}.yml` to 40-char commit SHAs with least-privilege permissions (`permissions: {}` across `{ci-preview-gate,preview-deploy,release-and-rollback}.yml`; top-level `permissions: contents: read` in `governance-ci.yml`) and `env:` input indirection (eliminating shell injection vectors).
    - Added fail-closed PO approval verification (`scripts/security/verify-po-approval.mjs`) + unit tests (`tests/verify-po-approval.test.mjs`) requiring exact `Kenbinhoainam` approval on `Kenbinhoainam/WebMinhDuc` referencing exact `source_sha` and `expected_artifact_sha256`.
 
 ---
@@ -48,12 +48,24 @@
 
 ---
 
-## 4. Live Promotion Prerequisites (`FINAL-09`, `FINAL-10`)
+## 4. Direct Official Prototype Release Authorization, Verification & Rollback (`FINAL-09`, `FINAL-10`)
 
-Before running `.github/workflows/release-and-rollback.yml`:
-1. GitHub Repository Settings -> **Pages** -> Source must be switched by PO from `Deploy from a branch (prototype)` to **GitHub Actions** (`build_type: workflow`).
-2. Authoritative remote commit SHA, `Governance CI` and `CI Preview Gate` pass links, and the authoritative `ubuntu-24.04` `pages-dist.tar` SHA-256 checksum are posted on the active Draft PR targeting `preview`.
-3. PO posts an explicit approval comment (`APPROVED`) on `Kenbinhoainam/WebMinhDuc` citing both exact `source_sha` and exact `expected_artifact_sha256`, then dispatches `release-and-rollback.yml`.
+Under the Direct Official Prototype Release Policy, approved prototype candidates deploy directly to official GitHub Pages without requiring a separate hosted Preview deployment or Cloudflare Preview URL. Before running `.github/workflows/release-and-rollback.yml`:
+1. GitHub Repository Settings -> **Pages** -> **Build and deployment** -> **Source** must be switched by PO from `Deploy from a branch (prototype)` to **GitHub Actions** (`build_type: workflow`).
+2. Authoritative remote commit SHA, `Governance CI` and `CI Preview Gate` pass links, local visual evidence (`docs/cms-demo/evidence/*.png`), and the authoritative `ubuntu-24.04` `pages-dist.tar` SHA-256 checksum are posted on Draft PR `#73`.
+3. PO posts an explicit approval comment (`APPROVED`) on `Kenbinhoainam/WebMinhDuc` PR `#73` citing both exact `source_sha` and exact `expected_artifact_sha256`, then dispatches `release-and-rollback.yml` (`action: release`).
+
+### 4.1 Immediate Post-Release Verification Checklist
+Immediately after `release-and-rollback.yml` finishes publishing to official GitHub Pages:
+1. Verify `https://kenbinhoainam.github.io/WebMinhDuc/` (Public Home, 5 partner logos `Luxshare ICT` / `FOXCONN` / `SAMSUNG` / `JEILTECH VINA` / `TACU`, 3 cleared leaders on `/WebMinhDuc/about-us`, and 5 localized entry points).
+2. Verify `https://kenbinhoainam.github.io/WebMinhDuc/admin-demo/` (`noindex, nofollow`, hard reload on `/admin-demo/dashboard`, `/admin-demo/leads`, `/admin-demo/articles/art-01`, `/admin-demo/system/states`).
+3. Run live post-release smoke & E2E against the official GitHub Pages target:
+   - `node cms-v5/tests/cms-demo-integration.mjs --url=https://kenbinhoainam.github.io/WebMinhDuc/`
+
+### 4.2 Rollback Runbook
+If post-release smoke/QA detects any regression:
+- **Standard GitHub Actions Rollback:** Dispatch `.github/workflows/release-and-rollback.yml` with `action: rollback`, prior verified `source_sha`, matching `expected_artifact_sha256`, and PO approval URL.
+- **Emergency Baseline Recovery:** Revert GitHub Pages Source in Repository Settings back to untouched `prototype @ 994141da4d153c6a148e93dfde270c5578f7d39e` (or redeploy from clean Public anchor `preview @ 804807beab0a81b4ae521d5fdbc6fd31e5b580ec`).
 
 ---
 

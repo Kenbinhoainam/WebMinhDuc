@@ -7,7 +7,7 @@
 
 ## 1. Điểm truy cập & Đăng nhập trình diễn
 
-| Điểm truy cập | Đường dẫn chính thức (GitHub Pages `/WebMinhDuc/`) | Đường dẫn xem trước gốc (`/` profile) |
+| Điểm truy cập | Đường dẫn chính thức (GitHub Pages `/WebMinhDuc/`) | Cấu hình gắn gốc (`/` local/CI verify — không yêu cầu hosted Preview riêng) |
 |---|---|---|
 | Website công khai | `/WebMinhDuc/` | `/` |
 | Không gian Quản trị CMS V5.1 | `/WebMinhDuc/admin-demo/` | `/admin-demo/` |
