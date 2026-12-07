@@ -36,12 +36,12 @@ export default function HomeHero() {
           />
           <source
             type="image/avif"
-            srcSet="/WebMinhDuc/assets/minhduc-v6/hero-arch-640.avif 640w, /WebMinhDuc/assets/minhduc-v6/hero-arch-768.avif 768w, /WebMinhDuc/assets/minhduc-v6/hero-arch-1024.avif 1024w, /WebMinhDuc/assets/minhduc-v6/hero-arch-1376.avif 1376w"
+            srcSet="/WebMinhDuc/assets/minhduc-v6/hero-arch-640.avif 640w, /WebMinhDuc/assets/minhduc-v6/hero-arch-768.avif 768w, /WebMinhDuc/assets/minhduc-v6/hero-arch-1024.avif 1024w, /WebMinhDuc/assets/minhduc-v6/hero-arch-1376.avif 1376w, /WebMinhDuc/assets/minhduc-v6/hero-arch-1920.avif 1920w"
             sizes="100vw"
           />
           <source
             type="image/webp"
-            srcSet="/WebMinhDuc/assets/minhduc-v6/hero-arch-640.webp 640w, /WebMinhDuc/assets/minhduc-v6/hero-arch-768.webp 768w, /WebMinhDuc/assets/minhduc-v6/hero-arch-1024.webp 1024w, /WebMinhDuc/assets/minhduc-v6/hero-arch-1376.webp 1376w"
+            srcSet="/WebMinhDuc/assets/minhduc-v6/hero-arch-640.webp 640w, /WebMinhDuc/assets/minhduc-v6/hero-arch-768.webp 768w, /WebMinhDuc/assets/minhduc-v6/hero-arch-1024.webp 1024w, /WebMinhDuc/assets/minhduc-v6/hero-arch-1376.webp 1376w, /WebMinhDuc/assets/minhduc-v6/hero-arch-1920.webp 1920w"
             sizes="100vw"
           />
           <img

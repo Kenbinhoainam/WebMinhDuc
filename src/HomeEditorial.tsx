@@ -54,23 +54,25 @@ export function HomeNews() {
     return selected;
   }
 
-  const enterpriseStories = pickStories('Dành cho doanh nghiệp', 2);
-  const workerStories = pickStories('Dành cho người lao động', 3);
+  const enterpriseStories = pickStories('Dành cho doanh nghiệp', 3);
+  const workerStories = pickStories('Dành cho người lao động', 4);
   const hrGuideStories = pickStories('Góc nhân sự', 1);
   const workerAndGuideStories = [...workerStories, ...hrGuideStories];
 
   return (
     <section className="home-editorial pub-news pub-type" aria-labelledby="home-editorial-heading">
       <div className="home-content-width home-editorial-shell">
-        <header className="pub-section-head pub-section-head--center home-editorial-heading">
-          <h2 id="home-editorial-heading">
-            <span>TIN TỨC, HOẠT ĐỘNG</span>{' '}
-            <span className="pub-heading-accent">NỔI BẬT</span>
-          </h2>
-        </header>
+        <RevealFrame effect="zoom" delayMs={300}>
+          <header className="pub-section-head pub-section-head--center home-editorial-heading">
+            <h2 id="home-editorial-heading">
+              <span>TIN TỨC, HOẠT ĐỘNG</span>{' '}
+              <span className="pub-heading-accent">NỔI BẬT</span>
+            </h2>
+          </header>
+        </RevealFrame>
 
         <div className="pub-news-grid home-editorial-layout">
-          <RevealFrame effect="up" delay={1} className="pub-news-col pub-news-col--enterprise" contentClassName="pub-news-col-inner">
+          <RevealFrame effect="up" delayMs={300} className="pub-news-col pub-news-col--enterprise" contentClassName="pub-news-col-inner">
             <h3 id="home-news-employers" className="pub-news-colhead">
               <Link to="/news?category=employers#news-listings">
                 <span>Tin hoạt động</span>
@@ -78,20 +80,21 @@ export function HomeNews() {
               </Link>
             </h3>
             <div className="pub-news-enterprise-stack">
-              {enterpriseStories.map(story => (
+              {enterpriseStories.map((story, idx) => (
                 <RoutedEditorialCard
                   key={story.slug}
                   article={story}
                   href={articleHref(story.slug)}
                   locale={locale}
                   variant="homeCompact"
-                  imageSizes="(max-width:639px) calc(100vw - 40px), (max-width:1023px) 40vw, 312px"
+                  showImage={Boolean(story.image)}
+                  imageSizes={idx === 0 ? '(max-width:639px) calc(100vw - 40px), (max-width:1023px) 40vw, 340px' : '84px'}
                 />
               ))}
             </div>
           </RevealFrame>
 
-          <RevealFrame effect="up" delay={0} className="pub-news-col pub-news-col--featured" contentClassName="pub-news-col-inner">
+          <RevealFrame effect="up" delayMs={200} className="pub-news-col pub-news-col--featured" contentClassName="pub-news-col-inner">
             <h3 id="home-news-featured" className="pub-news-colhead">
               <span>Tin nổi bật</span>
             </h3>
@@ -104,7 +107,7 @@ export function HomeNews() {
             />
           </RevealFrame>
 
-          <RevealFrame effect="up" delay={2} className="pub-news-col pub-news-col--workers" contentClassName="pub-news-col-inner">
+          <RevealFrame effect="up" delayMs={300} className="pub-news-col pub-news-col--workers" contentClassName="pub-news-col-inner">
             <h3 id="home-news-workers" className="pub-news-colhead">
               <Link to="/news?category=workers#news-listings">
                 <span>Tin tức chuyên ngành</span>
@@ -121,7 +124,7 @@ export function HomeNews() {
                       locale={locale}
                       variant="homeCompact"
                       showImage={Boolean(story.image)}
-                      imageSizes="80px"
+                      imageSizes="84px"
                     />
                   </li>
                 ))}

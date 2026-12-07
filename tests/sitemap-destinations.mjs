@@ -28,12 +28,12 @@ try {
  const workers=articles.filter(article=>article.category==='Dành cho người lao động');
  const firstPage=[...document.querySelectorAll('.info-news-card a')].map(link=>link.getAttribute('href'));
  assert.equal(tabs()[1].getAttribute('aria-pressed'),'true');
- assert.deepEqual(firstPage,workers.slice(0,3).map(article=>'/news/'+article.slug));
+ assert.deepEqual(firstPage,workers.slice(0,9).map(article=>'/news/'+article.slug));
  assert.ok([...document.querySelectorAll('.info-news-meta')].every(el=>el.textContent.includes('Dành cho người lao động')));
  await click(tabs()[2]);assert.equal(location.search,'?category=employers');assert.equal(location.hash,'#news-listings');assert.equal(tabs()[2].getAttribute('aria-pressed'),'true');
  await click(tabs()[3]);assert.equal(location.search,'?category=hr');await act(()=>navigate(-1));assert.equal(tabs()[2].getAttribute('aria-pressed'),'true');await act(()=>navigate(-1));assert.equal(tabs()[1].getAttribute('aria-pressed'),'true');await act(()=>navigate(1));assert.equal(tabs()[2].getAttribute('aria-pressed'),'true');
  await click(tabs()[0]);
- const pageCount=Math.ceil(articles.length/3);
+ const pageCount=Math.ceil(articles.length/9);
  await click(document.querySelector('.info-pagination button[aria-label="Trang sau"]'));
  assert.equal(location.search,'?page=2');
  assert.ok(document.querySelector('.info-result-count').textContent.endsWith('Trang 2/'+pageCount));

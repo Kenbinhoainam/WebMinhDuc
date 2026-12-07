@@ -4,7 +4,7 @@ import {pathToFileURL} from 'node:url';
 import assert from 'node:assert/strict';
 import {JSDOM} from 'jsdom';
 const bundle=process.cwd()+'/.info-carousel-test.mjs';
-await build({stdin:{contents:"export {ServicePage} from './src/InfoPages';export {ContactContext} from './src/shared';export {getDemoSubmissions} from './src/demo-submissions';",resolveDir:process.cwd(),sourcefile:'info-carousel-entry.tsx'},bundle:true,platform:'node',format:'esm',outfile:bundle,packages:'external',loader:{'.css':'empty'},logLevel:'silent'});
+await build({stdin:{contents:"export {ServicePage} from './src/InfoPages';export {ServiceCustomers} from './src/pages/info/ServicesPages';export {ServiceCards} from './src/ServiceShowcase';export {ContactContext} from './src/shared';export {getDemoSubmissions} from './src/demo-submissions';",resolveDir:process.cwd(),sourcefile:'info-carousel-entry.tsx'},bundle:true,platform:'node',format:'esm',outfile:bundle,packages:'external',loader:{'.css':'empty'},logLevel:'silent'});
 try{
  const dom=new JSDOM('<div id="root"></div>',{url:'http://localhost/',pretendToBeVisual:true});
  for(const key of ['window','document','navigator','HTMLElement','Element','Node','Event','MutationObserver','localStorage','requestAnimationFrame','cancelAnimationFrame','FormData'])Object.defineProperty(globalThis,key,{configurable:true,writable:true,value:dom.window[key]});
@@ -23,11 +23,18 @@ try{
    return id;
  };
  window.clearInterval = id => {timers.delete(id);callbacks.delete(id);};
- const React=await import('react');const {act}=React;const {createRoot}=await import('react-dom/client');const {MemoryRouter,Routes,Route,useNavigate}=await import('react-router-dom');const {ServicePage,ContactContext,getDemoSubmissions}=await import(pathToFileURL(bundle).href);const root=createRoot(document.getElementById('root'));
+ const React=await import('react');const {act}=React;const {createRoot}=await import('react-dom/client');const {MemoryRouter,Routes,Route,useNavigate,useParams}=await import('react-router-dom');const {ServicePage,ServiceCustomers,ServiceCards,ContactContext,getDemoSubmissions}=await import(pathToFileURL(bundle).href);const root=createRoot(document.getElementById('root'));
  let navigate,requestedService;
  function VisitService(){
    navigate=useNavigate();
-   return React.createElement(ContactContext.Provider,{value:value=>{requestedService=value}},React.createElement(ServicePage));
+   const {slug='labor-supply'}=useParams();
+   return React.createElement(
+     ContactContext.Provider,
+     {value:value=>{requestedService=value}},
+     React.createElement(ServicePage),
+     slug==='labor-supply' || slug==='labor-leasing' ? React.createElement(ServiceCustomers) : null,
+     React.createElement(ServiceCards, {exclude: slug})
+   );
  }
  await act(()=>root.render(React.createElement(MemoryRouter,{initialEntries:['/services/labor-supply']},React.createElement(Routes,null,React.createElement(Route,{path:'/services/:slug',element:React.createElement(VisitService)})))));
  const serviceRail = document.querySelector('.service-gallery-track');
@@ -180,23 +187,27 @@ try{
  for(const [slug,expectedService] of cases) {
    const path='/services/'+slug;
    await act(()=>navigate(path));
-   await act(()=>document.querySelector('.service-overview-actions button').click());
-   assert.equal(requestedService,expectedService,'masthead inquiry opens with this service');
-   const form=document.querySelector('#business-contact form');
-   assert.ok(form,'navigation clears the previous service receipt');
-   assert.equal(form.elements.service.value,expectedService);
-   const input=(name,value)=>{
-     const element=form.elements.namedItem(name);
-     const prototype=element.tagName==='TEXTAREA'?dom.window.HTMLTextAreaElement.prototype:dom.window.HTMLInputElement.prototype;
-     Object.getOwnPropertyDescriptor(prototype,'value').set.call(element,value);
-     element.dispatchEvent(new Event('input',{bubbles:true}));
-   };
-   await act(()=>{input('name','Tên mẫu');input('phone','0912345678');input('location','Bắc Ninh');input('notes','Nhu cầu mẫu');});
-   await act(()=>form.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true})));
-   const submission=getDemoSubmissions().at(-1);
-   assert.equal(submission.type,'F01');
-   assert.equal(submission.fields.service,expectedService);
-   assert.equal(submission.source,path);
+   await act(()=>document.querySelector('button.cb-btn-blue').click());
+   assert.equal(requestedService,expectedService,'service consultation trigger opens modal with this service');
+   if (slug === 'hr-consulting') {
+     const form=document.querySelector('#business-contact form');
+     assert.ok(form,'hr-consulting exposes inline F01 consultation form');
+     assert.equal(form.elements.service.value,expectedService);
+     const input=(name,value)=>{
+       const element=form.elements.namedItem(name);
+       const prototype=element.tagName==='TEXTAREA'?dom.window.HTMLTextAreaElement.prototype:dom.window.HTMLInputElement.prototype;
+       Object.getOwnPropertyDescriptor(prototype,'value').set.call(element,value);
+       element.dispatchEvent(new Event('input',{bubbles:true}));
+     };
+     await act(()=>{input('name','Tên mẫu');input('phone','0912345678');input('company','Doanh nghiệp mẫu');input('note','Nhu cầu mẫu');});
+     await act(()=>form.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true})));
+     const submission=getDemoSubmissions().at(-1);
+     assert.equal(submission.type,'F01');
+     assert.equal(submission.fields.service,expectedService);
+     assert.equal(submission.source,path);
+   } else {
+     assert.equal(document.querySelector('#business-contact form'), null, `${slug} uses F01 modal rather than duplicated inline form`);
+   }
  }
  await act(()=>navigate('/services/college-admissions'));
  assert.equal(document.querySelector('#business-contact form'),null);

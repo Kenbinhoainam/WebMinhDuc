@@ -55,8 +55,17 @@
     object-position: 62% 52%;
   }
 
+  .cb-arch-backdrop[data-arch-variant="hero"] img {
+    opacity: 0.85;
+    object-position: 82% 46%;
+  }
+
   .cb-arch-scrim {
     background: linear-gradient(180deg, rgba(246, 250, 254, 0.96) 0%, rgba(234, 245, 253, 0.9) 62%, rgba(246, 250, 254, 0.95) 100%);
+  }
+
+  .cb-arch-backdrop[data-arch-variant="hero"] .cb-arch-scrim {
+    background: linear-gradient(180deg, rgba(246, 250, 254, 0.88) 0%, rgba(234, 245, 253, 0.56) 56%, rgba(234, 245, 253, 0.32) 100%);
   }
 }
 
@@ -402,12 +411,12 @@
   display: grid;
   grid-template-columns: 312px minmax(0, 1fr);
   align-items: center;
-  gap: 0;
-  padding: clamp(22px, 3vw, 36px);
-  border-radius: 20px;
-  background: linear-gradient(135deg, #FFFFFF 0%, #F7FBFF 100%);
-  border: 1px solid var(--cb-border, #CFE2F5);
-  box-shadow: var(--pub-shadow-card, 0 6px 20px rgba(9, 35, 79, 0.06));
+  gap: clamp(16px, 2.5vw, 32px);
+  padding: clamp(12px, 2vw, 24px) 0;
+  border-radius: 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
 }
 
 .cb-setup-hub-wrap {

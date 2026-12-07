@@ -187,14 +187,14 @@ export function ArchBannerBackdrop({
   const isHero = variant === 'hero';
   const stem = isHero ? '/WebMinhDuc/assets/minhduc-v6/hero-arch' : '/WebMinhDuc/assets/minhduc-v6/about-hero';
   const avifSet = isHero
-    ? `${stem}-640.avif 640w, ${stem}-768.avif 768w, ${stem}-1024.avif 1024w, ${stem}-1376.avif 1376w`
-    : `${stem}-640.avif 640w, ${stem}-1024.avif 1024w, ${stem}-1376.avif 1376w`;
+    ? `${stem}-640.avif 640w, ${stem}-768.avif 768w, ${stem}-1024.avif 1024w, ${stem}-1376.avif 1376w, ${stem}-1920.avif 1920w`
+    : `${stem}-640.avif 640w, ${stem}-1024.avif 1024w, ${stem}-1376.avif 1376w, ${stem}-1920.avif 1920w`;
   const webpSet = isHero
-    ? `${stem}-640.webp 640w, ${stem}-768.webp 768w, ${stem}-1024.webp 1024w, ${stem}-1376.webp 1376w`
-    : `${stem}-640.webp 640w, ${stem}-1024.webp 1024w, ${stem}-1376.webp 1376w`;
+    ? `${stem}-640.webp 640w, ${stem}-768.webp 768w, ${stem}-1024.webp 1024w, ${stem}-1376.webp 1376w, ${stem}-1920.webp 1920w`
+    : `${stem}-640.webp 640w, ${stem}-1024.webp 1024w, ${stem}-1376.webp 1376w, ${stem}-1920.webp 1920w`;
 
   return (
-    <div className={`cb-arch-backdrop${className ? ' ' + className : ''}`} aria-hidden="true">
+    <div className={`cb-arch-backdrop${className ? ' ' + className : ''}`} data-arch-variant={variant} aria-hidden="true">
       <picture>
         <source type="image/avif" srcSet={avifSet} sizes="100vw" />
         <source type="image/webp" srcSet={webpSet} sizes="100vw" />

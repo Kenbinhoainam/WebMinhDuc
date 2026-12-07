@@ -53,6 +53,9 @@ export const services: Service[] = [
       ['Cần cung cấp thông tin gì?', 'Vị trí, số lượng, địa điểm, ca làm và thời gian cần người sẽ giúp làm rõ nhu cầu.'],
       ['Có hỗ trợ tuyển theo đợt không?', 'Có thể trao đổi kế hoạch theo từng đợt; khả năng đáp ứng được xác nhận sau khi tìm hiểu nhu cầu.'],
       ['Chi phí được xác định thế nào?', 'Phạm vi và chi phí được thống nhất theo từng yêu cầu cụ thể.'],
+      ['Thời gian triển khai cung ứng thường mất bao lâu?', 'Thời gian phụ thuộc vào số lượng, vị trí và điều kiện làm việc; lịch trình dự kiến được trao đổi rõ ngay khi tiếp nhận nhu cầu.'],
+      ['Minh Đức Vina có hỗ trợ đón và hướng dẫn ngày nhận việc không?', 'Đầu mối phụ trách phối hợp hẹn lịch, hướng dẫn giấy tờ cơ bản và kết nối cùng bộ phận tiếp nhận của nhà máy.'],
+      ['Có thể điều chỉnh số lượng tuyển khi kế hoạch sản xuất thay đổi không?', 'Có. Hai bên trao đổi cập nhật lịch bổ sung hoặc điều chỉnh tiêu chí theo tiến độ thực tế của chuyền sản xuất.'],
     ],
   },
   {
@@ -72,6 +75,9 @@ export const services: Service[] = [
       ['Có thể thuê theo thời hạn không?', 'Thời hạn và khả năng đáp ứng được trao đổi theo nhu cầu cụ thể.'],
       ['Điều kiện triển khai là gì?', 'Các bên cần xác minh ngành nghề, điều kiện pháp lý và trách nhiệm trước khi ký kết.'],
       ['Chi phí được xác định thế nào?', 'Chi phí phụ thuộc vào phạm vi, thời gian và điều kiện đã thống nhất.'],
+      ['Doanh nghiệp có thể tăng hoặc giảm quy mô nhân sự giữa kỳ không?', 'Mọi điều chỉnh số lượng hoặc cơ cấu ca làm việc được hai bên rà soát và thống nhất trước theo thỏa thuận.'],
+      ['Ai chịu trách nhiệm điều hành công việc trực tiếp tại xưởng?', 'Doanh nghiệp trực tiếp phân công và quản lý chuyên môn sản xuất; Minh Đức Vina phối hợp đầu mối hồ sơ, chấm công và hỗ trợ người lao động.'],
+      ['Minh Đức Vina triển khai cho thuê lao động tại những địa bàn nào?', 'Ưu tiên khu vực công nghiệp trọng điểm phía Bắc gồm Bắc Ninh, Hải Phòng, Quảng Ninh và các tỉnh lân cận.'],
     ],
   },
   {
@@ -92,6 +98,7 @@ export const services: Service[] = [
       ['Vị trí nào có thể trao đổi?', 'Doanh nghiệp có thể chia sẻ yêu cầu cụ thể để đánh giá khả năng hỗ trợ.'],
       ['Ứng viên cần chuẩn bị gì?', 'Thông tin về kinh nghiệm, kỹ năng và mong muốn giúp việc tư vấn phù hợp hơn.'],
       ['Thời gian tuyển là bao lâu?', 'Thời gian phụ thuộc vào vị trí, thị trường và yêu cầu tuyển chọn.'],
+      ['Thông tin vị trí tuyển dụng và hồ sơ ứng viên có được bảo mật không?', 'Yêu cầu vị trí của doanh nghiệp và thông tin cá nhân của ứng viên được trao đổi đúng phạm vi tuyển chọn và giữ bảo mật.'],
     ],
   },
   {
@@ -211,6 +218,7 @@ export const serviceBlueprints: Record<string, ServiceBlueprint> = {
       {title: 'Thông tin tư vấn nhất quán', text: 'Thống nhất ca làm, địa điểm và điều kiện trước khi truyền đạt tới người tìm việc.'},
       {title: 'Phối hợp sát nhịp nhà máy', text: 'Theo dõi từng đợt phỏng vấn và bàn giao nhân sự với đầu mối phụ trách cụ thể.'},
       {title: 'Hỗ trợ đồng bộ người lao động', text: 'Duy trì kênh giải đáp qua Hotline 0364 562 868 và Zalo để giảm bỡ ngỡ ngày đầu nhận việc.'},
+      {title: 'Báo cáo tiến độ rõ ràng theo đợt', text: 'Cập nhật tình hình tìm nguồn, lịch hẹn phỏng vấn và số lượng nhận việc để nhà máy chủ động sắp xếp ca.'},
     ],
     capabilityChecklist: [
       'Đối tác nhân sự đồng hành sát kế hoạch',
@@ -264,6 +272,7 @@ export const serviceBlueprints: Record<string, ServiceBlueprint> = {
       {title: 'Kinh nghiệm vận hành tại nhà máy', text: 'Am hiểu đặc thù sản xuất nhiều ca/kíp trong khu công nghiệp miền Bắc.'},
       {title: 'Đầu mối giám sát trực tiếp', text: 'Phối hợp thường xuyên cùng quản lý xưởng để xử lý các phát sinh nhân sự.'},
       {title: 'Mạng lưới chi nhánh 03 tỉnh trọng điểm', text: 'Triển khai thuận tiện tại Bắc Ninh, Hải Phòng và Quảng Ninh.'},
+      {title: 'Quy trình đối soát minh bạch', text: 'Tổng hợp dữ liệu chuyên cần, ca kíp và phản hồi tại xưởng rõ ràng qua một đầu mối thống nhất.'},
     ],
     capabilityChecklist: [
       'Phương án nhân sự theo ca kíp linh hoạt',
@@ -317,6 +326,7 @@ export const serviceBlueprints: Record<string, ServiceBlueprint> = {
       {title: 'Am hiểu môi trường doanh nghiệp FDI', text: 'Nắm bắt tiêu chuẩn tác phong, ngoại ngữ và yêu cầu quy trình tại khu công nghiệp.'},
       {title: 'Mạng lưới ứng viên rộng khắp phía Bắc', text: 'Kết nối ứng viên tay nghề tại Bắc Ninh, Hải Phòng, Quảng Ninh và các tỉnh lân cận.'},
       {title: 'Quy trình phản hồi minh bạch', text: 'Cập nhật tiến độ sàng lọc thường xuyên cho bộ phận nhân sự và lãnh đạo.'},
+      {title: 'Theo sát giai đoạn thử việc ban đầu', text: 'Giữ trao đổi cùng quản lý trực tiếp và ứng viên sau nhận việc để kịp thời tháo gỡ vướng mắc phát sinh.'},
     ],
     capabilityChecklist: [
       'Gợi ý ứng viên sát yêu cầu thực tế',
@@ -392,6 +402,7 @@ export const serviceBlueprints: Record<string, ServiceBlueprint> = {
       {title: 'Chồng chéo phân quyền & trách nhiệm', text: 'Khó xác định đầu mối chịu trách nhiệm chính khi phát sinh sự cố vận hành.'},
       {title: 'Dữ liệu nhân sự, chấm công & tài chính phân tán', text: 'Phải nhập lại thủ công qua nhiều tệp rời rạc, khó tổng hợp báo cáo kịp thời.'},
       {title: 'Khó mở rộng hoặc chuyển giao quy trình', text: 'Khi tuyển thêm nhân sự hoặc mở chi nhánh mới, bộ máy mất nhiều thời gian thích nghi.'},
+      {title: 'Chi phí vận hành tăng nhưng thiếu kiểm soát', text: 'Khó đo lường hiệu quả sử dụng nguồn lực và chi phí từng khâu theo kỳ.'},
     ],
     processHeading: 'Lộ trình đồng hành rõ ràng —',
     processAccent: 'từng bước chuẩn hóa.',
@@ -433,6 +444,24 @@ export const serviceBlueprints: Record<string, ServiceBlueprint> = {
     ctaButton: 'Nhận tư vấn khảo sát',
   },
 };
+
+export const setupCapabilityProofs = [
+  {
+    title: 'Khảo sát thực tế trước khi thiết lập',
+    subtitle: 'Bám sát hiện trạng nhà máy & doanh nghiệp',
+    text: 'Minh Đức Vina làm việc trực tiếp cùng bộ phận nhân sự và vận hành để nhận diện đúng nút thắt trước khi đề xuất sơ đồ tổ chức hoặc phần mềm.',
+  },
+  {
+    title: 'Đồng bộ quy trình liên phòng ban',
+    subtitle: 'Kết nối Nhân sự · Kinh doanh · Tài chính',
+    text: 'Thống nhất biểu mẫu, mô tả công việc và phân quyền xử lý để giảm thao tác nhập lại dữ liệu rời rạc giữa các nhóm.',
+  },
+  {
+    title: 'Chuyển giao gọn & hỗ trợ điều chỉnh',
+    subtitle: 'Minh bạch phạm vi & tiến độ triển khai',
+    text: 'Phạm vi tư vấn và hướng dẫn sử dụng được thống nhất thành từng chặng rõ ràng, không tạo thêm thủ tục nặng nề cho đội ngũ hiện tại.',
+  },
+] as const;
 
 export const setupPackages = [
   {

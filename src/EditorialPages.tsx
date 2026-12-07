@@ -10,12 +10,13 @@ import {resolveBridgeMediaSrc, type BridgePublishedArticle} from './cms-demo-bri
 import {DemoPreviewBanner, useClientDemoBridge} from './DemoPreviewBanner';
 import {ButtonLink} from './shared';
 import {PageMasthead} from './PageMasthead';
+import {ArchBannerBackdrop} from './CorporateLayers';
 import {responsiveImage} from './media';
 import {LocaleProvider, useLocale, useTranslation, localizedPath, type Locale} from './i18n';
 import {RevealFrame} from './motion';
 import {ORIGIN} from './seo/routes';
 import {useHomeCarousel, advanceHomeRail} from './useHomeCarousel';
-import {articleHref, categories, featuredArticles, leadArticle, type Article, type ArticleSummary, type ArticleTable, type EditorialImageData} from './editorial-data';
+import {articleHref, categories, featuredArticles, type Article, type ArticleSummary, type ArticleTable, type EditorialImageData} from './editorial-data';
 import {getArticle} from './editorial-content';
 import {EditorialImage} from './EditorialCard';
 import {RoutedEditorialCard} from './RoutedEditorialCard';
@@ -148,6 +149,8 @@ function useListingQuery() {
   return {params, update, url:location.pathname + location.search + location.hash};
 }
 
+const ARCHIVE_PAGE_SIZE = 9;
+
 function FeaturedNews({archive, locale, paused, togglePause, published, demoPreview}: {
   archive: string; locale: Locale; paused: boolean; togglePause: () => void; published: readonly PublishedArticle[]; demoPreview?: boolean;
 }) {
@@ -179,8 +182,7 @@ function FeaturedNews({archive, locale, paused, togglePause, published, demoPrev
   return <section className="info-news-section ed-feature-band"><div className="ed-frame info-featured-news">
     <div className="ed-feature-header">
       <div>
-        <p className="pub-eyebrow">TIN CHỌN LỌC</p>
-        <h2 className="ed-feature-heading" id="featured-news-heading">Bài chọn lọc</h2>
+        <h2 className="ed-feature-heading" id="featured-news-heading">BÀI VIẾT NỔI BẬT</h2>
       </div>
       <button ref={pauseControl} className="ed-control ed-feature-pause" type="button" aria-controls="featured-news-track"
         hidden={reduce} onClick={togglePause}>{paused ? 'Tiếp tục chuyển bài' : 'Tạm dừng chuyển bài'}</button>
@@ -243,26 +245,35 @@ export function NewsPage({entries}: {entries?: readonly ArticleSummary[]} = {}) 
   const resultsHeading = useRef<HTMLHeadingElement>(null);
   const selected = categories.find(([key]) => key === params.get('category')) ?? categories[0];
   const filtered = sourceEntries.filter(article => selected[0] === 'all' || article.category === selected[1]);
-  const totalPages = Math.max(1, Math.ceil(filtered.length / 3));
+  const totalPages = Math.max(1, Math.ceil(filtered.length / ARCHIVE_PAGE_SIZE));
   const requested = Number(params.get('page'));
   const page = Number.isInteger(requested) && requested > 0 ? Math.min(requested, totalPages) : 1;
   function changePage(next: number) {
     update({page: next === 1 ? null : String(next)});
     resultsHeading.current?.focus();
   }
-  return <div className="ed-pages ed-news">{demoPreview && <DemoPreviewBanner cmsSection="articles"/>}<PageMasthead eyebrow="TIN TỨC & CẨM NANG · MINH ĐỨC VINA" title="Tin tức & cẩm nang"
-    description="Hướng dẫn chuẩn bị hồ sơ, tiếp nhận lao động và lập kế hoạch nhân lực cho nhà máy."
-    image={leadArticle.image?.src} imageAlt={leadArticle.image?.alt}>
-      <Link className="btn" to={url.split('#')[0] + '#news-listings'}>Danh mục bài viết</Link>
-      <Link className="ed-directory-link" to="/events">Hoạt động của Minh Đức Vina</Link>
-    </PageMasthead>
+  return <div className="ed-pages ed-news">{demoPreview && <DemoPreviewBanner cmsSection="articles"/>}
+    <section className="md-page-masthead md-photo-masthead ed-news-hero">
+      <ArchBannerBackdrop variant="hero" />
+      <div className="ed-frame ed-news-hero-shell">
+        <div className="ed-news-hero-copy">
+          <p className="ed-news-hero-eyebrow">TIN TỨC &amp; HOẠT ĐỘNG</p>
+          <h1>MINH ĐỨC VINA</h1>
+          <p className="ed-news-hero-sub">Cập nhật thông tin lao động và các hoạt động của Minh Đức Vina.</p>
+        </div>
+      </div>
+    </section>
+    <div className="ed-category-strip">
+      <div className="ed-frame">
+        <div className="info-tabs ed-filters" role="group" aria-label="Chuyên mục tin tức">{categories.map(([key, label]) =>
+          <button type="button" key={key} aria-pressed={selected[0] === key} onClick={() => update({category: key === 'all' ? null : key, page: null})}>{label}</button>)}</div>
+      </div>
+    </div>
     {page === 1 && featuredArticles.length > 0 && <FeaturedNews published={publishedList} archive={url} locale={locale} paused={featuredPaused} togglePause={()=>setFeaturedPaused(value=>!value)} demoPreview={demoPreview}/>}
     <section className="info-news-listing ed-section" aria-labelledby="news-listings"><div className="ed-frame">
-      <h2 ref={resultsHeading} id="news-listings" tabIndex={-1}>Danh mục bài viết</h2>
-      <div className="info-tabs ed-filters" role="group" aria-label="Chuyên mục tin tức">{categories.map(([key, label]) =>
-        <button type="button" key={key} aria-pressed={selected[0] === key} onClick={() => update({category: key === 'all' ? null : key, page: null})}>{label}</button>)}</div>
+      <h2 ref={resultsHeading} id="news-listings" tabIndex={-1}>BÀI VIẾT MỚI NHẤT</h2>
       <p className="info-result-count ed-result" aria-live="polite">{filtered.length} bài viết · Trang {page}/{totalPages}</p>
-      <div className="info-news-grid ed-archive">{filtered.slice((page - 1) * 3, page * 3).map(article =>
+      <div className="info-news-grid ed-archive">{filtered.slice((page - 1) * ARCHIVE_PAGE_SIZE, page * ARCHIVE_PAGE_SIZE).map(article =>
         <RoutedEditorialCard key={article.slug} article={article} href={articleHref(article.slug) + (demoPreview ? '?demoPreview=1' : '')} locale={locale} variant="archive" archive={url}/>)}</div>
       {filtered.length === 0 && <p>Chưa có bài trong chuyên mục này. <button className="ed-control" onClick={() => update({category:null, page:null})}>Xem tất cả</button></p>}
       {totalPages > 1 && <nav className="info-pagination ed-pagination" aria-label="Phân trang tin tức">

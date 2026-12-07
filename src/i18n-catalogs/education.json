@@ -1216,5 +1216,161 @@
     "zh": "入学咨询与报名提交",
     "ko": "상담 및 신청 접수",
     "ja": "相談・出願受付"
+  },
+  "Tư vấn tuyển sinh cùng Minh Đức Vina": {
+    "en": "Admissions guidance with Minh Đức Vina",
+    "zh": "与 Minh Đức Vina 一同规划升学招生咨询",
+    "ko": "Minh Đức Vina와 함께하는 진학 상담",
+    "ja": "Minh Đức Vinaの進学・入学ガイダンス"
+  },
+  "Minh Đức Vina đồng hành cùng người học tìm hiểu hình thức đào tạo Chính quy và Từ xa, cung cấp thông tin minh họa và hỗ trợ chuẩn bị hồ sơ đối chiếu trực tiếp với nhà trường.": {
+    "en": "Minh Đức Vina helps learners explore Full-time and Distance programs, offering illustrative information and checklist guidance to verify directly with institutions.",
+    "zh": "Minh Đức Vina 陪伴学员了解全日制与远程学习方式，提供示例资讯并指导直接向院校核对入学材料。",
+    "ko": "Minh Đức Vina는 학습자가 정규 및 원격 교육 과정을 살펴보고 학교에 직접 확인할 구비 서류를 준비할 수 있도록 안내합니다.",
+    "ja": "Minh Đức Vinaは受講希望者が全日制および遠隔学習の仕組みを理解し、学校へ直接確認すべき出願書類を整理できるよう支援します。"
+  },
+  "Chương trình đại học & cao đẳng chính quy": {
+    "en": "Full-time university & college programs",
+    "zh": "全日制本科及大专课程",
+    "ko": "정규 대학 및 전문대 과정",
+    "ja": "全日制大学・短期大学プログラム"
+  },
+  "Chương trình đào tạo từ xa": {
+    "en": "Distance learning programs",
+    "zh": "远程学历教育课程",
+    "ko": "원격 학위 과정",
+    "ja": "遠隔学習プログラム"
+  },
+  "Xem chi tiết tuyển sinh": {
+    "en": "View admissions details",
+    "zh": "查看招生详情",
+    "ko": "모집 상세 보기",
+    "ja": "募集詳細を見る"
+  },
+  "Ngành tham khảo định hướng · Trao đổi điều kiện thực tế qua biểu mẫu tư vấn.": {
+    "en": "Illustrative orientation track · Confirm actual entry requirements via the inquiry form.",
+    "zh": "参考专业方向 · 请通过咨询表单确认实际报考条件。",
+    "ko": "참고 안내 전공 · 상담 양식을 통해 실제 지원 요건을 문의하세요.",
+    "ja": "参考専攻分野 · 実際の出願条件は相談フォームよりご確認ください。"
+  },
+  "Ngôn ngữ & Giao tiếp doanh nghiệp": {
+    "en": "Business Languages & Communication",
+    "zh": "商务语言与沟通交流",
+    "ko": "비즈니스 언어 및 커뮤니케이션",
+    "ja": "ビジネス語学・コミュニケーション"
+  },
+  "Kỹ thuật điện — tự động hóa": {
+    "en": "Electrical Engineering & Automation",
+    "zh": "电气与自动化技术",
+    "ko": "전기·자동화 공학",
+    "ja": "電気・自動化工学"
+  },
+  "Quản lý vận hành sản xuất": {
+    "en": "Production Operations Management",
+    "zh": "生产运营管理",
+    "ko": "생산 운영 관리",
+    "ja": "生産オペレーション管理"
+  },
+  "Thương mại điện tử": {
+    "en": "E-Commerce",
+    "zh": "电子商务",
+    "ko": "전자상거래",
+    "ja": "Eコマース"
+  },
+  "Logistics & Quản lý chuỗi cung ứng": {
+    "en": "Logistics & Supply Chain Management",
+    "zh": "物流与供应链管理",
+    "ko": "물류 및 공급망 관리",
+    "ja": "ロジスティクス・サプライチェーン管理"
+  },
+  "TIẾP NHẬN HỒ SƠ & TƯ VẤN LỘ TRÌNH HỌC": {
+    "en": "APPLICATION INTAKE & STUDY PATH ADVISORY",
+    "zh": "招生材料受理与升学规划咨询",
+    "ko": "입학 서류 접수 및 학습 경로 상담",
+    "ja": "出願相談・履修プランのご案内"
+  },
+  "THÔNG TIN TUYỂN SINH MINH HỌA CHO HỆ CHÍNH QUY & ĐÀO TẠO TỪ XA": {
+    "en": "ILLUSTRATIVE ADMISSIONS GUIDE FOR FULL-TIME & DISTANCE LEARNING",
+    "zh": "全日制与远程学习体系示例招生指南",
+    "ko": "정규 과정 및 원격 교육 예시 모집 안내",
+    "ja": "全日制・遠隔教育に関する参考募集ガイド"
+  },
+  "4 trọng tâm tư vấn tuyển sinh": {
+    "en": "Four admissions advisory focus areas",
+    "zh": "招生咨询四大重点",
+    "ko": "입학 상담 4대 핵심 포인트",
+    "ja": "入学相談の4つのポイント"
+  },
+  "Hồ sơ": {
+    "en": "Documents",
+    "zh": "申请材料",
+    "ko": "서류",
+    "ja": "出願書類"
+  },
+  "Tư vấn": {
+    "en": "Advisory",
+    "zh": "咨询指导",
+    "ko": "상담",
+    "ja": "相談"
+  },
+  "Điều kiện tham khảo:": {
+    "en": "Illustrative eligibility:",
+    "zh": "参考报考条件：",
+    "ko": "참고 지원 자격:",
+    "ja": "参考出願条件："
+  },
+  "Thí sinh tốt nghiệp THPT hoặc văn bằng tương đương; thời gian nhận hồ sơ, học phí và lịch học được xác nhận trực tiếp theo thông báo từng trường đối tác.": {
+    "en": "Applicants with a high school diploma or equivalent; exact submission windows, tuition, and class schedules must be confirmed directly with partner schools.",
+    "zh": "高中毕业或具备同等学历；具体报名窗口期、学费及课程表请以合作院校官方公布为准。",
+    "ko": "고등학교 졸업자 또는 동등 학력 소지자 대상이며, 실제 접수 기간, 등록금 및 수업 일정은 협력 학교의 공지를 통해 직접 확인하시기 바랍니다.",
+    "ja": "高等学校卒業以上または同等資格の方を対象とし、正確な願書受付期間・学費・日程は提携校の公式案内を直接ご確認ください。"
+  },
+  "Prototype dùng dữ liệu mẫu trong bộ nhớ trình duyệt; không thu hồ sơ thật hoặc tạo cam kết tuyển sinh tự động.": {
+    "en": "Prototype stores sample submissions locally in browser memory; it does not collect real documents or issue binding admission offers.",
+    "zh": "原型演示仅在浏览器内存中保存示例提交；不会收集真实证件或作出自动录取承诺。",
+    "ko": "이 프로토타입은 브라우저 메모리에 예시 제출 데이터만 보관하며 실제 서류를 수집하거나 자동 합격을 보장하지 않습니다.",
+    "ja": "本プロトタイプはブラウザ内メモリにサンプル入力のみを保持し、実書類の収集や自動合格確約は行いません。"
+  },
+  "Nhận thông tin chi tiết về học phí & lộ trình học": {
+    "en": "Request details on tuition & study path",
+    "zh": "获取学费与学习路线详情",
+    "ko": "등록금 및 학습 과정 상세 문의",
+    "ja": "学費・履修コースの詳細を問い合わせ"
+  },
+  "Phối cảnh trụ sở Minh Đức Vina": {
+    "en": "Architectural view of Minh Đức Vina headquarters",
+    "zh": "Minh Đức Vina 总部建筑外观示意",
+    "ko": "Minh Đức Vina 본사 건축 조감도",
+    "ja": "Minh Đức Vina 本社外観イメージ"
+  },
+  "Hoạt động trao đổi nhóm và thực hành ngoại ngữ minh họa": {
+    "en": "Illustrative group discussion and language practice session",
+    "zh": "小组交流与外语实训场景示例",
+    "ko": "그룹 토의 및 외국어 실습 예시 장면",
+    "ja": "グループ協議と語学演習のイメージ"
+  },
+  "Khu vực thực hành sản xuất công nghiệp minh họa": {
+    "en": "Illustrative industrial operations practice area",
+    "zh": "工业生产实践训练场景示例",
+    "ko": "산업 현장 실무 교육 구역 예시",
+    "ja": "産業現場実習エリアのイメージ"
+  },
+  "Trao đổi kế hoạch điều hành tại bàn họp minh họa": {
+    "en": "Illustrative operations planning meeting",
+    "zh": "会议桌探讨生产运营规划示例",
+    "ko": "운영 계획 회의 예시 장면",
+    "ja": "運営計画ミーティングのイメージ"
+  },
+  "Ứng dụng công nghệ thông tin trong kinh doanh trực tuyến": {
+    "en": "Information technology applications in online commerce",
+    "zh": "信息技术在电子商务运营中的应用",
+    "ko": "온라인 비즈니스에서의 IT 활용",
+    "ja": "オンラインビジネスにおけるIT活用"
+  },
+  "Đội ngũ điều phối kho vận và giao nhận khu công nghiệp": {
+    "en": "Industrial park logistics and dispatch coordination team",
+    "zh": "工业园区仓储物流与配送调度团队",
+    "ko": "산업단지 물류 및 배송 조율 팀",
+    "ja": "工業団地における物流・配送調整チーム"
   }
 }

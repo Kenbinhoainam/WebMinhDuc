@@ -5,6 +5,7 @@ import {
 import {flushSync} from 'react-dom';
 import {Link} from 'react-router-dom';
 import {ArrowRight, ArrowUpRight, Film, Play, RotateCcw, X} from 'lucide-react';
+import {IndustrialSkyline} from './CorporateLayers';
 import {getCmsServerSnapshot, getCmsSnapshot, selectContentLocale, subscribeCms} from './cms-demo-store';
 import {AnimatedNumber, AnimatedNumberGroup, RevealFrame} from './motion';
 import {LocaleProvider, useLocale, useTranslation, type Translation} from './i18n';
@@ -316,9 +317,9 @@ export function HomeAbout() {
 
   return (
     <section id="about" className="section-home-about pub-about pub-type" aria-labelledby="home-about-title">
-      <div className="home-content-width">
+      <div className="home-content-width pub-about-content">
         <div className="pub-about-intro">
-          <RevealFrame effect="left" className="pub-about-copy-col">
+          <RevealFrame effect="left" delayMs={300} className="pub-about-copy-col">
             {isEdited ? (
               <LocaleProvider value="vi">
                 <div lang={localized?.lang}>{copyBlock}</div>
@@ -326,8 +327,8 @@ export function HomeAbout() {
             ) : copyBlock}
           </RevealFrame>
 
-          <RevealFrame effect="right" delay={1} className="pub-about-media-col">
-            <div className="pub-intro-video-card">
+          <RevealFrame effect="right" delayMs={300} className="pub-about-media-col">
+            <div className="pub-intro-video-card hr2b-zoom-media">
               {hydrated ? (
                 <button
                   type="button"
@@ -385,10 +386,11 @@ export function HomeAbout() {
           </RevealFrame>
         </div>
 
-        <RevealFrame effect="up" className="pub-stats-frame">
+        <RevealFrame effect="up" delayMs={300} className="pub-stats-frame">
           <AnimatedNumberGroup
             className="home-figures pub-stats"
-            duration={2200}
+            duration={4000}
+            delayMs={200}
             easing="expo-out"
             staggerMs={180}
             trigger="bottom"
@@ -410,6 +412,7 @@ export function HomeAbout() {
           </AnimatedNumberGroup>
         </RevealFrame>
       </div>
+      <IndustrialSkyline />
 
       {hydrated && (
         <dialog

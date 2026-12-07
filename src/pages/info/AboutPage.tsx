@@ -1,71 +1,59 @@
 import {useEffect, useRef, useState, type KeyboardEvent} from 'react';
 import {Link, useLocation, useNavigationType} from 'react-router-dom';
-import {
-  ArrowRight,
-  ChevronLeft,
-  ChevronRight,
-  MapPin,
-  Pause,
-  Play,
-} from 'lucide-react';
+import {ArrowRight, ChevronLeft, ChevronRight, MapPin, Pause, Play} from 'lucide-react';
 import {CoreValueIcon, IndustrialSkyline, WorldMapDots, type CoreValueIconKind} from '../../CorporateLayers';
 import {homeStats} from '../../HomeAbout';
 import {PartnersShowcase} from '../../PartnersShowcase';
-import {ServiceCards} from '../../ServiceShowcase';
 import {DemoPreviewBanner, useClientDemoBridge} from '../../DemoPreviewBanner';
 import {useLocale, useTranslation} from '../../i18n';
-import {responsiveImage} from '../../media';
 import {AnimatedNumber, AnimatedNumberGroup, RevealFrame} from '../../motion';
 import {Modal} from '../../shared';
 import {advanceHomeRail, useHomeCarousel} from '../../useHomeCarousel';
-import {InfoContact} from './components';
 import './info-v16.css';
 import './about-reference.css';
 
-const staffingInquiry = {to: '/about-us#business-contact', state: {startForm: 'F01'}} as const;
+type LeaderProfile = {
+  name: string;
+  role: string;
+  branch: string;
+  image: string;
+  alt: string;
+  bio: string;
+};
 
-const chapters = [
-  ['profile', 'Hồ sơ năng lực'],
-  ['open-letter', 'Thư ngỏ'],
-  ['history', 'Lịch sử hình thành'],
-  ['vision-mission', 'Tầm nhìn & Sứ mệnh'],
-  ['core-values', 'Giá trị cốt lõi'],
-  ['leadership', 'Đội ngũ lãnh đạo'],
-  ['partners', 'Khách hàng & Đối tác'],
-  ['achievements', 'Chứng nhận & Thành tựu'],
-  ['activities', 'Hoạt động tập thể'],
-] as const;
-
-const leadership = [
+const leadership: readonly LeaderProfile[] = [
   {
     name: 'Ông Hà Ngọc Trung',
-    role: 'Chủ tịch HĐTV kiêm Giám đốc điều hành',
+    role: 'Chủ tịch HĐTV kiêm Tổng Giám đốc',
     branch: 'Trụ sở chính · Bắc Ninh',
-    image: '/WebMinhDuc/assets/minhduc-r2/leader-ha-ngoc-trung.webp',
-    alt: 'Chân dung ông Hà Ngọc Trung — Chủ tịch HĐTV kiêm Giám đốc điều hành Minh Đức Vina',
+    image: '/WebMinhDuc/assets/minhduc-v6/leader-ha-ngoc-trung-cutout.webp',
+    alt: 'Chân dung ông Hà Ngọc Trung — Chủ tịch HĐTV kiêm Tổng Giám đốc Minh Đức Vina',
+    bio: 'Định hướng chiến lược hợp tác dài hạn cùng các doanh nghiệp sản xuất và FDI, luôn lắng nghe nhu cầu vận hành thực tế của nhà máy để đề xuất phương án nhân lực phù hợp.',
   },
   {
     name: 'Bà Dương Thị Luyên',
     role: 'Giám đốc Chi nhánh Bắc Ninh (Bắc Giang cũ)',
     branch: 'Chi nhánh Bắc Ninh',
-    image: '/WebMinhDuc/assets/minhduc-r2/leader-duong-thi-luyen.webp',
+    image: '/WebMinhDuc/assets/minhduc-v6/leader-duong-thi-luyen-cutout.webp',
     alt: 'Chân dung bà Dương Thị Luyên — Giám đốc Chi nhánh Bắc Ninh (Bắc Giang cũ)',
+    bio: 'Điều phối trực tiếp hoạt động tuyển dụng, sàng lọc và đồng hành cùng người lao động tại các khu công nghiệp khu vực Bắc Ninh và vùng lân cận.',
   },
   {
     name: 'Bà Đỗ Thị Thu',
     role: 'Giám đốc Chi nhánh Hải Phòng (Hải Dương cũ)',
     branch: 'Chi nhánh Hải Phòng',
-    image: '/WebMinhDuc/assets/minhduc-r2/leader-do-thi-thu.webp',
+    image: '/WebMinhDuc/assets/minhduc-v6/leader-do-thi-thu-cutout.webp',
     alt: 'Chân dung bà Đỗ Thị Thu — Giám đốc Chi nhánh Hải Phòng (Hải Dương cũ)',
+    bio: 'Phụ trách kết nối doanh nghiệp và mở rộng mạng lưới cung ứng nhân lực chất lượng cho các khu công nghiệp trục Hải Phòng – Quảng Ninh.',
   },
-] as const;
+];
 
 const phases = [
   {
-    stage: 'Giai đoạn 01',
-    label: 'Khởi đầu kết nối',
+    stage: '2016',
+    label: 'Thành lập Minh Đức Vina',
     title: 'Khởi đầu từ kết nối trực tiếp',
-    text: 'Tiếp nhận nhu cầu tìm việc và tuyển dụng tại Bắc Ninh, làm rõ vị trí và điều kiện để hai bên có cơ sở trao đổi.',
+    text: 'Tiếp nhận nhu cầu tuyển dụng và kết nối việc làm tại Bắc Ninh với sự minh bạch, tận tâm.',
     detail: 'Doanh nghiệp mô tả vị trí, ca làm và nơi làm việc. Người lao động có thể hỏi kỹ về từng điều kiện trước khi quyết định nhận việc.',
     image: '/WebMinhDuc/assets/minhduc-meeting-10s.webp',
     alt: 'Nhóm Minh Đức trao đổi trong phòng họp',
@@ -74,7 +62,7 @@ const phases = [
     stage: 'Giai đoạn 02',
     label: 'Chuẩn hóa quy trình',
     title: 'Chuẩn hóa quy trình đồng hành',
-    text: 'Hướng dẫn người lao động chuẩn bị hồ sơ, kiểm tra thông tin công việc và đồng hành trong suốt quá trình nhận ca.',
+    text: 'Hướng dẫn người lao động chuẩn bị hồ sơ, kiểm tra thông tin công việc và đồng hành nhận ca.',
     detail: 'Đội ngũ tư vấn cùng người tìm việc rà soát quy trình tiếp nhận, lịch đào tạo an toàn và các bước phối hợp tại xưởng.',
     image: '/WebMinhDuc/assets/minhduc-working-60s.webp',
     alt: 'Nhân sự Minh Đức trao đổi và ghi chép trong buổi làm việc',
@@ -82,17 +70,17 @@ const phases = [
   {
     stage: 'Giai đoạn 03',
     label: 'Mở rộng khu công nghiệp',
-    title: 'Mở rộng mạng lưới khu công nghiệp',
-    text: 'Phát triển điều phối nhân lực tại Hải Phòng và Quảng Ninh, đáp ứng nhu cầu nhân sự sản xuất của nhiều nhà máy FDI.',
+    title: 'Mở rộng mạng lưới chi nhánh',
+    text: 'Phát triển điều phối nhân lực tại Hải Phòng và Quảng Ninh, phục vụ nhiều nhà máy FDI.',
     detail: 'Các chi nhánh địa bàn chủ động khảo sát hiện trường, phối hợp tuyển dụng theo đợt và duy trì đầu mối hỗ trợ ngay gần khu công nghiệp.',
     image: '/WebMinhDuc/assets/minhduc-v16/recruitment-event.webp',
     alt: 'Nhóm người giữa hai bảng thông tin tuyển dụng tại hội trường',
   },
   {
-    stage: 'Giai đoạn 04',
+    stage: 'Hiện tại',
     label: 'Hệ sinh thái nhân lực',
     title: 'Hệ sinh thái nhân lực toàn diện',
-    text: 'Kết nối cung ứng lao động, cho thuê lại lao động, headhunt kỹ thuật, tuyển sinh cao đẳng – đại học và tư vấn nhân sự.',
+    text: 'Kết nối cung ứng, cho thuê lại lao động, headhunt kỹ thuật, tuyển sinh và tư vấn doanh nghiệp.',
     detail: 'Khi bài toán nhân lực thay đổi theo mùa vụ hoặc kế hoạch mở rộng dây chuyền, doanh nghiệp có thể lựa chọn phương án phù hợp trên cùng một đầu mối.',
     image: '/WebMinhDuc/assets/minhduc-v18/field-team.webp',
     alt: 'Đội ngũ Minh Đức Vina trao đổi triển khai giải pháp nhân lực',
@@ -102,15 +90,15 @@ const phases = [
 const missionPillars = [
   {
     title: 'Với khách hàng',
-    text: 'Cung ứng nhân lực kịp thời, đúng yêu cầu ca làm và vị trí, giúp doanh nghiệp ổn định vận hành sản xuất.',
+    text: 'Cung ứng lao động chất lượng, kịp thời và đề xuất giải pháp nhân sự linh hoạt để doanh nghiệp an tâm phát triển.',
   },
   {
     title: 'Với người lao động',
-    text: 'Kết nối cơ hội việc làm minh bạch, đồng hành từ bước hướng dẫn hồ sơ đến khi ổn định công việc.',
+    text: 'Kết nối việc làm, đào tạo nghề và đồng hành cùng người lao động cải thiện đời sống.',
   },
   {
     title: 'Với xã hội',
-    text: 'Góp phần xây dựng môi trường lao động chuyên nghiệp, văn minh và phát triển nguồn nhân lực bền vững.',
+    text: 'Góp phần xây dựng thị trường lao động văn minh, hiện đại thông qua việc làm và tư vấn hướng nghiệp.',
   },
 ] as const;
 
@@ -166,75 +154,12 @@ const credentials: readonly LegalCredential[] = [
   },
 ];
 
-const milestones = [
-  {title: 'Thông tin rõ ràng', text: 'Làm rõ vị trí, điều kiện và nhu cầu trước khi kết nối.'},
-  {title: 'Hỗ trợ gần gũi', text: 'Đồng hành cùng người lao động trong quá trình tìm hiểu cơ hội.'},
-  {title: 'Phối hợp cùng doanh nghiệp', text: 'Trao đổi phương án nhân lực theo yêu cầu cụ thể.'},
-] as const;
-
-const roles = [
-  {title: 'Tư vấn nhân sự', text: 'Nhóm tư vấn lắng nghe nhu cầu về vị trí, ca và số lượng để cùng doanh nghiệp chuẩn bị phương án nhân lực.', to: '/services', action: 'Xem dịch vụ'},
-  {title: 'Tư vấn và giới thiệu việc làm', text: 'Người tư vấn giúp bạn đối chiếu nơi làm việc, thu nhập và lịch ca với nhu cầu của mình.', to: '/jobs', action: 'Xem việc làm'},
-  {title: 'Tư vấn tuyển sinh', text: 'Trao đổi về hình thức học, thông tin chương trình và các giấy tờ cần chuẩn bị.', to: '/education', action: 'Xem chương trình'},
-  {title: 'Cung ứng nhân lực', text: 'Nhóm cung ứng làm rõ số người, nơi tiếp nhận và ngày cần nhân sự cho từng đợt tuyển.', to: staffingInquiry.to, action: 'Gửi nhu cầu nhân lực'},
-] as const;
-
-const activities = [
-  {src: '/WebMinhDuc/assets/minhduc-r2/yearend-celebration.webp', title: 'Gặp gỡ cuối năm', alt: 'Tập thể Công ty TNHH Nhân lực Minh Đức Vina trong buổi gặp gỡ cuối năm'},
-  {src: '/WebMinhDuc/assets/minhduc-v16/yearend-gifts.webp', title: 'Trao quà trong buổi tất niên', alt: 'Mọi người cùng chụp ảnh với những phần quà trong buổi gặp gỡ'},
-  {src: '/WebMinhDuc/assets/minhduc-v16/culture-birthday.webp', title: 'Mừng sinh nhật cùng đồng nghiệp', alt: 'Tập thể cùng nhau mừng sinh nhật'},
-  {src: '/WebMinhDuc/assets/minhduc-r2/community-meeting.webp', title: 'Gặp gỡ và đồng hành cùng người lao động', alt: 'Hoạt động trao đổi và gắn kết cùng người lao động Minh Đức Vina'},
-] as const;
-
-function ChapterNav() {
-  const [open, setOpen] = useState(false);
-  const toggle = useRef<HTMLButtonElement>(null);
-  const {hash} = useLocation();
-  return (
-    <nav
-      className="about-chapters"
-      aria-label="Mục lục giới thiệu"
-      onKeyDown={event => {
-        if (event.key === 'Escape' && open) {
-          setOpen(false);
-          toggle.current?.focus();
-        }
-      }}
-    >
-      <div className="container">
-        <button
-          type="button"
-          ref={toggle}
-          aria-expanded={open}
-          aria-controls="about-chapter-list"
-          onClick={() => setOpen(!open)}
-        >
-          Đến một mục
-        </button>
-        <ul id="about-chapter-list" data-open={open}>
-          {chapters.map(([id, label]) => (
-            <li key={id}>
-              <Link
-                to={'/about-us#' + id}
-                aria-current={hash === '#' + id ? 'location' : undefined}
-                onClick={() => setOpen(false)}
-              >
-                {label}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </nav>
-  );
-}
-
 function OpenLetterSection() {
   return (
     <section id="open-letter" className="section about-openletter" aria-labelledby="open-letter-heading">
       <WorldMapDots className="about-openletter-watermark" />
       <div className="container about-openletter-grid">
-        <RevealFrame effect="left" className="about-openletter-copy">
+        <RevealFrame effect="left" delayMs={300} className="about-openletter-copy">
           <div className="about-heading-bar-row">
             <span className="about-accent-bar" aria-hidden="true" />
             <h2 id="open-letter-heading">THƯ NGỎ</h2>
@@ -250,27 +175,25 @@ function OpenLetterSection() {
             Thấu hiểu rằng nhân sự là nguồn lực cốt lõi quyết định sự ổn định của dây chuyền sản xuất, chúng tôi kiên định với triết lý <strong>“Nhân lực là tài sản”</strong> — giữ vững sự minh bạch, tận tâm trong hỗ trợ và trách nhiệm trong từng kết nối.
           </p>
           <p>
-            Rất hân hạnh được đồng hành và kiến tạo giá trị bền vững cùng Quý Khách hàng và Quý Đối tác.
+            Rất hân hạnh được đồng hành và kiến tạo những giá trị thịnh vượng cùng Quý Khách hàng và Quý Đối tác.
           </p>
           <p className="about-letter-signoff">Trân trọng.</p>
           <div className="about-letter-signature">
             <strong>Đại diện Công ty TNHH Nhân lực Minh Đức Vina</strong>
-            <span>Ông Hà Ngọc Trung — Chủ tịch HĐTV kiêm Giám đốc điều hành</span>
+            <span>Bà Dương Thị Luyên — Đại diện Ban Lãnh đạo</span>
           </div>
         </RevealFrame>
 
-        <RevealFrame effect="right" delay={1} className="about-openletter-aside">
+        <RevealFrame effect="right" delayMs={300} className="about-openletter-aside">
           <figure className="about-letter-portrait">
-            <div className="about-letter-portrait-media">
-              <img
-                src="/WebMinhDuc/assets/minhduc-r2/leader-duong-thi-luyen.webp"
-                width={480}
-                height={600}
-                alt="Chân dung đại diện ban lãnh đạo Công ty TNHH Nhân lực Minh Đức Vina"
-                loading="lazy"
-                decoding="async"
-              />
-            </div>
+            <img
+              src="/WebMinhDuc/assets/minhduc-v6/leader-duong-thi-luyen-cutout.webp"
+              width={480}
+              height={600}
+              alt="Chân dung đại diện ban lãnh đạo Công ty TNHH Nhân lực Minh Đức Vina"
+              loading="lazy"
+              decoding="async"
+            />
           </figure>
         </RevealFrame>
       </div>
@@ -280,6 +203,7 @@ function OpenLetterSection() {
 
 function HistorySection() {
   const [phase, setPhase] = useState(0);
+  const [spotlightOpen, setSpotlightOpen] = useState(false);
   const [detail, setDetail] = useState(false);
 
   const keyboard = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
@@ -302,15 +226,13 @@ function HistorySection() {
     <section id="history" className="section info-history about-history" aria-labelledby="history-heading">
       <WorldMapDots className="about-history-watermark" />
       <div className="container about-history-inner">
-        <div className="pub-section-head pub-section-head--center">
-          <p className="pub-eyebrow">Chặng đường phát triển</p>
-          <h2 id="history-heading">LỊCH SỬ HÌNH THÀNH</h2>
-          <p className="pub-lead about-intro-line">
-            Từ việc lắng nghe nhu cầu tuyển dụng tại cơ sở đến xây dựng hệ sinh thái giải pháp nhân lực cho nhà máy phía Bắc.
-          </p>
-        </div>
+        <RevealFrame effect="zoom" delayMs={300}>
+          <div className="pub-section-head pub-section-head--center about-history-head">
+            <h2 id="history-heading">LỊCH SỬ HÌNH THÀNH</h2>
+          </div>
+        </RevealFrame>
 
-        <RevealFrame effect="up">
+        <RevealFrame effect="up" delayMs={300}>
           <div className="about-timeline-track" role="tablist" aria-label="Các giai đoạn phát triển">
             {phases.map((item, index) => {
               const selected = phase === index;
@@ -325,11 +247,15 @@ function HistorySection() {
                   aria-controls="history-panel"
                   tabIndex={selected ? 0 : -1}
                   onKeyDown={event => keyboard(event, index)}
-                  onClick={() => setPhase(index)}
+                  onClick={() => {
+                    setPhase(index);
+                    setSpotlightOpen(true);
+                  }}
                 >
                   <span className="about-timeline-ring">
                     <span className="about-timeline-disc">{item.stage}</span>
                   </span>
+                  <span className="about-timeline-stem" aria-hidden="true" />
                   <span className="about-timeline-title">{item.label}</span>
                   <span className="about-timeline-desc">{item.text}</span>
                 </button>
@@ -343,17 +269,8 @@ function HistorySection() {
           role="tabpanel"
           aria-labelledby={'history-tab-' + phase}
           className="about-history-spotlight"
+          hidden={!spotlightOpen}
         >
-          <div className="about-history-spotlight-media">
-            <img
-              src={activePhase.image}
-              alt={activePhase.alt}
-              width={800}
-              height={450}
-              loading="lazy"
-              decoding="async"
-            />
-          </div>
           <div className="about-history-spotlight-copy">
             <span className="about-history-stage-badge">{activePhase.stage}</span>
             <h3>{activePhase.title}</h3>
@@ -369,7 +286,7 @@ function HistorySection() {
                 <ArrowRight size={17} aria-hidden="true" />
               </button>
               <span className="about-history-note">
-                Các mốc năm cụ thể đang chờ PO xác nhận theo hồ sơ pháp lý chính thức.
+                Các mốc năm chi tiết được đối chiếu theo hồ sơ doanh nghiệp chính thức.
               </span>
             </div>
           </div>
@@ -391,19 +308,19 @@ function VisionMissionSection() {
   return (
     <section id="vision-mission" className="section about-vm" aria-labelledby="vision-mission-heading">
       <div className="container">
-        <RevealFrame effect="up">
+        <RevealFrame effect="up" delayMs={300}>
           <div className="about-vm-panel">
             <article className="about-vm-card about-vm-card--vision">
-              <div className="about-vm-head">
-                <span className="about-accent-bar" aria-hidden="true" />
+              <span className="about-vm-bar" aria-hidden="true" />
+              <div className="about-vm-card-content">
                 <h2 id="vision-mission-heading">TẦM NHÌN</h2>
+                <p>
+                  Trở thành đối tác chiến lược tin cậy của doanh nghiệp trên cả nước, được người lao động tin tưởng và xã hội ghi nhận; dẫn đầu thị trường cung ứng lao động chất lượng cao, tạo giá trị bền vững cho doanh nghiệp và xã hội.
+                </p>
               </div>
-              <p>
-                Trở thành đối tác nhân lực tin cậy hàng đầu của các doanh nghiệp sản xuất và FDI tại Việt Nam, được khách hàng đánh giá cao bởi chất lượng phục vụ tận tâm và đồng thời tạo dựng cơ hội việc làm bền vững, ổn định cho người lao động.
-              </p>
             </article>
 
-            <div className="about-vm-photo about-vm-photo--vision">
+            <div className="about-vm-photo about-vm-photo--vision hr2b-zoom-media">
               <img
                 src="/WebMinhDuc/assets/editorial/business-team.webp"
                 alt="Đội ngũ tư vấn Minh Đức Vina trao đổi phương án nhân sự cùng doanh nghiệp"
@@ -414,7 +331,7 @@ function VisionMissionSection() {
               />
             </div>
 
-            <div className="about-vm-photo about-vm-photo--mission">
+            <div className="about-vm-photo about-vm-photo--mission hr2b-zoom-media">
               <img
                 src="/WebMinhDuc/assets/minhduc-working-60s.webp"
                 alt="Nhân sự Minh Đức trao đổi và rà soát tài liệu hỗ trợ tại văn phòng"
@@ -426,18 +343,18 @@ function VisionMissionSection() {
             </div>
 
             <article className="about-vm-card about-vm-card--mission">
-              <div className="about-vm-head">
-                <span className="about-accent-bar" aria-hidden="true" />
+              <span className="about-vm-bar" aria-hidden="true" />
+              <div className="about-vm-card-content">
                 <h3>SỨ MỆNH</h3>
+                <ul className="about-mission-list">
+                  {missionPillars.map(item => (
+                    <li key={item.title}>
+                      <strong>{item.title} — </strong>
+                      <span>{item.text}</span>
+                    </li>
+                  ))}
+                </ul>
               </div>
-              <ul className="about-mission-list">
-                {missionPillars.map(item => (
-                  <li key={item.title}>
-                    <strong>{item.title} — </strong>
-                    <span>{item.text}</span>
-                  </li>
-                ))}
-              </ul>
             </article>
           </div>
         </RevealFrame>
@@ -453,19 +370,24 @@ function CoreValuesSection() {
       <div className="container">
         <div className="about-values-panel">
           <IndustrialSkyline />
-          <div className="pub-section-head pub-section-head--center about-values-head">
-            <h2 id="core-values-heading">GIÁ TRỊ CỐT LÕI</h2>
-          </div>
+          <RevealFrame effect="zoom" delayMs={300}>
+            <div className="pub-section-head pub-section-head--center about-values-head">
+              <h2 id="core-values-heading">GIÁ TRỊ CỐT LÕI</h2>
+              <span className="about-red-rule" aria-hidden="true" />
+            </div>
+          </RevealFrame>
           <div className="about-values-row">
             {coreValues.map((value, index) => (
-              <RevealFrame key={value.kind} effect="up" delayMs={index * 70} className="about-value-item">
+              <RevealFrame key={value.kind} effect="up" delayMs={Math.min(300, index * 70)} className="about-value-item">
                 <article className="about-value-card">
-                  <div className="about-value-circle" aria-hidden="true">
-                    <CoreValueIcon kind={value.kind} />
+                  <div className="about-value-sphere">
+                    <div className="about-value-icon" aria-hidden="true">
+                      <CoreValueIcon kind={value.kind} />
+                    </div>
+                    <h3>{value.vi}</h3>
+                    {locale !== 'en' && <span className="about-value-en">({value.en})</span>}
+                    <span className="motion-sr-only">{value.text}</span>
                   </div>
-                  <h3>{value.vi}</h3>
-                  {locale !== 'en' && <span className="about-value-en">({value.en})</span>}
-                  <p>{value.text}</p>
                 </article>
               </RevealFrame>
             ))}
@@ -477,45 +399,55 @@ function CoreValuesSection() {
 }
 
 function AboutLeadership() {
+  const [activeLeader, setActiveLeader] = useState<LeaderProfile | null>(null);
   return (
     <section id="leadership" className="section about-leadership" aria-labelledby="about-leadership-heading">
       <div className="container">
-        <div className="about-leadership-panel">
-          <div className="pub-section-head pub-section-head--center">
-            <p className="pub-eyebrow">Ban điều hành</p>
+        <RevealFrame effect="zoom" delayMs={300}>
+          <div className="pub-section-head pub-section-head--center about-leadership-head">
             <h2 id="about-leadership-heading">ĐỘI NGŨ LÃNH ĐẠO</h2>
-            <p className="pub-lead about-intro-line">
-              Đội ngũ điều hành và giám đốc các chi nhánh trực tiếp đồng hành cùng nhà máy tại Bắc Ninh, Hải Phòng và Quảng Ninh.
-            </p>
+            <span className="about-red-rule" aria-hidden="true" />
           </div>
-          <div className="about-leadership-grid">
-            {leadership.map((leader, index) => (
-              <RevealFrame key={leader.name} effect="up" delayMs={index * 70}>
-                <article className="leader-card">
-                  <div className="leader-card-photo">
-                    <img
-                      src={leader.image}
-                      width="480"
-                      height="600"
-                      alt={leader.alt}
-                      loading="lazy"
-                      decoding="async"
-                    />
-                  </div>
-                  <div className="leader-card-body">
-                    <h3>{leader.name}</h3>
-                    <p className="leader-card-role">{leader.role}</p>
-                    <p className="leader-card-branch">
-                      <MapPin size={15} aria-hidden="true" />
-                      <span>{leader.branch}</span>
-                    </p>
-                  </div>
-                </article>
-              </RevealFrame>
-            ))}
-          </div>
+        </RevealFrame>
+        <div className="about-leadership-grid">
+          {leadership.map((leader, index) => (
+            <RevealFrame key={leader.name} effect="up" delayMs={index * 120}>
+              <button
+                type="button"
+                className="leader-card info-team-card"
+                aria-haspopup="dialog"
+                onClick={() => setActiveLeader(leader)}
+              >
+                <div className="leader-card-media hr2b-zoom-media">
+                  <img
+                    src={leader.image}
+                    width={480}
+                    height={600}
+                    alt={leader.alt}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </div>
+                <div className="leader-card-scrim" aria-hidden="true" />
+                <div className="leader-card-body">
+                  <h3>{leader.name}</h3>
+                  <p className="leader-card-role">{leader.role}</p>
+                </div>
+              </button>
+            </RevealFrame>
+          ))}
         </div>
       </div>
+      {activeLeader && (
+        <Modal title={activeLeader.name} onClose={() => setActiveLeader(null)}>
+          <p className="about-history-stage-badge">{activeLeader.role}</p>
+          <p className="about-leader-modal-branch">
+            <MapPin size={16} aria-hidden="true" />
+            <span>{activeLeader.branch}</span>
+          </p>
+          <p>{activeLeader.bio}</p>
+        </Modal>
+      )}
     </section>
   );
 }
@@ -562,15 +494,18 @@ function AboutCertifications() {
   return (
     <section id="achievements" ref={area} className="section info-documentation about-achievements" aria-labelledby="achievements-heading">
       <div className="container">
-        <div className="pub-section-head pub-section-head--center">
-          <p className="pub-eyebrow">Đối tác tin cậy của doanh nghiệp</p>
-          <h2 id="achievements-heading">
-            Những chứng nhận, giấy phép và thành tựu là minh chứng cho năng lực và cam kết của Minh Đức Vina
-          </h2>
-          <p className="pub-lead about-intro-line">
-            Mỗi hồ sơ pháp lý và nguyên tắc vận hành được chuẩn hóa nhằm bảo vệ quyền lợi của doanh nghiệp và người lao động.
-          </p>
-        </div>
+        <RevealFrame effect="zoom" delayMs={300}>
+          <div className="pub-section-head pub-section-head--center about-achievements-head">
+            <p className="pub-eyebrow">ĐỐI TÁC TIN CẬY CỦA DOANH NGHIỆP</p>
+            <h2 id="achievements-heading">
+              Những chứng nhận, giấy phép và thành tựu{' '}
+              <span className="about-cert-headline-accent">là minh chứng cho năng lực và cam kết của Minh Đức Vina</span>
+            </h2>
+            <p className="pub-lead about-intro-line">
+              (trong lĩnh vực nhân sự)
+            </p>
+          </div>
+        </RevealFrame>
 
         <div className="about-cert-interaction">
           {overflow && (
@@ -603,11 +538,11 @@ function AboutCertifications() {
             </div>
           )}
 
-          <RevealFrame effect="up">
+          <RevealFrame effect="up" delayMs={300}>
             <div
               id="about-cert-track"
               ref={rail}
-              className="about-cert-grid"
+              className="about-cert-grid info-document-grid"
               data-auto-rail
               role="region"
               tabIndex={overflow ? 0 : undefined}
@@ -615,8 +550,7 @@ function AboutCertifications() {
             >
               {credentials.map(cert => (
                 <article key={cert.code} className="about-cert-card">
-                  <div className="about-cert-preview">
-                    <span className="about-cert-code">{cert.code}</span>
+                  <div className="about-cert-preview hr2b-zoom-media">
                     <img
                       src={cert.image}
                       width={cert.width}
@@ -627,38 +561,25 @@ function AboutCertifications() {
                     />
                   </div>
                   <h3>{cert.title}</h3>
-                  <p className="about-cert-meta">{cert.meta}</p>
-                  <div className="about-cert-footer">
-                    <p className="about-cert-status">{cert.status}</p>
-                    <button
-                      type="button"
-                      className="about-cert-view-btn"
-                      aria-haspopup="dialog"
-                      onClick={() => setActiveCert(cert)}
-                    >
-                      <span>Xem tài liệu</span>
-                      <ArrowRight size={15} aria-hidden="true" />
-                    </button>
-                  </div>
+                  <button
+                    type="button"
+                    className="about-cert-view-btn"
+                    aria-haspopup="dialog"
+                    onClick={() => setActiveCert(cert)}
+                  >
+                    <span>Xem tài liệu</span>
+                    <ArrowRight size={15} aria-hidden="true" />
+                  </button>
                 </article>
               ))}
             </div>
           </RevealFrame>
         </div>
-
-        <div id="about-milestones" className="info-document-grid about-pillars-grid">
-          {milestones.map(item => (
-            <article className="info-document-card" key={item.title}>
-              <h3>{item.title}</h3>
-              <p>{item.text}</p>
-            </article>
-          ))}
-        </div>
       </div>
 
       {activeCert && (
         <Modal title={activeCert.title} onClose={() => setActiveCert(null)}>
-          <p className="about-cert-modal-meta">{activeCert.meta}</p>
+          <p className="about-cert-modal-meta">{activeCert.meta} · {activeCert.status}</p>
           <figure className="about-cert-modal-figure">
             <img
               src={activeCert.image}
@@ -674,115 +595,23 @@ function AboutCertifications() {
   );
 }
 
-function AboutTeam() {
-  const [selected, setSelected] = useState<(typeof roles)[number] | null>(null);
-  return (
-    <section className="section container info-team" aria-labelledby="about-team-heading">
-      <div className="pub-section-head">
-        <p className="pub-eyebrow">Chuyên môn phụ trách</p>
-        <h2 id="about-team-heading">Đội ngũ Minh Đức sẵn sàng hỗ trợ</h2>
-      </div>
-      <div className="md-team-overview">
-        <RevealFrame effect="media">
-          <img
-            className="md-team-photo"
-            src="/WebMinhDuc/assets/minhduc-v18/field-team.webp"
-            {...responsiveImage('/WebMinhDuc/assets/minhduc-v18/field-team.webp', '(max-width:767px) calc(100vw - 40px), (max-width:1280px) 45vw, 580px')}
-            alt="Nhóm nhân viên Minh Đức trao đổi ngoài trời"
-            width={1024}
-            height={683}
-            loading="lazy"
-            decoding="async"
-          />
-        </RevealFrame>
-        <div className="info-team-grid">
-          {roles.map(role => (
-            <button
-              type="button"
-              key={role.title}
-              className="info-team-card"
-              onClick={() => setSelected(role)}
-              aria-haspopup="dialog"
-            >
-              <span>{role.title}</span>
-              <ChevronRight aria-hidden="true" size={20} />
-            </button>
-          ))}
-        </div>
-      </div>
-      {selected && (
-        <Modal title={selected.title} onClose={() => setSelected(null)}>
-          <p>{selected.text}</p>
-          <Link
-            className="btn"
-            to={selected.to}
-            state={selected.to === staffingInquiry.to ? staffingInquiry.state : undefined}
-            onClick={() => setSelected(null)}
-          >
-            {selected.action}
-          </Link>
-        </Modal>
-      )}
-    </section>
-  );
-}
-
-function AboutActivities() {
-  return (
-    <section id="activities" className="section md-v16-activities" aria-labelledby="activities-heading">
-      <div className="container">
-        <div className="pub-section-head">
-          <p className="pub-eyebrow">Văn hóa doanh nghiệp</p>
-          <h2 id="activities-heading">Những kết nối tạo nên Minh Đức</h2>
-        </div>
-        <div className="md-v16-activities-grid">
-          {activities.map((item, index) => (
-            <RevealFrame key={item.src} effect="media" delayMs={index * 70}>
-              <figure className="md-v16-activity">
-                <img
-                  src={item.src}
-                  {...responsiveImage(
-                    item.src,
-                    index === 0 || index === 3
-                      ? '(max-width:767px) calc(100vw - 40px), (max-width:1280px) 55vw, 664px'
-                      : '(max-width:767px) calc(100vw - 40px), (max-width:1280px) 38vw, 470px',
-                  )}
-                  alt={item.alt}
-                  loading="lazy"
-                  decoding="async"
-                />
-                <figcaption>{item.title}</figcaption>
-              </figure>
-            </RevealFrame>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
 export function AboutPage() {
   const t = useTranslation();
-  const {hash, key, state} = useLocation();
+  const {hash, key} = useLocation();
   const {demoPreview, bridge} = useClientDemoBridge();
-  const [formRequestKey, setFormRequestKey] = useState<string>();
   const navType = useNavigationType();
   const previousKey = useRef<string | null>(null);
 
   useEffect(() => {
-    // POP restores reading position on Back/Forward. Initial deep links still focus their heading.
     const restored = previousKey.current !== null && previousKey.current !== key && navType === 'POP';
     previousKey.current = key;
     if (!hash || restored) return;
-    if (hash === '#business-contact' && state?.startForm === 'F01' && navType !== 'POP') {
-      setFormRequestKey(key);
-    }
     const heading = document.getElementById(hash.slice(1))?.querySelector<HTMLElement>('h2');
     if (heading) {
       heading.tabIndex = -1;
       heading.focus({preventScroll: true});
     }
-  }, [hash, key, navType, state]);
+  }, [hash, key, navType]);
 
   return (
     <div className="about-page pub-type">
@@ -793,12 +622,12 @@ export function AboutPage() {
           <picture>
             <source
               type="image/avif"
-              srcSet="/WebMinhDuc/assets/minhduc-v6/about-hero-640.avif 640w, /WebMinhDuc/assets/minhduc-v6/about-hero-1024.avif 1024w, /WebMinhDuc/assets/minhduc-v6/about-hero-1376.avif 1376w"
+              srcSet="/WebMinhDuc/assets/minhduc-v6/about-hero-640.avif 640w, /WebMinhDuc/assets/minhduc-v6/about-hero-1024.avif 1024w, /WebMinhDuc/assets/minhduc-v6/about-hero-1376.avif 1376w, /WebMinhDuc/assets/minhduc-v6/about-hero-1920.avif 1920w"
               sizes="100vw"
             />
             <source
               type="image/webp"
-              srcSet="/WebMinhDuc/assets/minhduc-v6/about-hero-640.webp 640w, /WebMinhDuc/assets/minhduc-v6/about-hero-1024.webp 1024w, /WebMinhDuc/assets/minhduc-v6/about-hero-1376.webp 1376w"
+              srcSet="/WebMinhDuc/assets/minhduc-v6/about-hero-640.webp 640w, /WebMinhDuc/assets/minhduc-v6/about-hero-1024.webp 1024w, /WebMinhDuc/assets/minhduc-v6/about-hero-1376.webp 1376w, /WebMinhDuc/assets/minhduc-v6/about-hero-1920.webp 1920w"
               sizes="100vw"
             />
             <img
@@ -818,48 +647,24 @@ export function AboutPage() {
         <div className="container about-profile-inner">
           <div className="about-profile-copy">
             <h1 id="about-profile-heading">Hồ sơ năng lực</h1>
-            <h2 id="about-profile-title" className="about-profile-kicker">Nhân lực cho nhà máy miền Bắc</h2>
-            <p className="about-profile-lead">
+            <h2 id="about-profile-title" className="about-profile-kicker">
               Đồng hành cùng doanh nghiệp trong tuyển dụng, cung ứng và quản lý nguồn nhân lực — nhanh chóng, chuyên nghiệp và bền vững.
-            </p>
-            <p className="about-profile-detail">
-              {t({
-                vi: 'Từ các điểm kết nối tại Bắc Ninh và Quảng Ninh, Minh Đức cùng nhà máy làm rõ vị trí, ca làm và kỹ năng cần tuyển để tìm người phù hợp.',
-                en: 'From our locations in Bắc Ninh and Quảng Ninh, we work with factories to identify roles, shifts and skills before matching workers to the job.',
-                zh: '通过北宁和广宁的服务网点，明德与工厂明确岗位、班次和技能要求，再匹配合适的员工。',
-                ko: '민득은 박닌과 꽝닌의 거점을 통해 공장과 함께 직무, 교대 시간, 필요한 기술을 확인한 뒤 적합한 인력을 연결합니다.',
-                ja: 'ミンドゥックはバクニンとクアンニンの拠点を通じて、工場とともに職種、シフト、必要な技能を確認し、仕事に合う人材を紹介します。',
-              })}
-            </p>
-
-            <div className="about-profile-actions">
-              <Link className="btn pub-about-cta-red" {...staffingInquiry}>
-                <span>Gửi nhu cầu nhân lực</span>
-                <ArrowRight size={17} aria-hidden="true" />
-              </Link>
-              <Link className="about-text-action" to="/services">
-                <span>Xem các dịch vụ</span>
-                <ArrowRight size={18} aria-hidden="true" />
-              </Link>
-            </div>
+            </h2>
 
             {demoPreview && bridge?.corporateProfile && (
               <div className="about-profile-demo-card" data-testid="demo-corporate-profile-preview">
                 <span className="demo-preview-badge">Hồ sơ năng lực đã cập nhật từ CMS</span>
                 <h3>{bridge.corporateProfile.heading}</h3>
                 <p>{bridge.corporateProfile.summary}</p>
-                <p className="about-profile-demo-meta">
-                  Tài liệu: <strong>{bridge.corporateProfile.brochureFile}</strong> · CTA:{' '}
-                  <strong>{bridge.corporateProfile.ctaLabel}</strong> · Cập nhật: {bridge.corporateProfile.updatedAt}
-                </p>
               </div>
             )}
 
             <AnimatedNumberGroup
               className="about-hero-stats"
-              duration={2200}
+              duration={0}
+              delayMs={0}
               easing="expo-out"
-              staggerMs={140}
+              staggerMs={0}
               trigger="bottom"
               aria-label="Các chỉ số Minh Đức Vina"
             >
@@ -872,11 +677,17 @@ export function AboutPage() {
                 </div>
               ))}
             </AnimatedNumberGroup>
+
+            <div className="about-profile-actions">
+              <Link className="about-text-action" to="/services">
+                <span>Xem các dịch vụ</span>
+                <ArrowRight size={17} aria-hidden="true" />
+              </Link>
+            </div>
           </div>
         </div>
       </section>
 
-      <ChapterNav />
       <OpenLetterSection />
       <HistorySection />
       <VisionMissionSection />
@@ -891,20 +702,6 @@ export function AboutPage() {
       />
 
       <AboutCertifications />
-      <AboutTeam />
-      <AboutActivities />
-
-      <section className="section about-solutions pub-solutions" aria-labelledby="about-solutions-heading">
-        <div className="container">
-          <div className="pub-section-head pub-section-head--center">
-            <p className="pub-eyebrow">Giải pháp nhân lực</p>
-            <h2 id="about-solutions-heading">Giải pháp nhân lực toàn diện</h2>
-          </div>
-          <ServiceCards variant="home" />
-        </div>
-      </section>
-
-      <InfoContact id="business-contact" formRequestKey={formRequestKey} />
     </div>
   );
 }

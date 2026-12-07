@@ -282,9 +282,35 @@
   margin-top: 24px;
 }
 
+.cb-svc-actions--stacked.service-overview-actions {
+  flex-direction: column;
+  align-items: stretch;
+  max-width: 280px;
+}
+
+.cb-svc-actions--stacked .cb-btn-white-blue,
+.cb-svc-actions--stacked .cb-svc-navy-link {
+  justify-content: space-between;
+  width: 100%;
+}
+
+.cb-svc-hero-media--framed {
+  padding: 10px;
+}
+
+.cb-svc-hero-media--framed::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 14px 14px;
+  border-radius: 20px;
+  border: 1.5px solid rgba(147, 209, 255, 0.45);
+  pointer-events: none;
+}
+
 .cb-svc-navy-link {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   min-height: 46px;
   padding: 10px 20px;
   border-radius: 999px;
@@ -322,16 +348,21 @@
 }
 
 .cb-svc-float-badge {
-  position: relative;
-  display: inline-flex;
+  position: absolute;
+  left: 22px;
+  right: 22px;
+  bottom: 22px;
+  display: flex;
   align-items: center;
   gap: 10px;
-  margin: -22px 16px 0;
-  padding: 10px 18px;
+  width: fit-content;
+  max-width: calc(100% - 44px);
+  padding: 10px 16px;
   border-radius: 12px;
-  background: #ffffff;
-  border: 1px solid var(--cb-border, #CFE2F5);
-  box-shadow: var(--pub-shadow-card, 0 8px 24px rgba(9, 35, 79, 0.1));
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(207, 226, 245, 0.95);
+  box-shadow: var(--pub-shadow-card, 0 8px 24px rgba(9, 35, 79, 0.14));
   color: var(--cb-navy, #09234F);
   font-size: 13.5px;
   font-weight: 700;
@@ -345,12 +376,12 @@
 /* Setup Hero Pain Checklist (PO Ref 05) */
 .cb-svc-pain-checklist {
   display: grid;
-  gap: 14px;
-  padding: 16px;
-  border-radius: 20px;
-  background: rgba(255, 255, 255, 0.96);
-  border: 1px solid var(--cb-border, #CFE2F5);
-  box-shadow: var(--pub-shadow-panel, 0 16px 40px rgba(9, 35, 79, 0.12));
+  gap: 12px;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
 }
 
 .cb-svc-setup-thumb {
@@ -368,19 +399,27 @@
 .cb-svc-pain-checklist ul {
   list-style: none;
   margin: 0;
-  padding: 0;
+  padding: 6px 14px;
   display: grid;
-  gap: 10px;
+  gap: 0;
+  border-radius: 14px;
+  background: linear-gradient(90deg, rgba(244, 249, 254, 0.72) 0%, rgba(244, 249, 254, 0.90) 68%, rgba(244, 249, 254, 0.95) 100%);
+  backdrop-filter: blur(4px);
 }
 
 .cb-svc-pain-checklist li {
   display: flex;
   align-items: flex-start;
-  gap: 10px;
-  padding: 10px 12px;
-  border-radius: 10px;
-  background: #F6FAFE;
-  border-left: 3px solid var(--cb-red, #D51F35);
+  gap: 12px;
+  padding: 13px 2px;
+  border-radius: 0;
+  background: transparent;
+  border-left: 0;
+  border-bottom: 1px solid #E3EDF7;
+}
+
+.cb-svc-pain-checklist li:last-child {
+  border-bottom: 0;
 }
 
 .cb-svc-pain-checklist li svg {
@@ -409,7 +448,28 @@
 }
 
 .cb-svc-band-head {
-  margin-bottom: clamp(24px, 3vw, 36px);
+  margin-bottom: clamp(24px, 3vw, 34px);
+}
+
+.cb-svc-page .cb-svc-band-head .pub-eyebrow::before {
+  display: none;
+}
+
+.cb-svc-band-head--inline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 16px;
+}
+
+.cb-svc-band-head--inline .pub-eyebrow {
+  margin: 0;
+  flex: none;
+}
+
+.cb-svc-band-head--inline h2 {
+  margin: 0 !important;
+  flex: 1 1 360px;
 }
 
 .cb-svc-band-head--center {
@@ -420,6 +480,33 @@
 
 .cb-svc-band-head--center .pub-eyebrow {
   justify-content: center;
+}
+
+.cb-setup-pillar-dots {
+  list-style: none;
+  margin: 18px auto 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px 22px;
+}
+
+.cb-setup-pillar-dots li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--cb-navy, #09234F);
+}
+
+.cb-setup-pillar-dots li::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--cb-red, #D51F35);
 }
 
 .cb-svc-pain-grid {
@@ -519,8 +606,12 @@
   font-weight: 800;
   line-height: 1;
   letter-spacing: -0.02em;
-  color: #4A6D9A;
+  color: rgba(23, 100, 199, 0.16);
   font-variant-numeric: tabular-nums;
+}
+
+.cb-benefit-num svg {
+  display: block;
 }
 
 .cb-benefit-card h3 {
@@ -615,18 +706,21 @@
 .cb-capabilities-media img {
   display: block;
   width: 100%;
-  aspect-ratio: 16 / 10;
+  aspect-ratio: 4 / 3;
   object-fit: cover;
 }
 
 .cb-capabilities-overlay {
+  position: absolute;
+  inset: auto 0 0 0;
   list-style: none;
   margin: 0;
-  padding: 20px 22px;
-  background: linear-gradient(155deg, #103E8D 0%, #09234F 100%);
+  padding: 28px 22px 20px;
+  background: linear-gradient(180deg, rgba(9, 35, 79, 0.08) 0%, rgba(9, 35, 79, 0.86) 36%, rgba(7, 28, 66, 0.96) 100%);
+  backdrop-filter: blur(4px);
   color: #ffffff;
   display: grid;
-  gap: 9px;
+  gap: 8px;
 }
 
 .cb-capabilities-overlay li {
@@ -705,12 +799,44 @@
 .cb-admissions-frame-media img {
   display: block;
   width: 100%;
-  max-height: 360px;
+  aspect-ratio: 16 / 7;
+  max-height: 410px;
   object-fit: cover;
 }
 
 .cb-admissions-frame-body {
-  padding: clamp(22px, 3vw, 38px);
+  padding: clamp(24px, 3.2vw, 40px);
+}
+
+.cb-admissions-subtitle {
+  margin: -6px 0 12px;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--cb-blue-primary, #1764C7);
+}
+
+.cb-admissions-inline-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 6px 0;
+  border-bottom: 1.5px solid var(--cb-blue-primary, #1764C7);
+  color: var(--cb-blue-corp, #103E8D);
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.cb-admissions-inline-cta:is(:hover, :focus-visible) {
+  color: var(--cb-navy, #09234F);
+  border-bottom-color: var(--cb-navy, #09234F);
+}
+
+.cb-edu-process-cta {
+  display: flex;
+  justify-content: center;
+  margin-top: clamp(24px, 3vw, 36px);
 }
 
 .cb-admissions-lead {
@@ -736,16 +862,37 @@
 
 .service-study-modes {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 18px;
-  margin-bottom: 24px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  margin-bottom: 20px;
 }
 
-.service-study-modes article {
-  padding: 20px;
-  border-radius: 14px;
-  background: #F6FAFE;
-  border: 1px solid var(--cb-border, #CFE2F5);
+.service-study-modes article,
+.service-study-modes .cb-study-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  padding: 11px 0;
+  border-radius: 0;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid #D9E8F6;
+}
+
+.service-study-modes article h3,
+.service-study-modes .cb-study-row strong {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--cb-navy, #09234F);
+}
+
+.service-study-modes article p,
+.service-study-modes .cb-study-row span {
+  margin: 0;
+  font-size: 14px;
+  color: var(--cb-ink-body, #334E68);
 }
 
 /* Business Setup Roadmap (5 circular outlined medallions + connector line, Ref 05) & Admissions 4-Step Minimalist Rhythm (Ref 04) */
@@ -802,7 +949,7 @@
   margin: 0 auto 14px;
   border-radius: 50%;
   background: #ffffff;
-  border: 2.5px solid var(--cb-blue-primary, #1764C7);
+  border: 1.5px solid var(--cb-blue-primary, #1764C7);
   color: var(--cb-blue-primary, #1764C7);
   font-family: var(--pub-font-heading, sans-serif);
   font-size: 20px;
@@ -813,16 +960,27 @@
 /* Ref 04 minimalist typographic 4-column grid on college-admissions */
 .cb-svc-roadmap-grid--4 {
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 24px;
+  gap: 0;
 }
 
 .cb-svc-roadmap-grid--4 li {
-  padding: 8px 4px 12px;
+  padding: 10px 18px 14px;
   border-radius: 0;
   background: transparent;
   border: 0;
+  border-right: 1px solid #DFECF7;
   box-shadow: none;
   text-align: start;
+}
+
+.cb-svc-roadmap-grid--4 li:last-child {
+  border-right: 0;
+}
+
+@media (max-width: 959px) {
+  .cb-svc-roadmap-grid--4 li {
+    border-right: 0;
+  }
 }
 
 .cb-svc-roadmap-grid--4 .cb-roadmap-num {
@@ -875,11 +1033,16 @@
 }
 
 .cb-setup-target-card {
-  padding: 20px;
-  border-radius: 16px;
-  background: #ffffff;
-  border: 1px solid var(--cb-border, #CFE2F5);
-  box-shadow: var(--pub-shadow-card, 0 6px 20px rgba(9, 35, 79, 0.06));
+  padding: 14px 4px;
+  border-radius: 0;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid #E3EDF7;
+  box-shadow: none;
+}
+
+.cb-setup-target-card:last-child {
+  border-bottom: 0;
 }
 
 .cb-setup-target-card h3 {
@@ -968,6 +1131,67 @@
 
 .cb-setup-pkg-foot .cb-btn-blue {
   width: 100%;
+}
+
+/* 3 Dark Royal-Blue Operational Proof Cards (/services/hr-consulting — PO Ref 06) */
+.cb-setup-proof-band {
+  padding-block: clamp(44px, 5vw, 72px);
+  background: #F6FAFE;
+}
+
+.cb-setup-proof-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  padding-top: 26px;
+}
+
+.cb-setup-proof-card {
+  position: relative;
+  padding: 40px 24px 26px;
+  border-radius: 18px;
+  background: linear-gradient(155deg, #0D4298 0%, #09234F 100%);
+  color: #ffffff;
+  text-align: center;
+  box-shadow: 0 14px 32px rgba(9, 35, 79, 0.16);
+}
+
+.cb-setup-proof-avatar {
+  position: absolute;
+  top: -26px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 3px solid #D9EBFC;
+  color: var(--cb-blue-primary, #1764C7);
+  box-shadow: 0 6px 16px rgba(9, 35, 79, 0.14);
+}
+
+.cb-setup-proof-card h3 {
+  margin: 0 0 6px;
+  font-family: var(--pub-font-heading, sans-serif);
+  font-size: 17px;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.cb-setup-proof-sub {
+  margin: 0 0 12px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #A7D7FF;
+}
+
+.cb-setup-proof-copy {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: rgba(235, 245, 255, 0.92);
 }
 
 /* Service Decision & Fee Reference Sections */
@@ -1121,6 +1345,12 @@
   margin: 0;
 }
 
+.cb-svc--labor-supply .service-faq .info-faq,
+.cb-svc--labor-leasing .service-faq .info-faq {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 20px;
+}
+
 .service-faq .info-faq-item {
   margin: 0;
   border-radius: 14px;
@@ -1221,6 +1451,58 @@
 .cb-svc-page .info-contact-section {
   background: linear-gradient(180deg, #EAF5FD 0%, #DFEFFC 100%);
   border-top: 1px solid var(--cb-border, #CFE2F5);
+  padding-block: clamp(44px, 5vw, 72px);
+}
+
+.cb-svc--hr-consulting .info-contact-section .container {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: clamp(28px, 4vw, 56px);
+  align-items: center;
+}
+
+.cb-svc--hr-consulting .info-contact-section .section-heading {
+  text-align: left;
+  margin-bottom: 0;
+}
+
+.cb-svc--hr-consulting .info-contact-section .section-heading h2 {
+  position: relative;
+  padding-top: 18px;
+  margin-bottom: 12px;
+  text-align: left;
+  font-size: clamp(26px, 2.8vw, 36px);
+}
+
+.cb-svc--hr-consulting .info-contact-section .section-heading h2::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 48px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--cb-red, #D51F35);
+}
+
+.cb-svc--hr-consulting .info-contact-section .section-heading::after {
+  content: "Để lại thông tin hiện trạng doanh nghiệp để được trao đổi giải pháp tổ chức, quy trình và phần mềm phù hợp.";
+  display: block;
+  max-width: 42ch;
+  font-size: 15.5px;
+  line-height: 1.65;
+  color: var(--cb-ink-body, #334E68);
+}
+
+.cb-svc--hr-consulting .info-contact-section form.contact-form button[type="submit"] {
+  background: var(--cb-blue-corp, #103E8D);
+  border-color: var(--cb-blue-corp, #103E8D);
+  box-shadow: 0 8px 20px rgba(16, 62, 141, 0.25);
+}
+
+.cb-svc--hr-consulting .info-contact-section form.contact-form button[type="submit"]:is(:hover, :focus-visible) {
+  background: var(--cb-navy, #09234F);
+  border-color: var(--cb-navy, #09234F);
 }
 
 .cb-svc-page .info-contact-section .container > h2,
@@ -1317,17 +1599,21 @@
 }
 
 .cb-edu-action-band {
-  padding-block: clamp(40px, 5vw, 64px);
-  background: linear-gradient(128deg, #09234F 0%, #103E8D 58%, #1764C7 100%);
-  color: #ffffff;
+  padding-block: clamp(28px, 4vw, 48px);
+  background: #ffffff;
 }
 
-.cb-edu-action-grid {
+.cb-edu-action-panel {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 24px 40px;
+  padding: clamp(28px, 4vw, 46px);
+  border-radius: 20px;
+  background: linear-gradient(128deg, #0D4298 0%, #1764C7 100%);
+  color: #ffffff;
+  box-shadow: 0 18px 40px rgba(9, 35, 79, 0.16);
 }
 
 .cb-edu-action-band h2 {
@@ -1338,7 +1624,7 @@
 .cb-edu-action-band p {
   margin: 0;
   max-width: 56ch;
-  color: rgba(235, 245, 255, 0.9);
+  color: rgba(235, 245, 255, 0.92);
 }
 
 .cb-edu-action-links {
@@ -1347,18 +1633,242 @@
   gap: 12px;
 }
 
-@media (min-width: 960px) {
-  .service-fees,
-  .service-faq.info-faq-section {
-    display: grid;
-    grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
-    gap: clamp(32px, 5vw, 64px);
-    align-items: start;
-  }
+/* Business Setup Meaning Prose & Compact Setup Contact (PO Ref 06) */
+.cb-svc-setup-meaning {
+  padding-block: clamp(34px, 4vw, 56px);
+  background: #ffffff;
+  border-bottom: 1px solid #E6EFF8;
+}
 
-  .cb-svc-faq-head {
-    margin-bottom: 0;
-  }
+.cb-svc-setup-meaning .cb-container {
+  max-width: 78ch;
+  text-align: center;
+}
+
+.cb-svc-setup-meaning .pub-eyebrow {
+  margin-bottom: 8px;
+}
+
+.cb-svc-setup-meaning h2 {
+  margin: 0 0 12px;
+  font: 800 clamp(22px, 2.4vw, 30px)/1.24 var(--pub-font-heading, sans-serif);
+  color: var(--cb-navy, #09234F);
+}
+
+.cb-svc-setup-meaning p:last-child {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.7;
+  color: var(--cb-ink-body, #334E68);
+}
+
+.cb-edu-outline-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 24px;
+  border-radius: 999px;
+  border: 1.5px solid var(--cb-blue-primary, #1764C7);
+  background: transparent;
+  color: var(--cb-blue-primary, #1764C7);
+  font: 700 15px/1.2 var(--pub-font-heading, sans-serif);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
+}
+
+.cb-edu-outline-btn:is(:hover, :focus-visible) {
+  background: var(--cb-blue-primary, #1764C7);
+  color: #ffffff;
+}
+
+.cb-setup-contact-band {
+  padding-block: clamp(44px, 5vw, 72px);
+  background: #F4F9FE;
+  border-top: 1px solid #D9E8F6;
+}
+
+.cb-setup-contact-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  gap: clamp(24px, 4vw, 48px);
+  align-items: start;
+}
+
+.cb-setup-contact-copy h2 {
+  margin: 8px 0 14px;
+  font: 800 clamp(24px, 2.5vw, 32px)/1.22 var(--pub-font-heading, sans-serif);
+  color: var(--cb-navy, #09234F);
+}
+
+.cb-setup-contact-copy > p {
+  margin: 0 0 20px;
+  font-size: 15.5px;
+  line-height: 1.65;
+  color: var(--cb-ink-body, #334E68);
+}
+
+.cb-setup-contact-meta {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.cb-setup-contact-meta li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--cb-blue-corp, #103E8D);
+}
+
+.cb-setup-contact-meta a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--cb-navy, #09234F);
+  font: 700 15px/1.3 var(--pub-font-heading, sans-serif);
+  text-decoration: none;
+}
+
+.cb-setup-contact-card,
+.cb-admissions-coop-card {
+  background: #ffffff;
+  border: 1px solid #CFE2F5;
+  border-radius: 18px;
+  padding: clamp(22px, 3vw, 34px);
+  box-shadow: 0 12px 28px rgba(9, 35, 79, 0.06);
+}
+
+.cb-setup-compact-form,
+.cb-admissions-coop-form {
+  display: grid;
+  gap: 14px;
+}
+
+.cb-admissions-coop-form h3 {
+  margin: 0 0 4px;
+  font: 800 20px/1.25 var(--pub-font-heading, sans-serif);
+  color: var(--cb-navy, #09234F);
+}
+
+.cb-compact-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.cb-compact-field {
+  display: grid;
+  gap: 6px;
+}
+
+.cb-compact-field span {
+  font: 700 13.5px/1.3 var(--pub-font-heading, sans-serif);
+  color: var(--cb-navy, #09234F);
+}
+
+.cb-compact-field :is(input, select, textarea) {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid #C6DDF3;
+  background: #F9FCFF;
+  color: var(--cb-navy, #09234F);
+  font: 500 14.5px/1.4 var(--pub-font-body, sans-serif);
+}
+
+.cb-compact-field textarea {
+  min-height: 76px;
+  resize: vertical;
+}
+
+.cb-field-err {
+  color: var(--cb-red, #D51F35);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.cb-setup-submit {
+  width: 100%;
+  justify-content: center;
+  min-height: 48px;
+}
+
+.cb-setup-form-success {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+}
+
+.cb-setup-form-success svg {
+  color: var(--cb-blue-primary, #1764C7);
+}
+
+.cb-setup-form-success h3 {
+  margin: 0;
+  color: var(--cb-navy, #09234F);
+}
+
+.cb-setup-form-success p {
+  margin: 0;
+  color: var(--cb-ink-body, #334E68);
+  line-height: 1.6;
+}
+
+/* Admissions Dual Cooperation Split Band (PO Ref 07) */
+.cb-admissions-coop-band {
+  padding-block: clamp(48px, 5.5vw, 78px);
+  background: linear-gradient(128deg, #0D4298 0%, #1764C7 100%);
+  color: #ffffff;
+}
+
+.cb-admissions-coop-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.06fr);
+  gap: clamp(22px, 3.2vw, 40px);
+  align-items: center;
+}
+
+.cb-admissions-coop-copy {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: clamp(12px, 2vw, 24px) 0;
+  color: #ffffff;
+}
+
+.cb-coop-eyebrow {
+  margin: 0 0 8px;
+  font: 800 12.5px/1.2 var(--pub-font-heading, sans-serif);
+  letter-spacing: 0.08em;
+  color: #CFE4FF;
+}
+
+.cb-svc-page section.cb-admissions-coop-band .cb-admissions-coop-copy h2 {
+  margin: 0 0 12px;
+  font: 800 clamp(24px, 2.6vw, 34px)/1.2 var(--pub-font-heading, sans-serif);
+  color: #ffffff;
+}
+
+.cb-svc-page .cb-admissions-coop-copy p {
+  margin: 0 0 22px;
+  color: rgba(235, 245, 255, 0.94);
+  line-height: 1.65;
+}
+
+.cb-svc--hr-consulting .cb-svc-setup-meaning,
+.cb-svc--hr-consulting .cb-svc-setup-intro,
+.cb-svc--hr-consulting .cb-svc-roadmap-band,
+.cb-svc--hr-consulting .cb-svc-target-band,
+.cb-svc--hr-consulting .cb-svc-packages-band,
+.cb-svc--hr-consulting .cb-setup-proof-band,
+.cb-svc--hr-consulting .cb-setup-contact-band {
+  padding-block: clamp(24px, 2.7vw, 36px);
 }
 
 @media (max-width: 1023px) {
@@ -1374,7 +1884,11 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .cb-setup-target-grid {
+  .cb-setup-target-grid,
+  .cb-setup-proof-grid,
+  .cb-setup-contact-grid,
+  .cb-admissions-coop-grid,
+  .cb-svc--hr-consulting .info-contact-section .container {
     grid-template-columns: minmax(0, 1fr);
   }
 
@@ -1405,12 +1919,21 @@
   .cb-svc-roadmap-grid,
   .cb-svc-roadmap-grid--4,
   .cb-onboarding-grid,
-  .cb-setup-packages-grid {
+  .cb-setup-packages-grid,
+  .cb-compact-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cb-svc--labor-supply .service-faq .info-faq,
+  .cb-svc--labor-leasing .service-faq .info-faq {
     grid-template-columns: minmax(0, 1fr);
   }
 
   .cb-svc-float-badge {
-    margin: -14px 10px 0;
+    left: 14px;
+    right: 14px;
+    bottom: 14px;
+    max-width: calc(100% - 28px);
   }
 
   .service-comparison .service-comparison-table {

@@ -130,7 +130,12 @@ export const articles: ArticleSummary[] = [
     "title": "Phản hồi ứng viên rõ ràng khi kết quả chưa có hoặc lịch thay đổi",
     "category": "Góc nhân sự",
     "date": "2026-11-20",
-    "excerpt": "Một tin nhắn ngắn vẫn có thể nêu đủ tình trạng, bước tiếp theo và mốc cập nhật, mà không hứa thay người quyết định."
+    "excerpt": "Một tin nhắn ngắn vẫn có thể nêu đủ tình trạng, bước tiếp theo và mốc cập nhật, mà không hứa thay người quyết định.",
+    "image": {
+      "src": "/WebMinhDuc/assets/minhduc-v18/event-hall.webp",
+      "alt": "Hoạt động kết nối và trao đổi thông tin tuyển dụng tại hội trường Minh Đức Vina",
+      "caption": "Gặp gỡ và cập nhật thông tin tuyển dụng trực tiếp cùng người lao động."
+    }
   },
   {
     "slug": "ho-so-xin-viec",

@@ -47,15 +47,16 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 78% 42%;
+  object-position: 72% 40%;
 }
 
 .pub-hero-scrim {
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(180deg, rgba(246, 250, 254, 0.86) 0%, rgba(234, 245, 253, 0.25) 26%, rgba(234, 245, 253, 0) 58%),
-    linear-gradient(100deg, rgba(246, 250, 254, 0.94) 0%, rgba(234, 245, 253, 0.86) 44%, rgba(224, 242, 254, 0.54) 70%, rgba(16, 62, 141, 0.14) 100%);
+    linear-gradient(180deg, rgba(246, 250, 254, 0.72) 0%, rgba(234, 245, 253, 0.24) 24%, rgba(234, 245, 253, 0) 56%),
+    radial-gradient(ellipse 58% 72% at 48% 42%, rgba(244, 249, 255, 0.78) 0%, rgba(234, 245, 253, 0.42) 60%, rgba(234, 245, 253, 0) 100%),
+    linear-gradient(95deg, rgba(246, 250, 254, 0.62) 0%, rgba(234, 245, 253, 0.36) 44%, rgba(224, 242, 254, 0.08) 76%, rgba(16, 62, 141, 0) 100%);
 }
 
 .home-hero .hero-stage {
@@ -64,7 +65,7 @@
   place-items: center;
   width: 100%;
   min-width: 0;
-  padding: clamp(104px, 11vh, 140px) 0 clamp(96px, 12vh, 136px);
+  padding: clamp(92px, 9.5vh, 122px) 0 clamp(94px, 11.5vh, 132px);
 }
 
 .pub-hero-inner {
@@ -72,32 +73,38 @@
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: 14px;
+  gap: 12px;
 }
 
 .pub-hero-lockup {
   display: grid;
   place-items: center;
-  margin-bottom: 2px;
+  margin-bottom: 0;
 }
 
 .pub-hero-logo {
   display: block;
-  width: clamp(136px, 12.5vw, 194px);
+  width: clamp(132px, 11.8vw, 178px);
   height: auto;
   object-fit: contain;
 }
 
 .pub-hero-title {
   margin: 0;
-  max-width: min(100%, 740px);
+  max-width: min(100%, 860px);
   font-family: var(--pub-font-heading);
-  font-size: var(--pub-h1-hero, clamp(28px, calc(1.75vw + 21px), 50px));
+  font-size: clamp(28px, 3vw, 44px);
   font-weight: 800;
   line-height: 1.18;
   letter-spacing: -0.02em;
   color: var(--cb-navy, #09234F);
   text-wrap: balance;
+}
+
+@media (min-width: 1120px) {
+  .pub-hero-title {
+    white-space: nowrap;
+  }
 }
 
 html:is([lang="zh-Hans"], [lang="ko"], [lang="ja"]) .pub-hero-title {

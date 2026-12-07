@@ -1,5 +1,5 @@
-import {useId, useRef, useState, useSyncExternalStore} from 'react';
-import {Link, useParams} from 'react-router-dom';
+import {useId, useRef, useState, useSyncExternalStore, type FormEvent} from 'react';
+import {Link, useLocation, useParams} from 'react-router-dom';
 import {
   AlertTriangle,
   ArrowLeft,
@@ -11,13 +11,19 @@ import {
   ClipboardCheck,
   GraduationCap,
   Layers,
+  Mail,
   MapPin,
+  Phone,
+  ShieldCheck,
   SlidersHorizontal,
   TrendingUp,
   Users,
   XCircle,
 } from 'lucide-react';
 import {getCmsServerSnapshot, getCmsSnapshot, subscribeCms} from '../../cms-demo-store';
+import {createDemoSubmission} from '../../demo-submissions';
+import {company} from '../../company';
+import {identityFieldError} from '../../sharedformvalidation';
 import {SectionHeading, useContact} from '../../shared';
 import {PageMasthead} from '../../PageMasthead';
 import {
@@ -33,19 +39,21 @@ import {subnavigation} from '../../navigation';
 import PartnersStrip from '../../PartnersStrip';
 import {
   campusAlt,
-  consultingTopics,
   industrialCampus,
   serviceBlueprints,
   services,
+  setupCapabilityProofs,
   setupPackages,
   type Service,
 } from './data';
 import {resolveCmsService, ServiceCards, ServiceDirectory, serviceSlideDuration} from '../../ServiceShowcase';
-import {InfoContact, FAQ} from './components';
+export {ServiceCards};
+import {FAQ} from './components';
 import './services-reference.css';
 
 const benefitIcons = [CalendarClock, ClipboardCheck, Users, TrendingUp, SlidersHorizontal] as const;
-const capabilityIcons = [Building2, CheckCircle2, MapPin, BriefcaseBusiness] as const;
+const capabilityIcons = [Building2, CheckCircle2, MapPin, BriefcaseBusiness, ShieldCheck] as const;
+const proofIcons = [ShieldCheck, Layers, SlidersHorizontal] as const;
 
 const modelComparison = [
   {
@@ -210,195 +218,280 @@ export function ServiceCustomers({logosAfter = false, hidePartners = false}: {lo
   );
 }
 
-const feeRows: Record<string, string[][]> = {
-  'labor-supply': [
-    ['Tìm nguồn', 'Số lượng, vị trí và địa điểm', 'Kế hoạch theo đợt'],
-    ['Tiếp nhận', 'Lịch phỏng vấn và nhận việc', 'Đầu mối phối hợp'],
-  ],
-  'labor-leasing': [
-    ['Thời hạn', 'Ngày bắt đầu và kết thúc', 'Thời điểm rà soát'],
-    ['Ca làm việc', 'Quy mô từng ca', 'Cách xử lý thay đổi'],
-  ],
-  'college-admissions': [
-    ['Học phí', 'Đơn vị đào tạo', 'Mức thu và lịch đóng'],
-    ['Hồ sơ đăng ký', 'Bộ phận tuyển sinh của trường', 'Các khoản phí liên quan'],
-  ],
-  'hr-consulting': [
-    ['Tổ chức và quy trình', 'Các bộ phận tham gia', 'Phạm vi khảo sát'],
-    ['Công cụ quản lý', 'Dữ liệu và phần mềm đang dùng', 'Phạm vi triển khai'],
-  ],
-};
+function CompactSetupContact({service}: {service: string}) {
+  const {pathname} = useLocation();
+  const t = useTranslation();
+  const [errors, setErrors] = useState<{name?: string; phone?: string}>({});
+  const [sent, setSent] = useState<{name: string; service: string} | null>(null);
 
-function ServiceDecision({service}: {service: Service}) {
-  const slug = service.slug;
-  if (slug === 'labor-supply') {
-    return (
-      <section className="section container service-decision md-ref-service-highlights service-planning" data-service-layout="labor-supply">
-        <div className="service-decision-copy">
-          <p className="pub-eyebrow">MINH HỌA ĐIỀU PHỐI</p>
-          <h2>Kế hoạch bổ sung theo đợt</h2>
-          <div className="service-table-scroll" tabIndex={0} role="region" aria-label="Ví dụ kế hoạch tiếp nhận">
-            <table>
-              <caption>Ví dụ kế hoạch tiếp nhận</caption>
-              <thead>
-                <tr>
-                  {['Đợt', 'Địa điểm', 'Ca làm việc', 'Số lượng', 'Ngày cần người'].map(label => (
-                    <th scope="col" key={label}>{label}</th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                <tr><th scope="row">A</th><td>Bắc Ninh</td><td>Ngày</td><td>12</td><td>02/03</td></tr>
-                <tr><th scope="row">B</th><td>Bắc Ninh</td><td>Đêm</td><td>8</td><td>09/03</td></tr>
-              </tbody>
-            </table>
-          </div>
-          <p>{service.card.detail}</p>
-        </div>
-        <RevealFrame effect="media">
-          <figure>
-            <img
-              src="/WebMinhDuc/assets/minhduc-v16/recruitment-field.webp"
-              {...responsiveImage('/WebMinhDuc/assets/minhduc-v16/recruitment-field.webp', '(min-width: 768px) 320px, 82vw')}
-              alt="Ghi nhận hoạt động tìm nguồn tại hiện trường"
-              loading="lazy"
-              decoding="async"
-            />
-            <figcaption>Hoạt động tìm nguồn</figcaption>
-          </figure>
-        </RevealFrame>
-      </section>
-    );
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const data = new FormData(form);
+    const val = (key: string) => String(data.get(key) ?? '').trim();
+    const nextErrors: {name?: string; phone?: string} = {};
+    const nameErr = identityFieldError('name', val('name'));
+    const phoneErr = identityFieldError('phone', val('phone'));
+    if (nameErr) nextErrors.name = nameErr;
+    if (phoneErr) nextErrors.phone = phoneErr;
+    if (nextErrors.name || nextErrors.phone) {
+      setErrors(nextErrors);
+      form.querySelector<HTMLElement>(nextErrors.name ? '[name="name"]' : '[name="phone"]')?.focus();
+      return;
+    }
+    const pickedService = val('service') || service;
+    createDemoSubmission({
+      type: 'F01',
+      name: val('name'),
+      phone: val('phone'),
+      source: pathname,
+      linkId: 'hr-consulting',
+      detail: val('note') || pickedService,
+      fields: {company: val('company'), service: pickedService},
+    });
+    setErrors({});
+    setSent({name: val('name'), service: pickedService});
   }
-  if (slug === 'labor-leasing') {
-    const responsibilities = [
-      ['Thời hạn', service.card.detail],
-      ['Đầu mối phối hợp', 'Thống nhất người tiếp nhận tại nơi làm việc và người xử lý thay đổi ca.'],
-      ['Điều kiện triển khai', 'Các bên cần xác minh ngành nghề, điều kiện pháp lý và trách nhiệm trước khi ký kết.'],
-    ];
-    return (
-      <section className="section container service-decision md-ref-service-highlights service-responsibilities" data-service-layout="labor-leasing">
-        <div>
-          <p className="pub-eyebrow">NGUYÊN TẮC PHỐI HỢP</p>
-          <h2>Thống nhất trách nhiệm trước khi triển khai</h2>
-        </div>
-        <dl>
-          {responsibilities.map(([term, description]) => (
-            <div key={term}><dt>{term}</dt><dd>{description}</dd></div>
-          ))}
-        </dl>
-      </section>
-    );
-  }
-  if (slug === 'recruitment') {
-    return (
-      <section className="section container service-decision md-ref-service-highlights service-role" data-service-layout="recruitment">
-        <div>
-          <p className="pub-eyebrow">TIÊU CHÍ ĐÁNH GIÁ</p>
-          <h2>Tiêu chí tuyển kỹ thuật viên bảo trì</h2>
-          <p>Mẫu mô tả vị trí để thống nhất cách tuyển chọn.</p>
-        </div>
-        <dl>
-          {[
-            ['Kỹ năng bắt buộc', 'Đọc sơ đồ và nhận diện lỗi thiết bị.'],
-            ['Kinh nghiệm mong muốn', 'Mô tả thiết bị đã bảo trì và phần việc đã đảm nhiệm.'],
-            ['Cách đánh giá', 'Trao đổi một tình huống xử lý sự cố với người phụ trách kỹ thuật.'],
-          ].map(([term, description]) => (
-            <div key={term}><dt>{term}</dt><dd>{description}</dd></div>
-          ))}
-        </dl>
-      </section>
-    );
-  }
-  if (slug === 'college-admissions') {
-    return (
-      <section className="section container service-decision md-ref-service-highlights service-study cb-admissions-frame" data-service-layout="college-admissions">
-        <div className="cb-admissions-frame-card">
-          <div className="cb-admissions-frame-media">
-            <img
-              src="/WebMinhDuc/assets/editorial/business-team.webp"
-              width={960}
-              height={780}
-              sizes="(max-width: 767px) calc(100vw - 40px), 1160px"
-              alt="Cố vấn và người học đang trao đổi thông tin chương trình học minh họa"
-              loading="lazy"
-              decoding="async"
-            />
-          </div>
-          <div className="cb-admissions-frame-body">
-            <p className="pub-eyebrow">CHƯƠNG TRÌNH &amp; HÌNH THỨC HỌC</p>
-            <h2>So sánh hình thức học</h2>
-            <p className="cb-admissions-lead">Đồng hành giúp người lao động và học viên lựa chọn lộ trình Cao đẳng, Đại học phù hợp lịch làm việc thực tế.</p>
-            <div className="service-study-modes">
-              <article>
-                <span className="cb-study-badge"><GraduationCap size={16} aria-hidden="true" /> Từ xa</span>
-                <h3>Từ xa</h3>
-                <p>{service.card.detail}</p>
-              </article>
-              <article>
-                <span className="cb-study-badge"><Layers size={16} aria-hidden="true" /> Chính quy</span>
-                <h3>Chính quy</h3>
-                <p>Hỏi trường về lịch học tại lớp, yêu cầu có mặt và điều kiện thực hành.</p>
-              </article>
-            </div>
-            <Link className="cb-btn-outline" to="/education">
-              <span>Khám phá chương trình tuyển sinh</span>
-              <ArrowRight size={17} aria-hidden="true" />
-            </Link>
-          </div>
-        </div>
-      </section>
-    );
-  }
+
   return (
-    <section className="section container service-decision md-ref-service-highlights service-consulting" data-service-layout="hr-consulting">
-      <p className="pub-eyebrow">TRỌNG TÂM TRAO ĐỔI</p>
-      <h2>Nội dung cần thống nhất</h2>
-      <div className="service-consulting-list">
-        {consultingTopics.map(item => (
-          <article key={item.title}>
-            <h3>{item.title}</h3>
-            <p>{item.text}</p>
-          </article>
-        ))}
+    <section id="business-contact" className="section cb-setup-contact-band" aria-labelledby="setup-contact-heading">
+      <div className="cb-container cb-setup-contact-grid">
+        <div className="cb-setup-contact-copy">
+          <p className="pub-eyebrow">LIÊN HỆ TƯ VẤN</p>
+          <h2 id="setup-contact-heading">
+            Trao đổi bài toán thiết lập{' '}
+            <span className="cb-heading-accent">cùng Minh Đức Vina</span>
+          </h2>
+          <p>
+            Chia sẻ hiện trạng tổ chức và mục tiêu vận hành của doanh nghiệp. Đội tư vấn sẽ sắp xếp buổi khảo sát thực tế để thống nhất phạm vi phù hợp.
+          </p>
+          <ul className="cb-setup-contact-meta">
+            <li>
+              <Phone size={18} aria-hidden="true" />
+              <a href={`tel:${company.tel}`}>{company.phone}</a>
+            </li>
+            <li>
+              <Mail size={18} aria-hidden="true" />
+              <a href={`mailto:${company.email}`}>{company.email}</a>
+            </li>
+          </ul>
+        </div>
+        <div className="cb-setup-contact-card">
+          {sent ? (
+            <div className="cb-setup-form-success" role="status">
+              <CheckCircle2 size={24} aria-hidden="true" />
+              <h3>Đã ghi nhận yêu cầu khảo sát mẫu</h3>
+              <p>
+                {t({
+                  vi: `Hồ sơ trao đổi của ${sent.name} cho nhóm ${sent.service} đã được lưu trong phiên demo.`,
+                  en: `Demo consultation inquiry for ${sent.name} (${sent.service}) has been recorded in this session.`,
+                  zh: `已在本次演示会话中记录 ${sent.name} 关于 ${sent.service} 的调研咨询。`,
+                  ko: `${sent.name}님의 ${sent.service} 상담 요청이 데모 세션에 기록되었습니다.`,
+                  ja: `${sent.name}様の ${sent.service} に関するご相談をデモセッションに記録しました。`,
+                })}
+              </p>
+              <button type="button" className="cb-edu-outline-btn" onClick={() => setSent(null)}>
+                Gửi yêu cầu khác
+              </button>
+            </div>
+          ) : (
+            <form className="cb-setup-compact-form" onSubmit={submit} noValidate>
+              <div className="cb-compact-row">
+                <label className="cb-compact-field">
+                  <span>Họ và tên *</span>
+                  <input name="name" type="text" required aria-invalid={Boolean(errors.name)} />
+                  {errors.name && <small className="cb-field-err">{errors.name}</small>}
+                </label>
+                <label className="cb-compact-field">
+                  <span>Số điện thoại *</span>
+                  <input name="phone" type="tel" required aria-invalid={Boolean(errors.phone)} />
+                  {errors.phone && <small className="cb-field-err">{errors.phone}</small>}
+                </label>
+              </div>
+              <div className="cb-compact-row">
+                <label className="cb-compact-field">
+                  <span>Doanh nghiệp</span>
+                  <input name="company" type="text" />
+                </label>
+                <label className="cb-compact-field">
+                  <span>Dịch vụ quan tâm</span>
+                  <select name="service" defaultValue={service}>
+                    {services.map(item => (
+                      <option key={item.slug} value={item.title}>{item.title}</option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+              <label className="cb-compact-field">
+                <span>Nhu cầu cụ thể</span>
+                <textarea name="note" rows={3} />
+              </label>
+              <button type="submit" className="cb-btn-blue cb-setup-submit">
+                <span>Gửi yêu cầu khảo sát</span>
+                <ArrowRight size={17} aria-hidden="true" />
+              </button>
+            </form>
+          )}
+        </div>
       </div>
     </section>
   );
 }
 
-function ServiceFees({service}: {service: Service}) {
-  const education = service.slug === 'college-admissions';
-  const headings = education
-    ? ['Hạng mục', 'Nơi xác nhận', 'Thông tin cần xác nhận']
-    : ['Hạng mục', 'Căn cứ tính phí', 'Điểm cần thống nhất'];
+function AdmissionsCoopBand() {
+  const {pathname} = useLocation();
+  const t = useTranslation();
+  const [errors, setErrors] = useState<{name?: string; phone?: string}>({});
+  const [sentName, setSentName] = useState('');
+
+  function submitCoop(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const data = new FormData(form);
+    const val = (key: string) => String(data.get(key) ?? '').trim();
+    const nextErrors: {name?: string; phone?: string} = {};
+    const nameErr = identityFieldError('name', val('name'));
+    const phoneErr = identityFieldError('phone', val('phone'));
+    if (nameErr) nextErrors.name = nameErr;
+    if (phoneErr) nextErrors.phone = phoneErr;
+    if (nextErrors.name || nextErrors.phone) {
+      setErrors(nextErrors);
+      form.querySelector<HTMLElement>(nextErrors.name ? '[name="name"]' : '[name="phone"]')?.focus();
+      return;
+    }
+    createDemoSubmission({
+      type: 'F05',
+      name: val('name'),
+      phone: val('phone'),
+      source: pathname,
+      linkId: 'college-admissions',
+      detail: val('note') || val('track'),
+      fields: {track: val('track')},
+    });
+    setErrors({});
+    setSentName(val('name'));
+  }
+
   return (
-    <section className="section container md-ref-fee-section service-fees">
-      <div>
-        <p className="pub-eyebrow">MINH BẠCH PHẠM VI</p>
-        <h2>{education ? 'Chi phí cần xác nhận với trường' : 'Cơ cấu chi phí tham khảo'}</h2>
-      </div>
-      {service.slug === 'recruitment' ? (
-        <p className="md-ref-fee-highlight">{service.card.detail}</p>
-      ) : (
-        <div
-          className="info-fee-table-wrap service-table-scroll"
-          role="region"
-          aria-label={education ? 'Chi phí cần xác nhận với trường' : 'Cơ cấu chi phí tham khảo'}
-          tabIndex={0}
-        >
-          <table className="info-fee-table">
-            <caption>{education ? 'Thông tin cần xác nhận' : 'Các yếu tố để trao đổi chi phí'}</caption>
-            <thead>
-              <tr>{headings.map(heading => <th scope="col" key={heading}>{heading}</th>)}</tr>
-            </thead>
-            <tbody>
-              {feeRows[service.slug].map(([item, basis, scope]) => (
-                <tr key={item}><th scope="row">{item}</th><td>{basis}</td><td>{scope}</td></tr>
-              ))}
-            </tbody>
-          </table>
+    <section className="service-education-action cb-admissions-coop-band pub-on-dark">
+      <div className="cb-container cb-admissions-coop-grid">
+        <div className="cb-admissions-coop-copy pub-on-dark">
+          <p className="cb-coop-eyebrow">ĐĂNG KÝ HỢP TÁC</p>
+          <h2>Tuyển sinh cao đẳng &amp; đại học</h2>
+          <p>
+            Đồng hành tư vấn minh bạch theo thông báo của nhà trường và hỗ trợ chuẩn bị hồ sơ thuận tiện cho người học lẫn doanh nghiệp liên kết.
+          </p>
+          <div className="cb-edu-action-links">
+            <Link className="cb-btn-white-blue" to="/education?form=F05#dang-ky">Tư vấn tuyển sinh (F05)</Link>
+            <Link className="cb-svc-navy-link" to="/education?form=F06#dang-ky">Hồ sơ đăng ký (F06)</Link>
+          </div>
         </div>
-      )}
+        <div className="cb-admissions-coop-card">
+          {sentName ? (
+            <div className="cb-setup-form-success" role="status">
+              <CheckCircle2 size={24} aria-hidden="true" />
+              <h3>Đã tiếp nhận thông tin tư vấn mẫu</h3>
+              <p>
+                {t({
+                  vi: `Thông tin của ${sentName} đã được ghi nhận trong phiên demo để tham khảo lộ trình tuyển sinh.`,
+                  en: `Demo admissions request from ${sentName} has been recorded for this session.`,
+                  zh: `已在当前演示会话中记录 ${sentName} 的招生咨询申请。`,
+                  ko: `${sentName}님의 입학 상담 신청이 데모 세션에 기록되었습니다.`,
+                  ja: `${sentName}様の進学相談リクエストをデモセッションに記録しました。`,
+                })}
+              </p>
+              <button type="button" className="cb-edu-outline-btn" onClick={() => setSentName('')}>
+                Đăng ký tư vấn lại
+              </button>
+            </div>
+          ) : (
+            <form className="cb-admissions-coop-form" onSubmit={submitCoop} noValidate>
+              <h3>Đăng ký tư vấn &amp; hợp tác</h3>
+              <div className="cb-compact-row">
+                <label className="cb-compact-field">
+                  <span>Họ và tên *</span>
+                  <input name="name" type="text" required aria-invalid={Boolean(errors.name)} />
+                  {errors.name && <small className="cb-field-err">{errors.name}</small>}
+                </label>
+                <label className="cb-compact-field">
+                  <span>Số điện thoại *</span>
+                  <input name="phone" type="tel" required aria-invalid={Boolean(errors.phone)} />
+                  {errors.phone && <small className="cb-field-err">{errors.phone}</small>}
+                </label>
+              </div>
+              <label className="cb-compact-field">
+                <span>Hệ đào tạo quan tâm</span>
+                <select name="track" defaultValue="Hệ Đào tạo từ xa">
+                  <option value="Hệ Đào tạo từ xa">Hệ Đào tạo từ xa</option>
+                  <option value="Cao đẳng & Đại học chính quy">Cao đẳng &amp; Đại học chính quy</option>
+                  <option value="Liên kết tuyển sinh doanh nghiệp">Liên kết tuyển sinh doanh nghiệp</option>
+                </select>
+              </label>
+              <label className="cb-compact-field">
+                <span>Nội dung cần tư vấn</span>
+                <textarea name="note" rows={2} />
+              </label>
+              <button type="submit" className="cb-btn-blue cb-setup-submit">
+                <span>Gửi đăng ký tư vấn</span>
+                <ArrowRight size={17} aria-hidden="true" />
+              </button>
+            </form>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function ServiceDecision({service}: {service: Service}) {
+  if (service.slug !== 'college-admissions') return null;
+  const heroPic = responsiveImage('/WebMinhDuc/assets/editorial/business-team.webp', '(max-width: 767px) calc(100vw - 40px), 1160px');
+  return (
+    <section className="section container service-decision md-ref-service-highlights service-study cb-admissions-frame" data-service-layout="college-admissions">
+      <div className="cb-admissions-frame-card">
+        <div className="cb-admissions-frame-media">
+          <img
+            src="/WebMinhDuc/assets/editorial/business-team.webp"
+            srcSet={heroPic?.srcSet}
+            sizes={heroPic?.sizes}
+            className="hr2b-zoom-media"
+            width={960}
+            height={780}
+            alt="Cố vấn và người học đang trao đổi thông tin chương trình học minh họa"
+            loading="lazy"
+            decoding="async"
+          />
+        </div>
+        <div className="cb-admissions-frame-body">
+          <h2>Đối tác nhà trường &amp; định hướng chương trình</h2>
+          <p className="cb-admissions-subtitle">Đại học, Cao đẳng &amp; Hệ Đào tạo từ xa — lựa chọn lộ trình phù hợp lịch làm việc thực tế</p>
+          <p className="cb-admissions-lead">Đồng hành giúp người lao động và học viên so sánh rõ hình thức học tập, điều kiện tham gia và hồ sơ cần đối chiếu trực tiếp với nhà trường.</p>
+          <div className="service-study-modes">
+            <article>
+              <span className="cb-study-badge"><GraduationCap size={16} aria-hidden="true" /> Từ xa</span>
+              <h3>Đào tạo từ xa</h3>
+              <p>{service.card.detail}</p>
+            </article>
+            <article>
+              <span className="cb-study-badge"><Layers size={16} aria-hidden="true" /> Chính quy</span>
+              <h3>Hệ Chính quy</h3>
+              <p>Hỏi trường về lịch học tại lớp, yêu cầu có mặt và điều kiện thực hành.</p>
+            </article>
+            <div className="cb-study-row">
+              <strong>Hồ sơ minh bạch:</strong>
+              <span>Đối chiếu học phí, điều kiện đầu vào và thời gian xét tuyển trực tiếp từ thông báo chính thức của trường.</span>
+            </div>
+            <div className="cb-study-row">
+              <strong>Phù hợp người đi làm:</strong>
+              <span>So sánh lịch học cuối tuần, trực tuyến và hỗ trợ chuyển đổi kế hoạch học tập linh hoạt theo ca làm việc.</span>
+            </div>
+          </div>
+          <Link className="cb-admissions-inline-cta" to="/education">
+            <span>Khám phá chương trình tuyển sinh</span>
+            <ArrowRight size={17} aria-hidden="true" />
+          </Link>
+        </div>
+      </div>
     </section>
   );
 }
@@ -469,9 +562,7 @@ export function ServicePage() {
                 {cmsEdited ? <LocaleProvider value="vi"><span lang={lang}>{introText}</span></LocaleProvider> : introText}
               </p>
 
-              <p className="cb-svc-hero-sub">{service.prompt}</p>
-
-              <div className="service-overview-actions cb-svc-actions">
+              <div className={`service-overview-actions cb-svc-actions${education ? ' cb-svc-actions--stacked' : ''}`}>
                 {education ? (
                   <>
                     <Link className="cb-btn-white-blue" to="/education?form=F05#dang-ky">
@@ -522,7 +613,7 @@ export function ServicePage() {
                   />
                 </figure>
                 <ul>
-                  {bp.painPoints.map(point => (
+                  {bp.painPoints.slice(0, 5).map(point => (
                     <li key={point.title}>
                       <XCircle size={18} aria-hidden="true" />
                       <div>
@@ -534,7 +625,7 @@ export function ServicePage() {
                 </ul>
               </div>
             ) : (
-              <div className="cb-svc-hero-media">
+              <div className={`cb-svc-hero-media${education ? ' cb-svc-hero-media--framed' : ''}`}>
                 <figure className="md-masthead-figure cb-svc-hero-figure">
                   <img
                     src={heroResponsive?.src ?? service.image}
@@ -548,19 +639,31 @@ export function ServicePage() {
                     decoding="async"
                   />
                 </figure>
-                <div className="cb-svc-float-badge">
-                  <CheckCircle2 size={18} aria-hidden="true" />
-                  <span>{bp.heroBadge}</span>
-                </div>
+                {!education && (
+                  <div className="cb-svc-float-badge">
+                    <CheckCircle2 size={18} aria-hidden="true" />
+                    <span>{bp.heroBadge}</span>
+                  </div>
+                )}
               </div>
             )}
           </div>
         </div>
       </section>
 
-      {/* 2. Problem / Pain Points Band (2x2 with soft red accent, or Setup Intro + 5-Pillar Architecture Diagram on hr-consulting) */}
+      {/* 2. Variant Bodies strictly conforming to PO Refs 03-07 */}
       {consulting ? (
         <>
+          <section className="section cb-svc-setup-meaning">
+            <div className="cb-container">
+              <p className="pub-eyebrow">THIẾT LẬP HỆ THỐNG BÀI BẢN</p>
+              <h2>Chuyển từ quản trị theo thói quen sang vận hành chuẩn hóa</h2>
+              <p>
+                Khi doanh nghiệp mở rộng quy mô, cách làm việc phụ thuộc cá nhân dễ tạo ra điểm nghẽn giữa các phòng ban. Minh Đức Vina đồng hành khảo sát, thiết kế cấu trúc và chuyển giao quy trình để đội ngũ chủ động vận hành lâu dài.
+              </p>
+            </div>
+          </section>
+
           <section className="section cb-svc-setup-intro">
             <div className="cb-container">
               <div className="cb-svc-band-head cb-svc-band-head--center">
@@ -570,6 +673,12 @@ export function ServicePage() {
                   <span className="cb-heading-accent">Toàn diện</span>
                 </h2>
                 <p>Xây dựng đồng bộ cơ cấu tổ chức, luồng quy trình làm việc và công cụ quản trị phù hợp quy mô từng doanh nghiệp.</p>
+                <ul className="cb-setup-pillar-dots" aria-label="4 khối thiết lập trọng tâm">
+                  <li>Nhân sự</li>
+                  <li>Marketing</li>
+                  <li>Tài chính</li>
+                  <li>Quy trình vận hành &amp; sản xuất</li>
+                </ul>
               </div>
               <BusinessSetupDiagram />
             </div>
@@ -621,6 +730,7 @@ export function ServicePage() {
                     src={capPhotoResponsive?.src ?? bp.capabilitiesPhoto}
                     srcSet={capPhotoResponsive?.srcSet}
                     sizes={capPhotoResponsive?.sizes}
+                    className="hr2b-zoom-media"
                     width={capPhotoResponsive?.width ?? 1280}
                     height={capPhotoResponsive?.height ?? 720}
                     alt={bp.capabilitiesPhotoAlt}
@@ -672,221 +782,244 @@ export function ServicePage() {
               </div>
             </div>
           </section>
+
+          <section className="section cb-setup-proof-band">
+            <div className="cb-container">
+              <div className="cb-svc-band-head cb-svc-band-head--center">
+                <p className="pub-eyebrow">CAM KẾT ĐỒNG HÀNH THỰC TẾ</p>
+                <h2>
+                  Nguyên tắc triển khai{' '}
+                  <span className="cb-heading-accent">bám sát thực tế doanh nghiệp</span>
+                </h2>
+              </div>
+              <div className="cb-setup-proof-grid">
+                {setupCapabilityProofs.map((proof, idx) => {
+                  const Icon = proofIcons[idx % proofIcons.length];
+                  return (
+                    <article key={proof.title} className="cb-setup-proof-card pub-on-dark">
+                      <span className="cb-setup-proof-avatar" aria-hidden="true">
+                        <Icon size={24} strokeWidth={1.9} />
+                      </span>
+                      <h3>{proof.title}</h3>
+                      <p className="cb-setup-proof-sub">{proof.subtitle}</p>
+                      <p className="cb-setup-proof-copy">{proof.text}</p>
+                    </article>
+                  );
+                })}
+              </div>
+            </div>
+          </section>
+
+          <CompactSetupContact service={baseService.title} />
+        </>
+      ) : education ? (
+        <>
+          <ServiceDecision service={service} />
+
+          <section id="service-process" className="section cb-svc-roadmap-band">
+            <div className="cb-container">
+              <div className="cb-svc-band-head cb-svc-band-head--center">
+                <p className="pub-eyebrow">QUY TRÌNH TÌM HIỂU</p>
+                <h2>
+                  {bp.processHeading}{' '}
+                  <span className="cb-heading-accent">{bp.processAccent}</span>
+                </h2>
+              </div>
+              <ol className="cb-svc-roadmap-grid cb-svc-roadmap-grid--4">
+                {bp.processSteps.map((item, idx) => (
+                  <li key={item.step}>
+                    <span className="cb-roadmap-num">{String(idx + 1).padStart(2, '0')}</span>
+                    <h3>{item.title}</h3>
+                    <p>{item.description}</p>
+                  </li>
+                ))}
+              </ol>
+              <div className="cb-edu-process-cta">
+                <Link className="cb-edu-outline-btn" to="/education">
+                  <span>Xem các chương trình tuyển sinh</span>
+                  <ArrowRight size={17} aria-hidden="true" />
+                </Link>
+              </div>
+            </div>
+          </section>
+
+          <AdmissionsCoopBand />
         </>
       ) : (
-        <section className="section cb-svc-pain-band">
-          <div className="cb-container">
-            <div className="cb-svc-band-head">
-              <p className="pub-eyebrow">{bp.painEyebrow}</p>
-              <h2>
-                {bp.painHeading}{' '}
-                <span className="cb-heading-accent">{bp.painHeadingAccent}</span>
-              </h2>
-            </div>
-            <div className="cb-svc-pain-grid">
-              {bp.painPoints.map((point, index) => (
-                <RevealFrame key={point.title} delay={(index % 2) as 0 | 1}>
-                  <article className="cb-pain-card">
-                    <span className="cb-pain-icon" aria-hidden="true">
-                      <AlertTriangle size={20} strokeWidth={1.9} />
-                    </span>
-                    <div>
-                      <h3>{point.title}</h3>
-                      <p>{point.text}</p>
-                    </div>
-                  </article>
-                </RevealFrame>
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* 3. Variant-specific Ordering Guarded by tests/reference-structure.mjs */}
-      {!consulting && !education && (
-        <ServiceProcessStepper
-          steps={bp.processSteps}
-          eyebrow="QUY TRÌNH 6 BƯỚC"
-          heading={bp.processHeading}
-          accent={bp.processAccent}
-        />
-      )}
-
-      {!consulting && <ServiceDecision service={service} />}
-
-      {education && (
-        <section id="service-process" className="section cb-svc-roadmap-band">
-          <div className="cb-container">
-            <div className="cb-svc-band-head cb-svc-band-head--center">
-              <p className="pub-eyebrow">QUY TRÌNH TÌM HIỂU</p>
-              <h2>
-                {bp.processHeading}{' '}
-                <span className="cb-heading-accent">{bp.processAccent}</span>
-              </h2>
-            </div>
-            <ol className="cb-svc-roadmap-grid cb-svc-roadmap-grid--4">
-              {bp.processSteps.map((item, idx) => (
-                <li key={item.step}>
-                  <span className="cb-roadmap-num">{String(idx + 1).padStart(2, '0')}</span>
-                  <h3>{item.title}</h3>
-                  <p>{item.description}</p>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </section>
-      )}
-
-      {/* 4. 5 Core Benefits Grid (01-05) */}
-      {!consulting && (
-        <section className="section cb-svc-benefits-band">
-          <div className="cb-container">
-            <div className="cb-svc-band-head">
-              <p className="pub-eyebrow">LỢI ÍCH CỐT LÕI</p>
-              <h2>
-                {bp.benefitsHeading}{' '}
-                <span className="cb-heading-accent">{bp.benefitsAccent}</span>
-              </h2>
-            </div>
-            <div className="cb-benefits-grid">
-              {bp.benefits.map((item, idx) => {
-                const Icon = benefitIcons[idx % benefitIcons.length];
-                return (
-                  <RevealFrame key={item.title} delay={(idx % 3) as 0 | 1 | 2}>
-                    <article className="cb-benefit-card">
-                      <div className="cb-benefit-head">
-                        <span className="cb-benefit-icon" aria-hidden="true">
-                          <Icon size={20} strokeWidth={1.9} />
-                        </span>
-                        <span className="cb-benefit-num" aria-hidden="true">0{idx + 1}</span>
+        <>
+          <section className="section cb-svc-pain-band">
+            <div className="cb-container">
+              <div className="cb-svc-band-head cb-svc-band-head--inline">
+                <p className="pub-eyebrow">{bp.painEyebrow}</p>
+                <h2>
+                  {bp.painHeading}{' '}
+                  <span className="cb-heading-accent">{bp.painHeadingAccent}</span>
+                </h2>
+              </div>
+              <div className="cb-svc-pain-grid">
+                {bp.painPoints.map((point, index) => (
+                  <RevealFrame key={point.title} delay={(index % 2) as 0 | 1}>
+                    <article className="cb-pain-card">
+                      <span className="cb-pain-icon" aria-hidden="true">
+                        <AlertTriangle size={20} strokeWidth={1.9} />
+                      </span>
+                      <div>
+                        <h3>{point.title}</h3>
+                        <p>{point.text}</p>
                       </div>
-                      <h3>{item.title}</h3>
-                      <p>{item.text}</p>
                     </article>
                   </RevealFrame>
-                );
-              })}
+                ))}
+              </div>
             </div>
-          </div>
-        </section>
-      )}
+          </section>
 
-      {/* 5. Capabilities Split + Fee Reference Module */}
-      <section className="section cb-svc-capabilities-band">
-        <div className="cb-container cb-capabilities-grid">
-          <div className="cb-capabilities-copy">
-            <p className="pub-eyebrow">NĂNG LỰC TRIỂN KHAI</p>
-            <h2>
-              {bp.capabilitiesHeading}{' '}
-              <span className="cb-heading-accent">{bp.capabilitiesAccent}</span>
-            </h2>
-            <ul className="cb-capabilities-list">
-              {bp.capabilities.map((cap, idx) => {
-                const Icon = capabilityIcons[idx % capabilityIcons.length];
-                return (
-                  <li key={cap.title} className="cb-cap-row">
-                    <span className="cb-cap-icon" aria-hidden="true">
-                      <Icon size={20} strokeWidth={1.85} />
-                    </span>
-                    <div>
-                      <strong>{cap.title}</strong>
-                      <span>{cap.text}</span>
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-          <div className="cb-capabilities-media">
-            <img
-              src={capPhotoResponsive?.src ?? bp.capabilitiesPhoto}
-              srcSet={capPhotoResponsive?.srcSet}
-              sizes={capPhotoResponsive?.sizes}
-              width={capPhotoResponsive?.width ?? 1280}
-              height={capPhotoResponsive?.height ?? 720}
-              alt={bp.capabilitiesPhotoAlt}
-              loading="lazy"
-              decoding="async"
-            />
-            <ul className="cb-capabilities-overlay">
-              {bp.capabilityChecklist.map(line => (
-                <li key={line}>
-                  <CheckCircle2 size={16} aria-hidden="true" />
-                  <span>{line}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      </section>
+          <ServiceProcessStepper
+            steps={bp.processSteps}
+            eyebrow="QUY TRÌNH 6 BƯỚC"
+            heading={bp.processHeading}
+            accent={bp.processAccent}
+          />
 
-      {recruitment && (
-        <section className="section cb-svc-onboarding-band">
-          <div className="cb-container">
-            <div className="cb-svc-band-head">
-              <p className="pub-eyebrow">CÁCH BẮT ĐẦU HỢP TÁC</p>
-              <h2>
-                4 bước đơn giản{' '}
-                <span className="cb-heading-accent">để bắt đầu phối hợp tìm kiếm.</span>
-              </h2>
+          <section className="section cb-svc-benefits-band">
+            <div className="cb-container">
+              <div className="cb-svc-band-head cb-svc-band-head--inline">
+                <p className="pub-eyebrow">LỢI ÍCH CỐT LÕI</p>
+                <h2>
+                  {bp.benefitsHeading}{' '}
+                  <span className="cb-heading-accent">{bp.benefitsAccent}</span>
+                </h2>
+              </div>
+              <div className="cb-benefits-grid">
+                {bp.benefits.map((item, idx) => {
+                  const Icon = benefitIcons[idx % benefitIcons.length];
+                  return (
+                    <RevealFrame key={item.title} delay={(idx % 3) as 0 | 1 | 2}>
+                      <article className="cb-benefit-card">
+                        <div className="cb-benefit-head">
+                          <span className="cb-benefit-icon" aria-hidden="true">
+                            <Icon size={20} strokeWidth={1.9} />
+                          </span>
+                          <span className="cb-benefit-num" aria-hidden="true">
+                            <svg viewBox="0 0 42 28" width="42" height="28" focusable="false" aria-hidden="true">
+                              <text x="41" y="24" textAnchor="end" fill="rgba(23, 100, 199, 0.16)" fontSize="26" fontWeight="800" fontFamily="inherit">{`0${idx + 1}`}</text>
+                            </svg>
+                          </span>
+                        </div>
+                        <h3>{item.title}</h3>
+                        <p>{item.text}</p>
+                      </article>
+                    </RevealFrame>
+                  );
+                })}
+              </div>
             </div>
-            <div className="cb-onboarding-grid">
-              {[
-                ['01', 'Gửi yêu cầu vị trí', 'Chia sẻ tên vị trí, địa điểm và tiêu chí kỹ năng cơ bản qua biểu mẫu.'],
-                ['02', 'Xác nhận đầu mối', 'Đội tư vấn Minh Đức Vina liên hệ xác nhận thông tin và xếp lịch trao đổi.'],
-                ['03', 'Thống nhất chân dung', 'Làm rõ năng lực bắt buộc, kinh nghiệm mong muốn và quy trình đánh giá.'],
-                ['04', 'Triển khai sàng lọc', 'Bắt đầu tìm kiếm, cập nhật hồ sơ ứng viên và phối hợp phỏng vấn.'],
-              ].map(([num, head, desc]) => (
-                <article key={num} className="cb-onboarding-card">
-                  <span>{num}</span>
-                  <h3>{head}</h3>
-                  <p>{desc}</p>
-                </article>
-              ))}
+          </section>
+
+          <section className="section cb-svc-capabilities-band">
+            <div className="cb-container">
+              <div className="cb-svc-band-head cb-svc-band-head--inline">
+                <p className="pub-eyebrow">NĂNG LỰC TRIỂN KHAI</p>
+                <h2>
+                  {bp.capabilitiesHeading}{' '}
+                  <span className="cb-heading-accent">{bp.capabilitiesAccent}</span>
+                </h2>
+              </div>
+              <div className="cb-capabilities-grid">
+                <div className="cb-capabilities-copy">
+                  <ul className="cb-capabilities-list">
+                    {bp.capabilities.map((cap, idx) => {
+                      const Icon = capabilityIcons[idx % capabilityIcons.length];
+                      return (
+                        <li key={cap.title} className="cb-cap-row">
+                          <span className="cb-cap-icon" aria-hidden="true">
+                            <Icon size={20} strokeWidth={1.85} />
+                          </span>
+                          <div>
+                            <strong>{cap.title}</strong>
+                            <span>{cap.text}</span>
+                          </div>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+                <div className="cb-capabilities-media">
+                  <img
+                    src={capPhotoResponsive?.src ?? bp.capabilitiesPhoto}
+                    srcSet={capPhotoResponsive?.srcSet}
+                    sizes={capPhotoResponsive?.sizes}
+                    className="hr2b-zoom-media"
+                    width={capPhotoResponsive?.width ?? 1280}
+                    height={capPhotoResponsive?.height ?? 720}
+                    alt={bp.capabilitiesPhotoAlt}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <ul className="cb-capabilities-overlay">
+                    {bp.capabilityChecklist.map(line => (
+                      <li key={line}>
+                        <CheckCircle2 size={16} aria-hidden="true" />
+                        <span>{line}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
             </div>
-          </div>
-        </section>
-      )}
+          </section>
 
-      {/* .md-ref-fee-section MUST precede [data-service-layout="hr-consulting"] and follow others */}
-      <ServiceFees service={service} />
-      {consulting && <ServiceDecision service={service} />}
+          {recruitment && (
+            <section className="section cb-svc-onboarding-band">
+              <div className="cb-container">
+                <div className="cb-svc-band-head cb-svc-band-head--inline">
+                  <p className="pub-eyebrow">CÁCH BẮT ĐẦU HỢP TÁC</p>
+                  <h2>
+                    4 bước đơn giản{' '}
+                    <span className="cb-heading-accent">để bắt đầu phối hợp tìm kiếm.</span>
+                  </h2>
+                </div>
+                <div className="cb-onboarding-grid">
+                  {[
+                    ['01', 'Gửi yêu cầu vị trí', 'Chia sẻ tên vị trí, địa điểm và tiêu chí kỹ năng cơ bản qua biểu mẫu.'],
+                    ['02', 'Xác nhận đầu mối', 'Đội tư vấn Minh Đức Vina liên hệ xác nhận thông tin và xếp lịch trao đổi.'],
+                    ['03', 'Thống nhất chân dung', 'Làm rõ năng lực bắt buộc, kinh nghiệm mong muốn và quy trình đánh giá.'],
+                    ['04', 'Triển khai sàng lọc', 'Bắt đầu tìm kiếm, cập nhật hồ sơ ứng viên và phối hợp phỏng vấn.'],
+                  ].map(([num, head, desc]) => (
+                    <article key={num} className="cb-onboarding-card">
+                      <span>{num}</span>
+                      <h3>{head}</h3>
+                      <p>{desc}</p>
+                    </article>
+                  ))}
+                </div>
+              </div>
+            </section>
+          )}
 
-      {/* 6. 2-Column Corporate Blue FAQ Accordion (.info-faq-section) */}
-      <section className="section container info-faq-section service-faq">
-        <div className="cb-svc-faq-head">
-          <p className="pub-eyebrow">CÂU HỎI THƯỜNG GẶP</p>
-          <h2>Những điều doanh nghiệp &amp; người học thường hỏi</h2>
-        </div>
-        <FAQ questions={service.questions} />
-      </section>
-
-      {/* 7. Partner Showcase (omitted on recruitment per ref 03 & tests) */}
-      {!recruitment && <ServiceCustomers />}
-
-      {/* 8. Related Services Rail */}
-      <section className="section container service-explore">
-        <p className="pub-eyebrow">HỆ SINH THÁI LIÊN QUAN</p>
-        <h2>Khám phá dịch vụ khác</h2>
-        <ServiceCards exclude={service.slug} />
-      </section>
-
-      {/* 9. Bottom Corporate Blue CTA Banner (enterprise services; education uses bottom .cb-edu-action-band) + Prev/All/Next Pager */}
-      {!education && (
-        <section className="cb-service-cta-band pub-on-dark">
-          <div className="cb-container cb-service-cta-row">
-            <div className="cb-service-cta-copy">
-              <h2>{bp.ctaHeading}</h2>
-              <p>{bp.ctaText}</p>
+          <section className="section container info-faq-section service-faq">
+            <div className="cb-svc-band-head cb-svc-band-head--inline cb-svc-faq-head">
+              <p className="pub-eyebrow">CÂU HỎI THƯỜNG GẶP</p>
+              <h2>Những điều doanh nghiệp thường hỏi trước khi hợp tác</h2>
             </div>
-            <div className="cb-service-cta-actions">
-              <a className="cb-btn-white-blue" href="#business-contact">
-                <span>{bp.ctaButton}</span>
-                <ArrowRight size={17} aria-hidden="true" />
-              </a>
+            <FAQ questions={service.questions} />
+          </section>
+
+          <section className="cb-service-cta-band pub-on-dark">
+            <div className="cb-container cb-service-cta-row">
+              <div className="cb-service-cta-copy">
+                <h2>{bp.ctaHeading}</h2>
+                <p>{bp.ctaText}</p>
+              </div>
+              <div className="cb-service-cta-actions">
+                <button className="cb-btn-white-blue" type="button" onClick={() => openContact(baseService.title)}>
+                  <span>{bp.ctaButton}</span>
+                  <ArrowRight size={17} aria-hidden="true" />
+                </button>
+              </div>
             </div>
-          </div>
-        </section>
+          </section>
+        </>
       )}
 
       <nav className="cb-service-pager" aria-label="Điều hướng giữa các dịch vụ">
@@ -908,25 +1041,6 @@ export function ServicePage() {
           </Link>
         </div>
       </nav>
-
-      {education ? (
-        <section className="service-education-action cb-edu-action-band pub-on-dark">
-          <div className="container cb-edu-action-grid">
-            <div>
-              <p className="cb-process-eyebrow">ĐĂNG KÝ TUYỂN SINH</p>
-              <h2>Tuyển sinh cao đẳng &amp; đại học</h2>
-              <p>Chọn biểu mẫu Tư vấn tuyển sinh (F05) hoặc Hồ sơ đăng ký (F06) để trải nghiệm đầy đủ quy trình trên prototype.</p>
-            </div>
-            <div className="cb-edu-action-links">
-              <Link className="cb-btn-white-blue" to="/education?form=F05#dang-ky">Tư vấn tuyển sinh (F05)</Link>
-              <Link className="cb-svc-navy-link" to="/education?form=F06#dang-ky">Hồ sơ đăng ký (F06)</Link>
-              <Link className="cb-svc-navy-link" to="/education">Xem tất cả chương trình</Link>
-            </div>
-          </div>
-        </section>
-      ) : (
-        <InfoContact service={baseService.title} />
-      )}
     </div>
   );
 }

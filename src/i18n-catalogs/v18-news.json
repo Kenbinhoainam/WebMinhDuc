@@ -1402,5 +1402,47 @@
     "zh": "近期焦点报道",
     "ko": "최근 주요 소식",
     "ja": "注目の最新記事"
+  },
+  "TIN TỨC & HOẠT ĐỘNG": {
+    "en": "NEWS & ACTIVITIES",
+    "zh": "新闻与动态",
+    "ko": "소식 및 활동",
+    "ja": "ニュース・活動"
+  },
+  "MINH ĐỨC VINA": {
+    "en": "MINH ĐỨC VINA",
+    "zh": "Minh Đức Vina",
+    "ko": "Minh Đức Vina",
+    "ja": "Minh Đức Vina"
+  },
+  "Cập nhật thông tin lao động và các hoạt động của Minh Đức Vina.": {
+    "en": "Latest labor insights and corporate activities at Minh Đức Vina.",
+    "zh": "及时更新用工资讯及 Minh Đức Vina 最新团队动态。",
+    "ko": "고용 동향과 Minh Đức Vina의 주요 활동 소식을 전해드립니다.",
+    "ja": "最新の雇用情報とMinh Đức Vinaの活動をお届けします。"
+  },
+  "BÀI VIẾT NỔI BẬT": {
+    "en": "FEATURED ARTICLES",
+    "zh": "精选聚焦",
+    "ko": "주요 추천 글",
+    "ja": "注目の記事"
+  },
+  "BÀI VIẾT MỚI NHẤT": {
+    "en": "LATEST ARTICLES",
+    "zh": "最新文章",
+    "ko": "최신 소식",
+    "ja": "新着記事"
+  },
+  "Gặp gỡ và cập nhật thông tin tuyển dụng trực tiếp cùng người lao động.": {
+    "en": "Meeting in person and sharing timely recruitment updates directly with workers.",
+    "zh": "面对面沟通并与劳动者直接同步最新招聘信息。",
+    "ko": "근로자와 직접 만나 채용 소식을 신속하고 투명하게 공유합니다.",
+    "ja": "働き手の方々と直接お会いし、最新の採用情報を丁寧にお伝えしています。"
+  },
+  "Hoạt động kết nối và trao đổi thông tin tuyển dụng tại hội trường Minh Đức Vina": {
+    "en": "Workforce connection and recruitment information exchange session at Minh Đức Vina hall",
+    "zh": "Minh Đức Vina 礼堂内的用工对接与招聘信息交流活动",
+    "ko": "Minh Đức Vina 강당에서 열린 채용 정보 안내 및 인력 연계 활동",
+    "ja": "Minh Đức Vinaホールで行われた採用情報案内・人材連携ミーティング"
   }
 }

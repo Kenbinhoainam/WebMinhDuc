@@ -7,14 +7,14 @@ import './motion.css';
 export function RevealFrame({children, effect = 'up', delay, delayMs, className, contentClassName}: {
   children: ReactNode;
   effect?: 'left' | 'right' | 'up' | 'zoom' | 'zoom-right' | 'media';
-  delay?: 0 | 1 | 2 | 3 | 400 | 600 | 800;
+  delay?: 0 | 1 | 2 | 3 | 4 | 5 | 400 | 600 | 800;
   delayMs?: number;
   className?: string;
   contentClassName?: string;
 }) {
-  // Compress legacy AOS delays into a short, capped stagger.
+  // Preserve calibrated HR2B AOS delays cleanly bounded to 0..900ms.
   const explicitDelay = delayMs !== undefined && Number.isFinite(delayMs) && delayMs >= 0
-    ? Math.min(120, Math.round(delayMs / 200) * 40)
+    ? Math.min(900, Math.round(delayMs))
     : undefined;
   const style = explicitDelay === undefined ? undefined : {'--reveal-delay': `${explicitDelay}ms`} as CSSProperties;
   return <div className={className} style={style} data-reveal={effect} data-reveal-delay={delay} data-reveal-delay-ms={explicitDelay} data-reveal-frame="">
@@ -72,10 +72,11 @@ export function startReveals(): () => void {
     try {
       const currentGeneration = generation;
       const exitBaseline = new WeakSet<Element>();
-      // Pixel margins avoid percentage root margins being resolved against width.
+      // Pixel margins align desktop reveal activation with HR2B AOS offset:100 while preserving >=64px hysteresis against flicker.
       const height = window.innerHeight;
-      const exitLine = Math.max(1, Math.round(height * .96));
-      const entranceLine = Math.max(1, exitLine - Math.max(48, Math.round(height * .12)));
+      const offsetPx = window.innerWidth < 768 ? 56 : 100;
+      const exitLine = Math.max(1, height - 24);
+      const entranceLine = Math.max(1, Math.min(exitLine - 64, height - offsetPx));
       entrance = new IntersectionObserver(entries => entries.forEach(entry => {
         if (generation !== currentGeneration || !entry.isIntersecting || !observed.has(entry.target as HTMLElement)) return;
         const element = entry.target as HTMLElement;
@@ -179,6 +180,7 @@ type NumberTrigger = 'center' | 'bottom';
 type NumberGroupContext = {
   elapsed: number | null;
   duration: number;
+  delayMs: number;
   easing: NumberEasing;
   staggerMs: number;
   indexMap: WeakMap<Element, number>;
@@ -189,6 +191,7 @@ const emptyIndexMap = new WeakMap<Element, number>();
 const defaultNumberContext: NumberGroupContext = {
   elapsed: null,
   duration: 320,
+  delayMs: 0,
   easing: 'cubic-out',
   staggerMs: 0,
   indexMap: emptyIndexMap,
@@ -220,6 +223,7 @@ export function AnimatedNumberGroup({
   children,
   className,
   duration = 320,
+  delayMs = 0,
   easing = 'cubic-out',
   staggerMs = 0,
   trigger,
@@ -228,6 +232,7 @@ export function AnimatedNumberGroup({
   children: ReactNode;
   className?: string;
   duration?: number;
+  delayMs?: number;
   easing?: NumberEasing;
   staggerMs?: number;
   trigger?: NumberTrigger;
@@ -235,7 +240,8 @@ export function AnimatedNumberGroup({
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const total = Number.isFinite(duration) ? Math.max(0, duration) : 320;
-  const cappedStagger = Number.isFinite(staggerMs) ? Math.min(300, Math.max(0, staggerMs)) : 0;
+  const cappedDelay = Number.isFinite(delayMs) ? Math.min(900, Math.max(0, Math.round(delayMs))) : 0;
+  const cappedStagger = Number.isFinite(staggerMs) ? Math.min(900, Math.max(0, staggerMs)) : 0;
   // Server-rendered and unenhanced content always contains the final values.
   const [runState, setRunState] = useState<{elapsed: number | null; indexMap: WeakMap<Element, number>; count: number}>({
     elapsed: null,
@@ -300,7 +306,7 @@ export function AnimatedNumberGroup({
       if (disposed || frame || !running || document.hidden || preference.matches) return;
       const currentGeneration = generation;
       const maxDelay = activeCount > 1 ? cappedStagger : 0;
-      const totalRun = total + maxDelay;
+      const totalRun = cappedDelay + total + maxDelay;
       const tick = (now: number) => {
         if (disposed || generation !== currentGeneration || !running || document.hidden || preference.matches) return;
         frame = 0;
@@ -399,16 +405,17 @@ export function AnimatedNumberGroup({
       document.removeEventListener('visibilitychange', visibility);
       preference.removeEventListener('change', preferenceChange);
     };
-  }, [total, easing, cappedStagger, trigger]);
+  }, [total, cappedDelay, easing, cappedStagger, trigger]);
 
   const contextValue = useMemo<NumberGroupContext>(() => ({
     elapsed: runState.elapsed,
     duration: total,
+    delayMs: cappedDelay,
     easing,
     staggerMs: cappedStagger,
     indexMap: runState.indexMap,
     count: runState.count,
-  }), [runState, total, easing, cappedStagger]);
+  }), [runState, total, cappedDelay, easing, cappedStagger]);
 
   return <numberContext.Provider value={contextValue}>
     <div ref={ref} className={className} role="group" aria-label={label} data-count-group="">{children}</div>
@@ -427,15 +434,15 @@ export function AnimatedNumber({
   pad?: number;
   superscriptSuffix?: boolean;
 }) {
-  const {elapsed, duration, easing, staggerMs, indexMap, count} = useContext(numberContext);
+  const {elapsed, duration, delayMs, easing, staggerMs, indexMap, count} = useContext(numberContext);
   const locale = useLocale();
   const ref = useRef<HTMLSpanElement>(null);
   // Truncation keeps final integers reserved for the last frame of each number.
   let display = value;
   if (elapsed !== null) {
     const index = ref.current ? (indexMap.get(ref.current) ?? 0) : 0;
-    const delay = count > 1 && staggerMs > 0 ? Math.round((staggerMs * index) / (count - 1)) : 0;
-    const localElapsed = Math.max(0, elapsed - delay);
+    const itemDelay = count > 1 && staggerMs > 0 ? Math.round((staggerMs * index) / (count - 1)) : 0;
+    const localElapsed = Math.max(0, elapsed - delayMs - itemDelay);
     const position = duration > 0 ? Math.min(localElapsed / duration, 1) : 1;
     const eased = position >= 1
       ? 1

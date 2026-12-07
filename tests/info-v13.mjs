@@ -68,7 +68,7 @@ try {
 
   const leaderPhotos = [...document.querySelectorAll('.about-leadership-grid .leader-card img')].map(img => img.getAttribute('src') || '');
   assert.equal(leaderPhotos.length, 3, 'About leadership displays 3 cleared leaders');
-  assert.ok(leaderPhotos.every(src => /\/leader-(?:ha-ngoc-trung|duong-thi-luyen|do-thi-thu)\.webp$/.test(src)), 'Leadership displays only cleared portraits');
+  assert.ok(leaderPhotos.every(src => /\/leader-(?:ha-ngoc-trung|duong-thi-luyen|do-thi-thu)(?:-cutout)?\.webp$/.test(src)), 'Leadership displays only cleared portraits');
   assert.ok(document.querySelector('.info-document-grid'), 'Certificates document grid rendered');
 
   const teamTrigger = document.querySelector('.info-team-card');
@@ -86,22 +86,26 @@ try {
 
   for (const slug of ['labor-supply', 'labor-leasing', 'recruitment', 'college-admissions', 'hr-consulting']) {
     await render('/services/' + slug, pages.ServicePage, '/services/:slug');
-    assert.equal(!!document.querySelector('.info-fee-table caption'), slug !== 'recruitment');
-    assert.equal(!!document.querySelector('.md-ref-fee-highlight'), slug === 'recruitment');
-    assert.ok(document.querySelector('.md-ref-service-highlights'));
+    assert.ok(document.querySelector('#service-process'), `${slug}: process section present`);
     if (slug === 'college-admissions') {
+      assert.equal(document.querySelectorAll('[data-service-layout="college-admissions"] article').length, 2);
       for (const form of ['F05', 'F06']) {
         assert.ok(document.querySelector(`a[href="/education?form=${form}#dang-ky"]`), `admissions ${form} route`);
       }
-      assert.equal(document.querySelector('.info-contact-section form'), null);
+      assert.ok(!document.querySelector('#business-contact form'));
+      assert.ok(document.querySelector('.cb-admissions-coop-form'));
+    } else if (slug === 'hr-consulting') {
+      assert.ok(document.querySelector('.cb-setup-diagram'));
+      assert.equal(document.querySelectorAll('.cb-setup-packages-grid article').length, 4);
+      assert.equal(document.querySelectorAll('.cb-setup-proof-card').length, 3);
+      assert.ok(document.querySelector('#business-contact form, .info-contact-section form'), `${slug} inline business form`);
     } else {
-      assert.ok(document.querySelector('.info-contact-section form'), `${slug} business form`);
+      assert.equal(document.querySelectorAll('.cb-benefits-grid article, .cb-svc-benefits-grid article').length, 5);
+      assert.equal(document.querySelectorAll('.service-faq button').length, slug === 'recruitment' ? 4 : 6);
+      assert.ok(document.querySelector('.cb-service-cta-band button'), `${slug} bottom modal trigger`);
+      assert.equal(document.querySelector('form'), null, `${slug} delegates consultation to F01 modal`);
     }
     assert.equal(document.querySelector('[data-reveal] [data-reveal]'), null, `no nested reveal frames for ${slug}`);
-    assert.equal(!!document.querySelector('.info-service-customers'), slug !== 'recruitment');
-    const feature = document.querySelector('.md-ref-service-highlights');
-    const fee = document.querySelector('.md-ref-fee-section');
-    assert.equal(!!(feature.compareDocumentPosition(fee) & Node.DOCUMENT_POSITION_FOLLOWING), slug !== 'hr-consulting');
   }
 
   // 3. Partners Page

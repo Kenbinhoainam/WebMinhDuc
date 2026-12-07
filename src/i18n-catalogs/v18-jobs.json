@@ -190,5 +190,173 @@
     "zh": "在与招聘顾问沟通前，集中回顾您所关注保存的所有职位信息。",
     "ko": "채용 담당자와 상담하기 전 관심 저장해 둔 포지션을 한눈에 다시 확인하세요.",
     "ja": "担当者に相談する前に、保存した求人情報をまとめて振り返ることができます。"
+  },
+  "Tìm kiếm việc làm, công ty": {
+    "en": "Search jobs or companies",
+    "zh": "搜索职位或企业",
+    "ko": "일자리 또는 기업 검색",
+    "ja": "求人または企業を検索"
+  },
+  "Sắp xếp theo": {
+    "en": "Sort by",
+    "zh": "排序方式",
+    "ko": "정렬 기준",
+    "ja": "並び替え"
+  },
+  "Mới nhất": {
+    "en": "Newest",
+    "zh": "最新发布",
+    "ko": "최신순",
+    "ja": "新着順"
+  },
+  "Lương cao nhất": {
+    "en": "Highest salary",
+    "zh": "薪资优先",
+    "ko": "급여 높은 순",
+    "ja": "給与が高い順"
+  },
+  "Chế độ xem": {
+    "en": "View mode",
+    "zh": "查看方式",
+    "ko": "보기 모드",
+    "ja": "表示切替"
+  },
+  "Công ty": {
+    "en": "Companies",
+    "zh": "企业",
+    "ko": "기업",
+    "ja": "企業"
+  },
+  "Tuyển gấp": {
+    "en": "Urgent",
+    "zh": "急聘",
+    "ko": "급구",
+    "ja": "急募"
+  },
+  "Doanh nghiệp đối tác": {
+    "en": "Partner factory",
+    "zh": "合作企业",
+    "ko": "협력 기업",
+    "ja": "提携企業"
+  },
+  "Doanh nghiệp đối tác Minh Đức": {
+    "en": "Minh Đức Partner Enterprise",
+    "zh": "Minh Đức 合作企业",
+    "ko": "민득 협력 기업",
+    "ja": "Minh Đức 提携企業"
+  },
+  "Công ty TNHH Nhân lực Minh Đức Vina": {
+    "en": "Minh Đức Vina Human Resources Co., Ltd.",
+    "zh": "Minh Đức Vina 人力资源有限公司",
+    "ko": "민득 비나 인력 유한회사",
+    "ja": "Minh Đức Vina 人材有限会社"
+  },
+  "Tìm kiếm theo từ khóa": {
+    "en": "Search by keyword",
+    "zh": "按关键词搜索",
+    "ko": "키워드로 검색",
+    "ja": "キーワードで検索"
+  },
+  "Tìm kiếm theo từ khóa...": {
+    "en": "Search by keyword...",
+    "zh": "输入关键词搜索...",
+    "ko": "키워드 입력...",
+    "ja": "キーワードで検索..."
+  },
+  "Địa chỉ": {
+    "en": "Location",
+    "zh": "地区",
+    "ko": "지역",
+    "ja": "勤務地"
+  },
+  "Quay lại danh sách": {
+    "en": "Back to list",
+    "zh": "返回列表",
+    "ko": "목록으로 돌아가기",
+    "ja": "一覧へ戻る"
+  },
+  "Yêu cầu": {
+    "en": "Requirements",
+    "zh": "岗位要求",
+    "ko": "지원 자격",
+    "ja": "応募要件"
+  },
+  "Quyền lợi": {
+    "en": "Benefits",
+    "zh": "福利待遇",
+    "ko": "복리후생",
+    "ja": "待遇・福利厚生"
+  },
+  "Địa chỉ làm việc": {
+    "en": "Workplace address",
+    "zh": "工作地点",
+    "ko": "근무지 주소",
+    "ja": "勤務地住所"
+  },
+  "Đóng": {
+    "en": "Close",
+    "zh": "关闭",
+    "ko": "닫기",
+    "ja": "閉じる"
+  },
+  "Đăng ký ứng tuyển": {
+    "en": "Submit application",
+    "zh": "填写应聘报名",
+    "ko": "입사 지원 신청",
+    "ja": "応募登録"
+  },
+  "Họ và tên *": {
+    "en": "Full name *",
+    "zh": "姓名 *",
+    "ko": "성명 *",
+    "ja": "氏名 *"
+  },
+  "Số điện thoại *": {
+    "en": "Phone number *",
+    "zh": "手机号码 *",
+    "ko": "전화번호 *",
+    "ja": "電話番号 *"
+  },
+  "Khu vực làm việc mong muốn": {
+    "en": "Preferred work location",
+    "zh": "期望工作区域",
+    "ko": "희망 근무 지역",
+    "ja": "希望勤務エリア"
+  },
+  "Đính kèm CV (PDF, Word hoặc ảnh — không bắt buộc)": {
+    "en": "Attach CV (PDF, Word or image — optional)",
+    "zh": "附上简历（PDF、Word 或图片 — 非必填）",
+    "ko": "이력서 첨부 (PDF, Word 또는 이미지 — 선택 사항)",
+    "ja": "履歴書添付（PDF・Word・画像 — 任意）"
+  },
+  "Gửi hồ sơ": {
+    "en": "Submit application",
+    "zh": "提交申请",
+    "ko": "지원서 제출",
+    "ja": "応募を送信"
+  },
+  "Xem tại ADMIN Demo": {
+    "en": "View in ADMIN Demo",
+    "zh": "在后台演示中查看",
+    "ko": "ADMIN 데모에서 보기",
+    "ja": "ADMINデモで確認"
+  },
+  "Tạo đơn mới": {
+    "en": "Start new entry",
+    "zh": "新建示例记录",
+    "ko": "새 신청 작성",
+    "ja": "新規作成"
+  },
+  "Chủ động gửi hồ sơ tiềm năng": {
+    "en": "Submit your open talent profile",
+    "zh": "主动投递储备人才简历",
+    "ko": "인재풀 상시 지원 접수",
+    "ja": "オープンポジションへの応募"
+  },
+  "Phối hợp bộ phận Tuyển dụng · Tư vấn": {
+    "en": "Recruitment & Advisory Team Coordination",
+    "zh": "招聘与咨询部门联动",
+    "ko": "채용 및 상담 부서 협업",
+    "ja": "採用・コンサルティング部門連携"
   }
 }

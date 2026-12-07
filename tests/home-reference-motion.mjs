@@ -45,7 +45,7 @@ try {
    assert.notEqual(aboutHeading,vietnameseAboutHeading,`${locale}: About heading is localized`);
    assert.ok(statLabels.every((label,i)=>label!==vietnameseStatLabels[i]),`${locale}: every stat label is localized`);
   }
-  assert.equal(doc.querySelector('.section-home-solution h2').closest('[data-reveal]').dataset.reveal,'up');
+  assert.equal(doc.querySelector('.section-home-solution h2').closest('[data-reveal]').dataset.reveal,'zoom');
   assert.equal(doc.querySelectorAll('.section-home-partners .pub-partners-grid .pub-partner-tile').length,12);
   assert.equal(doc.querySelectorAll('.partners-strip').length,0);
   const titles=[...doc.querySelectorAll('.service-gallery-card h3')].map(node=>node.textContent.trim());
@@ -56,9 +56,9 @@ try {
   dom.window.close();
  }
  const motion=await readFile('src/motion.css','utf8');
- assert.match(motion,/data-reveal="zoom-right"\]\.motion-pending > \.motion-content\s*\{\s*transform:\s*translateX\(calc\(-1 \* var\(--motion-travel,8px\)\)\) scale\(\.96\)/,'controlled zoom starts from the left');
- assert.match(motion,/data-reveal="media"\]\.motion-pending > \.motion-content\s*\{\s*transform:\s*translateY\(var\(--motion-travel,8px\)\) scale\(1\.04\)/,'media begins with a small cropped zoom');
- assert.match(motion,/data-reveal-frame\]\.motion-pending > \.motion-content[^}]*transition-duration:\s*var\(--motion-t2\);\s*transition-delay:\s*0ms/,'reverse exit is short and has no stagger');
+ assert.match(motion,/data-reveal="zoom-right"\]\.motion-pending > \.motion-content\s*\{\s*transform:\s*translate3d\(calc\(-1 \* var\(--motion-travel-x,\s*40px\)\),\s*0,\s*0\) scale\(\.92\)/,'HR2B zoom-right starts from -40px X with .92 scale');
+ assert.match(motion,/data-reveal="media"\]\.motion-pending > \.motion-content\s*\{\s*transform:\s*translate3d\(0,\s*32px,\s*0\) scale\(1\.05\)/,'media begins with cropped 1.05 scale inside stable frame');
+ assert.match(motion,/data-reveal-frame\]\.motion-pending > \.motion-content[^}]*transition-duration:\s*var\(--motion-t2,\s*300ms\);\s*transition-delay:\s*0ms/,'reverse exit is short and has no stagger');
  assert.match(motion,/@media \(prefers-reduced-motion: no-preference\)/,'reveals require motion permission');
  const aboutCss=await readFile('src/home-about.css','utf8');
  assert.match(aboutCss,/transform:\s*translateY\(var\(--pub-shift-stat(?:\s*,\s*32px)?\)\)/,'stat cards enter from vertical lift inside single group frame');

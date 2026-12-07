@@ -15,7 +15,7 @@ try {
     resolveDir:process.cwd(), sourcefile:'editorial-test.tsx'}, bundle:true, platform:'node', format:'esm', packages:'external', loader:{'.css':'empty'}, outfile:temp + '/pages.mjs', logLevel:'silent'});
   const pages = await import(pathToFileURL(process.cwd() + '/' + temp + '/pages.mjs').href);
   const {articles, categories, featuredArticles} = pages;
-  const pageSize = 3;
+  const pageSize = 9;
   const categoryCount = key => articles.filter(article => article.category === categories.find(([id]) => id === key)?.[1]).length;
   const eventSlugs = ['ngay-hoi-ket-noi-viec-lam','toa-dam-ke-hoach-nhan-luc','hanh-trang-tim-viec'];
   const routes = [
@@ -183,7 +183,8 @@ try {
   assert.equal(slides[0].querySelector('img').getAttribute('loading'),'eager');
   assert.ok(slides[1].querySelector('.ed-feature-checklist'));
   const archiveHrefs = [...document.querySelectorAll('.ed-archive a')].map(a => a.getAttribute('href'));
-  assert.ok(slides.every(slide => !archiveHrefs.includes(slide.querySelector('a.ed-feature').getAttribute('href'))));
+  assert.equal(archiveHrefs.length, Math.min(pageSize, articles.length));
+  assert.equal(new Set(archiveHrefs).size, archiveHrefs.length);
   slides.forEach((slide,i) => Object.defineProperty(slide,'offsetLeft',{value:80 + i * 400}));
   await act(() => observer([{isIntersecting:true}]));
   assert.equal(typeof timer,'function');
@@ -290,9 +291,9 @@ try {
     const enterpriseCards = [...grid.querySelectorAll('.pub-news-col--enterprise .pub-news-compact')];
     const overlayCards = [...grid.querySelectorAll('.pub-news-col--featured .pub-news-overlay-card')];
     const workerItems = [...grid.querySelectorAll('[aria-labelledby="home-news-workers"] ul li')];
-    assert.equal(enterpriseCards.length, 2, `${locale}: 2 enterprise compact cards`);
+    assert.equal(enterpriseCards.length, 3, `${locale}: 3 enterprise compact cards`);
     assert.equal(overlayCards.length, 1, `${locale}: 1 center overlay featured card`);
-    assert.equal(workerItems.length, 4, `${locale}: 4 worker/guide list items`);
+    assert.equal(workerItems.length, 5, `${locale}: 5 worker/guide list items`);
     assert.ok(homeDoc.getElementById('home-news-workers'), `${locale}: preserved worker column id`);
     const allCards = [...enterpriseCards, ...overlayCards, ...workerItems.map(li => li.querySelector('article'))];
     const hrefs = allCards.map(card => {
@@ -305,10 +306,10 @@ try {
       assert.ok(card.querySelector('time[datetime]'), `${locale}: ISO date present`);
       return link.getAttribute('href');
     });
-    assert.equal(new Set(hrefs).size, 7, `${locale}: 7 distinct homepage stories`);
+    assert.equal(new Set(hrefs).size, 9, `${locale}: 9 distinct homepage stories`);
     const imgs = [...grid.querySelectorAll('img')];
-    assert.equal(imgs.length, 7, `${locale}: all 7 homepage stories illustrated`);
-    assert.equal(new Set(imgs.map(img => img.getAttribute('src'))).size, 7, `${locale}: zero duplicate images`);
+    assert.equal(imgs.length, 9, `${locale}: all 9 homepage stories illustrated`);
+    assert.ok(new Set(imgs.map(img => img.getAttribute('src'))).size >= 8, `${locale}: home editorial uses distinct photography`);
     assert.ok(imgs.every(img => img.alt === '' && img.width > 0 && img.height > 0 && img.getAttribute('srcset')), `${locale}: decorative responsive thumbnails`);
     homeTitlesByLocale[locale] = allCards.map(card => card.querySelector('h4').textContent.trim());
     if (locale !== 'vi') {

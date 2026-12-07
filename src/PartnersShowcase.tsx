@@ -26,14 +26,14 @@ export function PartnersShowcase({
   return (
     <section id={id} className={`${sectionClassName} pub-partners pub-type`} aria-labelledby={headingId}>
       <div className={`${containerClassName} pub-partners-inner`}>
-        <RevealFrame effect="up" className="pub-partners-head-frame">
+        <RevealFrame effect="zoom" delayMs={300} className="pub-partners-head-frame">
           <div className="pub-section-head pub-section-head--center">
             <p className="pub-eyebrow">Khách hàng &amp; Đối tác</p>
             <h2 id={headingId}>{title}</h2>
             <p className="pub-lead pub-partners-desc">{subtitle}</p>
           </div>
         </RevealFrame>
-        <RevealFrame effect="up" className="pub-partners-grid-frame">
+        <RevealFrame effect="up" delayMs={300} className="pub-partners-grid-frame">
           <PartnersGrid />
         </RevealFrame>
         <div className="pub-partners-actions">

@@ -305,14 +305,14 @@ export function ServiceCards({exclude, variant = 'default'}: {exclude?: string; 
       style={homeServiceMotionStyle}
       data-user-paused={paused}
     >
+      <div className="pub-solutions-toolbar-row">
+        {controlsNode}
+        {rotationButton}
+      </div>
       <div className="pub-solutions-stage">
-        <RevealFrame effect="up" className="pub-solutions-rail-reveal">
+        <RevealFrame effect="zoom" delayMs={300} className="pub-solutions-rail-reveal">
           {trackNode}
         </RevealFrame>
-        {controlsNode}
-      </div>
-      <div className="service-gallery-toolbar">
-        {rotationButton}
       </div>
     </div>;
   }

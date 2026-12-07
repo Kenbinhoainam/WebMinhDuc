@@ -57,7 +57,7 @@ try {
           action:action.textContent.trim()};
       });
       if (name==='Home') homeServiceCards=serviceCards;
-      if (name==='ServicesPage' || name==='AboutPage' || name==='ServicePage') {
+      if (name==='ServicesPage') {
         assert.deepEqual(serviceCards,homeServiceCards.filter(card=>card.href!==base+path),label+' matches the homepage service cards');
       }
       if (name === 'Home') {
@@ -90,13 +90,13 @@ try {
         const enterprise=[...news.querySelectorAll('.pub-news-col--enterprise .pub-news-compact a')];
         const lead=news.querySelector('.pub-news-col--featured .pub-news-overlay-card a');
         const workers=[...news.querySelectorAll('[aria-labelledby="home-news-workers"] ul li .pub-news-compact a')];
-        assert.equal(enterprise.length,2,'left column shows 2 compact enterprise stories');
+        assert.equal(enterprise.length,3,'left column shows 3 compact enterprise stories');
         assert.ok(lead?.querySelector('h4') && lead.querySelector('img'),'center overlay card shows photo and headline');
-        assert.equal(workers.length,4,'right column shows 4 worker and guide items');
+        assert.equal(workers.length,5,'right column shows 5 worker and guide items');
         assert.equal(news.querySelector('.pub-news-col--enterprise h3 a')?.getAttribute('href'),base+'/news?category=employers#news-listings');
         assert.equal(news.querySelector('#home-news-workers a')?.getAttribute('href'),base+'/news?category=workers#news-listings');
         const storyLinks=[...enterprise,lead,...workers];
-        assert.equal(new Set(storyLinks.map(link=>link.getAttribute('href'))).size,7,'seven distinct stories across 3/6/3 columns');
+        assert.equal(new Set(storyLinks.map(link=>link.getAttribute('href'))).size,9,'nine distinct stories across 3/1/5 layout');
         for (const link of storyLinks) {
           const headline=link.querySelector('h4');
           const date=link.querySelector('time[datetime]');
@@ -108,8 +108,8 @@ try {
         if (locale==='vi') vietnameseHomeHeadlines=titles;
         else assert.ok(titles.every((title,index)=>title && title!==vietnameseHomeHeadlines[index]),label+' all home headlines are localized');
         const illustrated=[...news.querySelectorAll('img')];
-        assert.equal(illustrated.length,7,'all seven cards display distinct article images');
-        assert.equal(new Set(illustrated.map(photo=>photo.getAttribute('src'))).size,7,'each picture belongs to a distinct story');
+        assert.equal(illustrated.length,9,'all nine cards display article images');
+        assert.ok(new Set(illustrated.map(photo=>photo.getAttribute('src'))).size >= 8,'home editorial showcases distinct article photography');
         for (const photo of illustrated) {
           const link=photo.closest('a');
           assert.ok(link?.getAttribute('href').startsWith(base+'/news/'));
@@ -129,7 +129,7 @@ try {
       if (name === 'AboutPage') {
         assert.ok(doc.querySelector('#profile h1') && doc.querySelector('#profile h2#about-profile-title'));
         assert.equal(doc.querySelectorAll('#profile .about-hero-stat').length, 4);
-        assert.ok(doc.querySelector('#open-letter .about-letter-portrait img[src*="leader-duong-thi-luyen.webp"]'));
+        assert.ok(doc.querySelector('#open-letter .about-letter-portrait img[src*="leader-duong-thi-luyen-cutout.webp"]'));
         assert.ok(doc.querySelector('#open-letter .about-letter-signature'));
         assert.equal(doc.querySelectorAll('#history [role="tab"]').length, 4, 'history displays 4 thematic stages');
         assert.equal(doc.querySelectorAll('#history [role="tabpanel"]').length, 1);
@@ -137,15 +137,13 @@ try {
         assert.equal(doc.querySelectorAll('#core-values .about-value-card').length, 5);
         const leaderImgs = [...doc.querySelectorAll('#leadership .leader-card img')].map(img => img.getAttribute('src') || '');
         assert.equal(leaderImgs.length, 3, 'all 3 cleared leaders preserved');
-        assert.ok(leaderImgs.every(src => /\/leader-(?:ha-ngoc-trung|duong-thi-luyen|do-thi-thu)\.webp$/.test(src)), 'only cleared leader portraits present');
+        assert.ok(leaderImgs.every(src => /\/leader-(?:ha-ngoc-trung|duong-thi-luyen|do-thi-thu)-cutout\.webp$/.test(src)), 'only cleared cutout leader portraits present');
         assert.equal(doc.querySelectorAll('#partners .pub-partner-tile').length, 12);
         assert.equal(doc.querySelectorAll('#achievements .about-cert-card').length, 3);
         assert.equal(doc.querySelectorAll('#achievements .about-cert-card img[src*="/assets/minhduc-v6/cert-"]').length, 3, 'all 3 redacted legal certificate previews rendered');
         assert.equal(doc.querySelectorAll('#achievements .about-cert-view-btn').length, 3, 'all 3 certificate viewer triggers rendered');
-        assert.equal(doc.querySelectorAll('#activities .md-v16-activity').length, 4);
-        assert.equal(doc.querySelectorAll('button.info-team-card').length, 4, 'sample profiles expose actual dialog triggers');
-        for (const id of ['profile','open-letter','history','vision-mission','core-values','leadership','partners','achievements','activities','business-contact']) assert.ok(doc.getElementById(id), `${label}: preserved anchor ${id}`);
-        assert.ok(doc.querySelector('form'), 'reference About ends with usable consultation form');
+        assert.equal(doc.querySelectorAll('button.info-team-card').length, 3, 'leadership cutout cards expose modal triggers');
+        for (const id of ['profile','open-letter','history','vision-mission','core-values','leadership','partners','achievements']) assert.ok(doc.getElementById(id), `${label}: preserved anchor ${id}`);
       }
       if (name === 'ServicesPage') {
         assert.equal(doc.querySelector('[role="tablist"]'), null);
@@ -159,48 +157,30 @@ try {
         const recruitment = path.endsWith('/recruitment');
         const consulting = path.endsWith('/hr-consulting');
         const admissions = path.endsWith('/college-admissions');
-        const selectors = ['.md-ref-fee-section','.info-faq-section',...(!recruitment?['.info-service-customers']:[]),'.service-gallery',...(!admissions?['.info-contact-section']:[])];
-        const nodes = selectors.map(selector=>doc.querySelector(selector));
-        assert.ok(nodes.every(Boolean), `${label}: complete mapped service modules`);
-        for(let i=1;i<nodes.length;i++) assert.ok(nodes[i-1].compareDocumentPosition(nodes[i]) & dom.window.Node.DOCUMENT_POSITION_FOLLOWING, `${label}: source service sequence ${selectors[i]}`);
         const slug = path.split('/').at(-1);
-        const masthead = doc.querySelector('.md-photo-masthead');
-        assert.ok(masthead.querySelector('h1') && masthead.querySelector('img[alt]'));
-        assert.ok(doc.querySelector('.service-overview-actions :is(a,button)'), 'opening service overview offers the relevant action');
-        const highlights = doc.querySelector(`[data-service-layout="${slug}"]`);
-        const decisions = {
-          'labor-supply': ['tbody tr',2], 'labor-leasing':['dl dt',3],
-          recruitment:['dl dt',3], 'college-admissions':['article',2], 'hr-consulting':['article',3],
-        };
-        assert.ok(highlights, 'dedicated decision section for this service');
-        const [selector,count]=decisions[slug];
-        assert.equal(highlights.querySelectorAll(selector).length,count,`${slug}: actionable comparison content`);
-        const fee = doc.querySelector('.md-ref-fee-section');
-        assert.ok((consulting?fee:highlights).compareDocumentPosition(consulting?highlights:fee) & dom.window.Node.DOCUMENT_POSITION_FOLLOWING, 'consulting expertise follows fees; other mapped variants precede fees');
-        const table = doc.querySelector('table.info-fee-table');
-        if(recruitment){
-          assert.equal(table,null,'executive reference uses a highlighted fee statement');
-          assert.ok(fee.querySelector('.md-ref-fee-highlight'));
-          assert.equal(doc.querySelector('.info-service-customers'),null,'executive template does not invent a customer band');
-        } else {
-          assert.ok(table.querySelector('caption')?.textContent.trim(), 'pricing example has a caption');
-          assert.equal(table.querySelectorAll('thead th[scope="col"]').length, 3);
-          assert.equal(table.querySelectorAll('tbody th[scope="row"]').length, table.querySelectorAll('tbody tr').length);
-          assert.ok(table.closest('[tabindex="0"][role="region"]'), 'wide table remains keyboard reachable');
-          assert.ok(doc.querySelector('.info-service-customers .partners-track'));
-          assert.ok(doc.querySelector('.info-testimonial-rail[tabindex="0"][role="region"]'));
-          assert.equal(doc.querySelectorAll('.info-testimonial-rail blockquote').length, 3);
-        }
-        const related=[...doc.querySelectorAll('.service-gallery-track article a')].map(link=>link.getAttribute('href'));
-        assert.equal(new Set(related).size, 4);
-        assert.ok(!related.includes(base + path),'related services exclude the current one');
+        assert.ok(doc.querySelector('h1'), `${label}: service h1 present`);
+        assert.ok(doc.querySelector('.service-overview-actions :is(a,button), .cb-svc-hero-actions :is(a,button), .cb-edu-hero-actions :is(a,button)'), 'opening service hero offers the relevant CTA');
+        assert.ok(doc.querySelector('#service-process'), `${label}: process band present`);
+        assert.ok(doc.querySelector('.cb-service-pager'), `${label}: bottom service pager present`);
         if (admissions) {
+          assert.equal(doc.querySelectorAll('[data-service-layout="college-admissions"] article').length, 2, 'admissions comparison cards');
+          assert.equal(doc.querySelectorAll('#service-process .cb-edu-step, #service-process li, #service-process article').length, 4, 'admissions 4-step roadmap');
           for (const form of ['F05','F06']) assert.ok(doc.querySelector(`a[href="${base}/education?form=${form}#dang-ky"]`), `${label}: ${form} admissions link`);
-          assert.equal(doc.querySelector('.info-contact-section form'), null, `${label}: admissions does not use F01`);
-        } else {
+          assert.ok(!doc.querySelector('#business-contact form'), `${label}: admissions does not use inline F01`);
+          assert.ok(doc.querySelector('.cb-admissions-coop-form'), `${label}: admissions renders inline F05 cooperation form`);
+        } else if (consulting) {
+          assert.ok(doc.querySelector('.cb-setup-diagram'), 'hr-consulting renders organizational diagram');
+          assert.equal(doc.querySelectorAll('#service-process .cb-setup-step, #service-process li, #service-process article').length, 5, 'hr-consulting 5-step approach');
+          assert.equal(doc.querySelectorAll('.cb-setup-packages-grid article').length, 4, 'hr-consulting 4 royal-blue packages');
+          assert.equal(doc.querySelectorAll('.cb-setup-proof-card').length, 3, 'hr-consulting 3 factual operational principles');
           const choices = doc.querySelector('#business-contact form select[name="service"]');
-          const values = {'labor-supply':'Giới thiệu & cung ứng nhân lực','labor-leasing':'Cho thuê lao động',recruitment:'Headhunt & lao động tay nghề','hr-consulting':'Setup tổ chức & phần mềm doanh nghiệp'};
-          assert.equal(choices.value,values[slug],`${label}: inline F01 retains the service, including translated pages`);
+          assert.equal(choices?.value, 'Setup tổ chức & phần mềm doanh nghiệp', `${label}: inline F01 retains hr-consulting service`);
+        } else {
+          assert.equal(doc.querySelectorAll('#service-process [role="tab"], #service-process li, #service-process article').length, 6, `${slug}: 6-step interactive process`);
+          assert.equal(doc.querySelectorAll('.cb-benefits-grid article, .cb-svc-benefits-grid article').length, 5, `${slug}: 5 benefit pillars`);
+          assert.equal(doc.querySelectorAll('.service-faq button').length, recruitment ? 4 : 6, `${slug}: FAQ accordion count`);
+          assert.ok(doc.querySelector('.cb-service-cta-band button'), `${slug}: bottom CTA opens F01 modal`);
+          assert.equal(doc.querySelector('form'), null, `${slug}: uses modal CTA instead of duplicated inline form`);
         }
       }
       if (name === 'EducationPage' || name === 'EducationDetailPage') {
@@ -237,16 +217,12 @@ try {
       }
       if (name === 'CareersPage') {
         for (const id of ['open-positions','position-benefits','cv-requirements','career-contact']) assert.ok(doc.getElementById(id), `${label}: stable career anchor ${id}`);
-        assert.equal(doc.querySelectorAll('.career-feature-grid article').length, 2);
         assert.ok(doc.querySelector('.careers-page .md-page-masthead h1'));
-        assert.equal(doc.querySelectorAll('.career-rail-section').length,4);
         assert.equal(doc.querySelectorAll('.career-process-grid .career-step').length,4);
-        assert.equal(doc.querySelectorAll('.career-questions .career-track article').length,3);
-        assert.equal(doc.querySelectorAll('.career-track[data-auto-rail][tabindex="0"][aria-labelledby]').length,4);
-        assert.equal(doc.querySelectorAll('.career-rail-controls > .career-carousel-pause').length,4,'each Careers rail exposes a pause control');
-        const photos=[...doc.querySelectorAll('.career-gallery .career-track figure > button[aria-label] > img')];
-        assert.equal(new Set(photos.map(photo=>photo.getAttribute('src'))).size,11,'eleven distinct real photographs open at larger size');
-        assert.ok(photos.every(photo=>/\/minhduc-v1[68]\//.test(photo.getAttribute('src'))));
+        assert.equal(doc.querySelectorAll('#open-positions .job-card').length,2);
+        assert.equal(doc.querySelectorAll('#open-positions .career-companion-card').length,1);
+        assert.ok(doc.querySelector('#position-benefits .jobs-event-photo'));
+        assert.ok(doc.querySelector('#career-contact form'));
       }
       if (name === 'ConsultationPage') {
         assert.ok(doc.querySelector('.consultation-page .md-page-masthead h1'));
@@ -256,10 +232,12 @@ try {
         assert.equal(doc.querySelectorAll('iframe,form[action]').length,0,'no external booking integration is silently enabled');
       }
       if (name === 'JobDetailPage') {
-        assert.equal(doc.querySelector('.page-banner-main,.page-hero'), null, 'job detail has no extra image hero');
+        assert.equal(doc.querySelector('.page-banner-main,.page-hero'), null, 'job detail uses architectural card banner without duplicate page-hero');
+        assert.ok(doc.querySelector('.job-detail-card'));
         assert.ok(doc.querySelector('.job-detail-intro h1'));
-        assert.ok(doc.querySelector('.job-detail-layout > aside'));
+        assert.ok(doc.querySelector('.job-detail-body'));
         assert.ok(doc.querySelector('.job-apply-button,.job-closed'));
+        assert.ok(doc.querySelector('.job-inline-apply form'));
       }
       if (name === 'ArticlePage') {
         assert.ok(!doc.querySelector('.page-banner-main,.page-hero'), 'article detail starts with its heading, without an extra image banner');

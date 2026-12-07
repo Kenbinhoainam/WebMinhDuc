@@ -256,10 +256,10 @@ html:is([lang="zh-Hans"], [lang="ko"], [lang="ja"]) .pub-contact-card-eyebrow {
 }
 
 .pub-contact .form-mode button[aria-pressed="true"] {
-  background: var(--pub-ink-heading);
+  background: var(--cb-blue-corp, #103E8D);
   color: #ffffff;
-  border-color: var(--pub-ink-heading);
-  box-shadow: 0 2px 8px rgba(16, 48, 107, 0.22);
+  border-color: var(--cb-blue-corp, #103E8D);
+  box-shadow: 0 2px 8px rgba(16, 62, 141, 0.24);
 }
 
 .pub-contact .form-mode button:not([aria-pressed="true"]):hover {
@@ -389,12 +389,22 @@ html:is([lang="zh-Hans"], [lang="ko"], [lang="ja"]) .pub-contact-card-eyebrow {
 
 .pub-contact form.contact-form button[type="submit"] {
   width: 100%;
-  min-height: 52px;
-  margin-top: 20px;
+  min-height: 50px;
+  margin-top: 18px;
   justify-content: center;
+  background: linear-gradient(135deg, #1764C7 0%, #103E8D 100%);
+  border-color: #103E8D;
+  color: #ffffff;
   font-size: 15px;
-  font-weight: 600;
-  border-radius: var(--md-radius-pill, 999px);
+  font-weight: 700;
+  border-radius: 10px;
+  box-shadow: 0 8px 20px rgba(16, 62, 141, 0.22);
+  transition: background var(--pub-dur-ui, 150ms) var(--pub-ease-ui), box-shadow var(--pub-dur-ui, 150ms) var(--pub-ease-ui);
+}
+
+.pub-contact form.contact-form button[type="submit"]:is(:hover, :focus-visible) {
+  background: linear-gradient(135deg, #103E8D 0%, #09234F 100%);
+  border-color: #09234F;
 }
 
 .pub-contact .form-success {

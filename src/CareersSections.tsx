@@ -1,49 +1,30 @@
-import {Children, useEffect, useId, useRef, useState, type CSSProperties, type ReactNode} from 'react';
-import {ArrowLeft, ArrowRight, ArrowUpRight, CheckCircle2, FileText, MapPin, Pause, Play, SlidersHorizontal, Users} from 'lucide-react';
+import {useEffect, useRef, useState, type FormEvent, type ReactNode} from 'react';
+import {
+  Award,
+  BriefcaseBusiness,
+  CheckCircle2,
+  ClipboardCheck,
+  FileText,
+  GraduationCap,
+  HeartHandshake,
+  SlidersHorizontal,
+  TrendingUp,
+  Users,
+} from 'lucide-react';
 import {Link, useLocation} from 'react-router-dom';
-import {LocaleProvider, useLocale, useTranslation} from './i18n';
-import {lookup} from './i18n-runtime/catalog';
+import {LocaleProvider, useLocale} from './i18n';
+import {translate} from './i18n-runtime/catalog';
 import {jobs} from './jobs-data';
 import type {PublicJob} from './JobsPages';
-import {PageMasthead} from './PageMasthead';
-import {responsiveImage} from './media';
-import {Modal} from './shared';
+import {ArchBannerBackdrop} from './CorporateLayers';
 import {RevealFrame} from './motion';
-import {adjacentRailOffset, advanceHomeRail, useHomeCarousel} from './useHomeCarousel';
-import media from './careers-media.json';
+import {createDemoSubmission} from './demo-submissions';
+import {type FileSummary, identityFieldError, validateDemoFiles} from './sharedformvalidation';
+import {AttachmentPicker} from './AttachmentPicker';
 import './Careers.css';
 
-const gallery = media.gallery.map(photo => {
-  const dimensions = responsiveImage(photo.src);
-  const frame = dimensions && {'--photo-ratio': dimensions.width / dimensions.height} as CSSProperties;
-  return {...photo, frame};
-});
-
-const mastheadPhoto = media.gallery.find(photo => photo.src === media.banner);
-const roleStories = [
-  {
-    id: 'MD007',
-    photo: media.gallery.find(photo => photo.src === media.rolePhotos.MD007),
-    sizes: 'auto, (max-width: 640px) calc(100vw - 40px), (max-width: 1240px) 64vw, 765px',
-    text: 'Tiếp nhận nhu cầu, giải thích công việc và theo sát lịch trao đổi cùng ứng viên.',
-  },
-  {
-    id: 'MD008',
-    photo: media.gallery.find(photo => photo.src === media.rolePhotos.MD008),
-    sizes: 'auto, (max-width: 360px) calc(100vw - 40px), (max-width: 640px) 320px, (max-width: 1240px) 32vw, 384px',
-    text: 'Chia sẻ thông tin tuyển dụng đã xác nhận và kết nối người quan tâm với đội tư vấn.',
-  },
-];
-
-function positionItems(job: PublicJob | undefined, section: 'tasks' | 'benefits', labels: [number, string][]) {
-  if (!job) return [];
-  const translatedSection = job.localized?.sections[section === 'tasks' ? 0 : 2];
-  const items = translatedSection?.paragraphs ?? job[section];
-  return labels.flatMap(([index, title]) => {
-    const text = items[index];
-    return text ? [{job, text, title, lang: translatedSection?.paragraphsLang}] : [];
-  });
-}
+const EVENT_IMAGE = '/WebMinhDuc/assets/minhduc-v16/recruitment-event.webp';
+const EVENT_ALT = 'Tập thể cán bộ Minh Đức Vina trao đổi phối hợp tại hoạt động tuyển dụng.';
 
 export function JobTitle({job}: {job: PublicJob}) {
   return job.localized ? <LocaleProvider value="vi">
@@ -51,223 +32,349 @@ export function JobTitle({job}: {job: PublicJob}) {
   </LocaleProvider> : <span>{job.title}</span>;
 }
 
-export function JobLanguageNotice({job,includeBody = false}: {job: PublicJob; includeBody?: boolean}) {
-  const t = useTranslation();
-  if (job.localized?.fallback) return <p className="jobs-data-note">{t({
-    vi:'Đang hiển thị bản gốc tiếng Việt vì bản dịch chưa có hoặc chưa được duyệt.',
-    en:'Showing the Vietnamese original because the English translation is unavailable or pending approval.',
-    zh:'简体中文译文尚未提供或尚未获批，现显示越南语原文。',
-    ko:'한국어 번역이 없거나 승인 대기 중이므로 베트남어 원문을 표시합니다.',
-    ja:'日本語訳が未提供または承認待ちのため、ベトナム語の原文を表示しています。',
-  })}</p>;
-  if (includeBody && job.localized?.partialFallback) return <p className="jobs-data-note">{t({
-    vi:'Một số phần chưa được dịch và hiển thị bằng tiếng Việt.',
-    en:'Sections without a translation are shown in Vietnamese.',
-    zh:'尚未翻译的内容以越南语显示。',
-    ko:'번역되지 않은 부분은 베트남어로 표시됩니다.',
-    ja:'未翻訳の箇所はベトナム語で表示しています。',
-  })}</p>;
+export function JobLanguageNotice({job, includeBody = false}: {job: PublicJob; includeBody?: boolean}) {
+  if (job.localized?.fallback) {
+    return (
+      <p className="jobs-data-note">
+        Đang hiển thị bản gốc tiếng Việt vì bản dịch chưa có hoặc chưa được duyệt.
+      </p>
+    );
+  }
+  if (includeBody && job.localized?.partialFallback) {
+    return (
+      <p className="jobs-data-note">
+        Một số phần chưa được dịch và hiển thị bằng tiếng Việt.
+      </p>
+    );
+  }
   return null;
 }
-const stepIcons = [FileText, SlidersHorizontal, Users, CheckCircle2] as const;
 
-const steps = [
-  ['Chọn vị trí', 'Đọc nhiệm vụ, yêu cầu và hình thức làm việc trên trang chi tiết.'],
-  ['Điền thông tin mẫu', 'Nhập họ tên và số điện thoại mẫu. Bạn có thể thêm email.'],
-  ['Đính kèm CV nếu muốn', 'CV không bắt buộc. Tối đa 3 tệp JPG, JPEG, PNG, PDF, DOC hoặc DOCX, 5 MB mỗi tệp, tổng 15 MB.'],
-  ['Xem mã mô phỏng', 'Hồ sơ mẫu chỉ hiển thị trong phiên hiện tại. Tệp không được tải lên.'],
-];
-const questions = [
-  {title: 'Tôi cần chuẩn bị CV không?', text: 'Bạn có thể hoàn tất đơn ứng tuyển nội bộ với họ tên và số điện thoại mẫu.', link: '#cv-requirements', label: 'Xem cách ứng tuyển'},
-  {title: 'Làm sao xem lại vị trí đã lưu?', text: 'Chọn biểu tượng lưu bên cạnh một vị trí. Danh sách đã lưu có trên trình duyệt và thiết bị bạn đang dùng.', link: '/saved-jobs', label: 'Việc đã lưu'},
-];
+const whyJoinCards = [
+  {
+    icon: BriefcaseBusiness,
+    title: 'Môi trường chuyên nghiệp',
+    text: 'Làm việc trong đội ngũ gắn kết, chuẩn hóa quy trình phối hợp cùng nhà máy FDI.',
+  },
+  {
+    icon: TrendingUp,
+    title: 'Thu nhập cạnh tranh',
+    text: 'Cơ chế thu nhập, phụ cấp và thưởng theo kết quả triển khai rõ ràng, minh bạch.',
+  },
+  {
+    icon: GraduationCap,
+    title: 'Cơ hội phát triển',
+    text: 'Được hướng dẫn nghiệp vụ từ đầu và mở rộng chuyên môn tư vấn, điều phối nhân sự.',
+  },
+  {
+    icon: HeartHandshake,
+    title: 'Chế độ phúc lợi tốt',
+    text: 'Đầy đủ chế độ theo quy định hiện hành cùng các hoạt động gắn kết tập thể.',
+  },
+] as const;
 
-function CareerRail({title, id, kind, modalOpen, children}: {
-  title: string; id?: string; kind: 'work' | 'benefits' | 'questions' | 'gallery'; modalOpen: boolean; children: ReactNode;
-}) {
-  const t = useTranslation();
-  const section = useRef<HTMLElement>(null);
-  const track = useRef<HTMLDivElement>(null);
-  const labelId = useId();
-  const trackId = useId();
-  const [paused,setPaused] = useState(false);
-  const [overflow, setOverflow] = useState(true);
-  const itemCount = Children.count(children);
-  useEffect(() => {
-    const element = track.current;
-    if (!element) return;
-    const measure = () => {
-      if (element.clientWidth > 0) setOverflow(element.scrollWidth > element.clientWidth + 1);
-    };
-    measure();
-    if (typeof ResizeObserver === 'undefined') {
-      window.addEventListener('resize', measure);
-      return () => window.removeEventListener('resize', measure);
-    }
-    const observer = new ResizeObserver(measure);
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, [itemCount]);
-  useHomeCarousel(section, () => advanceHomeRail(track.current), '.career-rail-section', {disabled: modalOpen || !overflow, paused});
-  function step(backwards: boolean) {
-    const rail = track.current;
-    if (!rail) return;
-    const max = rail.scrollWidth - rail.clientWidth;
-    const wrap = backwards ? rail.scrollLeft <= 2 : rail.scrollLeft >= max - 2;
-    rail.scrollLeft = wrap ? (backwards ? max : 0) : adjacentRailOffset(rail,backwards);
-  }
-  const playLabel = t({vi:'Phát chuyển động',en:'Play rotation',zh:'播放轮播',ko:'자동 이동 재생',ja:'自動スライドを再生'});
-  const pauseLabel = t({vi:'Tạm dừng chuyển động',en:'Pause rotation',zh:'暂停轮播',ko:'자동 이동 일시 정지',ja:'自動スライドを一時停止'});
-  return <section id={id} tabIndex={id ? -1 : undefined} ref={section} className={`career-block career-rail-section career-${kind}`} aria-labelledby={labelId}>
-    <div className="container">
-      <div className="career-rail-heading">
-        <h2 id={labelId}>{title}</h2>
-        {overflow && <div className="career-rail-controls">
-          <button type="button" aria-label="Mục trước" aria-controls={trackId} onClick={()=>step(true)}><ArrowLeft aria-hidden="true"/></button>
-          <button className="career-carousel-pause" type="button" aria-label={paused ? playLabel : pauseLabel}
-            aria-controls={trackId} onClick={()=>setPaused(!paused)}>{paused ? <Play aria-hidden="true"/> : <Pause aria-hidden="true"/>}</button>
-          <button type="button" aria-label="Mục tiếp theo" aria-controls={trackId} onClick={()=>step(false)}><ArrowRight aria-hidden="true"/></button>
-        </div>}
-      </div>
-      <div id={trackId} ref={track} className="career-track" data-auto-rail="" role="region" aria-labelledby={labelId} tabIndex={overflow ? 0 : undefined}>
-        {children}
-      </div>
-    </div>
-  </section>;
-}
+const processSteps = [
+  {
+    icon: FileText,
+    title: 'Nộp hồ sơ',
+    text: 'Điền họ tên, số điện thoại và chọn vị trí. Đính kèm CV không bắt buộc (tối đa 3 tệp PDF, DOC, DOCX hoặc JPG/PNG, 5 MB mỗi tệp, tổng 15 MB).',
+  },
+  {
+    icon: SlidersHorizontal,
+    title: 'Sàng lọc hồ sơ',
+    text: 'Bộ phận Nhân sự rà soát kinh nghiệm, địa bàn mong muốn và hẹn lịch trao đổi.',
+  },
+  {
+    icon: Users,
+    title: 'Phỏng vấn',
+    text: 'Trao đổi trực tiếp về nghiệp vụ tuyển dụng, tư vấn hoặc điều phối tại chi nhánh.',
+  },
+  {
+    icon: Award,
+    title: 'Nhận việc',
+    text: 'Hoàn thiện hồ sơ tiếp nhận, tham gia định hướng và gia nhập đội ngũ Minh Đức Vina.',
+  },
+] as const;
 
-function CareerLink({to, children}: {to: string; children: ReactNode}) {
-  const {pathname, search, hash} = useLocation();
-  if (to.startsWith('#')) return <a href={to}>{children}</a>;
-  const state = to.startsWith('/jobs/') ? {jobOrigin: {pathname, search, hash, steps: 1}} : undefined;
-  return <Link to={to} state={state}>{children}</Link>;
-}
+type CareerErrors = Partial<Record<'name' | 'phone' | 'email' | 'cv', string>>;
 
-function positionCards(items: ReturnType<typeof positionItems>) {
-  return items.map(({job,text,title,lang}) => <article key={title} className="career-rail-item">
-    <h3>{title}</h3>
-    {lang ? <LocaleProvider value="vi"><p lang={lang}>{text}</p></LocaleProvider> : <p>{text}</p>}
-    <CareerLink to={'/jobs/' + job.slug}><JobTitle job={job}/></CareerLink>
-  </article>);
-}
-
-function nextPhoto(index: number, direction: number) {
-  return (index + direction + media.gallery.length) % media.gallery.length;
-}
-
-export default function CareersSections({openings, positions = jobs}: {openings: ReactNode; positions?: readonly PublicJob[]}) {
-  const openPositions = positions.filter(job => job.internal && job.status === 'active');
-  const specialist = openPositions.find(job => job.id === 'MD007');
-  const associate = openPositions.find(job => job.id === 'MD008');
-  const workItems = [
-    ...positionItems(specialist, 'tasks', [[0, 'Lắng nghe ứng viên'], [1, 'Theo dõi từng cuộc hẹn']]),
-    ...positionItems(associate, 'tasks', [[1, 'Kết nối tại địa phương']]),
-  ];
-  const benefitItems = [
-    ...positionItems(specialist, 'benefits', [[0, 'Hướng dẫn nghiệp vụ'], [1, 'Phát triển kỹ năng tư vấn']]),
-    ...positionItems(associate, 'benefits', [[1, 'Điều kiện cộng tác']]),
-  ];
-  const careerQuestions = [
-    ...(associate ? [{
-      title:'Tôi có thể ứng tuyển cộng tác viên ở đâu?',
-      text:'Mở vị trí Cộng tác viên tuyển dụng để xem địa bàn, nhiệm vụ và hình thức cộng tác.',
-      link:'/jobs/' + associate.slug,
-      label:<JobTitle job={associate}/>,
-    }] : []),
-    ...questions,
-  ];
-  const [galleryIndex, setGalleryIndex] = useState<number | null>(null);
-  const modalOpen = galleryIndex !== null;
+function CareerInlineForm({openPositions}: {openPositions: readonly PublicJob[]}) {
+  const [errors, setErrors] = useState<CareerErrors>({});
+  const [receipt, setReceipt] = useState('');
+  const [files, setFiles] = useState<FileSummary[]>([]);
+  const [selectedPosition, setSelectedPosition] = useState(
+    openPositions[0]?.title ?? 'Chuyên viên tuyển dụng (Bắc Ninh)',
+  );
+  const formRef = useRef<HTMLFormElement>(null);
+  const successRef = useRef<HTMLHeadingElement>(null);
+  const location = useLocation();
   const locale = useLocale();
-  const translate = (key: string) => lookup(locale, key) ?? key;
-  const galleryPhoto = galleryIndex === null ? null : media.gallery[galleryIndex];
+
   useEffect(() => {
-    if (!modalOpen) return;
-    const navigate = (event: KeyboardEvent) => {
-      if (event.altKey || event.ctrlKey || event.metaKey || !['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
-      event.preventDefault();
-      setGalleryIndex(index => index === null ? null : nextPhoto(index, event.key === 'ArrowRight' ? 1 : -1));
-    };
-    document.addEventListener('keydown', navigate);
-    return () => document.removeEventListener('keydown', navigate);
-  }, [modalOpen]);
-  return <div className="careers-page">
-    <PageMasthead eyebrow="TUYỂN DỤNG NỘI BỘ · MINH ĐỨC VINA" title="Gia nhập đội ngũ Minh Đức" description="Tìm hiểu các vị trí tư vấn, tuyển dụng và kết nối người lao động tại Minh Đức." image={mastheadPhoto?.src} imageAlt={mastheadPhoto?.alt} imageCaption={mastheadPhoto?.caption}>
-      <a className="btn career-primary" href="#open-positions">Xem vị trí nội bộ</a>
-      <Link className="career-text-link" to="/jobs#job-listings">Tìm việc tại nhà máy</Link>
-    </PageMasthead>
+    if (receipt) successRef.current?.focus();
+  }, [receipt]);
 
-    <section className="career-openings"><div className="container" id="open-positions" tabIndex={-1}>{openings}</div></section>
+  function onSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    const name = String(data.get('name') || '');
+    const phone = String(data.get('phone') || '');
+    const email = String(data.get('email') || '');
+    const next: CareerErrors = {};
+    for (const key of ['name', 'phone', 'email'] as const) {
+      const err = identityFieldError(key, String(data.get(key) ?? ''));
+      if (err) next[key] = err;
+    }
+    const fileErr = validateDemoFiles(files);
+    if (fileErr) next.cv = fileErr;
+    setErrors(next);
+    if (Object.keys(next).length) {
+      const firstKey = Object.keys(next)[0];
+      requestAnimationFrame(() => formRef.current?.querySelector<HTMLElement>(`[name="${firstKey}"]`)?.focus());
+      return;
+    }
+    const matched = openPositions.find(p => p.title === selectedPosition) ?? openPositions[0];
+    const record = createDemoSubmission({
+      type: 'F04',
+      name,
+      phone,
+      source: location.pathname,
+      linkId: matched?.id ?? 'CAREER-OPEN',
+      detail: selectedPosition,
+      fields: {position: selectedPosition, email},
+    });
+    setReceipt(record.id);
+  }
 
-    {(specialist || associate) && <section className="career-block career-roles"><div className="container">
-      <p className="pub-eyebrow">VAI TRÒ NỘI BỘ</p>
-      <h2>{specialist && associate ? 'Hai cách làm nghề tuyển dụng' : 'Tuyển dụng nội bộ'}</h2>
-      <div className="career-feature-grid">
-        {roleStories.map(({id, photo, sizes, text}) => {
-          const job = openPositions.find(position => position.id === id);
-          if (!job) return null;
-          return <article key={job.id} className="career-feature">
-            {photo && <RevealFrame effect="media" className="career-feature-image">
-              <img src={photo.src} sizes={sizes} alt={photo.alt} loading="lazy" decoding="async"/>
-            </RevealFrame>}
-            <div className="career-feature-copy">
-              <span className="career-job-place"><MapPin size={16} aria-hidden="true"/>{job.location}</span>
-              <h3><CareerLink to={'/jobs/' + job.slug}><JobTitle job={job}/><ArrowUpRight size={23} aria-hidden="true"/></CareerLink></h3>
-              <JobLanguageNotice job={job} includeBody/>
-              {job.localized ? <LocaleProvider value="vi">
-                <p lang={job.localized.lang}>{job.localized.excerpt}</p>
-              </LocaleProvider> : <p>{text}</p>}
-            </div>
-          </article>;
-        })}
+  return (
+    <div className="career-inline-card">
+      <div className="career-inline-head">
+        <span className="career-inline-icon" aria-hidden="true">
+          <ClipboardCheck size={28} strokeWidth={1.85} />
+        </span>
+        <h2>Đăng ký ứng tuyển</h2>
+        <p>Đăng ký ngay để không bỏ lỡ cơ hội làm việc tại Minh Đức Vina. Hồ sơ CV không bắt buộc; tối đa 3 tệp PDF, DOC/DOCX hoặc ảnh, mỗi tệp 5 MB.</p>
       </div>
-    </div></section>}
 
-    {workItems.length > 0 && <CareerRail kind="work" title="Công việc hằng ngày" modalOpen={modalOpen}>{positionCards(workItems)}</CareerRail>}
-    {benefitItems.length > 0
-      ? <CareerRail kind="benefits" id="position-benefits" title="Quyền lợi theo vị trí" modalOpen={modalOpen}>{positionCards(benefitItems)}</CareerRail>
-      : <div className="container" id="position-benefits"><CareerLink to="#open-positions">Xem vị trí nội bộ</CareerLink></div>}
-
-    <section id="cv-requirements" tabIndex={-1} className="career-block career-process"><div className="container career-process-layout">
-      <div className="career-process-head">
-        <p className="pub-eyebrow">QUY TRÌNH 4 BƯỚC</p>
-        <h2>Cách ứng tuyển nội bộ</h2>
-      </div>
-      <ol className="career-process-grid">{steps.map(([title, text], index) => {
-        const Icon = stepIcons[index % stepIcons.length];
-        return <li key={title}><RevealFrame delay={index as 0|1|2|3}><article className="career-step">
-          <div className="career-step-top" aria-hidden="true">
-            <span className="career-step-medallion"><Icon size={22} strokeWidth={1.85}/></span>
-            <span className="career-step-number">{String(index + 1).padStart(2, '0')}</span>
+      {receipt ? (
+        <div className="career-inline-success" role="status">
+          <CheckCircle2 size={28} aria-hidden="true" />
+          <div>
+            <h3 ref={successRef} tabIndex={-1}>Bạn đã gửi hồ sơ mô phỏng ({receipt})</h3>
+            <p>
+              Dữ liệu chỉ giữ tạm trong bộ nhớ phiên trên trình duyệt (F04), không gửi ra ngoài.{' '}
+              <Link to={`/admin-demo?type=F04&id=${receipt}`}>Xem hồ sơ tại ADMIN Demo</Link>
+            </p>
           </div>
-          <h3>{title}</h3><p>{text}</p>
-        </article></RevealFrame></li>;
-      })}</ol>
-      <div id="career-contact" tabIndex={-1}><CareerLink to="#open-positions">Xem vị trí nội bộ</CareerLink><Link className="career-text-link" to="/contact#consultation">Trao đổi với Minh Đức</Link></div>
-    </div></section>
+          <button
+            type="button"
+            className="jobs-quiet-button"
+            onClick={() => {
+              setReceipt('');
+              setFiles([]);
+              setErrors({});
+            }}
+          >
+            Tạo đơn mới
+          </button>
+        </div>
+      ) : (
+        <form className="career-inline-form" ref={formRef} onSubmit={onSubmit} noValidate>
+          <div className="career-inline-grid">
+            <div className="career-field">
+              <label htmlFor="career-name" className="sr-only">Họ và tên</label>
+              <input
+                id="career-name"
+                name="name"
+                required
+                placeholder="Họ và tên *"
+                autoComplete="name"
+                aria-invalid={!!errors.name}
+                aria-describedby={errors.name ? 'career-name-error' : undefined}
+              />
+              {errors.name && <span id="career-name-error" className="career-field-error" role="alert">{errors.name}</span>}
+            </div>
+            <div className="career-field">
+              <label htmlFor="career-phone" className="sr-only">Số điện thoại</label>
+              <input
+                id="career-phone"
+                name="phone"
+                type="tel"
+                required
+                placeholder="Số điện thoại *"
+                autoComplete="tel"
+                aria-invalid={!!errors.phone}
+                aria-describedby={errors.phone ? 'career-phone-error' : undefined}
+              />
+              {errors.phone && <span id="career-phone-error" className="career-field-error" role="alert">{errors.phone}</span>}
+            </div>
+            <div className="career-field">
+              <label htmlFor="career-position" className="sr-only">Vị trí ứng tuyển</label>
+              <select
+                id="career-position"
+                name="position"
+                value={selectedPosition}
+                onChange={e => setSelectedPosition(e.currentTarget.value)}
+              >
+                {openPositions.map(pos => (
+                  <option key={pos.id} value={pos.title}>
+                    {pos.localized?.title ?? String(translate(pos.title, locale))}
+                  </option>
+                ))}
+                <option value="Ứng tuyển vị trí mở rộng khác">Ứng tuyển vị trí mở rộng khác</option>
+              </select>
+            </div>
+            <div className="career-field">
+              <label htmlFor="career-email" className="sr-only">Email (không bắt buộc)</label>
+              <input
+                id="career-email"
+                name="email"
+                type="email"
+                placeholder="Email (không bắt buộc)"
+                autoComplete="email"
+                aria-invalid={!!errors.email}
+                aria-describedby={errors.email ? 'career-email-error' : undefined}
+              />
+              {errors.email && <span id="career-email-error" className="career-field-error" role="alert">{errors.email}</span>}
+            </div>
+            <div className="career-field career-field--full">
+              <AttachmentPicker
+                id="career-cv"
+                name="cv"
+                label="Đính kèm CV (PDF, DOC/DOCX hoặc ảnh, tối đa 5 MB — không bắt buộc)"
+                helpId="career-cv-help"
+                errorId={errors.cv ? 'career-cv-error' : undefined}
+                files={files}
+                onChange={next => {
+                  setFiles(next);
+                  setErrors(prev => ({...prev, cv: validateDemoFiles(next) || undefined}));
+                }}
+              />
+              {errors.cv && <span id="career-cv-error" className="career-field-error" role="alert">{errors.cv}</span>}
+            </div>
+          </div>
+          <button type="submit" className="btn career-inline-submit">Gửi hồ sơ</button>
+        </form>
+      )}
+    </div>
+  );
+}
 
-    <CareerRail kind="questions" title="Câu hỏi về ứng tuyển nội bộ" modalOpen={modalOpen}>
-      {careerQuestions.map(item => <article className="career-rail-item" key={item.title}><h3>{item.title}</h3><p>{item.text}</p><CareerLink to={item.link}>{item.label}</CareerLink></article>)}
-    </CareerRail>
+export default function CareersSections({
+  openings,
+  positions = jobs,
+}: {
+  openings: ReactNode;
+  positions?: readonly PublicJob[];
+}) {
+  const openPositions = positions.filter(job => job.internal && job.status === 'active');
+  const [photoHidden, setPhotoHidden] = useState(false);
 
-    {media.gallery.length > 0 && <CareerRail kind="gallery" title="Hoạt động của Minh Đức" modalOpen={modalOpen}>
-      {gallery.map((photo, index) => <figure key={photo.src} className="career-gallery-item" style={photo.frame}>
-        <button type="button" aria-label={translate('Xem ảnh lớn') + ' · ' + translate(photo.caption)} onClick={event => {event.currentTarget.focus({preventScroll: true}); setGalleryIndex(index);}}>
-          <img src={photo.src} {...responsiveImage(photo.src, '(max-width: 640px) calc(100vw - 68px), 520px')} alt={photo.alt} loading="lazy" decoding="async"/>
-        </button>
-        <figcaption>{photo.caption}</figcaption>
-      </figure>)}
-    </CareerRail>}
+  return (
+    <div className="careers-page">
+      {/* 1. Architectural Facade Masthead (PO Ref 11) */}
+      <section className="md-page-masthead md-photo-masthead career-hero-masthead">
+        <ArchBannerBackdrop variant="hero" />
+        <div className="container career-hero-shell">
+          <div className="career-hero-copy">
+            <h1>Cơ hội việc làm tại Minh Đức Vina</h1>
+            <p>Gia nhập đội ngũ tư vấn nhân lực, điều phối tuyển dụng và phát triển doanh nghiệp tại các khu công nghiệp trọng điểm phía Bắc.</p>
+            <div className="career-hero-actions">
+              <a className="btn career-primary" href="#open-positions">Xem vị trí đang tuyển</a>
+              <a className="career-text-link" href="#career-contact">Gửi hồ sơ ứng tuyển</a>
+            </div>
+          </div>
+        </div>
+      </section>
 
-    {galleryPhoto && galleryIndex !== null && <Modal title="Hoạt động của Minh Đức" onClose={() => setGalleryIndex(null)}>
-      <figure className="career-lightbox">
-        <img src={galleryPhoto.src} {...responsiveImage(galleryPhoto.src, '(max-width: 767px) 94vw, 900px')} alt={galleryPhoto.alt} className="career-gallery-large" loading="eager" decoding="sync"/>
-        <figcaption aria-live="polite" aria-atomic="true"><span>{galleryIndex + 1} / {media.gallery.length}</span> {galleryPhoto.caption}</figcaption>
-      </figure>
-      <div className="career-gallery-controls">
-        <button type="button" aria-label="Ảnh trước" onClick={() => setGalleryIndex(nextPhoto(galleryIndex, -1))}><ArrowLeft size={20}/></button>
-        <button type="button" aria-label="Ảnh tiếp theo" onClick={() => setGalleryIndex(nextPhoto(galleryIndex, 1))}><ArrowRight size={20}/></button>
-      </div>
-    </Modal>}
-  </div>;
+      {/* 2. Open Positions 3-Column Internal Directory */}
+      <section className="career-openings">
+        <div className="container" id="open-positions" tabIndex={-1}>
+          <div className="career-section-head">
+            <h2>Vị trí tuyển dụng</h2>
+          </div>
+          {openings}
+        </div>
+      </section>
+
+      {/* 3. Why Join Minh Đức Vina? (Split Workplace Photo w/ Fallback + 2x2 Benefits Grid) */}
+      <section id="position-benefits" tabIndex={-1} className="career-block career-benefits-band">
+        <div className="container career-benefits-split">
+          {!photoHidden && (
+            <figure className="jobs-event-photo career-workplace-photo">
+              <img
+                src={EVENT_IMAGE}
+                alt={EVENT_ALT}
+                sizes="(max-width: 767px) calc(100vw - 40px), 520px"
+                className="hr2b-zoom-media"
+                loading="lazy"
+                decoding="async"
+                onError={() => setPhotoHidden(true)}
+              />
+              <figcaption>Hoạt động đào tạo và gắn kết tập thể Minh Đức Vina</figcaption>
+            </figure>
+          )}
+          <div className="career-benefits-copy">
+            <h2>Vì sao nên gia nhập Minh Đức Vina?</h2>
+            <p className="career-benefits-lead">Gia nhập Minh Đức Vina để phát triển sự nghiệp bền vững trong môi trường chuyên nghiệp, thân thiện và nhiều cơ hội thăng tiến.</p>
+            <div className="career-benefits-grid">
+              {whyJoinCards.map((item, idx) => {
+                const Icon = item.icon;
+                return (
+                  <RevealFrame key={item.title} delay={(idx % 2) as 0 | 1}>
+                    <article className="career-benefit-card">
+                      <span className="career-benefit-badge" aria-hidden="true">
+                        <Icon size={20} strokeWidth={1.85} />
+                      </span>
+                      <div>
+                        <h3>{item.title}</h3>
+                        <p>{item.text}</p>
+                      </div>
+                    </article>
+                  </RevealFrame>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 4. 4-Step Horizontal Recruitment Process */}
+      <section id="cv-requirements" tabIndex={-1} className="career-block career-process">
+        <div className="container career-process-layout">
+          <div className="career-process-head">
+            <h2>Quy trình ứng tuyển</h2>
+            <p className="career-process-sub">Quy trình đơn giản, minh bạch giúp bạn dễ dàng gia nhập đội ngũ Minh Đức Vina.</p>
+          </div>
+          <ol className="career-process-grid">
+            {processSteps.map((step, index) => {
+              const Icon = step.icon;
+              return (
+                <li key={step.title}>
+                  <RevealFrame delay={index as 0 | 1 | 2 | 3}>
+                    <article className="career-step">
+                      <div className="career-step-top" aria-hidden="true">
+                        <span className="career-step-medallion">
+                          <Icon size={22} strokeWidth={1.85} />
+                        </span>
+                      </div>
+                      <h3>{step.title}</h3>
+                      <p>{step.text}</p>
+                    </article>
+                  </RevealFrame>
+                </li>
+              );
+            })}
+          </ol>
+        </div>
+      </section>
+
+      {/* 5. Horizontal Inline F04 Application Form */}
+      <section id="career-contact" tabIndex={-1} className="career-block career-contact-band">
+        <div className="container">
+          <CareerInlineForm openPositions={openPositions} />
+        </div>
+      </section>
+    </div>
+  );
 }
