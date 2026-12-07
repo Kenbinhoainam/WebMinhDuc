@@ -2,7 +2,7 @@ import {useEffect, useId, useRef, useState, type FormEvent} from 'react';
 import {Link, useLocation} from 'react-router-dom';
 import {CheckCircle2} from 'lucide-react';
 import {createDemoSubmission} from './demo-submissions';
-import {identityFieldError} from './sharedformvalidation';
+import {f01FieldError, identityFieldError} from './sharedformvalidation';
 import {useTranslation} from './i18n';
 import './form-experience-v16.css';
 
@@ -71,16 +71,7 @@ function ContactFields({mode, draft, initialService, source, onComplete, onNavig
   }, [receipt]);
 
   function fieldError(name: string, value: string) {
-    const trimmed = value.trim();
-    if (name === 'phone' && !trimmed) return 'Vui lòng nhập số điện thoại.';
-    if (mode === 'F01') {
-      if (name === 'location' && !trimmed) return 'Vui lòng nhập địa điểm.';
-      if (name === 'notes' && !trimmed) return 'Vui lòng nhập ghi chú.';
-      if (name === 'quantity' && trimmed && (!Number.isInteger(Number(trimmed)) || Number(trimmed) < 1)) {
-        return 'Vui lòng nhập số lượng từ 1 trở lên.';
-      }
-    }
-    return identityFieldError(name, value);
+    return mode === 'F01' ? f01FieldError(name, value) : identityFieldError(name, value);
   }
 
   function remember(event: FormEvent<HTMLFormElement>) {

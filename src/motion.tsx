@@ -72,9 +72,9 @@ export function startReveals(): () => void {
     try {
       const currentGeneration = generation;
       const exitBaseline = new WeakSet<Element>();
-      // Pixel margins align desktop reveal activation with HR2B AOS offset:100 while preserving >=64px hysteresis against flicker.
+      // Pixel margins align desktop and mobile reveal activation with HR2B AOS offset:100 while preserving >=64px hysteresis against flicker.
       const height = window.innerHeight;
-      const offsetPx = window.innerWidth < 768 ? 56 : 100;
+      const offsetPx = 100;
       const exitLine = Math.max(1, height - 24);
       const entranceLine = Math.max(1, Math.min(exitLine - 64, height - offsetPx));
       entrance = new IntersectionObserver(entries => entries.forEach(entry => {

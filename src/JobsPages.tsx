@@ -1,10 +1,11 @@
-import {useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type FormEvent, type Ref} from 'react';
+import {useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type FormEvent, type KeyboardEvent as ReactKeyboardEvent, type Ref} from 'react';
 import {Link, useLocation, useNavigate, useNavigationType, useParams, useSearchParams} from 'react-router-dom';
 import {
   ArrowUpRight,
   Banknote,
   Bookmark,
   BriefcaseBusiness,
+  Building2,
   CheckCircle2,
   ChevronDown,
   ChevronLeft,
@@ -256,6 +257,43 @@ function JobBrowser({positions, internal = false, savedOnly = false}: {positions
       return num(b.salary) - num(a.salary);
     });
   }, [baseFiltered, sortBy]);
+  const companyGroups = useMemo(() => {
+    const groups = new Map<string, {key: string; isInternal: boolean; park: string; fallbackLocation: string; locations: Set<string>; jobs: PublicJob[]}>();
+    for (const item of filtered) {
+      const key = item.internal ? 'INTERNAL' : item.industrialPark ? `PARK:${item.industrialPark}` : `LOC:${item.location}`;
+      const existing = groups.get(key);
+      if (existing) {
+        existing.locations.add(item.location);
+        existing.jobs.push(item);
+      } else {
+        groups.set(key, {
+          key,
+          isInternal: Boolean(item.internal),
+          park: item.industrialPark || '',
+          fallbackLocation: item.location,
+          locations: new Set([item.location]),
+          jobs: [item],
+        });
+      }
+    }
+    return [...groups.values()].map(group => ({
+      ...group,
+      locationsList: [...group.locations],
+      activeCount: group.jobs.filter(item => (item.status || 'active') === 'active').length,
+    }));
+  }, [filtered]);
+  const currentDemoPreview = isDemoPreviewMode(location.search);
+  function onSidebarTabKeyDown(event: ReactKeyboardEvent<HTMLButtonElement>) {
+    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+    event.preventDefault();
+    const next: 'jobs' | 'company' = event.key === 'Home'
+      ? 'jobs'
+      : event.key === 'End'
+        ? 'company'
+        : sidebarTab === 'jobs' ? 'company' : 'jobs';
+    setSidebarTab(next);
+    document.getElementById(next === 'jobs' ? 'jobs-tab-jobs' : 'jobs-tab-company')?.focus();
+  }
   const totalPages = Math.ceil(filtered.length/PAGE_SIZE);
   const requestedPage = Number(params.get('page'));
   const page = Math.min(Math.max(totalPages,1), Number.isSafeInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1);
@@ -458,19 +496,27 @@ function JobBrowser({positions, internal = false, savedOnly = false}: {positions
             <div className="jobs-sidebar-card">
               <div className="jobs-sidebar-tabs" role="tablist" aria-label="Chế độ xem">
                 <button
+                  id="jobs-tab-jobs"
                   type="button"
                   role="tab"
+                  aria-controls="jobs-panel"
                   aria-selected={sidebarTab === 'jobs'}
+                  tabIndex={sidebarTab === 'jobs' ? 0 : -1}
                   className={sidebarTab === 'jobs' ? 'is-active' : undefined}
+                  onKeyDown={onSidebarTabKeyDown}
                   onClick={() => setSidebarTab('jobs')}
                 >
                   Việc làm
                 </button>
                 <button
+                  id="jobs-tab-company"
                   type="button"
                   role="tab"
+                  aria-controls="jobs-panel"
                   aria-selected={sidebarTab === 'company'}
+                  tabIndex={sidebarTab === 'company' ? 0 : -1}
                   className={sidebarTab === 'company' ? 'is-active' : undefined}
+                  onKeyDown={onSidebarTabKeyDown}
                   onClick={() => setSidebarTab('company')}
                 >
                   Công ty
@@ -515,26 +561,101 @@ function JobBrowser({positions, internal = false, savedOnly = false}: {positions
             </div>
           </aside>
         )}
-        <div className="jobs-main-column">
+        <div
+          className="jobs-main-column"
+          id={publicFilters ? 'jobs-panel' : undefined}
+          role={publicFilters ? 'tabpanel' : undefined}
+          aria-labelledby={publicFilters ? (sidebarTab === 'company' ? 'jobs-tab-company' : 'jobs-tab-jobs') : undefined}
+        >
+          {publicFilters && (
+            <div className="jobs-mobile-view-tabs" role="group" aria-label="Chế độ xem">
+              <button type="button" aria-pressed={sidebarTab === 'jobs'} onClick={() => setSidebarTab('jobs')}>Việc làm</button>
+              <button type="button" aria-pressed={sidebarTab === 'company'} onClick={() => setSidebarTab('company')}>Công ty</button>
+            </div>
+          )}
           <div className="jobs-result-bar">
-            {!internal && !savedOnly && <h2>Cơ hội việc làm dành cho bạn</h2>}
-            <p tabIndex={-1} ref={resultsRef} role="status" aria-live="polite"><strong>{filtered.length}</strong> {savedOnly ? 'việc làm đã lưu' : 'việc làm phù hợp'}{query && <> {String(translate('cho',locale))} “{query}”</>}</p>
-          </div>
-          {filtered.length ? <div className="jobs-grid">
-            {filtered.slice(start,start+PAGE_SIZE).map((job,index) => <JobCard key={job.id} job={job} origin={origin} cardRef={savedOnly ? keepRemovedFocus : undefined} savedIndex={savedOnly ? start+index : undefined} remember={() => {lastOpened = {entryKey:location.key, jobId:job.id};}} afterRemove={savedOnly ? () => {nextFocus.current = {id:job.id, index:start+index, control:'save', fromStorage:false};} : undefined}/> )}
-            {internal && !query && activeFields.length === 0 && (
-              <article className="career-companion-card">
-                <div className="career-companion-body">
-                  <h3>Chủ động gửi hồ sơ tiềm năng</h3>
-                  <p className="career-companion-pay"><BriefcaseBusiness size={15} aria-hidden="true"/><span>Phối hợp bộ phận Tuyển dụng · Tư vấn</span></p>
-                  <p className="career-companion-loc"><MapPin size={15} aria-hidden="true"/><span>Bắc Ninh · Hải Phòng · Quảng Ninh</span></p>
-                </div>
-                <a className="career-companion-link" href="#career-contact">Ứng tuyển ngay <ArrowUpRight size={15} aria-hidden="true"/></a>
-              </article>
+            {!internal && !savedOnly && (
+              <h2>{sidebarTab === 'company' ? 'Đơn vị và khu công nghiệp đang tuyển' : 'Cơ hội việc làm dành cho bạn'}</h2>
             )}
+            <p tabIndex={-1} ref={resultsRef} role="status" aria-live="polite">
+              {publicFilters && sidebarTab === 'company' ? (
+                <><strong>{companyGroups.length}</strong> <span>đơn vị đang có</span> <strong>{filtered.length}</strong> <span>vị trí phù hợp</span></>
+              ) : (
+                <><strong>{filtered.length}</strong> <span>{savedOnly ? 'việc làm đã lưu' : 'việc làm phù hợp'}</span>{query && <> {String(translate('cho',locale))} “{query}”</>}</>
+              )}
+            </p>
           </div>
-            : <EmptyJobs saved={isEmptySaved} teamClosed={internal && !audience.some(job => job.status === 'active') && !query && activeFields.length === 0} onReset={reset} onClosed={() => updateFilter('status','closed')}/>}
-          {totalPages > 1 && <nav className="jobs-pagination" aria-label="Phân trang việc làm"><button type="button" disabled={page === 1} aria-label="Trang trước" onClick={() => goToPage(page-1)}><ChevronLeft size={18}/></button>{Array.from({length:totalPages},(_,i)=>i+1).map(number => <button type="button" key={number} aria-label={`${translate('Trang',locale)} ${number}`} aria-current={number === page ? 'page' : undefined} onClick={() => goToPage(number)}>{number}</button>)}<button type="button" aria-label="Trang sau" disabled={page === totalPages} onClick={() => goToPage(page+1)}><ChevronRight size={18}/></button></nav>}
+          {publicFilters && sidebarTab === 'company' ? (
+            companyGroups.length ? (
+              <div className="jobs-company-grid">
+                {companyGroups.map(group => (
+                  <article key={group.key} className="jobs-company-card">
+                    <div className="jobs-company-head">
+                      <span className="jobs-company-badge" aria-hidden="true"><Building2 size={20} /></span>
+                      <div>
+                        <h3>
+                          {group.isInternal ? (
+                            <span>Công ty TNHH Nhân lực Minh Đức Vina</span>
+                          ) : group.park ? (
+                            <><span>Doanh nghiệp đối tác</span> · <span>{group.park}</span></>
+                          ) : (
+                            <><span>Doanh nghiệp đối tác</span> · <span>{group.fallbackLocation}</span></>
+                          )}
+                        </h3>
+                        <p className="jobs-company-meta">
+                          <MapPin size={14} aria-hidden="true" />
+                          <span>{group.locationsList.join(' · ')}</span>
+                          <span>·</span>
+                          <span><strong>{group.activeCount}</strong> <span>vị trí đang tuyển</span></span>
+                        </p>
+                      </div>
+                    </div>
+                    <ul className="jobs-company-roles">
+                      {group.jobs.map(item => (
+                        <li key={item.id}>
+                          <Link to={`/jobs/${item.slug}${currentDemoPreview ? '?demoPreview=1' : ''}`} state={{jobOrigin: origin}}>
+                            <span><JobTitle job={item} /></span>
+                            <small>{item.salary}</small>
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                    <button
+                      type="button"
+                      className="jobs-company-filter-btn"
+                      onClick={() => {
+                        updateFilter('q', group.park || group.locationsList[0] || '');
+                        setSidebarTab('jobs');
+                      }}
+                    >
+                      <span>Xem việc làm của đơn vị</span>
+                      <ArrowUpRight size={15} aria-hidden="true" />
+                    </button>
+                  </article>
+                ))}
+              </div>
+            ) : (
+              <EmptyJobs saved={false} teamClosed={false} onReset={reset} onClosed={() => updateFilter('status', 'closed')} />
+            )
+          ) : (
+            <>
+              {filtered.length ? <div className="jobs-grid">
+                {filtered.slice(start,start+PAGE_SIZE).map((job,index) => <JobCard key={job.id} job={job} origin={origin} cardRef={savedOnly ? keepRemovedFocus : undefined} savedIndex={savedOnly ? start+index : undefined} remember={() => {lastOpened = {entryKey:location.key, jobId:job.id};}} afterRemove={savedOnly ? () => {nextFocus.current = {id:job.id, index:start+index, control:'save', fromStorage:false};} : undefined}/> )}
+                {internal && !query && activeFields.length === 0 && (
+                  <article className="career-companion-card">
+                    <div className="career-companion-body">
+                      <h3>Chủ động gửi hồ sơ tiềm năng</h3>
+                      <p className="career-companion-pay"><BriefcaseBusiness size={15} aria-hidden="true"/><span>Phối hợp bộ phận Tuyển dụng · Tư vấn</span></p>
+                      <p className="career-companion-loc"><MapPin size={15} aria-hidden="true"/><span>Bắc Ninh · Hải Phòng · Quảng Ninh</span></p>
+                    </div>
+                    <a className="career-companion-link" href="#career-contact">Ứng tuyển ngay <ArrowUpRight size={15} aria-hidden="true"/></a>
+                  </article>
+                )}
+              </div>
+                : <EmptyJobs saved={isEmptySaved} teamClosed={internal && !audience.some(job => job.status === 'active') && !query && activeFields.length === 0} onReset={reset} onClosed={() => updateFilter('status','closed')}/>}
+              {totalPages > 1 && <nav className="jobs-pagination" aria-label="Phân trang việc làm"><button type="button" disabled={page === 1} aria-label="Trang trước" onClick={() => goToPage(page-1)}><ChevronLeft size={18}/></button>{Array.from({length:totalPages},(_,i)=>i+1).map(number => <button type="button" key={number} aria-label={`${translate('Trang',locale)} ${number}`} aria-current={number === page ? 'page' : undefined} onClick={() => goToPage(number)}>{number}</button>)}<button type="button" aria-label="Trang sau" disabled={page === totalPages} onClick={() => goToPage(page+1)}><ChevronRight size={18}/></button></nav>}
+            </>
+          )}
           {!isEmptySaved && <p className="jobs-data-note">Vị trí và thu nhập minh họa, chưa phải thông báo tuyển dụng.</p>}
         </div>
       </div>
@@ -700,28 +821,76 @@ function JobDescription({sections}: {sections: JobSection[]}) {
 
 function JobInlineApplicationCard({job, positions}: {job: PublicJob; positions: readonly PublicJob[]}) {
   const [errors, setErrors] = useState<ApplicationErrors>({});
-  const [receipt, setReceipt] = useState('');
+  const [blocked, setBlocked] = useState(false);
+  const [receipt, setReceipt] = useState<{id: string; type: 'F03' | 'F04'; jobId: string; title: string} | null>(null);
   const [files, setFiles] = useState<FileSummary[]>([]);
-  const [selectedPosition, setSelectedPosition] = useState(job.title);
+  const [selectedJobId, setSelectedJobId] = useState(job.id);
   const [workArea, setWorkArea] = useState(job.location);
+  const [areaEdited, setAreaEdited] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
+  const successRef = useRef<HTMLHeadingElement>(null);
+  const attempted = useRef(false);
+  const submitted = useRef(false);
   const location = useLocation();
   const locale = useLocale();
-  const formType = job.internal ? 'F04' : 'F03';
-  const selectable = positions.filter(p => p.status !== 'closed');
+  const selectable = useMemo(() => {
+    const active = positions.filter(p => p.status !== 'closed');
+    return active.some(p => p.id === job.id) ? active : [job, ...active];
+  }, [positions, job]);
+
+  useEffect(() => {
+    setSelectedJobId(job.id);
+    setWorkArea(job.location);
+    setAreaEdited(false);
+    setFiles([]);
+    setErrors({});
+    setBlocked(false);
+    setReceipt(null);
+    attempted.current = false;
+    submitted.current = false;
+  }, [job.id, job.location]);
+
+  useEffect(() => {
+    if (receipt) successRef.current?.focus();
+  }, [receipt]);
+
+  const selectedJob = selectable.find(item => item.id === selectedJobId) ?? job;
+  const formType: 'F03' | 'F04' = selectedJob.internal ? 'F04' : 'F03';
+
+  function selectPosition(nextId: string) {
+    const nextJob = selectable.find(item => item.id === nextId) ?? job;
+    setSelectedJobId(nextJob.id);
+    setBlocked(false);
+    if (!areaEdited) setWorkArea(nextJob.location);
+    if (!nextJob.internal) {
+      setFiles([]);
+      setErrors(prev => prev.cv ? {...prev, cv: undefined} : prev);
+    }
+  }
+
+  function recheckField(event: FormEvent<HTMLFormElement>) {
+    const {name, value} = event.target as HTMLInputElement;
+    if (!attempted.current || (name !== 'name' && name !== 'phone')) return;
+    const error = identityFieldError(name, value) || undefined;
+    setErrors(previous => previous[name] === error ? previous : {...previous, [name]: error});
+  }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!canApplyPosition(job, formType)) return;
+    if (submitted.current) return;
+    const canApply = canApplyPosition(selectedJob, formType);
+    setBlocked(!canApply);
+    if (!canApply) return;
     const data = new FormData(event.currentTarget);
     const name = String(data.get('name') || '');
     const phone = String(data.get('phone') || '');
     const next: ApplicationErrors = {};
+    attempted.current = true;
     for (const key of ['name', 'phone'] as const) {
       const error = identityFieldError(key, String(data.get(key) ?? ''));
       if (error) next[key] = error;
     }
-    if (job.internal) {
+    if (selectedJob.internal) {
       const fileError = validateDemoFiles(files);
       if (fileError) next.cv = fileError;
     }
@@ -731,16 +900,28 @@ function JobInlineApplicationCard({job, positions}: {job: PublicJob; positions: 
       requestAnimationFrame(() => formRef.current?.querySelector<HTMLElement>(`[name="${firstInvalid}"]`)?.focus());
       return;
     }
+    submitted.current = true;
+    const selectedTitle = selectedJob.localized?.title ?? String(translate(selectedJob.title, locale));
     const record = createDemoSubmission({
       type: formType,
       name,
       phone,
       source: location.pathname,
-      linkId: job.id,
-      detail: selectedPosition || job.title,
-      fields: {position: selectedPosition || job.title, location: workArea},
+      linkId: selectedJob.id,
+      detail: selectedTitle,
+      fields: {position: selectedTitle, location: workArea},
     });
-    setReceipt(record.id);
+    setReceipt({id: record.id, type: formType, jobId: selectedJob.id, title: selectedTitle});
+  }
+
+  function resetInline() {
+    submitted.current = false;
+    attempted.current = false;
+    setReceipt(null);
+    setFiles([]);
+    setErrors({});
+    setBlocked(false);
+    requestAnimationFrame(() => formRef.current?.querySelector<HTMLInputElement>('[name="name"]')?.focus());
   }
 
   return (
@@ -752,40 +933,72 @@ function JobInlineApplicationCard({job, positions}: {job: PublicJob; positions: 
         <h2 id="inline-apply-heading">Đăng ký ứng tuyển</h2>
       </div>
       {receipt ? (
-        <div className="job-inline-success" role="status">
+        <div className="job-inline-success form-success" role="status">
           <CheckCircle2 size={24} aria-hidden="true" />
           <div>
-            <strong>Bạn đã gửi hồ sơ mô phỏng ({receipt})</strong>
-            <p>Dữ liệu giữ tạm trong phiên trình duyệt. <Link to={`/admin-demo?type=${formType}&id=${receipt}`}>Xem tại ADMIN Demo</Link></p>
+            <h3 ref={successRef} tabIndex={-1}><span>Bạn đã gửi hồ sơ mô phỏng</span> ({receipt.id})</h3>
+            <p>
+              {receipt.type} · {receipt.jobId} · {receipt.title}. <span>Dữ liệu giữ tạm trong phiên trình duyệt.</span>{' '}
+              <Link to={`/admin-demo?type=${receipt.type}&id=${receipt.id}`}>Xem tại ADMIN Demo</Link>
+            </p>
           </div>
-          <button type="button" className="jobs-quiet-button" onClick={() => {setReceipt(''); setFiles([]); setErrors({});}}>Tạo đơn mới</button>
+          <button type="button" className="jobs-quiet-button" onClick={resetInline}>Tạo đơn mới</button>
         </div>
       ) : (
-        <form className="job-inline-application" ref={formRef} onSubmit={handleSubmit} noValidate>
+        <form className="job-inline-application" ref={formRef} onInput={recheckField} onSubmit={handleSubmit} noValidate>
+          {blocked && <p className="application-error" role="alert">Vị trí đã đóng, không nhận ứng tuyển.</p>}
           <div className="job-inline-grid">
             <div className="application-field">
               <label htmlFor="inline-apply-name" className="sr-only">Họ và tên</label>
-              <input id="inline-apply-name" name="name" required placeholder="Họ và tên *" aria-invalid={!!errors.name} />
-              {errors.name && <span className="application-error" role="alert">{errors.name}</span>}
+              <input
+                id="inline-apply-name"
+                name="name"
+                required
+                placeholder="Họ và tên *"
+                autoComplete="name"
+                aria-invalid={!!errors.name}
+                aria-describedby={errors.name ? 'inline-apply-name-error' : undefined}
+              />
+              {errors.name && <span id="inline-apply-name-error" className="application-error" role="alert">{errors.name}</span>}
             </div>
             <div className="application-field">
               <label htmlFor="inline-apply-phone" className="sr-only">Số điện thoại</label>
-              <input id="inline-apply-phone" name="phone" type="tel" required placeholder="Số điện thoại *" aria-invalid={!!errors.phone} />
-              {errors.phone && <span className="application-error" role="alert">{errors.phone}</span>}
+              <input
+                id="inline-apply-phone"
+                name="phone"
+                type="tel"
+                required
+                placeholder="Số điện thoại *"
+                autoComplete="tel"
+                aria-invalid={!!errors.phone}
+                aria-describedby={errors.phone ? 'inline-apply-phone-error' : undefined}
+              />
+              {errors.phone && <span id="inline-apply-phone-error" className="application-error" role="alert">{errors.phone}</span>}
             </div>
             <div className="application-field job-inline-full">
               <label htmlFor="inline-apply-position" className="sr-only">Vị trí ứng tuyển</label>
-              <select id="inline-apply-position" name="position" value={selectedPosition} onChange={e => setSelectedPosition(e.currentTarget.value)}>
+              <select
+                id="inline-apply-position"
+                name="position"
+                value={selectedJob.id}
+                onChange={e => selectPosition(e.currentTarget.value)}
+              >
                 {selectable.map(item => (
-                  <option key={item.id} value={item.title}>{item.localized?.title ?? String(translate(item.title, locale))}</option>
+                  <option key={item.id} value={item.id}>{item.localized?.title ?? String(translate(item.title, locale))}</option>
                 ))}
               </select>
             </div>
             <div className="application-field job-inline-full">
               <label htmlFor="inline-apply-area" className="sr-only">Khu vực làm việc mong muốn</label>
-              <input id="inline-apply-area" name="workArea" value={workArea} onChange={e => setWorkArea(e.currentTarget.value)} placeholder="Khu vực làm việc mong muốn" />
+              <input
+                id="inline-apply-area"
+                name="workArea"
+                value={workArea}
+                onChange={e => {setAreaEdited(true); setWorkArea(e.currentTarget.value);}}
+                placeholder="Khu vực làm việc mong muốn"
+              />
             </div>
-            {job.internal && (
+            {selectedJob.internal && (
               <div className="application-field job-inline-full">
                 <AttachmentPicker
                   id="inline-apply-cv"
@@ -964,7 +1177,7 @@ export function JobDetailPage() {
         </div>
       </article>
 
-      {!closed && <JobInlineApplicationCard job={job} positions={positions} />}
+      {!closed && !applying && <JobInlineApplicationCard job={job} positions={positions} />}
     </div>
 
     {!closed && <div className="job-mobile-apply" hidden={!pastAction || applying}>

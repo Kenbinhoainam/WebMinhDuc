@@ -1,7 +1,9 @@
-import {useEffect, useRef, useState, useSyncExternalStore} from 'react';
+import {useEffect, useId, useRef, useState, useSyncExternalStore, type FormEvent} from 'react';
 import {Link, useLocation, useNavigate, useParams} from 'react-router-dom';
-import {ChevronDown, ChevronLeft, ChevronRight, Link2, Phone, ShieldCheck} from 'lucide-react';
+import {ArrowRight, CheckCircle2, ChevronDown, ChevronLeft, ChevronRight, Link2, List, Phone, ShieldCheck} from 'lucide-react';
 import {company} from './company';
+import {createDemoSubmission} from './demo-submissions';
+import {f01FieldError} from './sharedformvalidation';
 import {
   getCmsServerSnapshot, getCmsSnapshot, selectContentLocale, selectPublishedArticles, subscribeCms,
   type PublishedVersion,
@@ -304,9 +306,12 @@ function ArticleShare({url}: {url: string}) {
 }
 function Contents({article, archive, contentLang}: {article: Article; archive: string; contentLang?: string}) {
   const {pathname, search} = useLocation();
-  return <nav className="info-toc ed-toc" aria-label="Nội dung bài viết">
+  return <nav className="info-toc ed-toc" aria-label="Mục lục bài viết">
     <details>
-      <summary>Nội dung bài viết <ChevronDown size={18} aria-hidden="true"/></summary>
+      <summary>
+        <span className="ed-toc-title"><List size={18} aria-hidden="true"/>Mục lục</span>
+        <ChevronDown className="ed-toc-chevron" size={18} aria-hidden="true"/>
+      </summary>
       <ol id="article-toc">{article.sections.map((section, i) => {
         const label = contentLang
           ? <LocaleProvider value="vi"><span lang={contentLang}>{section.heading}</span></LocaleProvider>
@@ -317,6 +322,142 @@ function Contents({article, archive, contentLang}: {article: Article; archive: s
       })}</ol>
     </details>
   </nav>;
+}
+
+const READER_CONSULT_SERVICES = [
+  'Giới thiệu & cung ứng nhân lực',
+  'Cho thuê lao động',
+  'Headhunt & lao động tay nghề',
+  'Tuyển sinh cao đẳng & đại học',
+  'Setup tổ chức & phần mềm doanh nghiệp',
+] as const;
+
+function ReaderConsultationCard({articleSlug, defaultService}: {articleSlug: string; defaultService: string}) {
+  const id = useId();
+  const {pathname} = useLocation();
+  const t = useTranslation();
+  const formRef = useRef<HTMLFormElement>(null);
+  const successRef = useRef<HTMLHeadingElement>(null);
+  const attempted = useRef(false);
+  const submitted = useRef(false);
+  const [errors, setErrors] = useState<Partial<Record<'name' | 'phone' | 'location' | 'notes', string>>>({});
+  const [receipt, setReceipt] = useState<{id: string; name: string; service: string} | null>(null);
+
+  useEffect(() => {
+    if (receipt) successRef.current?.focus();
+  }, [receipt]);
+
+  function recheckField(event: FormEvent<HTMLFormElement>) {
+    const {name, value} = event.target as HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
+    if (!attempted.current || !['name', 'phone', 'location', 'notes'].includes(name)) return;
+    const err = f01FieldError(name, value, {requireLocation: true, requireNotes: true}) || undefined;
+    setErrors(prev => prev[name as keyof typeof prev] === err ? prev : {...prev, [name]: err});
+  }
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (submitted.current) return;
+    const form = event.currentTarget;
+    const data = new FormData(form);
+    const val = (key: string) => String(data.get(key) ?? '').trim();
+    const next: Partial<Record<'name' | 'phone' | 'location' | 'notes', string>> = {};
+    attempted.current = true;
+    for (const key of ['name', 'phone', 'location', 'notes'] as const) {
+      const err = f01FieldError(key, String(data.get(key) ?? ''), {requireLocation: true, requireNotes: true});
+      if (err) next[key] = err;
+    }
+    setErrors(next);
+    const firstKey = Object.keys(next)[0];
+    if (firstKey) {
+      requestAnimationFrame(() => formRef.current?.querySelector<HTMLElement>(`[name="${firstKey}"]`)?.focus());
+      return;
+    }
+    submitted.current = true;
+    const pickedService = val('service') || defaultService;
+    const record = createDemoSubmission({
+      type: 'F01',
+      name: val('name'),
+      phone: val('phone'),
+      source: pathname,
+      linkId: articleSlug,
+      detail: val('notes'),
+      fields: {
+        location: val('location'),
+        service: pickedService,
+        notes: val('notes'),
+      },
+    });
+    setErrors({});
+    setReceipt({id: record.id, name: val('name'), service: pickedService});
+  }
+
+  function errProps(key: keyof typeof errors) {
+    const errorId = errors[key] ? `${id}-rc-${key}-error` : undefined;
+    return {'aria-invalid': Boolean(errors[key]), 'aria-describedby': errorId};
+  }
+
+  return (
+    <section className="ed-reader-consult" aria-labelledby="reader-consult-title">
+      <h2 id="reader-consult-title">Để lại thông tin tư vấn</h2>
+      <p className="ed-reader-consult-sub">Đội ngũ Minh Đức Vina phản hồi nhanh trong giờ hành chính (biên nhận demo tại trình duyệt).</p>
+      {receipt ? (
+        <div className="ed-reader-consult-success form-success" role="status">
+          <CheckCircle2 size={22} aria-hidden="true"/>
+          <h3 ref={successRef} tabIndex={-1}><span>Đã ghi nhận yêu cầu tư vấn</span> ({receipt.id})</h3>
+          <p>{t({
+            vi: `Thông tin của ${receipt.name} (${receipt.service}) đã được lưu trong phiên demo.`,
+            en: `Consultation inquiry for ${receipt.name} (${receipt.service}) recorded in session.`,
+            zh: `已在当前会话中记录 ${receipt.name} 的咨询请求。`,
+            ko: `${receipt.name}님의 상담 요청이 데모 세션에 기록되었습니다.`,
+            ja: `${receipt.name}様のご相談をデモセッションに記録しました。`,
+          })}</p>
+          <div className="ed-reader-consult-actions">
+            <Link className="btn" to={`/admin-demo?type=F01&id=${receipt.id}`}>Xem tại ADMIN Demo</Link>
+            <button type="button" className="ed-control" onClick={() => {
+              submitted.current = false;
+              attempted.current = false;
+              setReceipt(null);
+              setErrors({});
+              requestAnimationFrame(() => formRef.current?.querySelector<HTMLInputElement>('[name="name"]')?.focus());
+            }}>Gửi yêu cầu khác</button>
+          </div>
+        </div>
+      ) : (
+        <form ref={formRef} className="ed-reader-consult-form" onInput={recheckField} onChange={recheckField} onSubmit={handleSubmit} noValidate>
+          <label>
+            <span>Họ và tên <span aria-hidden="true">*</span></span>
+            <input name="name" type="text" required autoComplete="name" placeholder="Nhập họ và tên" {...errProps('name')}/>
+            {errors.name && <small id={`${id}-rc-name-error`} className="ed-consult-err" role="alert">{errors.name}</small>}
+          </label>
+          <label>
+            <span>Số điện thoại <span aria-hidden="true">*</span></span>
+            <input name="phone" type="tel" required autoComplete="tel" placeholder="Nhập số điện thoại" {...errProps('phone')}/>
+            {errors.phone && <small id={`${id}-rc-phone-error`} className="ed-consult-err" role="alert">{errors.phone}</small>}
+          </label>
+          <label>
+            <span>Khu vực / Tỉnh thành <span aria-hidden="true">*</span></span>
+            <input name="location" type="text" required placeholder="VD: Bắc Ninh / Hải Phòng / Quảng Ninh" {...errProps('location')}/>
+            {errors.location && <small id={`${id}-rc-location-error`} className="ed-consult-err" role="alert">{errors.location}</small>}
+          </label>
+          <label>
+            <span>Dịch vụ quan tâm</span>
+            <select name="service" defaultValue={defaultService}>
+              {READER_CONSULT_SERVICES.map(item => <option key={item} value={item}>{item}</option>)}
+            </select>
+          </label>
+          <label>
+            <span>Nội dung cần tư vấn <span aria-hidden="true">*</span></span>
+            <textarea name="notes" rows={3} required placeholder="Nhập nhu cầu nhân lực hoặc câu hỏi của bạn" {...errProps('notes')}/>
+            {errors.notes && <small id={`${id}-rc-notes-error`} className="ed-consult-err" role="alert">{errors.notes}</small>}
+          </label>
+          <button type="submit" className="ed-reader-consult-submit">
+            <span>Gửi yêu cầu tư vấn</span>
+            <ArrowRight size={16} aria-hidden="true"/>
+          </button>
+        </form>
+      )}
+    </section>
+  );
 }
 function ArticlePhoto({image, cover = false}: {image: EditorialImageData & {caption?: string}; cover?: boolean}) {
   const portrait = image.orientation === 'portrait';
@@ -423,7 +564,11 @@ function ArticleReader({article, allPublished, publishedVersion, demoPreview}: {
           <div className="ed-actions"><Link className="btn" to={employer ? '/#business-contact' : (demoPreview ? '/jobs?demoPreview=1' : '/jobs')}>{employer ? 'Gửi nhu cầu nhân lực' : 'Xem việc làm'}</Link>
             <Link to={archive.includes('#') ? archive : archive + '#news-listings'}>Trở về tất cả bài viết</Link></div>
         </div>
-        {(sameCategory.length > 0 || recommended.length > 0) && <aside className="info-related-news editorial-related-aside ed-related">
+        <aside className="info-related-news editorial-related-aside ed-related">
+          <ReaderConsultationCard
+            articleSlug={displayArticle.slug}
+            defaultService={employer ? READER_CONSULT_SERVICES[0] : READER_CONSULT_SERVICES[3]}
+          />
           {sameCategory.length > 0 && <section className="ed-related-group" aria-labelledby="same-category-title">
             <h2 id="same-category-title">{t({vi:'Cùng chuyên mục',en:'In this category',zh:'同类文章',ko:'같은 카테고리',ja:'同じカテゴリー'})}</h2>
             <ReaderLinks items={sameCategory} locale={locale} archive={archive} demoPreview={demoPreview}/>
@@ -432,7 +577,7 @@ function ArticleReader({article, allPublished, publishedVersion, demoPreview}: {
             <h2 id="recommended-title">Có thể bạn quan tâm</h2>
             <ReaderLinks items={recommended} locale={locale} archive={archive} demoPreview={demoPreview}/>
           </section>}
-        </aside>}
+        </aside>
       </div>
     </article>
     {newest.length > 0 && <section className="ed-reader-latest" aria-labelledby="reader-latest-title">

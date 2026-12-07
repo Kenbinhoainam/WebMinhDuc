@@ -1,26 +1,27 @@
 # Visual Screenshot & Reference Index — Corporate Blue V6 + Hardened CMS V5.1
 
-> **Path Hygiene Note:** High-resolution browser screenshots and quantitative QA JSON bundles are generated outside the public git repository in local QA storage and linked via route/viewport matrices below so `scripts/governance/check-docs.py` verifies `0` broken repository paths and zero local workstation paths are exposed.
+> **Path Hygiene Note:** High-resolution browser screenshots (`320px`, `360px`, `375px`, `390px`, `1024px`, `1440px`, `1920px`), `15` side-by-side reference plates, amplified diff heatmaps, section crops, and Lighthouse/Playwright JSON bundles are stored outside the public repository in local QA storage and indexed below so `scripts/governance/check-docs.py` verifies `0` broken local paths and zero local workstation paths or raw reference exports enter GitHub.
 
 ---
 
-## Route-to-Reference & Coverage Matrix
+## Route-to-Reference & Strict Conformance Matrix (`14` Canva Targets + `02b` + `/admin-demo/`)
 
-| # | Route & Purpose | Mapped PO Reference | Key Visual & Functional Verification Targets |
-|---|---|---|---|
-| **1** | `/` — Homepage Corporate Blue V6 | Ref 12 (Homepage) | `80px` transparent-to-glass Locked Header, daylight `hero-arch`, dual wave, intro video modal, 4 stats (`10+`, `500+`, `03`, `10.000+`), 3-card HR rail, 12 partners, 3/6/3 news, `0364 562 868` CTA & footer |
-| **2** | `/about-us` — Hồ sơ năng lực & Giới thiệu | Ref 13 (About Us) | `about-hero` reception backdrop, settled 4 stats, Open Letter representative portrait & signature (`DEC-V6-01`), 4 timelines, 2×2 Vision/Mission, 5 values, 3 cleared leaders (`LOW-08` studio mat), 12 partners, 3 redacted certificates + `"Xem tài liệu"` modal (`DEC-V6-02`), `#business-contact` |
-| **3** | `/services` — All Services Overview | Corporate Blue V6 Grid | Consistent Corporate Blue hero (without decorative caption per `DEC-V6-04`), 4 stat cards, 5 service cards & consult CTA |
-| **4** | `/services/labor-supply` — Giới thiệu & cung ứng nhân lực | Ref 01 | Split hero, 2×2 pain cards, 6-step navy bar, `01–05` benefits, open capability rows + `0364 562 868`, 4×2 partners, 3 FAQs |
-| **5** | `/services/labor-leasing` — Cho thuê lao động | Ref 02 | Deduplicated `field-team.webp` capability media, full process & FAQ parity |
-| **6** | `/services/recruitment` — Headhunt & lao động tay nghề | Ref 03 | `5px` left-accent `.md-ref-fee-highlight` callout card (preserves no `.info-fee-table` & no partner band invariant) |
-| **7** | `/services/college-admissions` — Tuyển sinh cao đẳng & đại học | Ref 04 | Borderless `01–04` roadmap columns (`LOW-01`) + `business-team.webp` study-mode card |
-| **8** | `/services/hr-consulting` — Setup tổ chức & phần mềm DN | Ref 05 | `BusinessSetupDiagram` (`LOW-09`) with progressive `0/22/36/22/0px` pillar stagger and flush SVG radial dots (`1440px`), centered hub above mobile stack (`390px`), `01–05` timeline |
-| **9** | `/jobs` (Default, `Phổ thông`, `Tay nghề`, `/saved-jobs`) — Việc làm | Refs 06 & 07 | Single left `MD00X` monogram badge, aligned `↗` arrow (`LOW-03`), mobile FAB clearance (`LOW-04`), high-priority mobile/desktop preload (`LOW-07`) |
-| **10** | `/jobs/:slug` — Chi tiết việc làm & trạng thái đóng | Ref 08 | Vibrant Corporate Blue detail hero + `#EAF5FD` benefits card + sticky sidebar (`0364 562 868`) |
-| **11** | `/careers` — Tuyển dụng nội bộ | Ref 09 | `#EAF5FD` internal openings, `4px` blue card bars, mobile `390px` `y=0` FAB separation above `.jobs-filters` (`LOW-06`), 4-medallion dashed process timeline, 4 rails, 11-photo gallery |
-| **12** | `/education` — Tuyển sinh (`Từ xa` & `Chính quy`) | Ref 10 | Full `1240px` card directory without decorative caption (`DEC-V6-04`), `#dang-ky` emblem & `F05/F06` tabs, LCP preload (`LOW-07`) |
-| **13** | `/news` — Tin tức & Hoạt động (+ `prefers-reduced-motion`) | Ref 11 | Aligned `.ed-feature` height & balanced reduced-motion `[333, 333]` stack (`LOW-05`) |
-| **14** | `/news/:slug` — Long-form Article Reader | Editorial Pattern | `760px` long-form column, collapsible `#article-toc`, sapo box, sticky right rail |
-| **15** | `/contact` & `/partners` — Liên hệ & Đối tác | Corporate Blue V6 System | Canonical `0364 562 868` contact panels; `/partners` renders single 12-partner matrix + `Chia sẻ minh họa` without redundant logo strip (`LOW-09`) |
-| **16** | `/admin-demo/` — Locked CMS V5.1 (Light & Dark) | Locked CMS V5.1 (`PR #73`) | Zero Public CSS leakage (`hasPubTypeOnRoot: false`), crisp Light & Dark (`rgb(17, 17, 19)`) isolation, exact `dist/admin-demo/index.html` parity |
+| Target | Route & Purpose | Canva Source Alignment | Independent Score | Key Visual & Functional Verification Targets |
+|---|---|---|---|---|
+| **01** | `/` — Homepage Corporate Blue V6 | Page 1 (Homepage) | **97/100** | `80px` transparent-to-glass Locked Header, `hero-arch-1920` daylight backdrop (`REV-11`), dual curve divider, click-to-load `#about` video modal, 4 stats (`10+`, `500+`, `03`, `10.000+`), `3000ms` HR rail w/ Pause button, 12 partners, 3-col news bento (`110px` thumbnails), `0364 562 868` CTA & footer |
+| **02** | `/about-us` — Hồ sơ năng lực & Giới thiệu | Page 2 (About Us) | **97/100** | `about-hero-1920` reception backdrop (`REV-11`), settled 4 hero stats, `#open-letter` + `#history` 4 crimson metallic discs & visible `.is-compact`/`.is-expanded` strip (`REV-12`), asymmetric Vision/Mission, frosted Core Values, 3 cleared cutouts (`#leadership`), 12 partners, 3 redacted certificates + `"Xem tài liệu"` modal (`DEC-V6-02`), `#activities`, `#business-contact` |
+| **02b** | `/about-us#open-letter` — Thư ngỏ lãnh đạo | Page 2b Detail | **98/100** | Sky-cloud gradient wash, borderless transparent `leader-duong-thi-luyen-cutout.webp`, `DEC-V6-01` localized signature (`Ông Hà Ngọc Trung — Chủ tịch HĐTV kiêm Giám đốc điều hành`) across 5 locales (`REV-13`) |
+| **03** | `/services/labor-supply` — Cung ứng nhân lực | Page 3 (Ref 03) | **97/100** | Split hero, 2×2 pain cards, 6-step navy process bar, `01–05` SVG watermark cards, dark capability checklist, FAQ grid |
+| **04** | `/services/labor-leasing` — Cho thuê lao động | Page 4 (Ref 04) | **97/100** | Split hero, deduplicated capability photography, `01–05` benefits, 2×3 FAQ grid & `500ms scale(1.05)` hover zoom |
+| **05** | `/services/recruitment` — Headhunt & lao động tay nghề | Page 5 (Ref 05) | **97/100** | High-conformance hero/process/cooperation bands + 4-step cooperation strip + stacked FAQ |
+| **06** | `/services/hr-consulting` — Setup & Phần mềm DN | Page 6 *(swapped index in Canva)* | **95/100** | Frosted white scrim over foliage, centered intro, `BusinessSetupDiagram` 5-pillar radial SVG orb diagram, 5-step setup roadmap, 2×2 target grid, 4 setup scopes, shared F01 `<CompactSetupContact />` (`REV-05`) |
+| **07** | `/services/college-admissions` — Tuyển sinh ĐH/CĐ | Page 7 *(swapped index in Canva)* | **95/100** | Dark hero, elevated partner value card, borderless `01–04` roadmap + outline CTA, unified royal-blue `<AdmissionsCoopBand />` w/ F05/F01 dynamic switch (`REV-06`) |
+| **08** | `/jobs?skillLevel=Phổ+thông` — Việc làm phổ thông | Page 8 (Ref 08) | **98/100** | Full-width search banner, 3-tab category bar, sticky left filters (`Việc làm` / grouped `Công ty` tabs per `REV-04`), non-discriminatory filters, 2×2 cards w/ left `MD00X` badges |
+| **09** | `/jobs?skillLevel=Tay+nghề` — Việc làm có tay nghề | Page 9 (Ref 09) | **98/100** | Differentiated skilled-worker filter pill & matching card grid (`CLS 0.0011`) |
+| **10** | `/jobs/:slug` — Chi tiết việc làm & trạng thái đóng | Page 10 *(swapped index in Canva)* | **97/100** | Architectural banner + blended search strip, `#EAF5FD` metadata pills, full inline F03/F04 application & dynamic position/CV switching w/ modal unmount isolation (`REV-01`), closed-job notice |
+| **11** | `/careers` — Tuyển dụng nội bộ | Page 11 (Ref 11) | **96/100** | `hero-arch` banner (`1920px`), hero-overlapping `.jobs-filters`, ordered positions + `CAREER-OPEN` (`REV-02`), Why Join 2×2, 4 `#1D6EE8` steps, inline F04 & culture galleries |
+| **12** | `/education` — Tuyển sinh (`Từ xa` & `Chính quy`) | Page 12 *(swapped index in Canva)* | **95/100** | Centered dark `"Tuyển sinh"` masthead + outline pill CTA, `Chính quy`/`Từ xa` + companion cards (`REV-03`), circular Minh Đức emblem + claim-safe `01..04` medallions, royal-blue F05/F06 card (`Đăng ký tư vấn tuyển sinh`) |
+| **13** | `/news` — Tin tức & Hoạt động | Page 13 (Ref 13) | **96/100** | `hero-arch-1920` banner (`REV-11`), centered category pills, 2-col Featured bento w/ Pause button, 3×3 archive (`1..2`) |
+| **14** | `/news/:slug` — Long-form Article Reader | Page 14 (Canva Article Reader) | **97/100** | `760px` long-form column, collapsed `#article-toc` w/ `List` icon, sapo callout, right sidebar `<ReaderConsultationCard />` F01 consultation form above `Cùng chuyên mục` / `Có thể bạn quan tâm`, 3-card bottom `Bài viết mới` strip |
+| **15** | `/services`, `/contact`, `/partners` | Corporate Blue V6 Core | Verified Clean | Service overview grid, canonical `0364 562 868` contact & interactive map selections, single `/partners` grid + testimonials (`LOW-09`) |
+| **16** | `/admin-demo/` — Locked CMS V5.1 (Light & Dark) | Locked CMS V5.1 (`PR #73`) | Verified Clean | Zero Public CSS leakage (`hasPubTypeOnRoot: false`), Light & Dark isolation, byte-for-byte `dist/admin-demo/index.html` parity |

@@ -30,7 +30,7 @@ const layouts = {
   homeCompact: {
     wrapper: 'article', cardClass: 'pub-news-compact', linkClass: 'pub-news-compact-link',
     heading: 'h4', copyClass: 'pub-news-compact-body', portraitClass: 'pub-news-portrait',
-    sizes: '(max-width:639px) calc(100vw - 40px), (max-width:1023px) 40vw, 312px',
+    sizes: '110px',
   },
   featured: {
     wrapper: 'article', linkClass: 'ed-feature', heading: 'h2', copyClass: 'ed-feature-copy',
@@ -64,8 +64,8 @@ export function EditorialImage({image, sizes, className, loading = 'lazy', decor
   decorative?: boolean;
 }) {
   return <img src={image.src} {...responsiveImage(image.src, sizes)} className={className}
-    alt={decorative ? '' : image.alt} loading={loading} decoding="async"
-    fetchPriority={loading === 'eager' ? undefined : 'low'}/>;
+    alt={decorative ? '' : image.alt} loading={loading} decoding={loading === 'eager' ? 'sync' : 'async'}
+    fetchPriority={loading === 'eager' ? 'high' : 'low'}/>;
 }
 
 const staticArchivePhoto = (photo: ReactNode) => <div className="ed-row-photo">{photo}</div>;

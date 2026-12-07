@@ -3,18 +3,18 @@
 
 @media (prefers-reduced-motion: no-preference) {
   [data-reveal] {
-    transition: opacity var(--motion-t3, 900ms) var(--motion-ease, cubic-bezier(0.22, 0.61, 0.36, 1)),
-      transform var(--motion-t3, 900ms) var(--motion-ease, cubic-bezier(0.22, 0.61, 0.36, 1));
+    transition: opacity var(--motion-t3, 1000ms) var(--motion-ease, ease),
+      transform var(--motion-t3, 1000ms) var(--motion-ease, ease);
   }
   [data-reveal].motion-pending {
     opacity: 0;
-    transform: translate3d(0, var(--motion-travel, 56px), 0);
+    transform: translate3d(0, var(--motion-travel, 100px), 0);
     pointer-events: none;
     transition-duration: var(--motion-t2, 300ms);
     transition-delay: 0ms;
   }
-  [data-reveal="left"].motion-pending { transform: translate3d(calc(-1 * var(--motion-travel-x, 40px)), 0, 0); }
-  [data-reveal="right"].motion-pending { transform: translate3d(var(--motion-travel-x, 40px), 0, 0); }
+  [data-reveal="left"].motion-pending { transform: translate3d(calc(-1 * var(--motion-travel-x, 100px)), 0, 0); }
+  [data-reveal="right"].motion-pending { transform: translate3d(var(--motion-travel-x, 100px), 0, 0); }
   [data-reveal="media"].motion-pending { transform: translate3d(0, 32px, 0) scale(.96); }
   [data-reveal].motion-pending:focus-within { opacity: 1; transform: none; transition: none; }
   [data-reveal].motion-visible:focus-within { transition: none; }
@@ -36,8 +36,8 @@
   [data-reveal-frame] > .motion-content {
     opacity: 1;
     transform: translateZ(0);
-    transition: opacity var(--motion-t3, 900ms) var(--motion-ease, cubic-bezier(0.22, 0.61, 0.36, 1)),
-      transform var(--motion-t3, 900ms) var(--motion-ease, cubic-bezier(0.22, 0.61, 0.36, 1));
+    transition: opacity var(--motion-t3, 1000ms) var(--motion-ease, ease),
+      transform var(--motion-t3, 1000ms) var(--motion-ease, ease);
   }
 
   [data-reveal-frame][data-reveal-delay="1"] > .motion-content { transition-delay: 150ms; }
@@ -52,21 +52,21 @@
 
   [data-reveal-frame].motion-pending > .motion-content {
     opacity: 0;
-    transform: translate3d(0, var(--motion-travel, 56px), 0);
+    transform: translate3d(0, var(--motion-travel, 100px), 0);
     transition-duration: var(--motion-t2, 300ms);
     transition-delay: 0ms;
   }
   [data-reveal-frame][data-reveal="left"].motion-pending > .motion-content {
-    transform: translate3d(calc(-1 * var(--motion-travel-x, 40px)), 0, 0);
+    transform: translate3d(calc(-1 * var(--motion-travel-x, 100px)), 0, 0);
   }
   [data-reveal-frame][data-reveal="right"].motion-pending > .motion-content {
-    transform: translate3d(var(--motion-travel-x, 40px), 0, 0);
+    transform: translate3d(var(--motion-travel-x, 100px), 0, 0);
   }
   [data-reveal-frame][data-reveal="zoom"].motion-pending > .motion-content {
-    transform: translate3d(0, var(--motion-travel, 56px), 0) scale(.92);
+    transform: translate3d(0, var(--motion-travel, 100px), 0) scale(.6);
   }
   [data-reveal-frame][data-reveal="zoom-right"].motion-pending > .motion-content {
-    transform: translate3d(calc(-1 * var(--motion-travel-x, 40px)), 0, 0) scale(.92);
+    transform: translate3d(calc(-1 * var(--motion-travel-x, 100px)), 0, 0) scale(.6);
   }
   [data-reveal-frame][data-reveal="media"].motion-pending > .motion-content {
     transform: translate3d(0, 32px, 0) scale(1.05);
@@ -78,7 +78,7 @@
   }
 
   .modal-backdrop { animation: motion-fade-in var(--motion-t2, 300ms) var(--motion-ease-ui, ease) both; }
-  .modal-panel { animation: motion-panel-in var(--motion-t2, 300ms) var(--motion-ease, cubic-bezier(0.22, 0.61, 0.36, 1)) both; }
+  .modal-panel { animation: motion-panel-in var(--motion-t2, 300ms) var(--motion-ease, ease) both; }
   .navigation-panel { animation-name: motion-drawer-in; }
 
   /* HR2B .zoom-img parity: 500ms ease-in-out scale(1.05) */
@@ -95,15 +95,23 @@
       transform: scale(1.05) translateZ(0);
     }
     .btn, .circle-button, .icon-button {
+      transition: background-color var(--motion-t2, 300ms) var(--motion-ease-ui, cubic-bezier(0.4, 0, 0.2, 1)),
+        color var(--motion-t2, 300ms) var(--motion-ease-ui, cubic-bezier(0.4, 0, 0.2, 1)),
+        border-color var(--motion-t2, 300ms) var(--motion-ease-ui, cubic-bezier(0.4, 0, 0.2, 1));
+    }
+    .btn-primary, .btn.btn-primary, .cb-btn-blue, .cb-btn-white-blue {
       transition: background-color var(--motion-t1, 150ms) var(--motion-ease-ui, cubic-bezier(0.4, 0, 0.2, 1)),
         color var(--motion-t1, 150ms) var(--motion-ease-ui, cubic-bezier(0.4, 0, 0.2, 1)),
         border-color var(--motion-t1, 150ms) var(--motion-ease-ui, cubic-bezier(0.4, 0, 0.2, 1));
+    }
+    main a:not(.btn) {
+      transition: color 200ms linear, opacity 200ms linear;
     }
     .btn:hover, .circle-button:hover, .icon-button:hover { transform: none; }
     .text-link:is(:hover, :focus-visible) { text-decoration: underline; }
   }
 
-  .page-hero .container { animation: motion-page-in 560ms var(--motion-ease, cubic-bezier(0.22, 0.61, 0.36, 1)) both; }
+  .page-hero .container { animation: motion-page-in 560ms var(--motion-ease, ease) both; }
 }
 
 @keyframes motion-fade-in { from { opacity: 0; } to { opacity: 1; } }
@@ -112,7 +120,11 @@
 @keyframes motion-page-in { from { transform: translateY(10px); } to { transform: translateY(0); } }
 @keyframes hr2b-pulse-border {
   0% { transform: scale(1); opacity: 0.78; }
-  100% { transform: scale(1.52); opacity: 0; }
+  100% { transform: scale(1.4); opacity: 0; }
+}
+@keyframes hr2b-pulse-border-lg {
+  0% { transform: scale(1); opacity: 0.78; }
+  100% { transform: scale(1.6); opacity: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {

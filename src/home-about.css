@@ -230,6 +230,13 @@ html:is([lang="zh-Hans"], [lang="ko"], [lang="ja"]) .pub-about :is(.pub-about-le
   .pub-intro-play-btn::after {
     animation-delay: 1s;
   }
+
+  @media (min-width: 1024px) {
+    .pub-intro-play-btn::before,
+    .pub-intro-play-btn::after {
+      animation-name: hr2b-pulse-border-lg;
+    }
+  }
 }
 
 .pub-intro-video-meta {
@@ -437,12 +444,12 @@ html:is([lang="zh-Hans"], [lang="ko"], [lang="ja"]) .pub-about :is(.pub-about-le
   outline-offset: 3px;
 }
 
-/* Group stagger reveal for stats (exact HR2B 300/500/700/900ms bidirectional) */
+/* Group stagger reveal for stats (exact HR2B 300/500/700/900ms, 1000ms ease, 100px lift) */
 @media (prefers-reduced-motion: no-preference) {
   .pub-about [data-reveal-frame] {
-    --motion-travel: var(--pub-shift-reveal, 56px);
-    --motion-t3: var(--pub-dur-reveal, 900ms);
-    --motion-ease: var(--pub-ease-out);
+    --motion-travel: var(--pub-shift-reveal, 100px);
+    --motion-t3: var(--pub-dur-reveal, 1000ms);
+    --motion-ease: var(--pub-ease-aos, ease);
   }
 
   .pub-about .pub-stats-frame[data-reveal-frame] > .motion-content,
@@ -456,20 +463,20 @@ html:is([lang="zh-Hans"], [lang="ko"], [lang="ja"]) .pub-about :is(.pub-about-le
     opacity: 1;
     transform: translateY(0);
     transition:
-      opacity var(--pub-dur-reveal, 900ms) var(--pub-ease-out),
-      transform var(--pub-dur-reveal, 900ms) var(--pub-ease-out),
+      opacity var(--pub-dur-reveal, 1000ms) var(--pub-ease-aos, ease),
+      transform var(--pub-dur-reveal, 1000ms) var(--pub-ease-aos, ease),
       border-color var(--pub-dur-hover, 300ms) var(--pub-ease-std),
       box-shadow var(--pub-dur-hover, 300ms) var(--pub-ease-std);
   }
 
-  .pub-about .pub-stats-frame:not(.motion-pending) .pub-stat:nth-child(1) { transition-delay: 0ms, 0ms, 0ms, 0ms; }
-  .pub-about .pub-stats-frame:not(.motion-pending) .pub-stat:nth-child(2) { transition-delay: 180ms, 180ms, 0ms, 0ms; }
-  .pub-about .pub-stats-frame:not(.motion-pending) .pub-stat:nth-child(3) { transition-delay: 360ms, 360ms, 0ms, 0ms; }
-  .pub-about .pub-stats-frame:not(.motion-pending) .pub-stat:nth-child(4) { transition-delay: 540ms, 540ms, 0ms, 0ms; }
+  .pub-about .pub-stats-frame:not(.motion-pending) .pub-stat:nth-child(1) { transition-delay: 300ms, 300ms, 0ms, 0ms; }
+  .pub-about .pub-stats-frame:not(.motion-pending) .pub-stat:nth-child(2) { transition-delay: 500ms, 500ms, 0ms, 0ms; }
+  .pub-about .pub-stats-frame:not(.motion-pending) .pub-stat:nth-child(3) { transition-delay: 700ms, 700ms, 0ms, 0ms; }
+  .pub-about .pub-stats-frame:not(.motion-pending) .pub-stat:nth-child(4) { transition-delay: 900ms, 900ms, 0ms, 0ms; }
 
   .pub-about .pub-stats-frame.motion-pending .pub-stat {
     opacity: 0;
-    transform: translateY(var(--pub-shift-stat, 32px));
+    transform: translateY(var(--pub-shift-stat, 100px));
     transition-duration: var(--motion-t2, 300ms);
     transition-delay: 0ms;
   }

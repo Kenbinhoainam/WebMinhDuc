@@ -568,5 +568,23 @@
     "zh": "按岗位或关键词搜索...",
     "ko": "직무, 키워드로 검색...",
     "ja": "職種・キーワードで検索..."
+  },
+  "Vị trí ứng tuyển không còn mở hoặc không hợp lệ.": {
+    "en": "Selected position is no longer open or valid.",
+    "zh": "所选职位已停止招聘或无效。",
+    "ko": "선택한 포지션이 마감되었거나 유효하지 않습니다.",
+    "ja": "選択した職種は現在募集終了または無効です。"
+  },
+  "Vị trí này đã đóng nhận hồ sơ.": {
+    "en": "Applications for this position are closed.",
+    "zh": "该职位已停止接收简历。",
+    "ko": "이 포지션은 서류 접수가 마감되었습니다.",
+    "ja": "この職種の応募受付は終了しました。"
+  },
+  "Dữ liệu chỉ giữ tạm trong bộ nhớ phiên trên trình duyệt (F04), không gửi ra ngoài.": {
+    "en": "Data stays strictly in local browser session memory (F04) and is not transmitted externally.",
+    "zh": "数据仅暂存于浏览器本地会话内存中（F04），不会向外传输。",
+    "ko": "데이터는 브라우저 세션 메모리에만 임시 저장되며(F04) 외부로 전송되지 않습니다.",
+    "ja": "データはブラウザセッション内のみに一時保持され（F04）、外部へ送信されません。"
   }
 }

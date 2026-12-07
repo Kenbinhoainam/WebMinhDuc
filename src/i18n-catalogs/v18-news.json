@@ -1444,5 +1444,65 @@
     "zh": "Minh Đức Vina 礼堂内的用工对接与招聘信息交流活动",
     "ko": "Minh Đức Vina 강당에서 열린 채용 정보 안내 및 인력 연계 활동",
     "ja": "Minh Đức Vinaホールで行われた採用情報案内・人材連携ミーティング"
+  },
+  "Mục lục bài viết": {
+    "en": "Article table of contents",
+    "zh": "文章目录",
+    "ko": "기사 목차",
+    "ja": "記事の目次"
+  },
+  "Mục lục": {
+    "en": "Contents",
+    "zh": "目录",
+    "ko": "목차",
+    "ja": "目次"
+  },
+  "Để lại thông tin tư vấn": {
+    "en": "Request Consultation",
+    "zh": "填写咨询信息",
+    "ko": "상담 문의 남기기",
+    "ja": "お問い合わせ・相談予約"
+  },
+  "Đội ngũ Minh Đức Vina phản hồi nhanh trong giờ hành chính (biên nhận demo tại trình duyệt).": {
+    "en": "Minh Đức Vina responds promptly during business hours (browser demo receipt only).",
+    "zh": "Minh Đức Vina 团队将于工作时间快速回复（仅限浏览器本地演示回执）。",
+    "ko": "Minh Đức Vina 팀이 업무 시간 내 신속히 답변드립니다 (브라우저 데모 접수).",
+    "ja": "Minh Đức Vinaスタッフが営業時間内に迅速にご対応いたします（ブラウザデモ受付）。"
+  },
+  "Khu vực / Tỉnh thành": {
+    "en": "Province / Region",
+    "zh": "地区 / 省市",
+    "ko": "지역 / 성·시",
+    "ja": "地域 / 省・市"
+  },
+  "Nhập họ và tên": {
+    "en": "Enter your full name",
+    "zh": "请输入姓名",
+    "ko": "성명을 입력하세요",
+    "ja": "お名前を入力してください"
+  },
+  "Nhập số điện thoại": {
+    "en": "Enter phone number",
+    "zh": "请输入联系电话",
+    "ko": "전화번호를 입력하세요",
+    "ja": "電話番号を入力してください"
+  },
+  "VD: Bắc Ninh / Hải Phòng / Quảng Ninh": {
+    "en": "e.g. Bắc Ninh / Hải Phòng / Quảng Ninh",
+    "zh": "例如：北宁 / 海防 / 广宁",
+    "ko": "예: 박닌 / 하이퐁 / 꽝닌",
+    "ja": "例：バクニン / ハイフォン / クアンニン"
+  },
+  "Nhập nhu cầu nhân lực hoặc câu hỏi của bạn": {
+    "en": "Describe your staffing request or question",
+    "zh": "请填写用工需求或咨询内容",
+    "ko": "인력 요청 사항이나 문의 내용을 입력하세요",
+    "ja": "人材ニーズやご質問内容をご入力ください"
+  },
+  "Đã ghi nhận yêu cầu tư vấn": {
+    "en": "Consultation inquiry recorded",
+    "zh": "已记录咨询需求",
+    "ko": "상담 요청이 접수되었습니다",
+    "ja": "ご相談内容を受け付けました"
   }
 }

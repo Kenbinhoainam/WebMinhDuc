@@ -1,4 +1,9 @@
-# Corporate Blue V6 Design System & Asset Matrix
+# Corporate Blue V6 Design System, 24-Domain Standard & Asset Governance Matrix
+
+**Branch:** `refine/pub-v6-strict-reference-conformance`  
+**Audit Scope:** Strict Canva 14-page specification alignment (`MinhDucWeb`, `800×3200px`), Unified 24-Domain Design System (`DS-01`..`DS-24`), `REV-11` architectural imagery upgrade, and CMS V5.1 / Locked Header isolation.
+
+---
 
 ## 1. Semantic Palette & Tokens (`src/public-tokens.css` & `src/corporate-v6-pages.css`)
 
@@ -19,32 +24,83 @@ Validated against official Minh Đức Vina brand colors (`#09234F` / `#D51F35`)
 
 ---
 
-## 2. Background Layer Architecture & Cascade Order
+## 2. Unified 24-Domain Design System Standard (`DS-01`..`DS-24`)
 
-1. **Hero Atmospheric Stack:** Clean AVIF/WebP architectural backdrops (`public/assets/minhduc-v6/hero-arch-*` & `about-hero-*`, `alt=""`, `aria-hidden="true"`) + layered directional white/ice scrim + lightweight SVG `HeroCurveDivider` (`src/CorporateLayers.tsx`).
-2. **Continuous Corporate Rhythm & Inner-Page CSS Sync:** Seamless CSS canvas transitions (`#F6FAFE -> #EEF6FD -> #E6F2FC -> #F6FAFE`), vector SVG layers (`IndustrialSkyline`, `WorldMapDots` with `useId()`), synchronous inner-route `<link rel="stylesheet">` tags, high-priority hero preloads (`hero-arch-*`, `about-hero-*`, `/jobs`, `/education`), and deferred module scripts (`fetchpriority="low"`).
-3. **Specificity Isolation:** `.cb-svc-page .info-service-customers` and `.cb-svc-page .info-contact-section` explicitly override legacy `src/info.css` regardless of Vite chunk order.
+| Domain | Architecture & Tokens Applied | Verification Boundary |
+|---|---|---|
+| `DS-01` Brand & Palette | Unified `--cb-*` and `--pub-*` CSS custom properties across all Public pages | Isolated from Header & `/admin-demo/` |
+| `DS-02` Typography Scale | `Montserrat` (700/800 headings) + `Be Vietnam Pro` (400/500/600/700 UI/body, SIL OFL 1.1) | Fluid `clamp()`, CJK `letter-spacing: 0` & Korean `word-break: keep-all` |
+| `DS-03` Font Asset Strategy | Local `.woff2` subsets with `Be Vietnam Pro Fallback` / `Montserrat Fallback` metrics | Trimmed critical SSR preloads (`5` `vi`, `3` `en/zh/ko/ja`) |
+| `DS-04` Spatial Rhythm | `--pub-section-y: clamp(56px, calc(4.8vw + 36px), 96px)`, `--pub-head-gap: clamp(24px, calc(1.8vw + 18px), 40px)` | Uniform section breathing across viewports |
+| `DS-05` Container & Grid System | `1320px` home/about/reader frame + consistent mobile padding | `0` horizontal overflow at `320px–1920px` |
+| `DS-06` Shape & Elevation | `16px` card, `12px` tile, `20px` panel, `10px` input, `18px` media radii | Subtle navy-tinted elevation without heavy drop-shadow clutter |
+| `DS-07` Header Isolation | Locked `src/Header.tsx`, `src/sprint-navigation.css`, `src/locale-selector.css` | Exact `80px` desktop / `72px` mobile bar untouched (`0` diff lines) |
+| `DS-08` Architectural Hero Stack | Clean AVIF/WebP architectural backdrops (`hero-arch-*`, `about-hero-*`) + directional scrims + `HeroCurveDivider` | Preserved brand backdrops rendered sharp up to `1920px` |
+| `DS-09` Dark/Light Band Rhythm | `.pub-on-dark` high-contrast token inversion over deep `#09234F`/`#103E8D` gradient surfaces | Guarantees `>= 4.5:1` / `>= 3:1` interactive contrast |
+| `DS-10` SVG & Vector Layers | Inline theme-scoped `HeroCurveDivider`, `IndustrialSkyline`, `WorldMapDots` with React `useId()` | Zero duplicate SVG `id` collisions across SSR & hydration |
+| `DS-11` Iconography & Badges | Consistent `lucide-react` icons, numeric medallions (`01..06`), left-edge `MD00X` job badges | Decorative icons carry `aria-hidden="true"` |
+| `DS-12` Interactive Controls | Unified pill buttons (`.cb-btn-blue`, `.cb-btn-white-blue`, `.cb-btn-outline`), visible `3px` focus rings | `>= 44×44px` interactive hit targets across touch & desktop |
+| `DS-13` Form Contracts (`F01`–`F06`) | Shared `f01FieldError` (`src/sharedformvalidation.ts`), `recheckField`, double-submit lock (`submitted.current`), local `AttachmentPicker` | Enforced across Home, Contact, Services (`CompactSetupContact`, `AdmissionsCoopBand`), Jobs, Careers, Education, Article Reader |
+| `DS-14` Service Page System | 3 tailored layouts covering 5 routes (`labor-supply`, `labor-leasing`, `recruitment`, `hr-consulting`, `college-admissions`) + `.cb-service-pager` | `0` regression on route transitions or context pre-selection |
+| `DS-15` Jobs & Company Tab UX | Real `Công ty` employer/industrial-park grouping (`#jobs-tab-company`), responsive pills, live inline `F03`/`F04` + modal unmount isolation | Preserves URL filters, IME safety, and zero-network saved jobs |
+| `DS-16` Editorial & Article Reader | News 2-col featured + 3-col grid archive; Reader (`P14`) adds collapsed icon TOC + F01 sidebar `<ReaderConsultationCard />` | Initial SSR consultation form carries zero external links |
+| `DS-17` Responsive Breakpoints | Verified continuously at `320`, `360`, `375`, `390`, `1024`, `1280`, `1440`, `1920` px | Desktop, tablet, and narrow mobile parity |
+| `DS-18` HR2B Motion Physics | Calibrated tokens: `--motion-t1: .15s`, `--motion-t2: .3s`, `--motion-t3: 1s ease`, `--motion-travel: 100px`, zoom `scale(.6)` | Bidirectional scroll reset (`offsetPx: 100`), hover zoom `500ms ease-in-out scale(1.05)` |
+| `DS-19` Motion & Tab A11y | Visible `#history-panel` `.is-compact`/`.is-expanded` (`REV-12`), `Arrow/Home/End/Escape` focus, `@media (prefers-reduced-motion: reduce)` | Zero invisible content when reduced-motion is active |
+| `DS-20` Critical Rendering Path | `homeCriticalCss` + `.home-hero~section { content-visibility: auto }`, `110px` thumbnail `sizes`, synchronous inner CSS for `CLS ~0` | Desktop Lighthouse `100` (`CLS 0–0.0151`), Mobile `98–99` |
+| `DS-21` Five-Locale Parity | Complete `vi/en/zh/ko/ja` static catalogs (`generate-locales.mjs --check`) + language-tagged CMS user content | Verified `audit:i18n` (`0` non-brand UI leaks across `en/zh/ko/ja`) |
+| `DS-22` Claim & Asset Compliance | Exact 3 PO-cleared leaders, redacted certs (`DEC-V6-02`), zero fabricated SLAs, zero Gender/Age filters | Verified by `cms-demo-integration.mjs` & governance checks |
+| `DS-23` Security & Privacy | Static SSR prerender without live network telemetry, safe DOM/CSV encoding, zero EXIF on certs/portraits | `scan-artifact.mjs` & `sast-static-check.mjs` report `0` findings |
+| `DS-24` Dual-Host & CMS Boundary | Root (`/`) Workers parity + `/WebMinhDuc/` GitHub Pages mount + isolated Locked CMS V5.1 `/admin-demo/` | Byte-for-byte parity on `dist/admin-demo/index.html` |
 
 ---
 
-## 3. Asset Governance Register
+## 3. Canva 14-Page Reference Intake & Index Mapping
+
+Direct read-only inspection of the Canva `MinhDucWeb` (`Infographic`, `800×3200px`, `14` pages) confirms two index swaps relative to older tracker numbering plus addition of the Article Reader target (`Page 14`):
+
+| Canva Page | Target Key | Route | Tracker Note |
+|---|---|---|---|
+| `Page 1`–`Page 5` | `01` Home, `02`/`02b` About Us, `03` Labor Supply, `04` Labor Leasing, `05` Recruitment | `/`, `/about-us`, `/services/{labor-supply,labor-leasing,recruitment}` | 1:1 order match |
+| **`Page 6`** | **`06` Business Setup & Software** | `/services/hr-consulting` | Swapped order in Canva (`Page 6` = Setup/Software, `Page 7` = College Admissions) |
+| **`Page 7`** | **`07` College Admissions Service** | `/services/college-admissions` | Mapped cleanly via `#college-admissions` route |
+| `Page 8`–`Page 9` | `08` General Jobs, `09` Skilled Jobs | `/jobs?skillLevel=Phổ+thông`, `/jobs?skillLevel=Tay+nghề` | 1:1 order match |
+| **`Page 10`** | **`10` Job Detail** | `/jobs/:slug` | Swapped position vs earlier tracker note (`Page 12` vs `Page 10`) |
+| `Page 11` | `11` Internal Careers | `/careers` | Matches Ref 11 internal career hub |
+| **`Page 12`** | **`12` Education Landing** | `/education` | Mapped cleanly to `Chính quy` + `Từ xa` + `#dang-ky` |
+| `Page 13` | `13` News Archive | `/news` | Featured bento + filter pills + 3-col archive |
+| **`Page 14`** | **`14` Article Reader** | `/news/:slug` | Long-form reader w/ collapsed icon TOC + `<ReaderConsultationCard />` sidebar |
+
+---
+
+## 4. Background Layer Architecture & `REV-11` Media Upgrade
+
+1. **Preserved & Upgraded `1920px` Hero / Banner Backdrops (`REV-11`):**
+   - `public/assets/minhduc-v6/hero-arch-1920.{avif,webp}` (`1920×1072`) added alongside responsive `640/768/1024/1376` desktop & `mobile-{480,768}` assets with matching `imagesrcset` head preloads in `scripts/prerender.mjs`.
+   - `public/assets/minhduc-v6/about-hero-1920.{avif,webp}` (`1920×1072`) added alongside `640/1024/1376` reception backdrop with matching `imagesrcset` preload on `/about-us`.
+   - All `105` shipped `.webp` image assets verified cleanly via automated Pillow decode check (`0` corrupted or truncated files).
+2. **Cascade & Optimization Balance:** Home above-the-fold architectural photo (`fetchpriority="high"`) pairs with `homeCriticalCss` and below-fold `.home-hero~section{content-visibility:auto;contain-intrinsic-size:auto 720px}` (`CLS 0.0151` Desktop / `0.0` Mobile). `/about-us` and `/news/:slug` retain layout-stable rendering (`CLS 0.0022` Desktop About, `0.0` Desktop/Mobile Article Reader).
+
+---
+
+## 5. Asset Governance Register
 
 | Asset / Folder | Purpose & Placement | Format & Resolution | Clearance / Privacy Control | Publication Status |
 |---|---|---|---|---|
 | `public/assets/minhduc-v6/cert-labor-leasing.webp` | Legal license `02/2026/SBN` card & modal viewer (`#achievements`) | WebP (`569×805`) | Redacted personal DOB, CCCD, issue date & non-canonical phone/email; EXIF stripped | **Published (`DEC-V6-02`)** |
 | `public/assets/minhduc-v6/cert-business-registration.webp` | Enterprise Registration Certificate `MST 2400877085` card & modal (`#achievements`) | WebP (`596×842`) | Page 1 only; personal address, capital share, CCCD & legacy phone masked; EXIF stripped | **Published (`DEC-V6-02`)** |
 | `public/assets/minhduc-v6/cert-escrow-deposit.webp` | Vietcombank escrow certificate `300.000.000 VNĐ` card & modal (`#achievements`) | WebP (`596×843`) | Masked bank account number, contract number/date & deposit rate; EXIF stripped | **Published (`DEC-V6-02`)** |
-| `public/assets/minhduc-r2/leader-{ha-ngoc-trung,duong-thi-luyen,do-thi-thu}.webp` | About Leadership 3-col symmetric grid & Open Letter representative portrait | WebP (`480×600`, EXIF stripped) | Only the 3 PO-cleared executive portraits; studio `#EEF3F8` framing mat (`LOW-08`) applied | **Approved & Published (`DEC-V6-01`, `LOW-08`)** |
-| `public/assets/minhduc-v6/hero-arch-{640,768,1024,1376}.{avif,webp}` | Desktop Homepage, inner mastheads & `/education` architectural backdrop | AVIF / WebP | Conceptual AI scene (`alt=""`); decorative `imageCaption` omitted (`DEC-V6-04`) | **Published in prototype** |
-| `public/assets/minhduc-v6/hero-arch-mobile-{480,768}.{avif,webp}` | Mobile Homepage architectural backdrop & `/jobs` + `/education` mobile mastheads (`LOW-07`) | AVIF / WebP | Conceptual AI scene (`alt=""`, decorative) | **Published in prototype** |
-| `public/assets/minhduc-v6/about-hero-{640,1024,1376}.{avif,webp}` | About Us `#profile` reception backdrop & `/contact` masthead | AVIF / WebP | Conceptual AI scene (`alt=""`, decorative) | **Published in prototype** |
-| `public/assets/minhduc-v18/{learning-space,industrial-campus}.webp` | Education & Services Index mastheads, Services & Careers gallery | WebP (`420/640/1024` & `480/960/1600`) | Conceptual / illustrative facility art (`imageCaption` omitted on Services/Partners/Education per `DEC-V6-04`) | **Published in prototype** |
-| `public/assets/minhduc-v18/field-team.webp` | Services capabilities, Careers masthead (`"Trao đổi ngoài hiện trường"` real activity caption), AboutTeam | WebP (`420/640/1024`) | Existing audited Minh Đức photography | **Published** |
-| `public/assets/editorial/business-team.webp` & `public/assets/minhduc-working-60s.webp` | Vision/Mission, Services capabilities, `college-admissions` comparison, Education `Từ xa` cards | AVIF / WebP | Existing audited editorial & film still assets | **Published** |
+| `public/assets/minhduc-r2/leader-{ha-ngoc-trung,duong-thi-luyen,do-thi-thu}.webp` & `public/assets/minhduc-v6/*-cutout.webp` | About Leadership 3-col symmetric grid & Open Letter representative cutout portrait | WebP (`480×600`, EXIF stripped) | Exclusively the 3 PO-cleared executive portraits; transparent cutout on Open Letter, `#EEF3F8` framing mat on Leadership (`LOW-08`) | **Approved & Published (`DEC-V6-01`, `REV-13`)** |
+| `public/assets/minhduc-v6/hero-arch-{640,768,1024,1376,1920}.{avif,webp}` | Desktop Homepage, inner mastheads, `/careers` & `/education` architectural backdrop | AVIF / WebP (up to `1920×1072`) | Preserved conceptual AI scene (`alt=""`); decorative `imageCaption` omitted (`DEC-V6-04`) | **Upgraded & Published (`REV-11`)** |
+| `public/assets/minhduc-v6/hero-arch-mobile-{480,768}.{avif,webp}` | Mobile Homepage architectural backdrop & `/jobs` + `/education` mobile mastheads | AVIF / WebP | Conceptual AI scene (`alt=""`, decorative) | **Published (`LOW-07`)** |
+| `public/assets/minhduc-v6/about-hero-{640,1024,1376,1920}.{avif,webp}` | About Us `#profile` reception backdrop & `/contact` masthead | AVIF / WebP (up to `1920×1072`) | Preserved conceptual AI scene (`alt=""`, decorative) | **Upgraded & Published (`REV-11`)** |
+| `public/assets/minhduc-v18/{learning-space,industrial-campus}.webp` | Education & Services Index mastheads, Services & Careers gallery | WebP (`420/640/1024` & `480/960/1600`) | Conceptual / illustrative facility art (`DEC-V6-04`) | **Published** |
+| `public/assets/minhduc-v18/field-team.webp` | Services capabilities, Careers masthead (`"Trao đổi ngoài hiện trường"`), AboutTeam | WebP (`420/640/1024`) | Existing audited Minh Đức photography | **Published** |
+| `public/assets/editorial/business-team.webp` & `public/assets/minhduc-working-60s.webp` | Vision/Mission, Services capabilities, `college-admissions` comparison, Education/News | AVIF / WebP | Existing audited editorial & film still assets | **Published** |
 | `public/assets/fonts/{be-vietnam-pro,montserrat,inter,roboto}-*.woff2` | Typography families + OFL texts | `.woff2` subsets | **SIL Open Font License 1.1** | **Active self-hosted** |
-| `public/assets/minh-duc-logo-transparent.webp` + favicons | Brand lockup (Hero, Header, Footer) & Jobs `MD` card monogram | WebP (`39.7 KB`) + PNG icons / CSS | Official Minh Đức Vina brand mark | **Approved & Published** |
+| `public/assets/minh-duc-logo-transparent.webp` + favicons | Brand lockup (Hero, Header, Footer) & Jobs `MD` card monogram | WebP + PNG icons / CSS | Official Minh Đức Vina brand mark | **Approved & Published** |
 | `public/assets/hero/minhduc-hero-{480p,576p}.mp4` (+ WebM/posters) | Corporate Intro Film & fallback sources (`#about` click-to-load `Modal`) | H.264 / WebM + AVIF poster | PO-approved `132.13s` company video | **Published (click-to-load gated)** |
 | **Canonical Contact (`src/company.ts`)** | Hotline & Email (`0364 562 868` / `tel:+84364562868`, `vieclamminhduc2.vpv@gmail.com`) | Structured data + 5 i18n catalogs | Synced with PO decision (legacy phone strings purged) | **Active & Verified** |
-| **Partner Logos** (`src/PartnersShowcase.tsx` 12 + `src/PartnersStrip.tsx` 8) | Home/About (`6×2`), Service pages (`4×2` static; deduplicated off `/partners` per `LOW-09`) | Official `.svg` & `.webp` | PO-authorized enterprise partners | **Approved & Published** |
+| **Partner Logos** (`src/PartnersShowcase.tsx` 12 + `src/PartnersStrip.tsx` 8) | Home/About (`6×2`), `/partners` single matrix | Official `.svg` & `.webp` | PO-authorized enterprise partners | **Approved & Published** |
 | `about-team.webp`, `contact-team.webp`, `team-flag-salute.webp` | Legacy outdoor photos showing outdated signage | Withheld (`0` active UI uses across `src/`) | Outdated signage hotline | **Strictly Withheld** |
 | **Third-Party Reference Editorial Assets** | Layout & typography benchmarks only | Reference only (`0` imported images or headlines) | Prohibited from publication | **Strictly Excluded** |

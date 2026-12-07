@@ -77,29 +77,29 @@
   --pub-ease-std: ease;
   --pub-ease-ui: cubic-bezier(0.4, 0, 0.2, 1);
   --pub-ease-zoom: ease-in-out;
-  --pub-ease-aos: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --pub-ease-aos: ease;
   --pub-dur-hover: 300ms;
   --pub-dur-ui: 150ms;
-  --pub-dur-reveal: 900ms;
+  --pub-dur-reveal: 1000ms;
   --pub-dur-image-hover: 500ms;
-  --pub-shift-reveal: 56px;
-  --pub-shift-stat: 56px;
-  --pub-stagger: 150ms;
+  --pub-shift-reveal: 100px;
+  --pub-shift-stat: 100px;
+  --pub-stagger: 200ms;
   --pub-rail-slide: 450ms;
 }
 
 /* Scoped Public HR2B motion tokens (keeps :root brand-colors & Locked Header untouched) */
 .pub-type,
 .site-header ~ main#main {
-  --motion-ease: var(--pub-ease-out, cubic-bezier(0.22, 0.61, 0.36, 1));
+  --motion-ease: var(--pub-ease-aos, ease);
   --motion-ease-ui: var(--pub-ease-ui, cubic-bezier(0.4, 0, 0.2, 1));
   --motion-ease-zoom: var(--pub-ease-zoom, ease-in-out);
   --motion-t1: 150ms;
   --motion-t2: 300ms;
-  --motion-t3: 900ms;
+  --motion-t3: 1000ms;
   --motion-t-zoom: 500ms;
-  --motion-travel: 56px;
-  --motion-travel-x: 40px;
+  --motion-travel: 100px;
+  --motion-travel-x: 100px;
 }
 
 @media (max-width: 1023px) {
@@ -114,15 +114,6 @@
     --pub-eyebrow: 12px;
     --pub-radius-tile: 10px;
     --pub-gradient-contact: linear-gradient(180deg, rgba(9, 35, 79, 0.98) 0%, rgba(16, 62, 141, 0.94) 100%);
-    --pub-dur-reveal: 720ms;
-    --pub-shift-reveal: 32px;
-    --pub-shift-stat: 32px;
-  }
-  .pub-type,
-  .site-header ~ main#main {
-    --motion-t3: 720ms;
-    --motion-travel: 32px;
-    --motion-travel-x: 24px;
   }
 }
 

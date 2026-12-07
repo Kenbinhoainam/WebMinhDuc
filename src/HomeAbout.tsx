@@ -392,7 +392,7 @@ export function HomeAbout() {
             duration={4000}
             delayMs={200}
             easing="expo-out"
-            staggerMs={180}
+            staggerMs={600}
             trigger="bottom"
             aria-label={translate('Các chỉ số Minh Đức Vina', locale)}
           >

@@ -358,5 +358,53 @@
     "zh": "招聘与咨询部门联动",
     "ko": "채용 및 상담 부서 협업",
     "ja": "採用・コンサルティング部門連携"
+  },
+  "Đơn vị và khu công nghiệp đang tuyển": {
+    "en": "Hiring employers & industrial parks",
+    "zh": "在招企业与工业园区",
+    "ko": "채용 중인 기업 및 산업단지",
+    "ja": "募集中の企業・工業団地"
+  },
+  "đơn vị đang có": {
+    "en": "employers with",
+    "zh": "家企业共有",
+    "ko": "개 기관에서",
+    "ja": "社・団地に"
+  },
+  "vị trí phù hợp": {
+    "en": "matching positions",
+    "zh": "个匹配职位",
+    "ko": "건의 적합한 포지션",
+    "ja": "件の該当求人"
+  },
+  "vị trí đang tuyển": {
+    "en": "open positions",
+    "zh": "个在招职位",
+    "ko": "건 모집 중",
+    "ja": "件募集中"
+  },
+  "Xem việc làm của đơn vị": {
+    "en": "View employer openings",
+    "zh": "查看该单位职位",
+    "ko": "이 기업 채용 공고 보기",
+    "ja": "この企業の求人を見る"
+  },
+  "Bạn đã gửi hồ sơ mô phỏng": {
+    "en": "Demo application recorded",
+    "zh": "模拟应聘申请已提交",
+    "ko": "모의 지원서 접수 완료",
+    "ja": "模擬応募を送信しました"
+  },
+  "Dữ liệu giữ tạm trong phiên trình duyệt.": {
+    "en": "Data is kept temporarily in your browser session.",
+    "zh": "数据仅暂存于浏览器当前会话中。",
+    "ko": "데이터는 브라우저 세션에만 임시 보관됩니다.",
+    "ja": "データはブラウザセッション内にのみ一時保存されます。"
+  },
+  "Vị trí đã đóng, không nhận ứng tuyển.": {
+    "en": "This position is closed and not accepting applications.",
+    "zh": "该职位已关闭，暂不接受投递。",
+    "ko": "이 포지션은 마감되어 지원 접수를 받지 않습니다.",
+    "ja": "この職種は募集を終了しており、応募を受け付けていません。"
   }
 }

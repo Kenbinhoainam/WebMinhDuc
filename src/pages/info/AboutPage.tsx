@@ -180,7 +180,7 @@ function OpenLetterSection() {
           <p className="about-letter-signoff">Trân trọng.</p>
           <div className="about-letter-signature">
             <strong>Đại diện Công ty TNHH Nhân lực Minh Đức Vina</strong>
-            <span>Bà Dương Thị Luyên — Đại diện Ban Lãnh đạo</span>
+            <span>Ông Hà Ngọc Trung — Chủ tịch HĐTV kiêm Giám đốc điều hành</span>
           </div>
         </RevealFrame>
 
@@ -207,6 +207,12 @@ function HistorySection() {
   const [detail, setDetail] = useState(false);
 
   const keyboard = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      setPhase(index);
+      setSpotlightOpen(true);
+      return;
+    }
     const targets: Record<string, number> = {
       ArrowRight: (index + 1) % phases.length,
       ArrowLeft: (index + phases.length - 1) % phases.length,
@@ -217,13 +223,24 @@ function HistorySection() {
     if (next === undefined) return;
     event.preventDefault();
     setPhase(next);
+    setSpotlightOpen(true);
     document.getElementById('history-tab-' + next)?.focus();
   };
 
   const activePhase = phases[phase];
 
   return (
-    <section id="history" className="section info-history about-history" aria-labelledby="history-heading">
+    <section
+      id="history"
+      className="section info-history about-history"
+      aria-labelledby="history-heading"
+      onKeyDown={event => {
+        if (event.key === 'Escape' && spotlightOpen && !detail) {
+          setSpotlightOpen(false);
+          document.getElementById('history-tab-' + phase)?.focus();
+        }
+      }}
+    >
       <WorldMapDots className="about-history-watermark" />
       <div className="container about-history-inner">
         <RevealFrame effect="zoom" delayMs={300}>
@@ -268,12 +285,13 @@ function HistorySection() {
           id="history-panel"
           role="tabpanel"
           aria-labelledby={'history-tab-' + phase}
-          className="about-history-spotlight"
-          hidden={!spotlightOpen}
+          className={`about-history-spotlight${spotlightOpen ? ' is-expanded' : ' is-compact'}`}
         >
           <div className="about-history-spotlight-copy">
-            <span className="about-history-stage-badge">{activePhase.stage}</span>
-            <h3>{activePhase.title}</h3>
+            <div className="about-history-spotlight-header">
+              <span className="about-history-stage-badge">{activePhase.stage}</span>
+              <h3>{activePhase.title}</h3>
+            </div>
             <p>{activePhase.detail}</p>
             <div className="about-history-spotlight-actions">
               <button
@@ -285,9 +303,19 @@ function HistorySection() {
                 <span>Xem chi tiết giai đoạn</span>
                 <ArrowRight size={17} aria-hidden="true" />
               </button>
-              <span className="about-history-note">
-                Các mốc năm chi tiết được đối chiếu theo hồ sơ doanh nghiệp chính thức.
-              </span>
+              <button
+                type="button"
+                className="about-history-toggle"
+                aria-expanded={spotlightOpen}
+                onClick={() => setSpotlightOpen(prev => !prev)}
+              >
+                {spotlightOpen ? 'Thu gọn' : 'Mở rộng'}
+              </button>
+              {spotlightOpen && (
+                <span className="about-history-note">
+                  Các mốc năm chi tiết được đối chiếu theo hồ sơ doanh nghiệp chính thức.
+                </span>
+              )}
             </div>
           </div>
         </article>

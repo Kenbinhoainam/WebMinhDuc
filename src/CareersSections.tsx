@@ -19,6 +19,7 @@ import type {PublicJob} from './JobsPages';
 import {ArchBannerBackdrop} from './CorporateLayers';
 import {RevealFrame} from './motion';
 import {createDemoSubmission} from './demo-submissions';
+import {canSubmitForm} from './cms-demo-store';
 import {type FileSummary, identityFieldError, validateDemoFiles} from './sharedformvalidation';
 import {AttachmentPicker} from './AttachmentPicker';
 import './Careers.css';
@@ -96,17 +97,21 @@ const processSteps = [
   },
 ] as const;
 
-type CareerErrors = Partial<Record<'name' | 'phone' | 'email' | 'cv', string>>;
+type CareerErrors = Partial<Record<'name' | 'phone' | 'email' | 'cv' | 'position', string>>;
+const OTHER_POSITION_ID = 'CAREER-OPEN';
+const OTHER_POSITION_LABEL = 'Ứng tuyển vị trí mở rộng khác';
 
 function CareerInlineForm({openPositions}: {openPositions: readonly PublicJob[]}) {
   const [errors, setErrors] = useState<CareerErrors>({});
   const [receipt, setReceipt] = useState('');
   const [files, setFiles] = useState<FileSummary[]>([]);
-  const [selectedPosition, setSelectedPosition] = useState(
-    openPositions[0]?.title ?? 'Chuyên viên tuyển dụng (Bắc Ninh)',
+  const [selectedId, setSelectedId] = useState(
+    openPositions[0]?.id ?? OTHER_POSITION_ID,
   );
   const formRef = useRef<HTMLFormElement>(null);
   const successRef = useRef<HTMLHeadingElement>(null);
+  const attempted = useRef(false);
+  const submitted = useRef(false);
   const location = useLocation();
   const locale = useLocale();
 
@@ -114,17 +119,51 @@ function CareerInlineForm({openPositions}: {openPositions: readonly PublicJob[]}
     if (receipt) successRef.current?.focus();
   }, [receipt]);
 
+  useEffect(() => {
+    if (selectedId === OTHER_POSITION_ID) return;
+    if (!openPositions.some(p => p.id === selectedId)) {
+      setSelectedId(openPositions[0]?.id ?? OTHER_POSITION_ID);
+    }
+  }, [openPositions, selectedId]);
+
+  function recheckField(event: FormEvent<HTMLFormElement>) {
+    const {name, value} = event.target as HTMLInputElement | HTMLSelectElement;
+    if (!attempted.current) return;
+    if (name === 'name' || name === 'phone' || name === 'email') {
+      const err = identityFieldError(name, value) || undefined;
+      setErrors(prev => prev[name] === err ? prev : {...prev, [name]: err});
+    } else if (name === 'position') {
+      const err = validatePosition(value) || undefined;
+      setErrors(prev => prev.position === err ? prev : {...prev, position: err});
+    }
+  }
+
+  function validatePosition(value: string): string {
+    if (value === OTHER_POSITION_ID) return '';
+    const matched = openPositions.find(p => p.id === value);
+    if (!matched) return 'Vị trí ứng tuyển không còn mở hoặc không hợp lệ.';
+    if (!matched.fromBridge && !canSubmitForm('F04', matched.id)) {
+      return 'Vị trí này đã đóng nhận hồ sơ.';
+    }
+    return '';
+  }
+
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (submitted.current) return;
     const data = new FormData(event.currentTarget);
     const name = String(data.get('name') || '');
     const phone = String(data.get('phone') || '');
     const email = String(data.get('email') || '');
+    const chosenId = String(data.get('position') || selectedId || OTHER_POSITION_ID);
     const next: CareerErrors = {};
+    attempted.current = true;
     for (const key of ['name', 'phone', 'email'] as const) {
       const err = identityFieldError(key, String(data.get(key) ?? ''));
       if (err) next[key] = err;
     }
+    const posErr = validatePosition(chosenId);
+    if (posErr) next.position = posErr;
     const fileErr = validateDemoFiles(files);
     if (fileErr) next.cv = fileErr;
     setErrors(next);
@@ -133,15 +172,20 @@ function CareerInlineForm({openPositions}: {openPositions: readonly PublicJob[]}
       requestAnimationFrame(() => formRef.current?.querySelector<HTMLElement>(`[name="${firstKey}"]`)?.focus());
       return;
     }
-    const matched = openPositions.find(p => p.title === selectedPosition) ?? openPositions[0];
+    submitted.current = true;
+    const isOther = chosenId === OTHER_POSITION_ID;
+    const matched = isOther ? undefined : openPositions.find(p => p.id === chosenId);
+    const displayPosition = matched
+      ? (matched.localized?.title ?? String(translate(matched.title, locale)))
+      : OTHER_POSITION_LABEL;
     const record = createDemoSubmission({
       type: 'F04',
       name,
       phone,
       source: location.pathname,
-      linkId: matched?.id ?? 'CAREER-OPEN',
-      detail: selectedPosition,
-      fields: {position: selectedPosition, email},
+      linkId: matched ? matched.id : OTHER_POSITION_ID,
+      detail: displayPosition,
+      fields: {position: displayPosition, email},
     });
     setReceipt(record.id);
   }
@@ -157,7 +201,7 @@ function CareerInlineForm({openPositions}: {openPositions: readonly PublicJob[]}
       </div>
 
       {receipt ? (
-        <div className="career-inline-success" role="status">
+        <div className="career-inline-success form-success" role="status">
           <CheckCircle2 size={28} aria-hidden="true" />
           <div>
             <h3 ref={successRef} tabIndex={-1}>Bạn đã gửi hồ sơ mô phỏng ({receipt})</h3>
@@ -170,16 +214,19 @@ function CareerInlineForm({openPositions}: {openPositions: readonly PublicJob[]}
             type="button"
             className="jobs-quiet-button"
             onClick={() => {
+              submitted.current = false;
+              attempted.current = false;
               setReceipt('');
               setFiles([]);
               setErrors({});
+              requestAnimationFrame(() => formRef.current?.querySelector<HTMLInputElement>('[name="name"]')?.focus());
             }}
           >
             Tạo đơn mới
           </button>
         </div>
       ) : (
-        <form className="career-inline-form" ref={formRef} onSubmit={onSubmit} noValidate>
+        <form className="career-inline-form" ref={formRef} onInput={recheckField} onChange={recheckField} onSubmit={onSubmit} noValidate>
           <div className="career-inline-grid">
             <div className="career-field">
               <label htmlFor="career-name" className="sr-only">Họ và tên</label>
@@ -213,16 +260,19 @@ function CareerInlineForm({openPositions}: {openPositions: readonly PublicJob[]}
               <select
                 id="career-position"
                 name="position"
-                value={selectedPosition}
-                onChange={e => setSelectedPosition(e.currentTarget.value)}
+                value={selectedId}
+                aria-invalid={!!errors.position}
+                aria-describedby={errors.position ? 'career-position-error' : undefined}
+                onChange={e => setSelectedId(e.currentTarget.value)}
               >
                 {openPositions.map(pos => (
-                  <option key={pos.id} value={pos.title}>
+                  <option key={pos.id} value={pos.id}>
                     {pos.localized?.title ?? String(translate(pos.title, locale))}
                   </option>
                 ))}
-                <option value="Ứng tuyển vị trí mở rộng khác">Ứng tuyển vị trí mở rộng khác</option>
+                <option value={OTHER_POSITION_ID}>{OTHER_POSITION_LABEL}</option>
               </select>
+              {errors.position && <span id="career-position-error" className="career-field-error" role="alert">{errors.position}</span>}
             </div>
             <div className="career-field">
               <label htmlFor="career-email" className="sr-only">Email (không bắt buộc)</label>

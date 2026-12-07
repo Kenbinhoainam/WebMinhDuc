@@ -179,7 +179,7 @@ function ProgramDirectory({
 }: {
   programs: PublicProgram[];
   demoPreview?: boolean;
-  onSelectTrack: (value: string) => void;
+  onSelectTrack: (value: string, noteHint?: string) => void;
 }) {
   const t = useTranslation();
   const modeMeta: Record<'Chính quy' | 'Từ xa', {id: string; heading: string}> = {
@@ -187,8 +187,8 @@ function ProgramDirectory({
     'Từ xa': {id: 'distance-learning', heading: 'Chương trình đào tạo từ xa'},
   };
 
-  function jumpToForm(programValue: string) {
-    onSelectTrack(programValue);
+  function jumpToForm(programValue: string, noteHint?: string) {
+    onSelectTrack(programValue, noteHint);
     document.getElementById('dang-ky')?.scrollIntoView({behavior: 'smooth', block: 'start'});
   }
 
@@ -271,7 +271,7 @@ function ProgramDirectory({
                       <button
                         type="button"
                         className="education-program-tile"
-                        onClick={() => jumpToForm(linked[0]?.slug ?? 'other')}
+                        onClick={() => jumpToForm('other', `${track.title} (${track.mode})`)}
                       >
                         <div className="education-program-media">
                           <img
@@ -305,7 +305,12 @@ function ProgramDirectory({
 type EducationMode = 'F05' | 'F06';
 type EducationDraft = {fields: Record<string, string>; files: FileSummary[]};
 
-function EducationForm({program, programs}: {program?: string; programs: PublicProgram[]}) {
+function EducationForm({program, noteHint, selectionSeq = 0, programs}: {
+  program?: string;
+  noteHint?: string;
+  selectionSeq?: number;
+  programs: PublicProgram[];
+}) {
   const location = useLocation();
   const navigate = useNavigate();
   const type = new URLSearchParams(location.search).get('form') === 'F06' ? 'F06' : 'F05';
@@ -316,14 +321,26 @@ function EducationForm({program, programs}: {program?: string; programs: PublicP
     navigate({pathname: location.pathname, search: query.toString(), hash:'#dang-ky'});
   };
   const drafts = useRef<Record<EducationMode, EducationDraft>>({
-    F05:{fields:{program:program ?? ''}, files:[]}, F06:{fields:{program:program ?? ''}, files:[]},
+    F05:{fields:{program:program ?? '', question:noteHint ?? ''}, files:[]},
+    F06:{fields:{program:program ?? ''}, files:[]},
   });
-  useEffect(() => {
+  const lastSeq = useRef(selectionSeq);
+  if (selectionSeq !== lastSeq.current) {
+    lastSeq.current = selectionSeq;
     if (program) {
       drafts.current.F05.fields.program = program;
       drafts.current.F06.fields.program = program;
     }
-  }, [program]);
+    if (noteHint) {
+      drafts.current.F05.fields.question = noteHint;
+    }
+  }
+  useEffect(() => {
+    if (program && selectionSeq === 0) {
+      drafts.current.F05.fields.program = program;
+      drafts.current.F06.fields.program = program;
+    }
+  }, [program, selectionSeq]);
   return <section className="section education-form-section pub-on-dark" id="dang-ky" tabIndex={-1}><div className="container education-form-layout">
     <div className="education-intake-copy">
       <h2>TIẾP NHẬN HỒ SƠ &amp; TƯ VẤN LỘ TRÌNH HỌC</h2>
@@ -361,7 +378,7 @@ function EducationForm({program, programs}: {program?: string; programs: PublicP
         <button type="button" aria-pressed={type === 'F05'} onClick={() => queryMode('F05')}>Tư vấn tuyển sinh</button>
         <button type="button" aria-pressed={type === 'F06'} onClick={() => queryMode('F06')}>Hồ sơ đăng ký</button>
       </div>
-      <EducationFields key={`${type}-${program ?? ''}`} type={type} draft={drafts.current[type]} source={location.pathname} programs={programs}/>
+      <EducationFields key={`${type}-${program ?? ''}-${selectionSeq}`} type={type} draft={drafts.current[type]} source={location.pathname} programs={programs}/>
     </div>
   </div></section>;
 }
@@ -457,7 +474,8 @@ function EducationFields({type, draft, source, programs}: {
   </div>;
 
   return <form ref={formRef} onSubmit={submit} onInput={remember} onChange={remember} noValidate>
-    <h3>{type === 'F05' ? 'Nhận thông tin chi tiết về học phí & lộ trình học' : 'Hồ sơ đăng ký tuyển sinh'}</h3>
+    <h3>{type === 'F05' ? 'Đăng ký tư vấn tuyển sinh' : 'Hồ sơ đăng ký tuyển sinh'}</h3>
+    {type === 'F05' && <p className="education-form-subcopy">Nhận thông tin chi tiết về học phí &amp; lộ trình học</p>}
     <label>Họ và tên <span aria-hidden="true">*</span><input name="name" defaultValue={draft.fields.name} required autoComplete="name" {...invalid('name')}/>{fieldError('name')}</label>
     <label>Số điện thoại <span aria-hidden="true">*</span><input name="phone" defaultValue={draft.fields.phone} required type="tel" inputMode="tel" autoComplete="tel" {...invalid('phone')}/>{fieldError('phone')}</label>
     {type === 'F06' && <label>Email (không bắt buộc)<input name="email" defaultValue={draft.fields.email} type="email" autoComplete="email" {...invalid('email')}/>{fieldError('email')}</label>}
@@ -477,7 +495,10 @@ function EducationFields({type, draft, source, programs}: {
 
 export function EducationPage() {
   const {programs, demoPreview} = usePrograms();
-  const [selectedProgram, setSelectedProgram] = useState<string>('');
+  const [selection, setSelection] = useState<{program: string; noteHint?: string; seq: number}>({program: '', seq: 0});
+  function handleSelectTrack(program: string, noteHint?: string) {
+    setSelection(prev => ({program, noteHint, seq: prev.seq + 1}));
+  }
   return <div className="education-pages">
     {demoPreview && <DemoPreviewBanner cmsSection="jobs&tab=education"/>}
     <section className="md-page-masthead md-photo-masthead education-arch-banner pub-on-dark">
@@ -494,8 +515,8 @@ export function EducationPage() {
         </div>
       </div>
     </section>
-    <ProgramDirectory programs={programs} demoPreview={demoPreview} onSelectTrack={setSelectedProgram}/>
-    <EducationForm program={selectedProgram || undefined} programs={programs}/>
+    <ProgramDirectory programs={programs} demoPreview={demoPreview} onSelectTrack={handleSelectTrack}/>
+    <EducationForm program={selection.program || undefined} noteHint={selection.noteHint} selectionSeq={selection.seq} programs={programs}/>
   </div>;
 }
 

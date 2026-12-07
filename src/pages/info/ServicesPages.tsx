@@ -1,4 +1,4 @@
-import {useId, useRef, useState, useSyncExternalStore, type FormEvent} from 'react';
+import {useEffect, useId, useRef, useState, useSyncExternalStore, type FormEvent} from 'react';
 import {Link, useLocation, useParams} from 'react-router-dom';
 import {
   AlertTriangle,
@@ -20,10 +20,10 @@ import {
   Users,
   XCircle,
 } from 'lucide-react';
-import {getCmsServerSnapshot, getCmsSnapshot, subscribeCms} from '../../cms-demo-store';
+import {canSubmitForm, getCmsServerSnapshot, getCmsSnapshot, subscribeCms} from '../../cms-demo-store';
 import {createDemoSubmission} from '../../demo-submissions';
 import {company} from '../../company';
-import {identityFieldError} from '../../sharedformvalidation';
+import {f01FieldError, identityFieldError} from '../../sharedformvalidation';
 import {SectionHeading, useContact} from '../../shared';
 import {PageMasthead} from '../../PageMasthead';
 import {
@@ -221,36 +221,72 @@ export function ServiceCustomers({logosAfter = false, hidePartners = false}: {lo
 function CompactSetupContact({service}: {service: string}) {
   const {pathname} = useLocation();
   const t = useTranslation();
-  const [errors, setErrors] = useState<{name?: string; phone?: string}>({});
-  const [sent, setSent] = useState<{name: string; service: string} | null>(null);
+  const id = useId();
+  const formRef = useRef<HTMLFormElement>(null);
+  const successRef = useRef<HTMLHeadingElement>(null);
+  const attempted = useRef(false);
+  const submitted = useRef(false);
+  const [errors, setErrors] = useState<Partial<Record<'name' | 'phone' | 'email' | 'location' | 'notes', string>>>({});
+  const [sent, setSent] = useState<{id: string; name: string; service: string} | null>(null);
+
+  useEffect(() => {
+    if (sent) successRef.current?.focus();
+  }, [sent]);
+
+  function validateField(field: string, value: string): string {
+    return f01FieldError(field, value, {requireLocation: true, requireNotes: true});
+  }
+
+  function recheckField(event: FormEvent<HTMLFormElement>) {
+    const field = event.target as HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
+    const {name, value} = field;
+    if (!attempted.current || !['name', 'phone', 'email', 'location', 'notes'].includes(name)) return;
+    const err = validateField(name, value) || undefined;
+    setErrors(prev => prev[name as keyof typeof prev] === err ? prev : {...prev, [name]: err});
+  }
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (submitted.current) return;
     const form = event.currentTarget;
     const data = new FormData(form);
     const val = (key: string) => String(data.get(key) ?? '').trim();
-    const nextErrors: {name?: string; phone?: string} = {};
-    const nameErr = identityFieldError('name', val('name'));
-    const phoneErr = identityFieldError('phone', val('phone'));
-    if (nameErr) nextErrors.name = nameErr;
-    if (phoneErr) nextErrors.phone = phoneErr;
-    if (nextErrors.name || nextErrors.phone) {
-      setErrors(nextErrors);
-      form.querySelector<HTMLElement>(nextErrors.name ? '[name="name"]' : '[name="phone"]')?.focus();
+    const nextErrors: Partial<Record<'name' | 'phone' | 'email' | 'location' | 'notes', string>> = {};
+    attempted.current = true;
+    for (const key of ['name', 'phone', 'email', 'location', 'notes'] as const) {
+      const err = validateField(key, String(data.get(key) ?? ''));
+      if (err) nextErrors[key] = err;
+    }
+    setErrors(nextErrors);
+    const firstKey = Object.keys(nextErrors)[0];
+    if (firstKey) {
+      requestAnimationFrame(() => formRef.current?.querySelector<HTMLElement>(`[name="${firstKey}"]`)?.focus());
       return;
     }
+    submitted.current = true;
     const pickedService = val('service') || service;
-    createDemoSubmission({
+    const record = createDemoSubmission({
       type: 'F01',
       name: val('name'),
       phone: val('phone'),
       source: pathname,
       linkId: 'hr-consulting',
-      detail: val('note') || pickedService,
-      fields: {company: val('company'), service: pickedService},
+      detail: val('notes') || pickedService,
+      fields: {
+        company: val('company'),
+        email: val('email'),
+        location: val('location'),
+        service: pickedService,
+        notes: val('notes'),
+      },
     });
     setErrors({});
-    setSent({name: val('name'), service: pickedService});
+    setSent({id: record.id, name: val('name'), service: pickedService});
+  }
+
+  function errProps(key: keyof typeof errors) {
+    const errorId = errors[key] ? `${id}-${key}-error` : undefined;
+    return {'aria-invalid': Boolean(errors[key]), 'aria-describedby': errorId};
   }
 
   return (
@@ -278,40 +314,63 @@ function CompactSetupContact({service}: {service: string}) {
         </div>
         <div className="cb-setup-contact-card">
           {sent ? (
-            <div className="cb-setup-form-success" role="status">
+            <div className="cb-setup-form-success form-success" role="status">
               <CheckCircle2 size={24} aria-hidden="true" />
-              <h3>Đã ghi nhận yêu cầu khảo sát mẫu</h3>
+              <h3 ref={successRef} tabIndex={-1}><span>Đã ghi nhận yêu cầu khảo sát mẫu</span> ({sent.id})</h3>
               <p>
                 {t({
-                  vi: `Hồ sơ trao đổi của ${sent.name} cho nhóm ${sent.service} đã được lưu trong phiên demo.`,
-                  en: `Demo consultation inquiry for ${sent.name} (${sent.service}) has been recorded in this session.`,
-                  zh: `已在本次演示会话中记录 ${sent.name} 关于 ${sent.service} 的调研咨询。`,
-                  ko: `${sent.name}님의 ${sent.service} 상담 요청이 데모 세션에 기록되었습니다.`,
-                  ja: `${sent.name}様の ${sent.service} に関するご相談をデモセッションに記録しました。`,
+                  vi: `Hồ sơ trao đổi của ${sent.name} cho nhóm ${sent.service} đã được lưu trong phiên demo (F01).`,
+                  en: `Demo consultation inquiry for ${sent.name} (${sent.service}) has been recorded in this session (F01).`,
+                  zh: `已在本次演示会话中记录 ${sent.name} 关于 ${sent.service} 的调研咨询（F01）。`,
+                  ko: `${sent.name}님의 ${sent.service} 상담 요청이 데모 세션에 기록되었습니다 (F01).`,
+                  ja: `${sent.name}様の ${sent.service} に関するご相談をデモセッションに記録しました (F01)。`,
                 })}
               </p>
-              <button type="button" className="cb-edu-outline-btn" onClick={() => setSent(null)}>
+              <Link className="cb-btn-blue" to={`/admin-demo?type=F01&id=${sent.id}`}><span>Xem hồ sơ mẫu</span> F01</Link>
+              <button
+                type="button"
+                className="cb-edu-outline-btn"
+                onClick={() => {
+                  submitted.current = false;
+                  attempted.current = false;
+                  setSent(null);
+                  setErrors({});
+                  requestAnimationFrame(() => formRef.current?.querySelector<HTMLInputElement>('[name="name"]')?.focus());
+                }}
+              >
                 Gửi yêu cầu khác
               </button>
             </div>
           ) : (
-            <form className="cb-setup-compact-form" onSubmit={submit} noValidate>
+            <form ref={formRef} className="cb-setup-compact-form" onInput={recheckField} onChange={recheckField} onSubmit={submit} noValidate>
               <div className="cb-compact-row">
                 <label className="cb-compact-field">
-                  <span>Họ và tên *</span>
-                  <input name="name" type="text" required aria-invalid={Boolean(errors.name)} />
-                  {errors.name && <small className="cb-field-err">{errors.name}</small>}
+                  <span>Họ và tên <span aria-hidden="true">*</span></span>
+                  <input name="name" type="text" required autoComplete="name" {...errProps('name')} />
+                  {errors.name && <small id={`${id}-name-error`} className="cb-field-err" role="alert">{errors.name}</small>}
                 </label>
                 <label className="cb-compact-field">
-                  <span>Số điện thoại *</span>
-                  <input name="phone" type="tel" required aria-invalid={Boolean(errors.phone)} />
-                  {errors.phone && <small className="cb-field-err">{errors.phone}</small>}
+                  <span>Số điện thoại <span aria-hidden="true">*</span></span>
+                  <input name="phone" type="tel" required autoComplete="tel" {...errProps('phone')} />
+                  {errors.phone && <small id={`${id}-phone-error`} className="cb-field-err" role="alert">{errors.phone}</small>}
                 </label>
               </div>
               <div className="cb-compact-row">
                 <label className="cb-compact-field">
+                  <span>Email (không bắt buộc)</span>
+                  <input name="email" type="email" autoComplete="email" {...errProps('email')} />
+                  {errors.email && <small id={`${id}-email-error`} className="cb-field-err" role="alert">{errors.email}</small>}
+                </label>
+                <label className="cb-compact-field">
                   <span>Doanh nghiệp</span>
-                  <input name="company" type="text" />
+                  <input name="company" type="text" autoComplete="organization" />
+                </label>
+              </div>
+              <div className="cb-compact-row">
+                <label className="cb-compact-field">
+                  <span>Địa điểm làm việc <span aria-hidden="true">*</span></span>
+                  <input name="location" type="text" required placeholder="Tỉnh thành / KCN" {...errProps('location')} />
+                  {errors.location && <small id={`${id}-location-error`} className="cb-field-err" role="alert">{errors.location}</small>}
                 </label>
                 <label className="cb-compact-field">
                   <span>Dịch vụ quan tâm</span>
@@ -323,8 +382,9 @@ function CompactSetupContact({service}: {service: string}) {
                 </label>
               </div>
               <label className="cb-compact-field">
-                <span>Nhu cầu cụ thể</span>
-                <textarea name="note" rows={3} />
+                <span>Nhu cầu cụ thể <span aria-hidden="true">*</span></span>
+                <textarea name="notes" rows={3} required {...errProps('notes')} />
+                {errors.notes && <small id={`${id}-notes-error`} className="cb-field-err" role="alert">{errors.notes}</small>}
               </label>
               <button type="submit" className="cb-btn-blue cb-setup-submit">
                 <span>Gửi yêu cầu khảo sát</span>
@@ -338,38 +398,107 @@ function CompactSetupContact({service}: {service: string}) {
   );
 }
 
+const ADMISSIONS_PARTNER_TRACKS = new Set([
+  'Liên kết tuyển sinh doanh nghiệp',
+  'Hợp tác nhà trường (ĐH / CĐ / Trung cấp nghề)',
+]);
+
 function AdmissionsCoopBand() {
   const {pathname} = useLocation();
   const t = useTranslation();
-  const [errors, setErrors] = useState<{name?: string; phone?: string}>({});
-  const [sentName, setSentName] = useState('');
+  const id = useId();
+  const formRef = useRef<HTMLFormElement>(null);
+  const successRef = useRef<HTMLHeadingElement>(null);
+  const attempted = useRef(false);
+  const submitted = useRef(false);
+  const [track, setTrack] = useState('Hệ Đào tạo từ xa');
+  const [errors, setErrors] = useState<Partial<Record<'name' | 'phone' | 'location' | 'notes' | 'track', string>>>({});
+  const [sent, setSent] = useState<{id: string; name: string; type: 'F01' | 'F05'} | null>(null);
+
+  useEffect(() => {
+    if (sent) successRef.current?.focus();
+  }, [sent]);
+
+  const isPartnership = ADMISSIONS_PARTNER_TRACKS.has(track);
+  const resolvedType: 'F01' | 'F05' = isPartnership ? 'F01' : 'F05';
+
+  function validateField(field: string, value: string, partnership: boolean): string {
+    if (partnership) {
+      return f01FieldError(field, value, {requireLocation: true, requireNotes: true});
+    }
+    return identityFieldError(field, value);
+  }
+
+  function recheckField(event: FormEvent<HTMLFormElement>) {
+    const field = event.target as HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
+    const {name, value} = field;
+    if (!attempted.current || !['name', 'phone', 'location', 'notes'].includes(name)) return;
+    const err = validateField(name, value, isPartnership) || undefined;
+    setErrors(prev => prev[name as keyof typeof prev] === err ? prev : {...prev, [name]: err});
+  }
 
   function submitCoop(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (submitted.current) return;
     const form = event.currentTarget;
     const data = new FormData(form);
     const val = (key: string) => String(data.get(key) ?? '').trim();
-    const nextErrors: {name?: string; phone?: string} = {};
-    const nameErr = identityFieldError('name', val('name'));
-    const phoneErr = identityFieldError('phone', val('phone'));
-    if (nameErr) nextErrors.name = nameErr;
-    if (phoneErr) nextErrors.phone = phoneErr;
-    if (nextErrors.name || nextErrors.phone) {
-      setErrors(nextErrors);
-      form.querySelector<HTMLElement>(nextErrors.name ? '[name="name"]' : '[name="phone"]')?.focus();
+    const chosenTrack = val('track') || track;
+    const partnership = ADMISSIONS_PARTNER_TRACKS.has(chosenTrack);
+    const formType: 'F01' | 'F05' = partnership ? 'F01' : 'F05';
+    const nextErrors: Partial<Record<'name' | 'phone' | 'location' | 'notes' | 'track', string>> = {};
+    attempted.current = true;
+    const fieldsToValidate: readonly ('name' | 'phone' | 'location' | 'notes')[] = partnership
+      ? ['name', 'phone', 'location', 'notes']
+      : ['name', 'phone'];
+    for (const key of fieldsToValidate) {
+      const err = validateField(key, String(data.get(key) ?? ''), partnership);
+      if (err) nextErrors[key] = err;
+    }
+    if (!partnership) {
+      const targetProgram = chosenTrack === 'Cao đẳng & Đại học chính quy' ? 'chinh-quy-cong-nghe' : 'tu-xa-ke-toan';
+      if (!canSubmitForm('F05', targetProgram) && !canSubmitForm('F05', '')) {
+        nextErrors.track = 'Nhóm tư vấn tuyển sinh hiện tạm đóng.';
+      }
+    }
+    setErrors(nextErrors);
+    const firstKey = Object.keys(nextErrors)[0];
+    if (firstKey) {
+      requestAnimationFrame(() => formRef.current?.querySelector<HTMLElement>(`[name="${firstKey}"]`)?.focus());
       return;
     }
-    createDemoSubmission({
-      type: 'F05',
-      name: val('name'),
-      phone: val('phone'),
-      source: pathname,
-      linkId: 'college-admissions',
-      detail: val('note') || val('track'),
-      fields: {track: val('track')},
-    });
+    submitted.current = true;
+    const record = partnership
+      ? createDemoSubmission({
+          type: 'F01',
+          name: val('name'),
+          phone: val('phone'),
+          source: pathname,
+          linkId: 'college-admissions',
+          detail: val('notes') || chosenTrack,
+          fields: {
+            location: val('location'),
+            service: 'Tuyển sinh cao đẳng',
+            partnerTrack: chosenTrack,
+            notes: val('notes'),
+          },
+        })
+      : createDemoSubmission({
+          type: 'F05',
+          name: val('name'),
+          phone: val('phone'),
+          source: pathname,
+          linkId: chosenTrack === 'Cao đẳng & Đại học chính quy' ? 'chinh-quy-cong-nghe' : 'tu-xa-ke-toan',
+          detail: val('notes') || chosenTrack,
+          fields: {track: chosenTrack, question: val('notes')},
+        });
     setErrors({});
-    setSentName(val('name'));
+    setSent({id: record.id, name: val('name'), type: formType});
+  }
+
+  function errProps(key: keyof typeof errors) {
+    const errorId = errors[key] ? `${id}-coop-${key}-error` : undefined;
+    return {'aria-invalid': Boolean(errors[key]), 'aria-describedby': errorId};
   }
 
   return (
@@ -387,52 +516,81 @@ function AdmissionsCoopBand() {
           </div>
         </div>
         <div className="cb-admissions-coop-card">
-          {sentName ? (
-            <div className="cb-setup-form-success" role="status">
+          {sent ? (
+            <div className="cb-setup-form-success form-success" role="status">
               <CheckCircle2 size={24} aria-hidden="true" />
-              <h3>Đã tiếp nhận thông tin tư vấn mẫu</h3>
+              <h3 ref={successRef} tabIndex={-1}><span>Đã tiếp nhận yêu cầu mẫu</span> ({sent.id})</h3>
               <p>
                 {t({
-                  vi: `Thông tin của ${sentName} đã được ghi nhận trong phiên demo để tham khảo lộ trình tuyển sinh.`,
-                  en: `Demo admissions request from ${sentName} has been recorded for this session.`,
-                  zh: `已在当前演示会话中记录 ${sentName} 的招生咨询申请。`,
-                  ko: `${sentName}님의 입학 상담 신청이 데모 세션에 기록되었습니다.`,
-                  ja: `${sentName}様の進学相談リクエストをデモセッションに記録しました。`,
+                  vi: `Thông tin của ${sent.name} đã được ghi nhận trong phiên demo (${sent.type}).`,
+                  en: `Demo request from ${sent.name} has been recorded for this session (${sent.type}).`,
+                  zh: `已在当前演示会话中记录 ${sent.name} 的申请（${sent.type}）。`,
+                  ko: `${sent.name}님의 요청이 데모 세션에 기록되었습니다 (${sent.type}).`,
+                  ja: `${sent.name}様のリクエストをデモセッションに記録しました (${sent.type})。`,
                 })}
               </p>
-              <button type="button" className="cb-edu-outline-btn" onClick={() => setSentName('')}>
+              <Link className="cb-btn-blue" to={`/admin-demo?type=${sent.type}&id=${sent.id}`}><span>Xem hồ sơ mẫu</span> {sent.type}</Link>
+              <button
+                type="button"
+                className="cb-edu-outline-btn"
+                onClick={() => {
+                  submitted.current = false;
+                  attempted.current = false;
+                  setSent(null);
+                  setErrors({});
+                  requestAnimationFrame(() => formRef.current?.querySelector<HTMLInputElement>('[name="name"]')?.focus());
+                }}
+              >
                 Đăng ký tư vấn lại
               </button>
             </div>
           ) : (
-            <form className="cb-admissions-coop-form" onSubmit={submitCoop} noValidate>
-              <h3>Đăng ký tư vấn &amp; hợp tác</h3>
+            <form ref={formRef} className="cb-admissions-coop-form" onInput={recheckField} onChange={recheckField} onSubmit={submitCoop} noValidate>
+              <h3>{isPartnership ? 'Đăng ký hợp tác & liên kết (F01)' : 'Đăng ký tư vấn tuyển sinh (F05)'}</h3>
               <div className="cb-compact-row">
                 <label className="cb-compact-field">
-                  <span>Họ và tên *</span>
-                  <input name="name" type="text" required aria-invalid={Boolean(errors.name)} />
-                  {errors.name && <small className="cb-field-err">{errors.name}</small>}
+                  <span>Họ và tên <span aria-hidden="true">*</span></span>
+                  <input name="name" type="text" required autoComplete="name" {...errProps('name')} />
+                  {errors.name && <small id={`${id}-coop-name-error`} className="cb-field-err" role="alert">{errors.name}</small>}
                 </label>
                 <label className="cb-compact-field">
-                  <span>Số điện thoại *</span>
-                  <input name="phone" type="tel" required aria-invalid={Boolean(errors.phone)} />
-                  {errors.phone && <small className="cb-field-err">{errors.phone}</small>}
+                  <span>Số điện thoại <span aria-hidden="true">*</span></span>
+                  <input name="phone" type="tel" required autoComplete="tel" {...errProps('phone')} />
+                  {errors.phone && <small id={`${id}-coop-phone-error`} className="cb-field-err" role="alert">{errors.phone}</small>}
                 </label>
               </div>
               <label className="cb-compact-field">
-                <span>Hệ đào tạo quan tâm</span>
-                <select name="track" defaultValue="Hệ Đào tạo từ xa">
+                <span>Nhóm nhu cầu / Hệ đào tạo</span>
+                <select
+                  name="track"
+                  value={track}
+                  {...errProps('track')}
+                  onChange={e => {
+                    setTrack(e.currentTarget.value);
+                    setErrors({});
+                  }}
+                >
                   <option value="Hệ Đào tạo từ xa">Hệ Đào tạo từ xa</option>
                   <option value="Cao đẳng & Đại học chính quy">Cao đẳng &amp; Đại học chính quy</option>
                   <option value="Liên kết tuyển sinh doanh nghiệp">Liên kết tuyển sinh doanh nghiệp</option>
+                  <option value="Hợp tác nhà trường (ĐH / CĐ / Trung cấp nghề)">Hợp tác nhà trường (ĐH / CĐ / Trung cấp nghề)</option>
                 </select>
+                {errors.track && <small id={`${id}-coop-track-error`} className="cb-field-err" role="alert">{errors.track}</small>}
               </label>
+              {isPartnership && (
+                <label className="cb-compact-field">
+                  <span>Đơn vị / Tỉnh thành <span aria-hidden="true">*</span></span>
+                  <input name="location" type="text" required placeholder="Bắc Ninh / Trường đối tác / Doanh nghiệp" {...errProps('location')} />
+                  {errors.location && <small id={`${id}-coop-location-error`} className="cb-field-err" role="alert">{errors.location}</small>}
+                </label>
+              )}
               <label className="cb-compact-field">
-                <span>Nội dung cần tư vấn</span>
-                <textarea name="note" rows={2} />
+                <span>{isPartnership ? <>Nội dung hợp tác <span aria-hidden="true">*</span></> : 'Nội dung cần tư vấn'}</span>
+                <textarea name="notes" rows={2} required={isPartnership} {...errProps('notes')} />
+                {errors.notes && <small id={`${id}-coop-notes-error`} className="cb-field-err" role="alert">{errors.notes}</small>}
               </label>
-              <button type="submit" className="cb-btn-blue cb-setup-submit">
-                <span>Gửi đăng ký tư vấn</span>
+              <button type="submit" className="cb-btn-blue cb-setup-submit" data-coop-type={resolvedType}>
+                <span>{isPartnership ? 'Gửi đề xuất hợp tác' : 'Gửi đăng ký tư vấn'}</span>
                 <ArrowRight size={17} aria-hidden="true" />
               </button>
             </form>
@@ -561,6 +719,11 @@ export function ServicePage() {
               <p className="cb-svc-hero-lead">
                 {cmsEdited ? <LocaleProvider value="vi"><span lang={lang}>{introText}</span></LocaleProvider> : introText}
               </p>
+              {cmsEdited && service.card.detail && (
+                <p className="cb-svc-hero-detail">
+                  <LocaleProvider value="vi"><span lang={lang}>{service.card.detail}</span></LocaleProvider>
+                </p>
+              )}
 
               <div className={`service-overview-actions cb-svc-actions${education ? ' cb-svc-actions--stacked' : ''}`}>
                 {education ? (

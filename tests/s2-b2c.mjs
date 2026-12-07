@@ -103,7 +103,7 @@ try {
     for (const job of jobs) {
       await render('/jobs/'+job.slug,locale);
       assert.equal(q('h1').textContent,translate(job.title,locale));
-      assert.equal(q('.job-pay dd').textContent,translate(job.salary,locale));
+      assert.ok(list('.job-intro-pills > span').some(el=>el.textContent.trim()===translate(job.salary,locale)));
       for(const [index,group] of [job.tasks,job.requirements,job.benefits].entries()) {
         const items=list('.job-description-block')[index].querySelectorAll('li');
         assert.deepEqual([...items].map(li=>li.textContent),group.map(value=>translate(value,locale)));
@@ -121,8 +121,7 @@ try {
     assert.deepEqual(stored(),[job.id]);
     await click(title);
     assert.equal(location.pathname,path);
-    assert.equal(q('.job-summary .job-save').getAttribute('aria-pressed'),'true');
-    await click(q('.jobs-related [data-job-link]'));
+    assert.equal(q('.job-detail-intro .job-save').getAttribute('aria-pressed'),'true');
     await click(q('.jobs-back'));
     assert.equal(location.pathname+location.search+location.hash,origin);
     await act(()=>new Promise(resolve=>requestAnimationFrame(resolve)));
@@ -134,7 +133,7 @@ try {
       assert.equal(job.id,'MD005');
       assert.equal(opener,null);
       assert.equal(q('.job-mobile-apply'),null);
-      assert.ok(q('.job-summary-actions a[href^="/jobs?status=active"]'));
+      assert.ok(q('.job-detail-footer-actions .job-closed'));
       assert.equal(getDemoSubmissions().length,previous);
       continue;
     }

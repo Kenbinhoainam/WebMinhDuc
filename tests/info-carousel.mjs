@@ -199,7 +199,7 @@ try{
        Object.getOwnPropertyDescriptor(prototype,'value').set.call(element,value);
        element.dispatchEvent(new Event('input',{bubbles:true}));
      };
-     await act(()=>{input('name','Tên mẫu');input('phone','0912345678');input('company','Doanh nghiệp mẫu');input('note','Nhu cầu mẫu');});
+     await act(()=>{input('name','Tên mẫu');input('phone','0912345678');input('company','Doanh nghiệp mẫu');input('location','Bắc Ninh');input('notes','Nhu cầu mẫu');});
      await act(()=>form.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true})));
      const submission=getDemoSubmissions().at(-1);
      assert.equal(submission.type,'F01');

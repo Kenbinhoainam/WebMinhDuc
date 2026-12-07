@@ -56,12 +56,12 @@ try {
   dom.window.close();
  }
  const motion=await readFile('src/motion.css','utf8');
- assert.match(motion,/data-reveal="zoom-right"\]\.motion-pending > \.motion-content\s*\{\s*transform:\s*translate3d\(calc\(-1 \* var\(--motion-travel-x,\s*40px\)\),\s*0,\s*0\) scale\(\.92\)/,'HR2B zoom-right starts from -40px X with .92 scale');
+ assert.match(motion,/data-reveal="zoom-right"\]\.motion-pending > \.motion-content\s*\{\s*transform:\s*translate3d\(calc\(-1 \* var\(--motion-travel-x,\s*100px\)\),\s*0,\s*0\) scale\(\.6\)/,'HR2B zoom-right starts from -100px X with .6 scale');
  assert.match(motion,/data-reveal="media"\]\.motion-pending > \.motion-content\s*\{\s*transform:\s*translate3d\(0,\s*32px,\s*0\) scale\(1\.05\)/,'media begins with cropped 1.05 scale inside stable frame');
  assert.match(motion,/data-reveal-frame\]\.motion-pending > \.motion-content[^}]*transition-duration:\s*var\(--motion-t2,\s*300ms\);\s*transition-delay:\s*0ms/,'reverse exit is short and has no stagger');
  assert.match(motion,/@media \(prefers-reduced-motion: no-preference\)/,'reveals require motion permission');
  const aboutCss=await readFile('src/home-about.css','utf8');
- assert.match(aboutCss,/transform:\s*translateY\(var\(--pub-shift-stat(?:\s*,\s*32px)?\)\)/,'stat cards enter from vertical lift inside single group frame');
+ assert.match(aboutCss,/transform:\s*translateY\(var\(--pub-shift-stat(?:\s*,\s*100px)?\)\)/,'stat cards enter from vertical lift inside single group frame');
  assert.match(aboutCss,/@media\s*\(prefers-reduced-motion:\s*reduce\)/,'about CSS explicitly collapses transitions on reduced motion');
  console.log('PASS home motion: five locales, click-to-load intro video card, expo-out PO-confirmed stats and reduced-motion guards');
 } finally {await rm(temp,{recursive:true,force:true})}

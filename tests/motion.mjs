@@ -35,8 +35,8 @@ try {
   assert.match(css, /\.motion-pending\s*\{[^}]*transition-duration:\s*var\(--motion-t2,\s*300ms\);\s*transition-delay:\s*0ms/);
   assert.match(css, /data-reveal-delay="3"[^}]*transition-delay:\s*450ms/, 'HR2B stepped stagger delay step 3 is 450ms');
   assert.match(css, /\[data-reveal\]\[data-reveal-frame\]\.motion-pending\s*\{[^}]*opacity:\s*1;\s*transform:\s*none;\s*transition:\s*none/s, 'pending frame stays geometrically stable');
-  assert.match(css, /data-reveal="zoom"\]\.motion-pending > \.motion-content\s*\{\s*transform:\s*translate3d\(0,\s*var\(--motion-travel,\s*56px\),\s*0\) scale\(\.92\)/, 'HR2B zoom reveal uses 56px vertical travel and .92 scale');
-  assert.ok(css.includes('hr2b-pulse-border') && css.includes('scale(1.05)'), 'HR2B motion styles include zoom scale(1.05) and dual-ring pulse keyframes');
+  assert.match(css, /data-reveal="zoom"\]\.motion-pending > \.motion-content\s*\{\s*transform:\s*translate3d\(0,\s*var\(--motion-travel,\s*100px\),\s*0\) scale\(\.6\)/, 'HR2B zoom reveal uses 100px vertical travel and .6 scale');
+  assert.ok(css.includes('hr2b-pulse-border') && css.includes('scale(1.05)') && css.includes('1000ms'), 'HR2B motion styles include 1000ms duration, zoom scale(1.05) and dual-ring pulse keyframes');
   assert.match(css, /data-reveal="media"\]\.motion-pending > \.motion-content\s*\{\s*transform:\s*translate3d\(0,\s*32px,\s*0\) scale\(1\.05\)/, 'media reveals inside the clipped stable frame');
   assert.match(css, /motion-released > \.motion-content\s*\{\s*transition:\s*none/, 'failure restores without a transition');
   const {startReveals, RevealFrame} = await import(pathToFileURL(`${process.cwd()}/${dir}/bundle.mjs`));

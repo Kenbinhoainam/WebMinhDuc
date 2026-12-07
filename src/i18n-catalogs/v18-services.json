@@ -3526,5 +3526,83 @@
     "zh": "随着企业规模扩大，依赖个人的管理方式容易造成部门协作瓶颈。Minh Đức Vina 协助调研现状、设计组织架构并移交标准流程，助力团队长期自主运作。",
     "ko": "기업 규모가 커질수록 개인에게 의존하는 업무 방식은 부서 간 병목을 만듭니다. Minh Đức Vina는 현황 진단, 구조 설계, 실무 프로세스 이관을 통해 팀이 장기적으로 주도 운영할 수 있도록 지원합니다.",
     "ja": "事業規模の拡大に伴い、個人任せの運用は部門間の停滞を生みやすくなります。Minh Đức Vinaは現状調査から組織設計・手順定着まで伴走し、現場が自走できる仕組みづくりを支援します。"
+  },
+  "Tỉnh thành / KCN": {
+    "en": "Province / Industrial Park",
+    "zh": "省市 / 工业园区",
+    "ko": "지역 / 산업단지",
+    "ja": "省・市 / 工業団地"
+  },
+  "Xem hồ sơ mẫu": {
+    "en": "View sample record",
+    "zh": "查看示例记录",
+    "ko": "예시 기록 보기",
+    "ja": "サンプル記録を見る"
+  },
+  "Đã ghi nhận yêu cầu khảo sát mẫu": {
+    "en": "Demo assessment request recorded",
+    "zh": "已记录示例调研需求",
+    "ko": "예시 진단 요청 접수 완료",
+    "ja": "模擬調査リクエストを記録しました"
+  },
+  "Đã tiếp nhận yêu cầu mẫu": {
+    "en": "Demo request recorded",
+    "zh": "已收到示例申请",
+    "ko": "예시 요청이 접수되었습니다",
+    "ja": "模擬リクエストを受付しました"
+  },
+  "Nhóm nhu cầu / Hệ đào tạo": {
+    "en": "Inquiry group / Study format",
+    "zh": "需求类别 / 培养形式",
+    "ko": "문의 유형 / 교육 형태",
+    "ja": "ご希望分野 / 履修形態"
+  },
+  "Hợp tác nhà trường (ĐH / CĐ / Trung cấp nghề)": {
+    "en": "School partnership (University / College / Vocational)",
+    "zh": "院校合作（本科 / 专科 / 职业院校）",
+    "ko": "교육기관 협력 (대학·전문대·직업학교)",
+    "ja": "教育機関連携（大学・短大・専門学校）"
+  },
+  "Đơn vị / Tỉnh thành": {
+    "en": "Organization / Province",
+    "zh": "单位名称 / 省市",
+    "ko": "기관명 / 지역",
+    "ja": "団体名 / 地域"
+  },
+  "Bắc Ninh / Trường đối tác / Doanh nghiệp": {
+    "en": "Bắc Ninh / Partner School / Enterprise",
+    "zh": "北宁 / 合作院校 / 企业",
+    "ko": "박닌 / 협력 학교 / 기업",
+    "ja": "バクニン / 提携校 / 企業"
+  },
+  "Nội dung hợp tác": {
+    "en": "Partnership scope",
+    "zh": "合作内容",
+    "ko": "협력 내용",
+    "ja": "連携内容"
+  },
+  "Gửi đề xuất hợp tác": {
+    "en": "Submit partnership proposal",
+    "zh": "提交合作意向",
+    "ko": "협력 제안 제출",
+    "ja": "連携提案を送信"
+  },
+  "Đăng ký hợp tác & liên kết (F01)": {
+    "en": "Partnership & Institutional Cooperation (F01)",
+    "zh": "院校与企业合作登记（F01）",
+    "ko": "기관 및 기업 연계 협력 신청 (F01)",
+    "ja": "学校・企業連携お申し込み（F01）"
+  },
+  "Đăng ký tư vấn tuyển sinh (F05)": {
+    "en": "Admissions Guidance Inquiry (F05)",
+    "zh": "招生咨询登记（F05）",
+    "ko": "입학 진로 상담 신청 (F05)",
+    "ja": "入学・進学相談お申し込み（F05）"
+  },
+  "Nhóm tư vấn tuyển sinh hiện tạm đóng.": {
+    "en": "Admissions counseling for this track is temporarily paused.",
+    "zh": "该方向的招生咨询当前暂未开放。",
+    "ko": "해당 과정의 입학 상담은 일시 중단되었습니다.",
+    "ja": "このコースの進学相談は現在一時停止中です。"
   }
 }

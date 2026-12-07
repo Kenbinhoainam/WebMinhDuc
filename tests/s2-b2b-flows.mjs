@@ -77,32 +77,35 @@ try {
  for(const service of mod.services) {
   await render(mod.ServicePage,{path:'/services/'+service.slug,pattern:'/services/:slug'});
   assert.ok(get('h1').textContent.includes(service.title));
-  assert.equal(document.querySelectorAll('.service-gallery-card').length,4);
-  assert.equal(document.querySelector('.service-gallery-card a[href="/services/'+service.slug+'"]'),null);
+  assert.ok(get('.cb-service-pager'));
+  assert.equal(document.querySelectorAll('.cb-service-pager a').length,3);
+  assert.equal(document.querySelector('.cb-service-pager a[href="/services/'+service.slug+'"]'),null);
   if(service.slug==='college-admissions') {
    assert.ok(get('.service-overview-actions a[href="/education?form=F05#dang-ky"]'));
    assert.ok(get('.service-overview-actions a[href="/education?form=F06#dang-ky"]'));
    assert.equal(document.querySelector('form.contact-form'),null);
   } else {
+   selectedService=undefined;
    await click('.service-overview-actions button');assert.equal(selectedService,service.title);
-   assert.equal(get('[name=service]').value,service.title);
   }
-  assert.equal(document.querySelectorAll('.info-service-customers').length,service.slug==='recruitment'?0:1);
+  assert.equal(document.querySelectorAll('.cb-service-cta-band').length,(service.slug==='hr-consulting'||service.slug==='college-admissions')?0:1);
   for(const region of document.querySelectorAll('.service-table-scroll')) {
    assert.equal(region.tabIndex,0);assert.ok(region.getAttribute('aria-label'));
    assert.ok(region.querySelector('caption'));assert.ok(region.querySelector('th[scope="col"]'));
   }
-  const faq=get('.service-faq button');
-  assert.equal(faq.getAttribute('aria-expanded'),'true');await act(()=>faq.click());
-  assert.equal(faq.getAttribute('aria-expanded'),'false');
-  const answer=document.getElementById(faq.getAttribute('aria-controls'));
-  assert.equal(answer.getAttribute('aria-hidden'),'true');assert.ok(answer.hasAttribute('inert'));
-  const faqButtons=[...document.querySelectorAll('.service-faq button')];
-  await act(()=>{faqButtons[1].click();faqButtons[2].click();});
-  assert.deepEqual(faqButtons.map(button=>button.getAttribute('aria-expanded')),['false','false','true']);
-  assert.equal(document.querySelectorAll('.service-faq-answer:not([inert])').length,1);
-  await act(()=>{faqButtons[2].click();faqButtons[2].click();});
-  assert.equal(faqButtons[2].getAttribute('aria-expanded'),'true','A rapid reversal returns to the open state');
+  if(service.slug!=='hr-consulting'&&service.slug!=='college-admissions') {
+   const faq=get('.service-faq button');
+   assert.equal(faq.getAttribute('aria-expanded'),'true');await act(()=>faq.click());
+   assert.equal(faq.getAttribute('aria-expanded'),'false');
+   const answer=document.getElementById(faq.getAttribute('aria-controls'));
+   assert.equal(answer.getAttribute('aria-hidden'),'true');assert.ok(answer.hasAttribute('inert'));
+   const faqButtons=[...document.querySelectorAll('.service-faq button')];
+   await act(()=>{faqButtons[1].click();faqButtons[2].click();});
+   assert.deepEqual(faqButtons.map(button=>button.getAttribute('aria-expanded')),faqButtons.map((_,index)=>index===2?'true':'false'));
+   assert.equal(document.querySelectorAll('.service-faq-answer:not([inert])').length,1);
+   await act(()=>{faqButtons[2].click();faqButtons[2].click();});
+   assert.equal(faqButtons[2].getAttribute('aria-expanded'),'true','A rapid reversal returns to the open state');
+  }
  }
  await render(mod.ServicesPage);
  assert.deepEqual([...document.querySelectorAll('.service-card-grid .service-gallery-card a')].map(a=>a.getAttribute('href')),mod.services.map(s=>'/services/'+s.slug));
