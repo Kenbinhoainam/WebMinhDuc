@@ -24,23 +24,25 @@
 }
 .consultation-progress li::marker { font-size: .82em; font-variant-numeric: tabular-nums; }
 .consultation-progress li[aria-current="step"] {
-  color: #153960;
+  color: var(--cb-blue-primary, #1764C7);
   border-bottom: 3px solid currentColor;
 }
 .consultation-card {
   min-width: 0;
   padding: clamp(20px,3vw,40px);
-  border-top: 3px solid #214674;
-  background: #f3f6f9;
+  border: 1px solid var(--cb-border, #CFE2F5);
+  border-top: 4px solid var(--cb-blue-primary, #1764C7);
+  border-radius: 16px;
+  background: var(--cb-ice, #EAF5FD);
   font-size: 16px;
   line-height: 1.6;
 }
 .consultation-card h2 {
   margin: 0 0 24px;
-  font: 700 clamp(26px,2.7vw,40px)/1.16 var(--font-display);
-  letter-spacing: -.025em;
+  font: 800 clamp(26px,2.7vw,38px)/1.18 var(--pub-font-heading, sans-serif);
+  letter-spacing: -.02em;
   overflow-wrap: anywhere;
-  color: #163962;
+  color: var(--cb-navy, #09234F);
 }
 .consultation-choose > label, .consultation-choose legend {
   display: block;

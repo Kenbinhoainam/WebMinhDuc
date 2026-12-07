@@ -1,10 +1,10 @@
-/** Public contact details confirmed from official Minh Đức Vina sheet (MDxEeF_Website). */
+/** Public contact details confirmed by PO (#62#issuecomment-7433944772). */
 export const company = {
  legalName: 'Công ty TNHH Nhân lực Minh Đức Vina',
  formerName: 'Công ty TNHH MD 668 VINA',
  taxId: '2400877085',
- phone: '081 8919666',
- tel: '0818919666',
+ phone: '0364 562 868',
+ tel: '+84364562868',
  zalo: 'https://zalo.me/0329138082',
  facebook: 'https://www.facebook.com/md668.com.vn',
  email: 'vieclamminhduc2.vpv@gmail.com',

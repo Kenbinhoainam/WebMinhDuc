@@ -709,10 +709,17 @@ async function runDemoWorkflows(browser, baseUrl, label, saveScreenshots) {
     await page.locator('main h1, main video, main img').first().waitFor({ timeout: 15000 });
 
     await page.goto(`${baseUrl}partners`, { waitUntil: 'domcontentloaded' });
-    await page.locator('text=Luxshare ICT').first().waitFor({ timeout: 15000 });
-    for (const partnerName of ['Luxshare ICT', 'FOXCONN', 'SAMSUNG', 'JEILTECH VINA', 'TACU']) {
-        assert.ok((await page.locator(`text=${partnerName}`).count()) > 0, `Preserved partner missing on /partners: ${partnerName}`);
+    await page.locator('.pub-partners-grid .pub-partner-tile').first().waitFor({ timeout: 15000 });
+    const tileCount = await page.locator('.pub-partners-grid .pub-partner-tile').count();
+    assert.equal(tileCount, 12, `Expected 12 official partner tiles on /partners, got ${tileCount}`);
+    for (const partnerFragment of ['Foxconn', 'Goertek', 'Jinko', 'Pegatron']) {
+        assert.ok((await page.locator(`.pub-partners-grid [title*="${partnerFragment}"]`).count()) > 0, `Preserved partner missing on /partners: ${partnerFragment}`);
     }
+    for (const partnerText of ['Jeil-Tech Vina', 'CTTV']) {
+        assert.ok((await page.locator(`.pub-partners-grid :text("${partnerText}")`).count()) > 0, `Preserved partner text missing on /partners: ${partnerText}`);
+    }
+    const brokenPartnerImgs = await page.locator('main img').evaluateAll((imgs) => imgs.filter((img) => !img.complete || img.naturalWidth === 0).length);
+    assert.equal(brokenPartnerImgs, 0, `Broken images on /partners: ${brokenPartnerImgs}`);
     const partnerImgs = page.locator('main img');
     const pCount = await partnerImgs.count();
     for (let i = 0; i < pCount; i += 1) {

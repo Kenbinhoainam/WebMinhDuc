@@ -1,5 +1,5 @@
 import {Children, useEffect, useId, useRef, useState, type CSSProperties, type ReactNode} from 'react';
-import {ArrowLeft, ArrowRight, ArrowUpRight, MapPin, Pause, Play} from 'lucide-react';
+import {ArrowLeft, ArrowRight, ArrowUpRight, CheckCircle2, FileText, MapPin, Pause, Play, SlidersHorizontal, Users} from 'lucide-react';
 import {Link, useLocation} from 'react-router-dom';
 import {LocaleProvider, useLocale, useTranslation} from './i18n';
 import {lookup} from './i18n-runtime/catalog';
@@ -69,6 +69,8 @@ export function JobLanguageNotice({job,includeBody = false}: {job: PublicJob; in
   })}</p>;
   return null;
 }
+const stepIcons = [FileText, SlidersHorizontal, Users, CheckCircle2] as const;
+
 const steps = [
   ['Chọn vị trí', 'Đọc nhiệm vụ, yêu cầu và hình thức làm việc trên trang chi tiết.'],
   ['Điền thông tin mẫu', 'Nhập họ tên và số điện thoại mẫu. Bạn có thể thêm email.'],
@@ -190,7 +192,7 @@ export default function CareersSections({openings, positions = jobs}: {openings:
     return () => document.removeEventListener('keydown', navigate);
   }, [modalOpen]);
   return <div className="careers-page">
-    <PageMasthead title="Gia nhập đội ngũ Minh Đức" description="Tìm hiểu các vị trí tư vấn, tuyển dụng và kết nối người lao động tại Minh Đức." image={mastheadPhoto?.src} imageAlt={mastheadPhoto?.alt} imageCaption={mastheadPhoto?.caption}>
+    <PageMasthead eyebrow="TUYỂN DỤNG NỘI BỘ · MINH ĐỨC VINA" title="Gia nhập đội ngũ Minh Đức" description="Tìm hiểu các vị trí tư vấn, tuyển dụng và kết nối người lao động tại Minh Đức." image={mastheadPhoto?.src} imageAlt={mastheadPhoto?.alt} imageCaption={mastheadPhoto?.caption}>
       <a className="btn career-primary" href="#open-positions">Xem vị trí nội bộ</a>
       <Link className="career-text-link" to="/jobs#job-listings">Tìm việc tại nhà máy</Link>
     </PageMasthead>
@@ -198,6 +200,7 @@ export default function CareersSections({openings, positions = jobs}: {openings:
     <section className="career-openings"><div className="container" id="open-positions" tabIndex={-1}>{openings}</div></section>
 
     {(specialist || associate) && <section className="career-block career-roles"><div className="container">
+      <p className="pub-eyebrow">VAI TRÒ NỘI BỘ</p>
       <h2>{specialist && associate ? 'Hai cách làm nghề tuyển dụng' : 'Tuyển dụng nội bộ'}</h2>
       <div className="career-feature-grid">
         {roleStories.map(({id, photo, sizes, text}) => {
@@ -226,10 +229,20 @@ export default function CareersSections({openings, positions = jobs}: {openings:
       : <div className="container" id="position-benefits"><CareerLink to="#open-positions">Xem vị trí nội bộ</CareerLink></div>}
 
     <section id="cv-requirements" tabIndex={-1} className="career-block career-process"><div className="container career-process-layout">
-      <h2>Cách ứng tuyển nội bộ</h2>
-      <ol className="career-process-grid">{steps.map(([title, text], index) => <li key={title}><RevealFrame delay={index as 0|1|2|3}><article className="career-step">
-        <span className="career-step-number" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span><h3>{title}</h3><p>{text}</p>
-      </article></RevealFrame></li>)}</ol>
+      <div className="career-process-head">
+        <p className="pub-eyebrow">QUY TRÌNH 4 BƯỚC</p>
+        <h2>Cách ứng tuyển nội bộ</h2>
+      </div>
+      <ol className="career-process-grid">{steps.map(([title, text], index) => {
+        const Icon = stepIcons[index % stepIcons.length];
+        return <li key={title}><RevealFrame delay={index as 0|1|2|3}><article className="career-step">
+          <div className="career-step-top" aria-hidden="true">
+            <span className="career-step-medallion"><Icon size={22} strokeWidth={1.85}/></span>
+            <span className="career-step-number">{String(index + 1).padStart(2, '0')}</span>
+          </div>
+          <h3>{title}</h3><p>{text}</p>
+        </article></RevealFrame></li>;
+      })}</ol>
       <div id="career-contact" tabIndex={-1}><CareerLink to="#open-positions">Xem vị trí nội bộ</CareerLink><Link className="career-text-link" to="/contact#consultation">Trao đổi với Minh Đức</Link></div>
     </div></section>
 
@@ -240,7 +253,7 @@ export default function CareersSections({openings, positions = jobs}: {openings:
     {media.gallery.length > 0 && <CareerRail kind="gallery" title="Hoạt động của Minh Đức" modalOpen={modalOpen}>
       {gallery.map((photo, index) => <figure key={photo.src} className="career-gallery-item" style={photo.frame}>
         <button type="button" aria-label={translate('Xem ảnh lớn') + ' · ' + translate(photo.caption)} onClick={event => {event.currentTarget.focus({preventScroll: true}); setGalleryIndex(index);}}>
-          <img src={photo.src} {...responsiveImage(photo.src, '(max-width: 640px) calc(100vw - 68px), 520px')} alt={photo.alt} loading="eager" decoding="async"/>
+          <img src={photo.src} {...responsiveImage(photo.src, '(max-width: 640px) calc(100vw - 68px), 520px')} alt={photo.alt} loading="lazy" decoding="async"/>
         </button>
         <figcaption>{photo.caption}</figcaption>
       </figure>)}

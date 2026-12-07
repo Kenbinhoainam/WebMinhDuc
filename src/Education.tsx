@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { ArrowUpRight } from 'lucide-react';
 import { PageMasthead } from './PageMasthead';
 import { learningSpace, learningAlt } from './pages/info/data';
+import { responsiveImage } from './media';
 import { RevealFrame } from './motion';
 import {AttachmentPicker} from './AttachmentPicker';
 import './education.css';
@@ -118,26 +119,65 @@ function ProgramOption({program}: {program: PublicProgram}) {
   </LocaleProvider>;
 }
 
+const programPhotos: Record<string, {src: string; width: number; height: number}> = {
+  'tu-xa-quan-tri': {src: '/WebMinhDuc/assets/editorial/business-team.webp', width: 960, height: 780},
+  'tu-xa-ke-toan': {src: '/WebMinhDuc/assets/minhduc-working-60s.webp', width: 1280, height: 720},
+  'chinh-quy-cong-nghe': {src: learningSpace, width: 1600, height: 900},
+};
+
 function ProgramDirectory({programs, demoPreview}: {programs: PublicProgram[]; demoPreview?: boolean}) {
   const t = useTranslation();
   return <section id="programs" tabIndex={-1} className="section container education-directory">
-    <header><h2>Chương trình theo hình thức học</h2>
-      <p>Các chương trình dưới đây là dữ liệu giả định để trải nghiệm giao diện, chưa đại diện cho trường hoặc đợt tuyển sinh có thật. Điều kiện, học phí và văn bằng cần được xác nhận trước khi đăng ký.</p>
-      <nav className="education-mode-links" aria-label="Chương trình theo hình thức học">
-        <a className="education-link" href="#distance-learning">Từ xa</a>
-        <a className="education-link" href="#full-time-learning">Chính quy</a>
-      </nav>
+    <header className="education-directory-head">
+      <div className="education-directory-copy">
+        <p className="pub-eyebrow">CHƯƠNG TRÌNH ĐÀO TẠO</p>
+        <h2>Chương trình theo hình thức học</h2>
+        <p>Các chương trình dưới đây là dữ liệu giả định để trải nghiệm giao diện, chưa đại diện cho trường hoặc đợt tuyển sinh có thật. Điều kiện, học phí và văn bằng cần được xác nhận trước khi đăng ký.</p>
+        <nav className="education-mode-links" aria-label="Chương trình theo hình thức học">
+          <a className="education-link" href="#distance-learning">Từ xa</a>
+          <a className="education-link" href="#full-time-learning">Chính quy</a>
+        </nav>
+      </div>
+      <div className="education-directory-photo">
+        <img
+          src="/WebMinhDuc/assets/minhduc-v6/hero-arch-1024.webp"
+          srcSet="/WebMinhDuc/assets/minhduc-v6/hero-arch-640.webp 640w, /WebMinhDuc/assets/minhduc-v6/hero-arch-1024.webp 1024w"
+          sizes="(max-width: 767px) calc(100vw - 40px), 460px"
+          width={1024}
+          height={572}
+          alt=""
+          loading="lazy"
+          decoding="async"
+        />
+      </div>
     </header>
     <div className="education-program-groups">{(['Từ xa', 'Chính quy'] as const).map(mode =>
-      <section key={mode} id={mode === 'Từ xa' ? 'distance-learning' : 'full-time-learning'} tabIndex={-1}><h3>{mode}</h3><ul>{programs.filter(program => program.mode === mode).map(program =>
-        <li key={program.slug}><Link to={`/education/${program.slug}${demoPreview ? '?demoPreview=1' : ''}`}>
-          <strong>{programText(program.title, program.lang)}</strong>
-          <span>{programText(program.description, program.lang)}
-            {program.status === 'closed' && <> · {t(closedLabel)}</>}
-            {program.fallback && <> · {t(fallbackLabel)}</>}
-          </span>
-          <ArrowUpRight size={22} strokeWidth={1.6} aria-hidden="true"/>
-        </Link></li>)}</ul></section>)}
+      <section key={mode} id={mode === 'Từ xa' ? 'distance-learning' : 'full-time-learning'} tabIndex={-1}><h3>{mode}</h3><ul>{programs.filter(program => program.mode === mode).map(program => {
+        const photo = programPhotos[program.slug] ?? {src: learningSpace, width: 1600, height: 900};
+        const responsive = responsiveImage(photo.src, '(max-width: 767px) calc(100vw - 40px), 440px');
+        return <li key={program.slug}><Link to={`/education/${program.slug}${demoPreview ? '?demoPreview=1' : ''}`}>
+          <div className="education-program-media">
+            <img
+              src={responsive?.src ?? photo.src}
+              srcSet={responsive?.srcSet}
+              sizes={responsive?.sizes}
+              width={responsive?.width ?? photo.width}
+              height={responsive?.height ?? photo.height}
+              alt=""
+              loading="lazy"
+              decoding="async"
+            />
+          </div>
+          <div className="education-program-body">
+            <strong>{programText(program.title, program.lang)}</strong>
+            <span>{programText(program.description, program.lang)}
+              {program.status === 'closed' && <> · {t(closedLabel)}</>}
+              {program.fallback && <> · {t(fallbackLabel)}</>}
+            </span>
+            <ArrowUpRight size={22} strokeWidth={1.6} aria-hidden="true"/>
+          </div>
+        </Link></li>;
+      })}</ul></section>)}
     </div>
   </section>;
 }
@@ -157,9 +197,25 @@ function EducationForm({program, programs}: {program?: string; programs: PublicP
   const drafts = useRef<Record<EducationMode, EducationDraft>>({
     F05:{fields:{program:program ?? ''}, files:[]}, F06:{fields:{program:program ?? ''}, files:[]},
   });
-  return <section className="section education-form-section" id="dang-ky" tabIndex={-1}><div className="container education-form-layout">
-    <div><h2>Tư vấn hoặc nộp hồ sơ</h2><p>Chọn tư vấn nếu bạn muốn tìm hiểu thêm, hoặc chọn hồ sơ để trải nghiệm bước đăng ký.</p>
-      <p className="education-note">Chỉ dùng dữ liệu giả. Thông tin được giữ tạm trong bộ nhớ trang để xem ở ADMIN, không gửi ra ngoài. Không tải giấy tờ thật.</p></div>
+  return <section className="section education-form-section pub-on-dark" id="dang-ky" tabIndex={-1}><div className="container education-form-layout">
+    <div>
+      <p className="pub-eyebrow">ĐĂNG KÝ &amp; TƯ VẤN</p>
+      <h2>Tư vấn hoặc nộp hồ sơ</h2>
+      <p>Chọn tư vấn nếu bạn muốn tìm hiểu thêm, hoặc chọn hồ sơ để trải nghiệm bước đăng ký.</p>
+      <div className="education-intake-visual">
+        <div className="education-emblem" aria-hidden="true">
+          <img
+            src="/WebMinhDuc/assets/minhduc-v6/hero-arch-640.webp"
+            width={640}
+            height={360}
+            alt=""
+            loading="lazy"
+            decoding="async"
+          />
+        </div>
+        <p className="education-note">Chỉ dùng dữ liệu giả. Thông tin được giữ tạm trong bộ nhớ trang để xem ở ADMIN, không gửi ra ngoài. Không tải giấy tờ thật.</p>
+      </div>
+    </div>
     <div className="education-form-card">
       <div className="education-form-tabs" role="group" aria-label="Mục đích đăng ký">
         <button type="button" aria-pressed={type === 'F05'} onClick={() => queryMode('F05')}>Tư vấn tuyển sinh</button>
@@ -283,7 +339,7 @@ export function EducationPage() {
   const {programs, demoPreview} = usePrograms();
   return <div className="education-pages">
     {demoPreview && <DemoPreviewBanner cmsSection="jobs&tab=education"/>}
-    <PageMasthead eyebrow="Tuyển sinh" title="Tuyển sinh cao đẳng & đại học" description="Tìm hiểu hình thức học từ xa hoặc chính quy và chọn chương trình bạn muốn trao đổi." image={learningSpace} imageAlt={learningAlt} imageCaption={learningAlt}>
+    <PageMasthead eyebrow="Tuyển sinh" title="Tuyển sinh cao đẳng & đại học" description="Tìm hiểu hình thức học từ xa hoặc chính quy và chọn chương trình bạn muốn trao đổi." image={learningSpace} imageAlt={learningAlt}>
       <a href="#programs" className="btn">Xem chương trình</a>
       <Link to={demoPreview ? '?demoPreview=1&form=F05#dang-ky' : '?form=F05#dang-ky'} className="education-link">Tư vấn tuyển sinh</Link>
     </PageMasthead>
@@ -304,7 +360,7 @@ export function EducationDetailPage() {
     {demoPreview && <DemoPreviewBanner cmsSection="jobs&tab=education"/>}
     <PageMasthead eyebrow={program.mode} title={programText(program.title, program.lang)}
       description={programText(program.description, program.lang)}
-      image={program.mode === 'Chính quy' ? learningSpace : undefined} imageAlt={learningAlt} imageCaption={learningAlt}>
+      image={program.mode === 'Chính quy' ? learningSpace : undefined} imageAlt={learningAlt}>
       <Link to={demoPreview ? '?demoPreview=1&form=F05#dang-ky' : '?form=F05#dang-ky'} className="btn">Tư vấn tuyển sinh</Link>
       <Link to={demoPreview ? '?demoPreview=1&form=F06#dang-ky' : '?form=F06#dang-ky'} className="education-link">Nộp hồ sơ tuyển sinh</Link>
     </PageMasthead>

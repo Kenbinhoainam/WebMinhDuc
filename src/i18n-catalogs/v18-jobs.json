@@ -166,5 +166,29 @@
     "zh": "明德维纳团队与劳动者交流并提供支持",
     "ko": "근로자와 소통하고 지원하는 Minh Đức Vina 팀",
     "ja": "働き手と対話しサポートする Minh Đức Vina のスタッフ"
+  },
+  "DANH SÁCH ĐÃ LƯU": {
+    "en": "SAVED POSITIONS",
+    "zh": "已保存岗位",
+    "ko": "저장된 채용 공고",
+    "ja": "保存した求人"
+  },
+  "HỖ TRỢ NGƯỜI LAO ĐỘNG": {
+    "en": "WORKER SUPPORT",
+    "zh": "劳动者支持服务",
+    "ko": "근로자 지원",
+    "ja": "就業者サポート"
+  },
+  "VIỆC LÀM KHU CÔNG NGHIỆP MIỀN BẮC": {
+    "en": "NORTHERN VIETNAM INDUSTRIAL PARK JOBS",
+    "zh": "越南北部工业园区热门招聘岗位",
+    "ko": "베트남 북부 산업단지 채용 공고",
+    "ja": "ベトナム北部工業団地の求人情報"
+  },
+  "Xem lại nhanh các vị trí bạn đang quan tâm trước khi trao đổi cùng tư vấn viên.": {
+    "en": "Quickly review the positions you bookmarked before speaking with our recruitment team.",
+    "zh": "在与招聘顾问沟通前，集中回顾您所关注保存的所有职位信息。",
+    "ko": "채용 담당자와 상담하기 전 관심 저장해 둔 포지션을 한눈에 다시 확인하세요.",
+    "ja": "担当者に相談する前に、保存した求人情報をまとめて振り返ることができます。"
   }
 }

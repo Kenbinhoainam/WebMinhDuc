@@ -1,7 +1,9 @@
 import './brand-type.css';
 import './brand-colors.css';
+import './public-tokens.css';
 import './styles.css';
 import './reference-base.css';
+import './corporate-v6-pages.css';
 import React from 'react';
 import {createRoot,hydrateRoot} from 'react-dom/client';
 import {BrowserRouter} from 'react-router-dom';
@@ -43,7 +45,10 @@ async function start() {
  const app=<React.StrictMode><LocaleProvider value={locale}><BrowserRouter basename={siteBase + (localeBase(locale) || '/')}><RouteMetadata/><App/></BrowserRouter></LocaleProvider></React.StrictMode>;
  const canonical=document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
  const sameRoute=canonical && new URL(canonical.href).pathname.replace(/\/$/,'')===location.pathname.replace(/\/$/,'');
- if(root.hasChildNodes() && sameRoute && !location.search) hydrateRoot(root,app);
- else createRoot(root).render(app);
+ if(root.hasChildNodes() && sameRoute && !location.search) {
+  const hydrate=()=>React.startTransition(()=>{hydrateRoot(root,app);});
+  if(typeof requestAnimationFrame==='function') requestAnimationFrame(()=>setTimeout(hydrate,0));
+  else hydrate();
+ } else createRoot(root).render(app);
 }
 void start();

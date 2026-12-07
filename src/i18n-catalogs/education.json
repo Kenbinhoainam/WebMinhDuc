@@ -1192,5 +1192,29 @@
     "zh": "了解其他服务",
     "ko": "다른 서비스 살펴보기",
     "ja": "他のサービスを見る"
+  },
+  "CHƯƠNG TRÌNH ĐÀO TẠO": {
+    "en": "TRAINING PROGRAMS",
+    "zh": "招生与培训项目",
+    "ko": "교육 과정 안내",
+    "ja": "教育・進学プログラム"
+  },
+  "Chương trình đã tạm đóng đăng ký. Vui lòng chọn chương trình khác.": {
+    "en": "Enrollment for this program is closed. Please choose another program.",
+    "zh": "该项目已暂停报名，请选择其他项目。",
+    "ko": "해당 과정은 모집이 마감되었습니다. 다른 과정을 선택해 주세요.",
+    "ja": "このプログラムは募集を終了しています。別のプログラムをお選びください。"
+  },
+  "Tạm đóng đăng ký": {
+    "en": "Enrollment Closed",
+    "zh": "暂停报名",
+    "ko": "모집 마감",
+    "ja": "募集終了"
+  },
+  "ĐĂNG KÝ & TƯ VẤN": {
+    "en": "ADVICE & REGISTRATION",
+    "zh": "入学咨询与报名提交",
+    "ko": "상담 및 신청 접수",
+    "ja": "相談・出願受付"
   }
 }

@@ -509,6 +509,12 @@
     "ko": "인사 관리자 · 가상 제조 기업",
     "ja": "人事マネージャー · 架空の製造企業"
   },
+  "Năng lực triển khai Minh Đức Vina": {
+    "en": "Minh Đức Vina delivery footprint",
+    "zh": "Minh Đức Vina 服务实施规模",
+    "ko": "Minh Đức Vina 인력 운영 현황",
+    "ja": "Minh Đức Vina の導入・運用実績"
+  },
   "Số liệu mô phỏng cho giao diện": {
     "en": "Illustrative figures for the interface",
     "zh": "界面模拟数据",
@@ -958,5 +964,377 @@
     "zh": "保持专属答疑联系窗口，并组织员工交流与社区关怀活动。",
     "ko": "문의 대응 전담 창구를 유지하고 근로자 교류 및 커뮤니티 활동을 운영합니다.",
     "ja": "相談窓口を継続して設け、スタッフ間の交流や地域活動も行っています。"
+  },
+  "Về Minh Đức Vina": {
+    "en": "About Minh Đức Vina",
+    "zh": "关于 Minh Đức Vina",
+    "ko": "Minh Đức Vina 소개",
+    "ja": "Minh Đức Vinaについて"
+  },
+  "Cung ứng nhân lực Nhanh – Đủ – Đúng cho nhà máy miền Bắc": {
+    "en": "Fast, sufficient and right-fit workforce supply for factories in Northern Vietnam",
+    "zh": "为越南北部工厂提供快速、充足、精准的人力资源供应",
+    "ko": "베트남 북부 공장을 위한 신속·충족·적정 인력 공급",
+    "ja": "ベトナム北部工場向けの迅速・充足・適正な人材供給"
+  },
+  "Công ty TNHH Nhân lực Minh Đức Vina cung ứng và quản lý nguồn lao động cho nhà máy, doanh nghiệp FDI tại các khu công nghiệp phía Bắc — hoạt động theo giấy phép cho thuê lại lao động và giấy phép dịch vụ việc làm.": {
+    "en": "Minh Đức Vina Human Resources Co., Ltd supplies and manages workforce teams for factories and FDI enterprises across northern industrial parks — operating under statutory labour-leasing and employment-service licences.",
+    "zh": "Minh Đức Vina 人力资源有限公司为越南北部工业区工厂及外资企业提供并管理劳动力，依法持有劳务派遣许可与职业介绍服务许可。",
+    "ko": "Minh Đức Vina 인력 유한회사는 베트남 북부 산업단지 공장 및 외국인 투자 기업을 대상으로 근로자 파견 허가와 고용서비스 허가를 갖추고 인력을 공급·관리합니다.",
+    "ja": "Minh Đức Vina人材有限会社は、労働者派遣許可および職業紹介事業許可に基づき、ベトナム北部工業団地の工場・外資系企業向けに人材の供給と管理を行っています。"
+  },
+  "Mỗi đợt nhân lực đi qua quy trình Tuyển chọn → Đào tạo → Quản lý → Báo cáo, với đầu mối theo dõi riêng — để doanh nghiệp yên tâm vận hành, người lao động yên tâm gắn bó.": {
+    "en": "Every deployment follows a Recruitment → Training → Management → Reporting process with a dedicated coordinator — keeping factory operations steady and helping workers settle with confidence.",
+    "zh": "每批用工均严格执行“招聘 → 培训 → 管理 → 汇报”流程并配备专属对接人，让企业安心运营、员工稳定留任。",
+    "ko": "모든 인력 배치는 채용 → 교육 → 관리 → 보고 절차와 전담 담당자의 추적 관리를 거쳐 기업은 안정적으로 운영하고 근로자는 안심하고 근속할 수 있습니다.",
+    "ja": "すべての人材配置は「採用 → 教育 → 管理 → 報告」の工程と専任担当者のフォローを経て行われ、企業の安定稼働と働く方の定着を支えます。"
+  },
+  "Giấy phép cho thuê lại lao động": {
+    "en": "Labour sub-leasing licence",
+    "zh": "劳务派遣经营许可",
+    "ko": "근로자 파견 허가",
+    "ja": "労働者派遣事業許可"
+  },
+  "Giấy phép dịch vụ việc làm": {
+    "en": "Employment service licence",
+    "zh": "职业介绍服务许可",
+    "ko": "직업소개 서비스 허가",
+    "ja": "職業紹介事業許可"
+  },
+  "Tuyển chọn – Đào tạo – Quản lý – Báo cáo": {
+    "en": "Recruit – Train – Manage – Report",
+    "zh": "招聘 – 培训 – 管理 – 汇报",
+    "ko": "채용 – 교육 – 관리 – 보고",
+    "ja": "採用 – 教育 – 管理 – 報告"
+  },
+  "Đội ngũ nhân viên Minh Đức Vina trước văn phòng công ty": {
+    "en": "Minh Đức Vina staff team in front of the company office",
+    "zh": "Minh Đức Vina 员工团队在公司办公楼前合影",
+    "ko": "회사 사무실 앞의 Minh Đức Vina 임직원 팀",
+    "ja": "会社オフィス前に集合したMinh Đức Vinaスタッフ"
+  },
+  "Đội ngũ Minh Đức Vina": {
+    "en": "Minh Đức Vina team",
+    "zh": "Minh Đức Vina 团队",
+    "ko": "Minh Đức Vina 팀",
+    "ja": "Minh Đức Vinaチーム"
+  },
+  "Các chỉ số Minh Đức Vina": {
+    "en": "Minh Đức Vina key figures",
+    "zh": "Minh Đức Vina 参考指标",
+    "ko": "Minh Đức Vina 주요 지표",
+    "ja": "Minh Đức Vina 主要指標"
+  },
+  "Năm kinh nghiệm": {
+    "en": "Years of experience",
+    "zh": "行业经验年数",
+    "ko": "업력 (년)",
+    "ja": "業界経験年数"
+  },
+  "Doanh nghiệp đồng hành": {
+    "en": "Partner businesses",
+    "zh": "合作企业",
+    "ko": "협력 기업",
+    "ja": "提携企業"
+  },
+  "Đối tác & Khách hàng": {
+    "en": "Partners & Clients",
+    "zh": "合作伙伴与客户",
+    "ko": "파트너 및 고객",
+    "ja": "パートナー・顧客"
+  },
+  "Đối tác & khách hàng": {
+    "en": "Partners & clients",
+    "zh": "合作伙伴与客户",
+    "ko": "파트너 및 고객",
+    "ja": "パートナー・顧客"
+  },
+  "Khách hàng & Đối tác": {
+    "en": "Clients & Partners",
+    "zh": "客户与合作伙伴",
+    "ko": "고객 및 파트너",
+    "ja": "お客様・パートナー"
+  },
+  "Khách hàng & Đối tác tiêu biểu": {
+    "en": "Featured Clients & Partners",
+    "zh": "核心客户与合作伙伴",
+    "ko": "주요 고객 및 파트너",
+    "ja": "主な取引先・パートナー企業"
+  },
+  "Đồng hành cùng doanh nghiệp sản xuất và FDI": {
+    "en": "Partnering with manufacturing and FDI enterprises",
+    "zh": "携手制造企业与外资企业同行",
+    "ko": "제조 및 외국인투자기업(FDI)과 함께합니다",
+    "ja": "製造業・外資系企業とともに歩む"
+  },
+  "Các đối tác và doanh nghiệp sản xuất, FDI tiêu biểu đồng hành cùng Minh Đức Vina tại các khu công nghiệp phía Bắc.": {
+    "en": "Representative manufacturing and FDI enterprise partners working with Minh Đức Vina across northern industrial parks.",
+    "zh": "在越南北部各工业园区与 Minh Đức Vina 携手同行的代表性制造企业与外资合作伙伴。",
+    "ko": "베트남 북부 산업단지에서 Minh Đức Vina와 함께하는 대표적인 제조 및 외국인투자기업(FDI) 파트너입니다.",
+    "ja": "ベトナム北部の工業団地で Minh Đức Vina と連携する代表的な製造業・外資系（FDI）パートナー企業です。"
+  },
+  "Mạng lưới minh họa các doanh nghiệp sản xuất và FDI tại các khu công nghiệp phía Bắc theo hồ sơ giới thiệu Minh Đức Vina.": {
+    "en": "Illustrative network of manufacturing and FDI enterprises across northern industrial parks from Minh Đức Vina’s profile.",
+    "zh": "按 Minh Đức Vina 企业资料展示的越南北部工业区制造与外资企业合作网络示例。",
+    "ko": "Minh Đức Vina 소개 자료 기준 베트남 북부 산업단지 제조·FDI 기업 네트워크 예시입니다.",
+    "ja": "Minh Đức Vinaの会社案内に基づくベトナム北部工業団地の製造・FDI企業ネットワークの例です。"
+  },
+  "Dù bạn đang tìm việc làm phù hợp hay cần tư vấn cung ứng nhân lực cho nhà máy, hãy để lại thông tin để Minh Đức Vina đồng hành và trao đổi phương án phù hợp.": {
+    "en": "Whether you are looking for a job or workforce support for your factory, share your details with Minh Đức Vina to discuss the right approach.",
+    "zh": "无论您正在寻找合适的工作，还是为工厂咨询人力供应方案，都欢迎留下信息，Minh Đức Vina 将与您探讨合适方案。",
+    "ko": "적합한 일자리를 찾고 계시든 공장 인력 지원이 필요하시든, 정보를 남겨 주시면 Minh Đức Vina가 적합한 방안을 함께 논의합니다.",
+    "ja": "お仕事をお探しの方も、工場の人材活用をご相談されたい方も、詳細をお知らせいただければ Minh Đức Vina が適切な方法をご提案します。"
+  },
+  "Văn phòng": {
+    "en": "Office",
+    "zh": "办公地址",
+    "ko": "사무소",
+    "ja": "オフィス"
+  },
+  "Tiếp nhận thông tin chung": {
+    "en": "General contact",
+    "zh": "一般联系",
+    "ko": "일반 문의",
+    "ja": "総合お問い合わせ"
+  },
+  "Chia sẻ vị trí, số lượng, địa điểm và thời gian dự kiến cần nhân sự.": {
+    "en": "Share the role, headcount, workplace location and expected timeline.",
+    "zh": "请提供职位、人数、工作地点及预计需求时间。",
+    "ko": "필요한 직무, 인원, 근무지 및 예상 시기를 알려주세요.",
+    "ja": "募集職種、人数、勤務地、ご希望時期をお知らせください。"
+  },
+  "Dành cho ứng viên, người lao động và doanh nghiệp cần trao đổi nhanh.": {
+    "en": "For candidates, workers and businesses starting a general conversation.",
+    "zh": "适用于求职者、劳动者及需要快速咨询的企业。",
+    "ko": "구직자, 근로자 및 빠른 상담이 필요한 기업을 위한 문의 창구입니다.",
+    "ja": "求職者・働く方・企業の方の一般的なお問い合わせ窓口です。"
+  },
+  "Xem tất cả bài viết": {
+    "en": "All articles",
+    "zh": "查看全部文章",
+    "ko": "모든 글 보기",
+    "ja": "記事一覧"
+  },
+  "Tin nổi bật": {
+    "en": "Featured story",
+    "zh": "焦点资讯",
+    "ko": "주요 소식",
+    "ja": "注目記事"
+  },
+  "Người lao động & Cẩm nang": {
+    "en": "Workers & Guides",
+    "zh": "劳动者资讯与指南",
+    "ko": "근로자 소식 및 가이드",
+    "ja": "働く方向け・ガイド"
+  },
+  "Video": {
+    "en": "Videos",
+    "zh": "视频",
+    "ko": "영상",
+    "ja": "動画"
+  },
+  "Video giới thiệu": {
+    "en": "Company videos",
+    "zh": "企业视频",
+    "ko": "기업 소개 영상",
+    "ja": "紹介動画"
+  },
+  "Mở tệp video": {
+    "en": "Open the video file",
+    "zh": "打开视频文件",
+    "ko": "영상 파일 열기",
+    "ja": "動画ファイルを開く"
+  },
+  "Đóng video": {
+    "en": "Close video",
+    "zh": "关闭视频",
+    "ko": "영상 닫기",
+    "ja": "動画を閉じる"
+  },
+  "Thử lại": {
+    "en": "Try again",
+    "zh": "重试",
+    "ko": "다시 시도",
+    "ja": "再試行"
+  },
+  "Danh sách phát": {
+    "en": "Playlist",
+    "zh": "播放列表",
+    "ko": "재생목록",
+    "ja": "プレイリスト"
+  },
+  "Phim đầy đủ": {
+    "en": "Full film",
+    "zh": "完整影片",
+    "ko": "전체 영상",
+    "ja": "本編"
+  },
+  "Trích đoạn": {
+    "en": "Excerpt",
+    "zh": "影片片段",
+    "ko": "발췌 영상",
+    "ja": "抜粋"
+  },
+  "Câu chuyện qua ảnh": {
+    "en": "Photo story",
+    "zh": "影像故事",
+    "ko": "사진 이야기",
+    "ja": "写真で見るストーリー"
+  },
+  "Không thể phát video này.": {
+    "en": "This video could not be played.",
+    "zh": "无法播放此视频。",
+    "ko": "이 영상을 재생할 수 없습니다.",
+    "ja": "この動画を再生できません。"
+  },
+  "Nhấn nút phát trong trình xem để bắt đầu.": {
+    "en": "Press play in the player to begin.",
+    "zh": "请按播放器中的播放键开始。",
+    "ko": "플레이어의 재생 버튼을 눌러 시작하세요.",
+    "ja": "プレーヤーの再生ボタンを押してください。"
+  },
+  "Phát video giới thiệu": {
+    "en": "Play company film",
+    "zh": "播放企业介绍视频",
+    "ko": "회사 소개 영상 재생",
+    "ja": "会社紹介動画を再生"
+  },
+  "Tiếp tục video": {
+    "en": "Resume video",
+    "zh": "继续播放视频",
+    "ko": "영상 계속 재생",
+    "ja": "動画を再開"
+  },
+  "Xem lại video": {
+    "en": "Watch again",
+    "zh": "重新播放",
+    "ko": "다시 보기",
+    "ja": "もう一度見る"
+  },
+  "Lãnh đạo": {
+    "en": "Leadership",
+    "zh": "管理团队",
+    "ko": "경영진",
+    "ja": "経営陣"
+  },
+  "Hệ sinh thái": {
+    "en": "Ecosystem",
+    "zh": "服务生态",
+    "ko": "서비스 생태계",
+    "ja": "事業領域"
+  },
+  "Đối tác FDI": {
+    "en": "FDI Partners",
+    "zh": "外资伙伴",
+    "ko": "FDI 파트너",
+    "ja": "FDIパートナー"
+  },
+  "Minh Đức Vina — Giới thiệu doanh nghiệp": {
+    "en": "Minh Đức Vina — Company introduction",
+    "zh": "Minh Đức Vina — 企业介绍",
+    "ko": "Minh Đức Vina — 회사 소개",
+    "ja": "Minh Đức Vina — 会社紹介"
+  },
+  "Bật âm thanh": {
+    "en": "Enable sound",
+    "zh": "开启声音",
+    "ko": "소리 켜기",
+    "ja": "音声をオン"
+  },
+  "Tắt âm thanh": {
+    "en": "Mute sound",
+    "zh": "关闭声音",
+    "ko": "소리 끄기",
+    "ja": "音声をオフ"
+  },
+  "Kết nối việc làm - kiến tạo tương lai": {
+    "en": "Connecting Careers, Building Futures",
+    "zh": "连接就业，共创未来",
+    "ko": "일자리를 잇고 미래를 열다",
+    "ja": "仕事をつなぎ、未来を築く"
+  },
+  "Nhân lực là tài sản · Đồng hành cùng nhà máy và doanh nghiệp FDI miền Bắc.": {
+    "en": "People are our greatest asset · Supporting factories and FDI businesses in Northern Vietnam.",
+    "zh": "人才是宝贵的资产 · 携手越南北部工厂与外资企业。",
+    "ko": "인재는 소중한 자산 · 베트남 북부 공장 및 외국인 투자 기업과 함께합니다.",
+    "ja": "人材はかけがえのない財産 · ベトナム北部の工場・外資系企業とともに。"
+  },
+  "Giải pháp nhân lực cho nhà máy và doanh nghiệp FDI miền Bắc": {
+    "en": "Workforce solutions for factories and FDI businesses in Northern Vietnam",
+    "zh": "越南北部工厂与外资企业的人力资源解决方案",
+    "ko": "베트남 북부 공장 및 외국인 투자 기업을 위한 인력 솔루션",
+    "ja": "ベトナム北部の工場・外資系企業向け人材ソリューション"
+  },
+  "Nội dung phim giới thiệu": {
+    "en": "Film chapters",
+    "zh": "影片章节",
+    "ko": "영상 목차",
+    "ja": "動画チャプター"
+  },
+  "Kết nối việc làm – kiến tạo tương lai": {
+    "en": "Connecting jobs – shaping the future",
+    "zh": "连接就业机会 · 共创美好未来",
+    "ko": "일자리 연결 · 미래를 설계하다",
+    "ja": "仕事をつなぎ、未来を創る"
+  },
+  "MỘT DOANH NGHIỆP LÀM THẬT, HIỂU BÀI TOÁN CỦA DOANH NGHIỆP": {
+    "en": "A HANDS-ON PARTNER THAT UNDERSTANDS FACTORY WORKFORCE CHALLENGES",
+    "zh": "务实笃行，深谙企业用工痛点的专业伙伴",
+    "ko": "현장을 이해하고 기업의 인력 과제를 해결하는 파트너",
+    "ja": "現場に寄り添い、企業の課題を理解する実務パートナー"
+  },
+  "Minh Đức Vina hoạt động trong lĩnh vực cung ứng nhân lực, tư vấn và giới thiệu việc làm, đồng hành cùng các nhà máy và doanh nghiệp FDI tại miền Bắc.": {
+    "en": "Minh Đức Vina provides workforce supply, HR consulting, and job placement services, partnering with manufacturing plants and FDI enterprises across northern Vietnam.",
+    "zh": "明德Vina专注于人力供应、人力资源咨询与就业推荐，长期服务越南北部制造工厂及外商投资企业（FDI）。",
+    "ko": "민득비나는 인력 공급, 인사 컨설팅 및 취업 알선 분야에서 베트남 북부의 제조 공장과 외국인투자기업(FDI)과 함께하고 있습니다.",
+    "ja": "ミンドゥック・ビナは人材供給・人事コンサルティング・職業紹介を通じて、ベトナム北部の製造工場やFDI企業を支援しています。"
+  },
+  "Với triết lý \"Nhân lực là tài sản\", chúng tôi luôn nghiên cứu, trách nhiệm cùng doanh nghiệp để đề xuất phương án phù hợp.": {
+    "en": "Guided by our philosophy \"People are an asset\", we carefully analyze operational requirements and work responsibly with businesses to propose practical staffing solutions.",
+    "zh": "秉持“人力即资产”的理念，我们深入调研企业实际需求，以高度责任感与企业共同制定切实可行的人力方案。",
+    "ko": "‘인력이 곧 자산입니다’라는 철학을 바탕으로 기업의 현장 여건을 면밀히 살펴 책임감 있게 맞춤형 인력 방안을 제안합니다.",
+    "ja": "「人材は資産である」という理念のもと、企業の課題を丁寧に分析し、責任を持って最適な人材施策をご提案します。"
+  },
+  "TIN TỨC, HOẠT ĐỘNG": {
+    "en": "NEWS & ACTIVITIES",
+    "zh": "新闻动态",
+    "ko": "주요 소식 및",
+    "ja": "注目のニュース・"
+  },
+  "NỔI BẬT": {
+    "en": "HIGHLIGHTS",
+    "zh": "精选",
+    "ko": "활동 하이라이트",
+    "ja": "企業活動"
+  },
+  "Tin hoạt động": {
+    "en": "Activity News",
+    "zh": "活动动态",
+    "ko": "활동 소식",
+    "ja": "活動ニュース"
+  },
+  "Tin tức chuyên ngành": {
+    "en": "Industry Updates",
+    "zh": "行业资讯",
+    "ko": "업계 소식",
+    "ja": "業界ニュース"
+  },
+  "Chuyển đổi vấn đề nhân sự thành": {
+    "en": "Turn workforce challenges into",
+    "zh": "将人力难题转化为",
+    "ko": "인력 과제를",
+    "ja": "人材の課題を"
+  },
+  "giải pháp": {
+    "en": "solutions",
+    "zh": "解决方案",
+    "ko": "솔루션으로",
+    "ja": "ソリューションへ"
+  },
+  "Để lại thông tin nhận tư vấn": {
+    "en": "Request consultation",
+    "zh": "留下您的信息获取咨询",
+    "ko": "상담 신청 정보 남기기",
+    "ja": "ご相談内容の入力"
   }
 }

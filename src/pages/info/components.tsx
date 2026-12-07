@@ -1,7 +1,7 @@
 import {useId, useState} from 'react';
 import {ChevronDown} from 'lucide-react';
 import {SectionHeading} from '../../shared';
-import {ContactForm} from '../../Contact';
+import {ContactForm} from '../../ContactForm';
 import '../../info.css';
 export function InfoContact({service, id='business-contact', formRequestKey}: {service?:string; id?:string; formRequestKey?:string} = {}) {
   return <section className="section info-contact-section" id={id}><div className="container">

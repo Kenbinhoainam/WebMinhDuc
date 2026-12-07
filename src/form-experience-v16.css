@@ -20,7 +20,7 @@ form.application-form .application-field input:not([type=file]), form.applicatio
 section.education-form-section .education-form-card form input:not([type=file]),
 section.education-form-section .education-form-card form select,
 section.education-form-section .education-form-card form textarea,
-section.consultation-page .consultation-card input[type=date]{display:block;width:100%;min-width:0;min-height:48px;height:auto;padding:11px 13px;border:1px solid var(--md-control-border);border-radius:8px;background:#fff;color:var(--md-ink);font:inherit;font-size:16px;line-height:1.4}
+section.consultation-page .consultation-card input[type=date]{display:block;width:100%;min-width:0;min-height:48px;height:auto;padding:11px 14px;border:1px solid var(--cb-border-strong,#A7CBEF);border-radius:var(--pub-radius-input,10px);background:#fff;color:var(--cb-navy,#09234F);font:inherit;font-size:16px;line-height:1.4}
 form.contact-form .form-grid input, form.contact-form .form-grid select, form.contact-form .form-grid textarea{margin-top:8px}
 form.contact-form .form-grid textarea, section.education-form-section .education-form-card form textarea{min-height:108px;resize:vertical}
 form.contact-form .form-grid :is(input,select,textarea):focus-visible,

@@ -167,7 +167,7 @@ jobs:
           '
 
   verify-rollback-baseline:
-    name: Verify Rollback Baseline (prototype @ 994141da)
+    name: Verify Rollback Baseline (CMS V5.1 @ cca10ef7)
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -183,10 +183,10 @@ jobs:
           path: .release-tools
           persist-credentials: false
 
-      - name: Checkout historical live baseline (prototype @ 994141da)
+      - name: Checkout authoritative CMS V5.1 baseline (cca10ef7)
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 994141da4d153c6a148e93dfde270c5578f7d39e
+          ref: cca10ef75fe21e2e50fdd40c8685928cf618300e
           path: baseline
           persist-credentials: false
 
@@ -194,25 +194,31 @@ jobs:
         with:
           node-version: 24.15.0
 
-      - name: Package & HTTP-smoke historical rollback baseline
+      - name: Build, scan & HTTP-smoke CMS V5.1 rollback baseline
         id: rb
         run: |
           RB_HEAD="$(git -C baseline rev-parse HEAD)"
-          if [ "$RB_HEAD" != "994141da4d153c6a148e93dfde270c5578f7d39e" ]; then
+          if [ "$RB_HEAD" != "cca10ef75fe21e2e50fdd40c8685928cf618300e" ]; then
             echo "::error::Baseline SHA mismatch: $RB_HEAD"
             exit 1
           fi
+          npm ci --prefix baseline --no-audit --no-fund
+          npm ci --prefix baseline/cms-v5 --no-audit --no-fund
+          (cd baseline && npm run build)
+          node .release-tools/scripts/security/scan-artifact.mjs --dir baseline/dist
           rm -rf out
           mkdir -p out
-          node .release-tools/scripts/security/prepare-rollback-artifact.mjs \
-            --source baseline \
-            --out out/dist \
-            --expected-index-sha256 595287a2a31d6f0c0b4cc1577eb3101481db0363b36f0a558e8aa264e9646415
+          cp -a baseline/dist out/dist
           (
             cd out
             tar --sort=name --mtime='UTC 2026-11-29' --owner=0 --group=0 --numeric-owner -cf ../rollback-baseline-dist.tar dist
           )
           ROLLBACK_SHA256="$(sha256sum rollback-baseline-dist.tar | awk '{print $1}')"
+          EXPECTED_ROLLBACK_SHA256="b49a6364b25dbf055ea4adc249756f8a2b190256b616f4eaa832d32487bf5e3b"
+          if [ "$ROLLBACK_SHA256" != "$EXPECTED_ROLLBACK_SHA256" ]; then
+            echo "::error::Rollback artifact SHA-256 mismatch: expected $EXPECTED_ROLLBACK_SHA256 got $ROLLBACK_SHA256"
+            exit 1
+          fi
           echo "rollback_source_sha=$RB_HEAD" >> "$GITHUB_OUTPUT"
           echo "rollback_artifact_sha256=$ROLLBACK_SHA256" >> "$GITHUB_OUTPUT"
           echo "ROLLBACK_BASELINE_SHA=$RB_HEAD"
@@ -250,7 +256,7 @@ jobs:
           '
 
           {
-            echo "### Rollback Baseline Verification (prototype @ 994141da)"
+            echo "### Rollback Baseline Verification (CMS V5.1 @ cca10ef7)"
             echo "- **Rollback Source SHA:** \`$RB_HEAD\`"
             echo "- **Authoritative Rollback Artifact SHA-256:** \`$ROLLBACK_SHA256\`"
           } >> "$GITHUB_STEP_SUMMARY"

@@ -20,6 +20,7 @@ import {getArticle} from './editorial-content';
 import {EditorialImage} from './EditorialCard';
 import {RoutedEditorialCard} from './RoutedEditorialCard';
 import {ArticleDate, formatEditorialDate} from './EditorialDate';
+import './info.css';
 import './editorial-reference.css';
 
 const contact = company;
@@ -172,23 +173,54 @@ function FeaturedNews({archive, locale, paused, togglePause, published, demoPrev
     const offsets = Array.from(el.children, child => Math.abs((child as HTMLElement).offsetLeft - first - el.scrollLeft));
     setIndex(offsets.indexOf(Math.min(...offsets)));
   }
+  const secondaryPicks = published
+    .filter(item => !featuredArticles.some(seed => seed.slug === item.slug))
+    .slice(0, 3);
   return <section className="info-news-section ed-feature-band"><div className="ed-frame info-featured-news">
     <div className="ed-feature-header">
-      <h2 className="ed-feature-heading" id="featured-news-heading">Bài chọn lọc</h2>
+      <div>
+        <p className="pub-eyebrow">TIN CHỌN LỌC</p>
+        <h2 className="ed-feature-heading" id="featured-news-heading">Bài chọn lọc</h2>
+      </div>
       <button ref={pauseControl} className="ed-control ed-feature-pause" type="button" aria-controls="featured-news-track"
         hidden={reduce} onClick={togglePause}>{paused ? 'Tiếp tục chuyển bài' : 'Tạm dừng chuyển bài'}</button>
     </div>
-    <div id="featured-news-track" ref={track} className="editorial-feature-track" data-auto-rail role="region" aria-labelledby="featured-news-heading"
-      tabIndex={reduce ? -1 : 0} onScroll={syncIndex}>
-      {featuredArticles.map((seed, i) => {
-        // Keep the curated slots in their original order when another article is published.
-        const article = published.find(item => item.slug === seed.slug) ?? seed;
-        const cardHref = articleHref(article.slug) + (demoPreview ? '?demoPreview=1' : '');
-        return <div key={article.slug} className="editorial-feature-slide" inert={!reduce && i !== index}>
-          <RoutedEditorialCard article={article} href={cardHref} locale={locale} variant="featured" archive={archive}
-            eagerImage={i === 0} checklist={article.image ? undefined : getArticle(article.slug)?.sections.map(section => section.heading)}/>
-        </div>;
-      })}
+    <div className="ed-feature-split">
+      <div id="featured-news-track" ref={track} className="editorial-feature-track" data-auto-rail role="region" aria-labelledby="featured-news-heading"
+        tabIndex={reduce ? -1 : 0} onScroll={syncIndex}>
+        {featuredArticles.map((seed, i) => {
+          // Keep the curated slots in their original order when another article is published.
+          const article = published.find(item => item.slug === seed.slug) ?? seed;
+          const cardHref = articleHref(article.slug) + (demoPreview ? '?demoPreview=1' : '');
+          return <div key={article.slug} className="editorial-feature-slide" inert={!reduce && i !== index}>
+            <RoutedEditorialCard article={article} href={cardHref} locale={locale} variant="featured" archive={archive}
+              eagerImage={i === 0} checklist={article.image ? undefined : getArticle(article.slug)?.sections.map(section => section.heading)}/>
+          </div>;
+        })}
+      </div>
+      {secondaryPicks.length > 0 && (
+        <aside className="ed-feature-side-stack" aria-label="Tin tiêu điểm gần đây">
+          {secondaryPicks.map(item => (
+            <article key={item.slug} className="ed-feature-side-card">
+              <Link className="ed-feature-side-link" to={articleHref(item.slug) + (demoPreview ? '?demoPreview=1' : '')} state={{archive}}>
+                {item.image && (
+                  <div className="ed-feature-side-thumb">
+                    <EditorialImage image={item.image} sizes="96px" decorative loading="lazy"/>
+                  </div>
+                )}
+                <div className="ed-feature-side-body">
+                  <span className="ed-feature-side-meta">
+                    <span>{item.category}</span>
+                    <ArticleDate date={item.date} locale={locale}/>
+                  </span>
+                  <h3>{item.title}</h3>
+                  <p>{item.excerpt}</p>
+                </div>
+              </Link>
+            </article>
+          ))}
+        </aside>
+      )}
     </div>
   </div></section>;
 }
@@ -218,7 +250,7 @@ export function NewsPage({entries}: {entries?: readonly ArticleSummary[]} = {}) 
     update({page: next === 1 ? null : String(next)});
     resultsHeading.current?.focus();
   }
-  return <div className="ed-pages ed-news">{demoPreview && <DemoPreviewBanner cmsSection="articles"/>}<PageMasthead title="Tin tức & cẩm nang"
+  return <div className="ed-pages ed-news">{demoPreview && <DemoPreviewBanner cmsSection="articles"/>}<PageMasthead eyebrow="TIN TỨC & CẨM NANG · MINH ĐỨC VINA" title="Tin tức & cẩm nang"
     description="Hướng dẫn chuẩn bị hồ sơ, tiếp nhận lao động và lập kế hoạch nhân lực cho nhà máy."
     image={leadArticle.image?.src} imageAlt={leadArticle.image?.alt}>
       <Link className="btn" to={url.split('#')[0] + '#news-listings'}>Danh mục bài viết</Link>

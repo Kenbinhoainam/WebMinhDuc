@@ -3,8 +3,10 @@ import { JSDOM } from 'jsdom';
 import { pathToFileURL } from 'node:url';
 import { rm } from 'node:fs/promises';
 import assert from 'node:assert/strict';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 
-const bundle = '/tmp/minhduc-jobs-sprint1-test.mjs';
+const bundle = join(tmpdir(), 'minhduc-jobs-sprint1-test.mjs');
 await build({stdin:{contents:`export {loadLocale} from './src/i18n-runtime/catalog'; export { JobsPage, CareersPage, SavedJobsPage, JobDetailPage, filterJobs } from './src/JobsPages.tsx';`,resolveDir:process.cwd(),sourcefile:'test-entry.tsx'},bundle:true,platform:'node',format:'esm',outfile:bundle,packages:'external',loader:{'.css':'empty'},logLevel:'silent'});
 // Bundled modules must resolve React from this project.
 const localBundle = `${process.cwd()}/.jobs-sprint1-test.mjs`;

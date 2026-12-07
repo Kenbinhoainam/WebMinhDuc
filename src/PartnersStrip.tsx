@@ -3,6 +3,7 @@ import PartnerLogo from './PartnerLogo';
 import {partners} from './partners';
 import {useTranslation} from './i18n';
 import './partners-strip-controls.css';
+export {PartnersGrid} from './PartnersGrid';
 
 const pixelsPerSecond = 22;
 
