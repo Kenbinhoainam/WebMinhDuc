@@ -13,16 +13,22 @@
 
 | Role | Branch / Ref | Commit SHA / Digest |
 |---|---|---|
-| **Deployed Live Baseline & Rollback Anchor (`PR #73`)** | `main` (`release/cms-v5-1-official-prototype` baseline) | Source SHA `cca10ef75fe21e2e50fdd40c8685928cf618300e` · Actions run `47726674852` · GitHub Pages tar SHA-256 `b49a6364b25dbf055ea4adc249756f8a2b190256b616f4eaa832d32487bf5e3b` |
+| **Deployed Live Baseline & Rollback Anchor (`PR #75`)** | `refine/pub-v6-strict-reference-conformance` (live `github-pages` baseline) | Source SHA `5601570352e180e37442c1677a7c88d6028edda0` · Actions run `47901691752` · GitHub Pages tar SHA-256 `23711f9040ca2a37078efc36649e874afb4fc12af094b32413b15644b1ba475a` |
 | **Prior Integrated V6 Anchor (`PR #74`)** | `release/pub-v6-cms-v5-1-integrated` | `098d7a725c687efca61bd5f5f7ef2dfadb8a6b13` |
-| **Strict Conformance & HR2B Motion Candidate** | `refine/pub-v6-strict-reference-conformance` | *(Exact pushed 40-char remote commit SHA & remote PR/CI run updated upon push verification)* |
+| **V6 Continuation Candidate (`POST-01..06`, Contact, Video Modal, Asset Handoff)** | `refine/pub-v6-strict-reference-conformance` | *(Updated upon verified branch commit & push; remote CI `CI Preview Gate` run links below)* |
 
-### Verified Changes Over `098d7a725c687efca61bd5f5f7ef2dfadb8a6b13`
-1. **Locked Surfaces Untouched (`0` diff lines):** `src/Header.tsx`, `src/sprint-navigation.css`, `src/locale-selector.css`, `cms-v5/src/**`, `src/admin-demo/**`, `.github/workflows/**`, `scripts/security/**`, `src/education-data.ts`.
-2. **14-Target Canva Fidelity + `REV-11` Backgrounds + `REV-01`..`REV-13`:**
-   - Canva P14 Article Reader (`ReaderConsultationCard` F01 sidebar + collapsed `#article-toc` icon), `hero-arch-1920` & `about-hero-1920` (`1920×1072`) background upgrades, `REV-01`..`REV-07` dynamic form/tab contracts & shared `f01FieldError`, `REV-08` 5-locale catalog/suite reconciliation (`tests/rev-v6-contracts.mjs`), `REV-12` visible `#history-panel` strip & keyboard handling, `REV-13` `DEC-V6-01` signature + `DEC-V6-02` redacted certificates, and `Education.tsx` CI E2E compatibility (`Đăng ký tư vấn tuyển sinh`).
-3. **HR2B Exact Motion Conformance (`REV-09`):** `1s ease`, `100px` desktop/mobile reveal travel, `scale(.6)` zoom, `offsetPx = 100`, bidirectional reset/replay, `4000ms` `expo-out` CountUp (`staggerMs={600}`), `500ms ease-in-out scale(1.05)` hover zoom, `1.4x`/`1.6x` dual-ring play pulse, and strict `@media (prefers-reduced-motion: reduce)` guards.
-4. **Performance Optimization (`REV-10`):** `sizes="110px"` mobile news thumbnails, `eager`/`high` reader cover priority, `1920w` preloads, trimmed font preloads (`5` `vi` / `3` localized), and Home below-fold `content-visibility: auto`.
+### Verified Continuation Scope Over `5601570352e180e37442c1677a7c88d6028edda0`
+1. **Locked Surfaces Untouched (`0` diff lines):** `src/Header.tsx`, `src/sprint-navigation.css`, `src/locale-selector.css`, `cms-v5/src/**`, `src/admin-demo/**`, `scripts/security/**`, `src/education-data.ts`.
+2. **Homepage Canva Page 1 Consultation Form (`src/HomeContact.tsx`, `src/contact-home.css`):** Replaced Homepage F01/F02 tab switch with one general consultation card matching Canva Page 1 (`Để lại thông tin nhận tư vấn`: Name, Phone, Email optional, Company optional, 6 canonical Services, Notes), persisting `company`, `service` (`context`), and `notes` into CMS V5.1 `F02` Leads without changing `/contact`, `/services/*` `F01`, or CMS UI.
+3. **Cinematic Hybrid Video Modal (`src/VideoLightboxDialog.tsx`, `src/video-modal.css`, `src/HomeAbout.tsx`, `src/HomeVideoGallery.tsx`):** Fixed missing `<dialog.pub-video-dialog>` styling regression across desktop & mobile; unified both sections into one accessible lightbox component featuring dark-navy blurred backdrop, viewport-capped 16:9 stage (`scrollHeight === clientHeight`), speed selector (`0.75x–1.5x`), collapsible 5-video drawer, chapter seek bar, buffering/error/retry/gesture states, scroll lock, and Escape/backdrop/unmount focus cleanup.
+4. **Withheld Legacy Asset Purge & External Asset Handoff System:** Purged active usage of `team-flag-salute.webp` in `src/editorial-data.ts` (replaced with audited `culture-birthday.webp`); built the private offline-only ChatGPT Visual Asset Handoff package (manifest, inventory, art direction, P0–P2 prompts, placement sheet, provenance register, and deterministic image validator/integrator) strictly outside the public repository.
+5. **MASTER `POST-01..06` Closure:**
+   - `POST-01` (`src/CorporateLayers.tsx`, `src/corporate-v6-pages.css`): Rebuilt `BusinessSetupDiagram` into left-anchored 5 stacked isometric Corporate Blue discs with card-anchored dashed horizontal connectors across staggered 2-column pillars.
+   - `POST-02` (`src/pages/info/AboutPage.tsx`): Reconciled `#open-letter` closing to institutional `Trân trọng,` / `Công ty TNHH Nhân lực Minh Đức Vina` (preserving all 3 leaders in `#leadership`).
+   - `POST-03` (`src/pages/info/ServicesPages.tsx`, `src/cms-demo-bridge.ts`): Cleared hardcoded program IDs from general `F05` student admissions inquiries.
+   - `POST-04` (`package.json`, `.github/workflows/ci-preview-gate.yml`): Integrated `npm run test:v6` (`tests/rev-v6-contracts.mjs`) into CI preview gate.
+   - `POST-05`: Captured section/route before/after Playwright evidence across all `14` Canva targets (`0` broken images, `0` overflows, `0` Axe critical/serious violations across `8` routes, Firefox + WebKit smoke pass).
+   - `POST-06` (`.github/workflows/ci-preview-gate.yml`, `docs/releases/*.json`, `docs/public-v6/*.md`): Reconciled rollback baseline from `cca10ef7` to live release `5601570352e180e37442c1677a7c88d6028edda0` (`23711f9040ca2a37078efc36649e874afb4fc12af094b32413b15644b1ba475a`).
 
 ---
 
@@ -67,15 +73,15 @@ ARTIFACT_SHA256: <EXACT_64_CHAR_PAGES_DIST_TAR_SHA256_FROM_CI_PREVIEW_GATE>
 After PO approval and `release-and-rollback.yml` completion:
 1. Verify HTTP `200` on `https://kenbinhoainam.github.io/WebMinhDuc/`, `/about-us`, `/services/hr-consulting`, `/jobs`, `/careers`, `/education`, `/news`, `/news/nhu-cau-tuyen-dung`, `/partners`, and `/admin-demo/`.
 2. Verify canonical phone `0364 562 868` / `tel:+84364562868` across home/footer/contact and exact `80px` desktop Locked Header across routes and 5 locales (`VI`, `EN`, `ZH`, `KO`, `JA`).
-3. Verify `/about-us#open-letter` representative cutout + `Ông Hà Ngọc Trung` signature, `#leadership` 3 cleared portraits, `#achievements` 3 redacted certificates + modal, and `/news/:slug` `<ReaderConsultationCard />`.
-4. Verify `/jobs` `Công ty` tab, `/careers` `'CAREER-OPEN'`, `/services/college-admissions` `<AdmissionsCoopBand />`, `/admin-demo/` Light/Dark isolation.
+3. Verify `/about-us#open-letter` representative cutout + `POST-02` institutional signoff (`Trân trọng,` / `Công ty TNHH Nhân lực Minh Đức Vina`), `#leadership` 3 cleared portraits, `#achievements` 3 redacted certificates + modal, `/services/hr-consulting` `POST-01` 5-disc stacked diagram, Homepage single Canva P1 consultation form -> CMS `F02` Leads (`company` & `service`), Cinematic `<VideoLightboxDialog>`, and `/news/:slug` `<ReaderConsultationCard />`.
+4. Verify `/jobs` `Công ty` tab, `/careers` `'CAREER-OPEN'`, `/services/college-admissions` `<AdmissionsCoopBand />` (`POST-03`), `/admin-demo/` Light/Dark isolation.
 
 ---
 
 ## 5. Rollback Runbook (Verified Prior Live Baseline)
 If any post-release regression occurs, post a 5-line `ACTION: rollback` comment from `Kenbinhoainam` on `Kenbinhoainam/WebMinhDuc` referencing:
 - `action`: `rollback`
-- `source_sha`: `cca10ef75fe21e2e50fdd40c8685928cf618300e`
-- `expected_artifact_sha256`: `b49a6364b25dbf055ea4adc249756f8a2b190256b616f4eaa832d32487bf5e3b`
-- `po_approval_url`: `https://github.com/Kenbinhoainam/WebMinhDuc/pull/73#issuecomment-...` *(new rollback comment URL)*
-- `reason`: `Rollback to verified CMS V5.1 official prototype baseline (Actions run 47726674852)`
+- `source_sha`: `5601570352e180e37442c1677a7c88d6028edda0`
+- `expected_artifact_sha256`: `23711f9040ca2a37078efc36649e874afb4fc12af094b32413b15644b1ba475a`
+- `po_approval_url`: `https://github.com/Kenbinhoainam/WebMinhDuc/pull/75#issuecomment-...` *(new rollback comment URL)*
+- `reason`: `Rollback to verified Corporate Blue V6 + CMS V5.1 baseline (Actions run 47901691752)`

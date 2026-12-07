@@ -96,8 +96,8 @@ export const articles: ArticleSummary[] = [
     "date": "2026-11-23",
     "excerpt": "Gói nhu cầu vào một bản ngắn, có người xác nhận và cách cập nhật, thay vì nhiều tin nhắn rời rạc.",
     "image": {
-      "src": "/WebMinhDuc/assets/minhduc-r2/team-flag-salute.webp",
-      "alt": "Tập thể Công ty TNHH Nhân lực Minh Đức Vina tại trụ sở",
+      "src": "/WebMinhDuc/assets/minhduc-v16/culture-birthday.webp",
+      "alt": "Tập thể đội ngũ Công ty TNHH Nhân lực Minh Đức Vina gắn kết trong hoạt động nội bộ",
       "caption": "Đội ngũ Công ty TNHH Nhân lực Minh Đức Vina sẵn sàng phối hợp cùng doanh nghiệp."
     }
   },

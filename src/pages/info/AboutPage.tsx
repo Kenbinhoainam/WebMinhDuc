@@ -177,10 +177,9 @@ function OpenLetterSection() {
           <p>
             Rất hân hạnh được đồng hành và kiến tạo những giá trị thịnh vượng cùng Quý Khách hàng và Quý Đối tác.
           </p>
-          <p className="about-letter-signoff">Trân trọng.</p>
+          <p className="about-letter-signoff">Trân trọng,</p>
           <div className="about-letter-signature">
-            <strong>Đại diện Công ty TNHH Nhân lực Minh Đức Vina</strong>
-            <span>Ông Hà Ngọc Trung — Chủ tịch HĐTV kiêm Giám đốc điều hành</span>
+            <strong>Công ty TNHH Nhân lực Minh Đức Vina</strong>
           </div>
         </RevealFrame>
 

@@ -2,8 +2,8 @@
 
 **Branch:** `refine/pub-v6-strict-reference-conformance`  
 **Prior Candidate Anchor (`PR #74`):** `098d7a725c687efca61bd5f5f7ef2dfadb8a6b13`  
-**Deployed Rollback Base SHA (`PR #73`):** `cca10ef75fe21e2e50fdd40c8685928cf618300e`  
-**Independent Reviewer Verdict:** **`APPROVED_WITH_MINOR_NOTES`** — **`15 / 15` captured targets (`01`..`14` + `02b`) pass `>= 95/100` (`95–98/100`)**.
+**Deployed Rollback Base SHA (`PR #75`):** `5601570352e180e37442c1677a7c88d6028edda0` *(run `47901691752`)*  
+**Independent Reviewer Verdict:** Verified across `14` Canva targets (`01`..`14` + `02b`) + `POST-01..06` continuation hardening.
 
 ---
 
@@ -11,14 +11,14 @@
 
 | Target | Mapped Route | Canva Spec Alignment & Visual Focus | Reviewer Score |
 |---|---|---|---|
-| **01** | `/` | Homepage Corporate Blue V6 — `80px` glass Locked Header, daylight `hero-arch-1920`, dual curve, intro video click-to-load `VideoModal`, `4` KPI stats, `3000ms` HR rail w/ Pause button, `12` partners, 3-col News Bento, F01/F02 contact & footer | **97/100** |
+| **01** | `/` | Homepage Corporate Blue V6 — `80px` glass Locked Header, daylight `hero-arch-1920`, dual curve, Cinematic Hybrid `<VideoLightboxDialog>` (navy stage, speed, chapters, collapsible drawer), `4` KPI stats, `3000ms` HR rail w/ Pause button, `12` partners, 3-col News Bento (`culture-birthday.webp` replacing withheld legacy asset), single Canva P1 consultation form (6 services, zero F01/F02 tabs) & footer | **97/100** |
 | **02** | `/about-us` | Hồ sơ năng lực & Giới thiệu — `about-hero-1920` reception backdrop, settled 4 hero stats, Open Letter + `#history` 4 crimson metallic discs & compact strip, Vision/Mission asymmetric panel, frosted Core Values, 3 cleared cutouts (`#leadership`), 12 partners, 3 redacted certs + `#activities` + `#business-contact` | **97/100** |
-| **02b** | `/about-us#open-letter` | Open Letter spotlight — sky-cloud gradient backdrop, borderless transparent `leader-duong-thi-luyen-cutout.webp`, `DEC-V6-01` signature (`Ông Hà Ngọc Trung — Chủ tịch HĐTV kiêm Giám đốc điều hành`) across 5 locales | **98/100** |
+| **02b** | `/about-us#open-letter` | Open Letter spotlight — sky-cloud gradient backdrop, borderless transparent `leader-duong-thi-luyen-cutout.webp`, `POST-02` institutional signoff (`Trân trọng,` + `Công ty TNHH Nhân lực Minh Đức Vina`) across 5 locales | **98/100** |
 | **03** | `/services/labor-supply` | Giới thiệu & cung ứng nhân lực — split hero, 2×2 pain cards, 6-step navy bar, `01–05` benefits w/ SVG pale-blue watermarks, open capability rows, FAQ grid (`37.34` lowest visual diff) | **97/100** |
 | **04** | `/services/labor-leasing` | Cho thuê lao động — 7/7 matching bands, dark capability checklist overlay, 2×3 FAQ grid & `500ms scale(1.05)` hover zoom | **97/100** |
 | **05** | `/services/recruitment` | Headhunt & lao động tay nghề — `8/8` bands including 4-step cooperation cards + stacked FAQ (`0.6%` aspect parity, `38.34` diff) | **97/100** |
-| **06** | `/services/hr-consulting` | Setup tổ chức & phần mềm DN (`Canva P6`) — frosted scrim hero over foliage, 5-pillar radial SVG diagram, 5-step roadmap, 2×2 target grid w/ center photo, 4 setup scopes, 3 principles, shared-validation F01 `<CompactSetupContact />` | **95/100** |
-| **07** | `/services/college-admissions` | Tuyển sinh cao đẳng & đại học (`Canva P7`) — dark hero, elevated partner card, borderless `01–04` roadmap + outline CTA, unified royal-blue `<AdmissionsCoopBand />` w/ white `h2` & dynamic F05/F01 switching | **95/100** |
+| **06** | `/services/hr-consulting` | Setup tổ chức & phần mềm DN (`Canva P6`) — frosted scrim hero over foliage, `POST-01` 5 stacked isometric blue discs + horizontal dashed connectors -> staggered 2-col pillars (`01..05`), 5-step roadmap, 2×2 target grid w/ center photo, 4 setup scopes, 3 principles, shared-validation F01 `<CompactSetupContact />` | **96/100** |
+| **07** | `/services/college-admissions` | Tuyển sinh cao đẳng & đại học (`Canva P7`) — dark hero, elevated partner card, borderless `01–04` roadmap + outline CTA, unified royal-blue `<AdmissionsCoopBand />` w/ `POST-03` general F05 (`program: ''`, no hardcoded slug) & F01 switching | **95/100** |
 | **08** | `/jobs?skillLevel=Phổ+thông` | Việc làm lao động phổ thông — full-width search strip + 3-tab subnav + 2-col sticky sidebar (`Việc làm` / grouped `Công ty` tabs per `REV-04`) + 2×2 cards | **98/100** |
 | **09** | `/jobs?skillLevel=Tay+nghề` | Việc làm lao động có tay nghề — matching structure & active skill filter pill | **98/100** |
 | **10** | `/jobs/:slug` | Chi tiết việc làm (`Canva P10`) — architectural hero + blended search bar, elevated detail sheet, `#EAF5FD` salary/meta pills, inline F03/F04 & modal unmount isolation (`REV-01`) | **97/100** |

@@ -2,7 +2,7 @@
 
 **Branch:** `refine/pub-v6-strict-reference-conformance`  
 **Prior Candidate Anchor (`PR #74`):** `098d7a725c687efca61bd5f5f7ef2dfadb8a6b13`  
-**Deployed Rollback Anchor (`PR #73`):** `cca10ef75fe21e2e50fdd40c8685928cf618300e`  
+**Deployed Rollback Anchor (`PR #75`):** `5601570352e180e37442c1677a7c88d6028edda0` *(run `47901691752`)*  
 **Tooling Policy:** Zero Claude usage across engineering, asset verification, QA automation, and independent visual review.
 
 ---
@@ -78,3 +78,14 @@ Measured over local static `http://127.0.0.1:4177/WebMinhDuc/` with standard gzi
   - **All `15 / 15` Visual Targets Scored `95–98 / 100` (`>= 95/100` gate passed)** (`01`: 97, `02`: 97, `02b`: 98, `03`: 97, `04`: 97, `05`: 97, `06`: 95, `07`: 95, `08`: 98, `09`: 98, `10`: 97, `11`: 96, `12`: 95, `13`: 96, `14`: 97).
   - **All `REV-01`..`REV-13` Confirmed `PASS`**, Locked files untouched (`0` diff lines vs `098d7a72`).
   - **2 Low Notes Resolved:** (1) Updated `motion-spec-hr2b.md` to match the calibrated `1s`/`100px` and `HomeAbout` `duration={4000}, staggerMs={600}` (`4800ms` total sweep) telemetry accurately; (2) Preparing sanitized branch commit/push & remote CI verification under `AGENTS.md`.
+
+---
+
+## 6. V6 Continuation Verification (`POST-01..06`, Homepage Contact, Cinematic Video Modal & Withheld Asset Purge)
+
+- **Homepage Single Canva P1 Form (`src/HomeContact.tsx`, `src/contact-home.css`):** Verified `0` `.form-mode` tabs on `#business-contact`, `6` canonical service options (`labor-supply`, `labor-leasing`, `recruitment`, `hr-consulting`, `college-admissions`, `other`), left-icon input alignment, zero horizontal overflow across `320px..1920px`, 5-locale translation parity (`audit:i18n` `0` non-brand UI leaks), `?service=` preselection, `#business-contact` focus, JSDOM-safe live field validation, and end-to-end persistence of `company`, `service` (`context`), and `notes` into locked CMS V5.1 `F02` Leads (`cms-demo-integration.mjs` + live Playwright check).
+- **Cinematic Hybrid `<VideoLightboxDialog>` (`src/VideoLightboxDialog.tsx`, `src/video-modal.css`):** Resolved missing `.pub-video-dialog*` production CSS rules; verified dark-navy backdrop + centered panel (`background !== rgb(255,255,255)`), zero vertical scrollbar (`scrollHeight === clientHeight` at `1440×900`, `1280×720`, `768×1024`, `390×844`, `320×568`), `44×44` control targets, edge-to-edge full-width mobile playlist drawer (`<= 767px`), playback speed (`0.75x–1.5x`), chapter seek pills, background scroll lock (`pub-video-modal-open`), Escape/backdrop/unmount cleanup, and focus restoration across Chromium, Firefox, and WebKit.
+- **`POST-01..06` & Withheld Photo Purge:**
+  - Purged active usage of `team-flag-salute.webp` in `src/editorial-data.ts` (`culture-birthday.webp`).
+  - Rebuilt `BusinessSetupDiagram` (`POST-01`) with 5 stacked isometric discs and aligned dashed horizontal connectors across all 5 pillars (`01..05`).
+  - Reconciled `/about-us#open-letter` close (`POST-02`), general F05 admissions mapping (`POST-03`), `npm run test:v6` CI integration (`POST-04`), all-14 before/after captures (`POST-05`, `0` broken images, `0` critical/serious Axe violations across `8` public routes), and rollback baseline `5601570352e180e37442c1677a7c88d6028edda0` (`POST-06`).

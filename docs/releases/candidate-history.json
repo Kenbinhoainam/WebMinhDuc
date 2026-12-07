@@ -16,7 +16,18 @@
       "preview_url": null,
       "preview_revision": null,
       "po_approval_url": null,
-      "live_status": "NOT_RELEASED"
+      "live_status": "SUPERSEDED_BY_V6"
+    },
+    {
+      "candidate_id": "CAND-20261207-V6-STRICT-REF",
+      "wave": "Corporate Blue V6 + CMS V5.1 Official Release",
+      "source_sha": "5601570352e180e37442c1677a7c88d6028edda0",
+      "integration_head_sha": "5601570352e180e37442c1677a7c88d6028edda0",
+      "artifact_sha256": "23711f9040ca2a37078efc36649e874afb4fc12af094b32413b15644b1ba475a",
+      "ci_evidence": "https://github.com/Kenbinhoainam/WebMinhDuc/actions/runs/47901691752",
+      "preview_status": "DIRECT_OFFICIAL_RELEASE_APPROVED",
+      "po_approval_url": "https://github.com/Kenbinhoainam/WebMinhDuc/pull/75#issuecomment-7493397069",
+      "live_status": "ACTIVE_LIVE_ROLLBACK_ANCHOR"
     }
   ]
 }

@@ -353,64 +353,80 @@ const setupPillars = [
   },
 ] as const;
 
-/** Original Corporate Blue 5-pillar Management Architecture diagram matching PO setup reference (05). */
+/** Original Corporate Blue 5-pillar Management Architecture diagram matching Canva Page 6 left-anchored stacked isometric discs + horizontal connectors. */
+const SETUP_DISC_PALETTE = [
+  {cy: 74, top: '#CBE5FC', rim: '#78B9F6', sideStart: '#5FA6ED', sideEnd: '#357ED4'},
+  {cy: 152, top: '#8DC4FA', rim: '#4E9AE9', sideStart: '#2E7DD8', sideEnd: '#1B62BE'},
+  {cy: 230, top: '#4A99EC', rim: '#2476D1', sideStart: '#1764C7', sideEnd: '#10499E'},
+  {cy: 308, top: '#256FC9', rim: '#1652A4', sideStart: '#103E8D', sideEnd: '#0B2F70'},
+  {cy: 386, top: '#144493', rim: '#0D2F6E', sideStart: '#09234F', sideEnd: '#061838'},
+] as const;
+
 export function BusinessSetupDiagram() {
   const uid = useId().replace(/:/g, '');
-  const hubTopId = `cb-setup-top-${uid}`;
-  const hubBodyId = `cb-setup-body-${uid}`;
-  const hubEdgeId = `cb-setup-edge-${uid}`;
 
   return (
     <div className="cb-setup-diagram" role="region" aria-label="Hệ thống quản trị doanh nghiệp 5 trụ cột">
       <div className="cb-setup-hub-wrap" aria-hidden="true">
         <div className="cb-setup-hub">
-          <svg className="cb-setup-hub-svg" viewBox="0 0 348 520" width="348" height="520" focusable="false">
+          <svg className="cb-setup-hub-svg" viewBox="0 0 240 460" width="240" height="460" focusable="false">
             <defs>
-              <linearGradient id={hubTopId} x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stopColor="#3B93F7" />
-                <stop offset="100%" stopColor="#1764C7" />
-              </linearGradient>
-              <linearGradient id={hubBodyId} x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stopColor="#09234F" />
-                <stop offset="55%" stopColor="#103E8D" />
-                <stop offset="100%" stopColor="#1764C7" />
-              </linearGradient>
-              <linearGradient id={hubEdgeId} x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stopColor="#89BEFA" stopOpacity="0.4" />
-                <stop offset="100%" stopColor="#1764C7" stopOpacity="0.88" />
-              </linearGradient>
+              {SETUP_DISC_PALETTE.map((disc, index) => (
+                <linearGradient key={disc.cy} id={`cb-disc-side-${uid}-${index}`} x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stopColor={disc.sideStart} />
+                  <stop offset="100%" stopColor={disc.sideEnd} />
+                </linearGradient>
+              ))}
             </defs>
-            <g transform="translate(0 120)">
-              {/* Outer orbital rings matching Ref 05 radial hub */}
-              <circle cx="132" cy="140" r="122" fill="none" stroke="#CFE2F5" strokeWidth="1.5" strokeDasharray="6 6" />
-              <circle cx="132" cy="140" r="102" fill="#EAF5FD" fillOpacity="0.55" stroke="#A7CBEF" strokeWidth="1.5" />
-              {/* Stacked 3D management layers */}
-              <ellipse cx="132" cy="204" rx="84" ry="26" fill="#09234F" opacity="0.16" />
-              <path d="M48,166 A84,26 0 0,0 216,166 L216,188 A84,26 0 0,1 48,188 Z" fill={`url(#${hubBodyId})`} opacity="0.72" />
-              <ellipse cx="132" cy="166" rx="84" ry="26" fill="#1764C7" opacity="0.45" />
-              <path d="M48,136 A84,26 0 0,0 216,136 L216,158 A84,26 0 0,1 48,158 Z" fill={`url(#${hubBodyId})`} opacity="0.86" />
-              <ellipse cx="132" cy="136" rx="84" ry="26" fill="#288AE2" opacity="0.55" />
-              <path d="M48,104 A84,26 0 0,0 216,104 L216,128 A84,26 0 0,1 48,128 Z" fill={`url(#${hubBodyId})`} />
-              <ellipse cx="132" cy="104" rx="84" ry="26" fill={`url(#${hubTopId})`} stroke="#93D1FF" strokeWidth="1.5" />
-            </g>
-            {/* Progressive radial connector arcs flush-aligned with staggered pillar cards */}
-            <g className="cb-setup-connectors">
-              <path d="M214,202 C258,154 272,46 312,46" fill="none" stroke={`url(#${hubEdgeId})`} strokeWidth="2" />
-              <path d="M226,232 C268,200 286,150 334,150" fill="none" stroke={`url(#${hubEdgeId})`} strokeWidth="2" />
-              <path d="M232,260 C274,260 302,260 348,260" fill="none" stroke={`url(#${hubEdgeId})`} strokeWidth="2" />
-              <path d="M226,288 C268,320 286,370 334,370" fill="none" stroke={`url(#${hubEdgeId})`} strokeWidth="2" />
-              <path d="M214,318 C258,366 272,474 312,474" fill="none" stroke={`url(#${hubEdgeId})`} strokeWidth="2" />
-              <circle cx="312" cy="46" r="4.5" fill="#1764C7" />
-              <circle cx="334" cy="150" r="4.5" fill="#1764C7" />
-              <circle cx="348" cy="260" r="4.5" fill="#1764C7" />
-              <circle cx="334" cy="370" r="4.5" fill="#1764C7" />
-              <circle cx="312" cy="474" r="4.5" fill="#1764C7" />
-            </g>
+            <ellipse cx="116" cy="416" rx="102" ry="26" fill="#09234F" opacity="0.1" />
+            {[...SETUP_DISC_PALETTE].reverse().map((disc, revIndex) => {
+              const index = SETUP_DISC_PALETTE.length - 1 - revIndex;
+              const cx = 116;
+              const rx = 92;
+              const ry = 27;
+              const depth = 20;
+              return (
+                <g key={disc.cy}>
+                  <g className="cb-setup-connectors">
+                    <line x1={cx + rx - 4} y1={disc.cy} x2={240} y2={disc.cy} stroke="#288AE2" strokeWidth="2" strokeDasharray="4 4" />
+                  </g>
+                  <path
+                    d={`M${cx - rx},${disc.cy} A${rx},${ry} 0 0,0 ${cx + rx},${disc.cy} L${cx + rx},${disc.cy + depth} A${rx},${ry} 0 0,1 ${cx - rx},${disc.cy + depth} Z`}
+                    fill={`url(#cb-disc-side-${uid}-${index})`}
+                  />
+                  <ellipse
+                    cx={cx}
+                    cy={disc.cy}
+                    rx={rx}
+                    ry={ry}
+                    fill={disc.top}
+                    stroke={disc.rim}
+                    strokeWidth="1.5"
+                  />
+                  <ellipse
+                    cx={cx}
+                    cy={disc.cy - 2}
+                    rx={rx - 18}
+                    ry={ry - 7}
+                    fill="none"
+                    stroke="#FFFFFF"
+                    strokeOpacity={index === 0 ? 0.55 : 0.24}
+                    strokeWidth="1"
+                  />
+                  <text
+                    x={cx}
+                    y={disc.cy + 5}
+                    textAnchor="middle"
+                    fontSize="13"
+                    fontWeight="800"
+                    fill={index === 0 ? '#09234F' : '#FFFFFF'}
+                  >
+                    0{index + 1}
+                  </text>
+                </g>
+              );
+            })}
           </svg>
-          <div className="cb-setup-hub-label">
-            <span>MÔ HÌNH TỔNG THỂ</span>
-            <strong>5 Trụ cột Quản trị</strong>
-          </div>
         </div>
       </div>
 

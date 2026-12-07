@@ -102,5 +102,14 @@ Direct read-only inspection of the Canva `MinhDucWeb` (`Infographic`, `800×3200
 | `public/assets/hero/minhduc-hero-{480p,576p}.mp4` (+ WebM/posters) | Corporate Intro Film & fallback sources (`#about` click-to-load `Modal`) | H.264 / WebM + AVIF poster | PO-approved `132.13s` company video | **Published (click-to-load gated)** |
 | **Canonical Contact (`src/company.ts`)** | Hotline & Email (`0364 562 868` / `tel:+84364562868`, `vieclamminhduc2.vpv@gmail.com`) | Structured data + 5 i18n catalogs | Synced with PO decision (legacy phone strings purged) | **Active & Verified** |
 | **Partner Logos** (`src/PartnersShowcase.tsx` 12 + `src/PartnersStrip.tsx` 8) | Home/About (`6×2`), `/partners` single matrix | Official `.svg` & `.webp` | PO-authorized enterprise partners | **Approved & Published** |
-| `about-team.webp`, `contact-team.webp`, `team-flag-salute.webp` | Legacy outdoor photos showing outdated signage | Withheld (`0` active UI uses across `src/`) | Outdated signage hotline | **Strictly Withheld** |
+| `about-team.webp`, `contact-team.webp`, `team-flag-salute.webp` | Legacy outdoor photos showing outdated signage | Withheld (`0` active public UI uses across editorial/public routes) | Outdated signage hotline (`editorial-data.ts` updated to `culture-birthday.webp`) | **Strictly Withheld** |
 | **Third-Party Reference Editorial Assets** | Layout & typography benchmarks only | Reference only (`0` imported images or headlines) | Prohibited from publication | **Strictly Excluded** |
+
+---
+
+## 6. External Visual Asset Handoff System (Offline-Only PO Workflow)
+
+To preserve strict repository hygiene (`scan-artifact.mjs`, `check-docs.py`) while establishing an enterprise-grade Visual Asset System aligned with all 14 Canva pages:
+- **Private Handoff Package (Stored Outside Public Repo):** Houses a 26-key deterministic `asset-manifest.json` (`24` registered visual assets across P0/P1/P2), `asset-inventory.csv`, unified `art-direction.md`, batch brief (`P0` Unified Corporate HQ -> `P1` Service Card 4:5/16:9 replacements & restoration -> `P2` panoramic banners), `placement-sheet.md`, `provenance-register.md`, `13` per-asset prompt sheets, `before`/`after` visual evidence, and a deterministic `integrate-approved-assets.mjs` header/dimension/containment verifier.
+- **Image Identity & Anti-Slop Safeguards:** Separates conceptual architectural imagery (`REGENERATE_CONCEPTUAL`, prohibited from claiming real Minh Đức premises) from authentic executive studio cutouts and legal certificates (`KEEP` / non-generative `RESTORE`, strictly zero AI face or stamp synthesis).
+- **Rendered Image Defect Remediation Plan:** Live browser telemetry identified landscape-to-portrait card scaling (`420×236` into `383×416` Home Solution cards) and panoramic banner upscaling (`960×780` into `1238×410`); deterministic P0/P1/P2 asset generation specs are queued in the private handoff waiting on PO-approved ChatGPT image outputs.

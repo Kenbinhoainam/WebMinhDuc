@@ -43,7 +43,7 @@ assert.equal(gridAt(320), 'minmax(0,1fr)', 'narrow mobile stacks panel');
 assert.equal(declarationsAt('.pub-contact-backdrop', 1440)['object-fit'], 'cover');
 assert.equal(declarationsAt('.pub-contact form.contact-form .form-grid :is(input, select, textarea)', 1440)['min-height'], '48px');
 assert.equal(declarationsAt('.pub-contact form.contact-form .form-grid :is(input, select, textarea)', 1440)['font-size'], '16px');
-assert.equal(declarationsAt('.pub-contact .form-mode button', 1440)['min-height'], '44px');
+assert.equal(declarationsAt('.pub-contact form.contact-form button[type="submit"]', 1440)['min-height'], '50px');
 assert.equal(declarationsAt('.pub-contact .pub-contact-privacy', 1440)['min-height'], '44px');
 assert.match(css, /@media\s*\(\s*prefers-reduced-motion:\s*reduce\s*\)/, 'reduced-motion override present');
 
@@ -111,14 +111,15 @@ try {
       assert.equal(section.querySelectorAll('[data-reveal] [data-reveal]').length, 0, 'no nested reveals');
       assert.ok(section.querySelector('[data-reveal]'), 'section participates in reveal');
 
-      const modeButtons = [...section.querySelectorAll('.form-mode button')];
-      assert.deepEqual(modeButtons.map(b => b.dataset.contactMode), ['F02', 'F01'], 'ModeSelector is generalFirst');
-      assert.equal(modeButtons[0].getAttribute('aria-pressed'), 'true', 'SSR defaults to F02 even on /#business-contact for hydration safety');
-      assert.equal(modeButtons[1].getAttribute('aria-pressed'), 'false');
+      assert.equal(section.querySelectorAll('.form-mode').length, 0, `${locale}: Canva P1 Homepage omits F01/F02 mode toggle`);
 
       const fields = [...section.querySelectorAll('.contact-form [name]')].map(el => el.getAttribute('name'));
-      assert.deepEqual(fields, ['name', 'phone', 'email', 'message'], `${locale}: default F02 fields`);
-      assert.deepEqual([...section.querySelectorAll('.contact-form [required]')].map(el => el.getAttribute('name')), ['name', 'phone']);
+      assert.deepEqual(fields, ['name', 'phone', 'email', 'company', 'service', 'notes'], `${locale}: Canva P1 consultation fields`);
+      assert.deepEqual([...section.querySelectorAll('.contact-form [required]')].map(el => el.getAttribute('name')), ['name', 'phone', 'service']);
+      const serviceOptions = [...section.querySelectorAll('.contact-form select[name="service"] option')]
+        .map(el => el.getAttribute('value'))
+        .filter(Boolean);
+      assert.deepEqual(serviceOptions, ['labor-supply', 'labor-leasing', 'recruitment', 'hr-consulting', 'college-admissions', 'other']);
       assert.ok(section.querySelector('a.pub-contact-privacy[href="/privacy-policy"]'));
     }
   }
@@ -180,86 +181,60 @@ try {
   } finally {
     console.error = originalError;
   }
-  assert.deepEqual(hydrationErrors, [], 'zero hydration errors on default F02 Home');
-  assert.equal(get('#business-contact [data-contact-mode="F02"]').getAttribute('aria-pressed'), 'true');
+  assert.deepEqual(hydrationErrors, [], 'zero hydration errors on Canva P1 Home');
+  assert.equal(document.querySelectorAll('#business-contact .form-mode').length, 0);
 
-  // 2b. Interactive F02 <-> F01 toggle, draft preservation, validation, and submissions.
+  // 2b. Validation, focus on invalid, and single-form F02 submission keeping company, service & notes.
   mod.resetDemoSubmissions();
-  await write('#business-contact [name="message"]', 'Ứng viên hỏi thông tin tuyển dụng');
-  await act(() => get('#business-contact [data-contact-mode="F01"]').click());
-  await settle();
-  assert.equal(get('#business-contact [data-contact-mode="F01"]').getAttribute('aria-pressed'), 'true');
-  assert.deepEqual(
-    [...document.querySelectorAll('#business-contact .contact-form [name]')].map(el => el.getAttribute('name')),
-    ['name', 'phone', 'email', 'company', 'location', 'jobrole', 'quantity', 'shift', 'needdate', 'service', 'notes'],
-  );
-  await write('#business-contact [name="location"]', 'Bắc Ninh');
-  await act(() => get('#business-contact [data-contact-mode="F02"]').click());
-  await settle();
-  assert.equal(get('#business-contact [name="message"]').value, 'Ứng viên hỏi thông tin tuyển dụng', 'F02 draft preserved');
-
   await submit(get('#business-contact'));
   await settle();
-  assert.equal(mod.getDemoSubmissions().length, 0, 'invalid F02 blocks submission');
+  assert.equal(mod.getDemoSubmissions().length, 0, 'invalid Home form blocks submission');
   assert.equal(get('#business-contact [name="name"]').getAttribute('aria-invalid'), 'true');
   assert.equal(get('#business-contact [name="phone"]').getAttribute('aria-invalid'), 'true');
+  assert.equal(get('#business-contact [name="service"]').getAttribute('aria-invalid'), 'true');
   assert.equal(document.activeElement, get('#business-contact [name="name"]'));
 
   await write('#business-contact [name="name"]', 'Nguyễn Văn Mẫu');
   await write('#business-contact [name="phone"]', '0912345678');
+  await write('#business-contact [name="email"]', 'hr.demo@example.invalid');
+  await write('#business-contact [name="company"]', 'Công ty Điện tử Bắc Ninh');
+  await write('#business-contact [name="service"]', 'labor-supply');
+  await write('#business-contact [name="notes"]', 'Cần cung ứng 50 nhân sự lắp ráp');
   await submit(get('#business-contact'));
   await settle();
   assert.equal(mod.getDemoSubmissions().length, 1);
-  assert.equal(mod.getDemoSubmissions()[0].type, 'F02');
-  assert.equal(mod.getDemoSubmissions()[0].source, 'home-business');
+  const sub = mod.getDemoSubmissions()[0];
+  assert.equal(sub.type, 'F02');
+  assert.equal(sub.source, 'home-business');
+  assert.equal(sub.linkId, 'labor-supply');
+  assert.equal(sub.fields.company, 'Công ty Điện tử Bắc Ninh');
+  assert.equal(sub.fields.service, 'Cung ứng nhân lực');
+  assert.equal(sub.fields.notes, 'Cần cung ứng 50 nhân sự lắp ráp');
   assert.match(get('#business-contact .form-success').textContent, /DEMO-/);
-
-  // Switch to F01 and verify F01 draft restored and submits cleanly.
-  await act(() => get('#business-contact [data-contact-mode="F01"]').click());
-  await settle();
-  assert.equal(get('#business-contact [name="location"]').value, 'Bắc Ninh', 'F01 draft preserved');
-  await write('#business-contact [name="name"]', 'Công ty Mẫu');
-  await write('#business-contact [name="phone"]', '0912345678');
-  await write('#business-contact [name="notes"]', 'Cần 30 công nhân lắp ráp');
-  await submit(get('#business-contact'));
-  await settle();
-  assert.equal(mod.getDemoSubmissions().length, 2);
-  assert.equal(mod.getDemoSubmissions()[1].type, 'F01');
-  assert.equal(mod.getDemoSubmissions()[1].source, 'home-business');
+  assert.ok(get('#business-contact .form-success a').getAttribute('href').includes('type=F02'));
 
   await act(() => hydratedRoot.unmount());
 
-  // 3. /#business-contact deep link & Hero CTA navigation switch to F01 and focus [name="name"].
+  // 3. ?service= preselection, /#business-contact deep link & Hero CTA navigation focus [name="name"].
   const clientRoot = createRoot(rootEl);
   await act(() => clientRoot.render(
-    h(mod.LocaleProvider, {value: 'vi'}, h(MemoryRouter, {initialEntries: ['/#business-contact']}, h(mod.Home))),
+    h(mod.LocaleProvider, {value: 'vi'}, h(MemoryRouter, {initialEntries: ['/?service=recruitment#business-contact']}, h(mod.Home))),
   ));
   await settle();
-  assert.equal(get('#business-contact [data-contact-mode="F01"]').getAttribute('aria-pressed'), 'true', 'initial /#business-contact switches to F01 post-hydration');
+  assert.equal(get('#business-contact [name="service"]').value, 'recruitment', '?service= preselects Home consultation service');
   assert.equal(document.activeElement, get('#business-contact [name="name"]'), 'initial /#business-contact focuses [name="name"]');
 
   await act(() => clientRoot.render(
     h(mod.LocaleProvider, {value: 'vi'}, h(MemoryRouter, {key: 'app-flow', initialEntries: ['/']}, h(mod.App))),
   ));
   await settle();
-  assert.equal(get('#business-contact [data-contact-mode="F02"]').getAttribute('aria-pressed'), 'true', 'App starts Home at F02');
   await act(() => get('.hero-actions a[href="/#business-contact"]').click());
   await settle();
-  assert.equal(get('#business-contact [data-contact-mode="F01"]').getAttribute('aria-pressed'), 'true', 'Hero CTA switches HomeContact to F01');
-  assert.equal(document.activeElement, get('#business-contact [name="name"]'), 'Hero CTA focuses F01 [name="name"]');
-
-  // Toggle back to F02 manually, then click Hero CTA again -> switches back to F01 and re-focuses [name="name"].
-  await act(() => get('#business-contact [data-contact-mode="F02"]').click());
-  await settle();
-  assert.equal(get('#business-contact [data-contact-mode="F02"]').getAttribute('aria-pressed'), 'true');
-  await act(() => get('.hero-actions a[href="/#business-contact"]').click());
-  await settle();
-  assert.equal(get('#business-contact [data-contact-mode="F01"]').getAttribute('aria-pressed'), 'true');
-  assert.equal(document.activeElement, get('#business-contact [name="name"]'));
+  assert.equal(document.activeElement, get('#business-contact [name="name"]'), 'Hero CTA focuses Home consultation [name="name"]');
 
   await act(() => clientRoot.unmount());
   dom.window.close();
-  console.log('PASS home-business-intro: F02 default + generalFirst ModeSelector, hydration parity, interactive F02<->F01 toggle/validation/receipt, and /#business-contact F01 switch + [name="name"] focus.');
+  console.log('PASS home-business-intro: Canva P1 single consultation form (0 mode toggles), 6 services, hydration parity, validation, company/service/notes F02 persistence, and ?service= / #business-contact focus.');
 } finally {
   await rm(temp, {recursive: true, force: true});
 }

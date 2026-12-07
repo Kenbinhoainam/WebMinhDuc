@@ -84,8 +84,8 @@ try {
         assert.equal(doc.querySelectorAll('.section-home-partners .pub-partners-grid svg').length,0);
         assert.equal(doc.querySelectorAll('.partners-strip').length,0);
         assert.ok(doc.querySelector('#business-contact .pub-contact-panel .contact-form'));
-        assert.equal(doc.querySelector('#business-contact .form-mode button:first-child')?.getAttribute('data-contact-mode'), 'F02');
-        assert.equal(doc.querySelector('#business-contact .form-mode button:first-child')?.getAttribute('aria-pressed'), 'true');
+        assert.equal(doc.querySelectorAll('#business-contact .form-mode').length, 0, `${label}: Home Contact has no F01/F02 mode toggle`);
+        assert.equal(doc.querySelectorAll('#business-contact .contact-form select[name="service"] option[value]:not([value=""])').length, 6);
         const news=doc.querySelector('.pub-news-grid.home-editorial-layout');
         const enterprise=[...news.querySelectorAll('.pub-news-col--enterprise .pub-news-compact a')];
         const lead=news.querySelector('.pub-news-col--featured .pub-news-overlay-card a');

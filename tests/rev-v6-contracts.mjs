@@ -13,7 +13,7 @@ try {
         export {EducationPage} from './src/Education';
         export {ServicePage} from './src/pages/info/ServicesPages';
         export {AboutPage} from './src/pages/info/AboutPage';
-        export {ArticlePage} from './src/EditorialPages';
+        export {ArticlePage, NewsPage} from './src/EditorialPages';
         export {LocaleProvider} from './src/i18n';
         export {loadLocale} from './src/i18n-runtime/catalog';
         export * from './src/demo-submissions';
@@ -169,7 +169,11 @@ try {
   assert.equal(document.activeElement, q('#business-contact .form-success h3'));
   assert.ok(q('#business-contact .form-success a').getAttribute('href').includes('type=F01'));
 
-  // REV-06 & REV-07: AdmissionsCoopBand distinguishes student F05 vs institutional partnership F01
+  // POST-01: BusinessSetupDiagram renders 5 stacked isometric discs & 5 horizontal connectors
+  assert.equal(document.querySelectorAll('.cb-setup-diagram .cb-setup-pillar-card').length, 5);
+  assert.equal(document.querySelectorAll('.cb-setup-hub-svg .cb-setup-connectors line').length, 5, 'POST-01: 5 horizontal connectors present');
+
+  // REV-06 & REV-07 & POST-03: AdmissionsCoopBand distinguishes student F05 vs institutional partnership F01
   mod.resetDemoSubmissions();
   await renderRoute('/services/college-admissions', '/services/:slug', mod.ServicePage);
   const coopForm = q('.cb-admissions-coop-form');
@@ -177,7 +181,10 @@ try {
   await setVal(q('[name="phone"]', coopForm), '0912345678');
   await submit(coopForm, 2);
   assert.equal(mod.getDemoSubmissions().length, 1);
-  assert.equal(mod.getDemoSubmissions().at(-1).type, 'F05');
+  const f05Sub = mod.getDemoSubmissions().at(-1);
+  assert.equal(f05Sub.type, 'F05');
+  assert.equal(f05Sub.linkId, '—', 'POST-03: general admissions inquiry does not hardcode a program slug');
+  assert.equal(f05Sub.fields.program, '');
   await click(q('.cb-admissions-coop-card .cb-edu-outline-btn'));
   await setVal(q('[name="track"]', q('.cb-admissions-coop-form')), 'Liên kết tuyển sinh doanh nghiệp');
   assert.ok(q('.cb-admissions-coop-form [name="location"][required]'), 'partnership switches to F01 required location & notes');
@@ -192,12 +199,16 @@ try {
   assert.equal(mod.getDemoSubmissions().at(-1).type, 'F01');
   assert.equal(mod.getDemoSubmissions().at(-1).linkId, 'college-admissions');
 
-  // REV-12 & REV-13: AboutPage ARIA timeline keyboard & DEC-V6-01 signature + legal docs across 5 locales
+  // REV-12 & REV-13 & POST-02: AboutPage ARIA timeline keyboard & Canva P2b institutional signoff + legal docs across 5 locales
   for (const locale of ['vi', 'en', 'zh', 'ko', 'ja']) {
     await renderRoute('/about-us', '/about-us', mod.AboutPage, locale);
     const sig = q('#open-letter .about-letter-signature').textContent;
-    if (locale === 'vi') assert.ok(sig.includes('Ông Hà Ngọc Trung — Chủ tịch HĐTV kiêm Giám đốc điều hành'));
-    else assert.ok(sig.trim().length > 10 && !sig.includes('Ông Hà Ngọc Trung —'), `${locale}: translated signature present`);
+    if (locale === 'vi') {
+      assert.ok(sig.includes('Công ty TNHH Nhân lực Minh Đức Vina'));
+      assert.equal(sig.includes('Ông Hà Ngọc Trung'), false, 'POST-02: Open Letter uses institutional close without mismatched executive attribution');
+    } else {
+      assert.ok(sig.trim().length > 10 && !sig.includes('Công ty TNHH Nhân lực Minh Đức Vina'), `${locale}: translated signature present`);
+    }
     assert.ok(q('#open-letter img[src*="leader-duong-thi-luyen-cutout.webp"]'));
     assert.equal(document.querySelectorAll('#achievements .about-cert-card img[src*="cert-"]').length, 3);
   }
@@ -229,6 +240,10 @@ try {
   assert.equal(mod.getDemoSubmissions().length, 1);
   assert.equal(mod.getDemoSubmissions().at(-1).type, 'F01');
   assert.equal(document.activeElement, q('.ed-reader-consult-success h3'));
+
+  // Withheld legacy photo purge check on NewsPage & editorial dataset
+  await renderRoute('/news', '/news', mod.NewsPage);
+  assert.equal(document.documentElement.innerHTML.includes('team-flag-salute.webp'), false, 'Withheld legacy photo must not render on /news');
 
   await act(() => root.unmount());
   w.close();

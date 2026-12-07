@@ -130,6 +130,24 @@ try {
     assert.equal(firstPlayer.playsInline, true);
     assert.equal(document.activeElement, document.querySelector('.pub-video-dialog-close'), 'focus moves into dialog');
 
+    // Playback rate selector & collapsible playlist drawer inside Cinematic Hybrid modal
+    const speedSelect = document.querySelector('select.pub-video-speed');
+    assert.ok(speedSelect, 'modal provides playback speed selector');
+    await act(async () => {
+      speedSelect.value = '1.25';
+      speedSelect.dispatchEvent(new Event('change', {bubbles: true}));
+    });
+    assert.equal(firstPlayer.playbackRate, 1.25);
+
+    const drawerToggle = document.querySelector('button.pub-video-playlist-toggle');
+    assert.ok(drawerToggle, 'modal provides collapsible playlist drawer toggle');
+    assert.equal(drawerToggle.getAttribute('aria-expanded'), 'false');
+    await act(async () => drawerToggle.click());
+    assert.equal(drawerToggle.getAttribute('aria-expanded'), 'true');
+    assert.equal(document.querySelectorAll('#pub-video-playlist-drawer .pub-dialog-playlist-item').length, videoLibrary.length);
+    await act(async () => drawerToggle.click());
+    assert.equal(drawerToggle.getAttribute('aria-expanded'), 'false');
+
     // Codec fallback inside dialog
     await act(async () => firstPlayer.dispatchEvent(new Event('error')));
     assert.equal(firstPlayer.getAttribute('src'), first.webm, 'full film falls back to WebM on error');

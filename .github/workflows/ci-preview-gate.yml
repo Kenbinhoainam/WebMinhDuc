@@ -111,6 +111,7 @@ jobs:
           npm run test:header
           npm run test:motion
           npm run test:hero
+          npm run test:v6
           npm run audit:i18n
 
       - name: Install Playwright Chromium & run full CMS V5.1 E2E + Axe on Pages build
@@ -167,7 +168,7 @@ jobs:
           '
 
   verify-rollback-baseline:
-    name: Verify Rollback Baseline (CMS V5.1 @ cca10ef7)
+    name: Verify Rollback Baseline (Corporate Blue V6 @ 56015703)
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -183,10 +184,10 @@ jobs:
           path: .release-tools
           persist-credentials: false
 
-      - name: Checkout authoritative CMS V5.1 baseline (cca10ef7)
+      - name: Checkout authoritative Corporate Blue V6 baseline (56015703)
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: cca10ef75fe21e2e50fdd40c8685928cf618300e
+          ref: 5601570352e180e37442c1677a7c88d6028edda0
           path: baseline
           persist-credentials: false
 
@@ -194,11 +195,11 @@ jobs:
         with:
           node-version: 24.15.0
 
-      - name: Build, scan & HTTP-smoke CMS V5.1 rollback baseline
+      - name: Build, scan & HTTP-smoke Corporate Blue V6 rollback baseline
         id: rb
         run: |
           RB_HEAD="$(git -C baseline rev-parse HEAD)"
-          if [ "$RB_HEAD" != "cca10ef75fe21e2e50fdd40c8685928cf618300e" ]; then
+          if [ "$RB_HEAD" != "5601570352e180e37442c1677a7c88d6028edda0" ]; then
             echo "::error::Baseline SHA mismatch: $RB_HEAD"
             exit 1
           fi
@@ -214,7 +215,7 @@ jobs:
             tar --sort=name --mtime='UTC 2026-11-29' --owner=0 --group=0 --numeric-owner -cf ../rollback-baseline-dist.tar dist
           )
           ROLLBACK_SHA256="$(sha256sum rollback-baseline-dist.tar | awk '{print $1}')"
-          EXPECTED_ROLLBACK_SHA256="b49a6364b25dbf055ea4adc249756f8a2b190256b616f4eaa832d32487bf5e3b"
+          EXPECTED_ROLLBACK_SHA256="23711f9040ca2a37078efc36649e874afb4fc12af094b32413b15644b1ba475a"
           if [ "$ROLLBACK_SHA256" != "$EXPECTED_ROLLBACK_SHA256" ]; then
             echo "::error::Rollback artifact SHA-256 mismatch: expected $EXPECTED_ROLLBACK_SHA256 got $ROLLBACK_SHA256"
             exit 1
@@ -256,7 +257,7 @@ jobs:
           '
 
           {
-            echo "### Rollback Baseline Verification (CMS V5.1 @ cca10ef7)"
+            echo "### Rollback Baseline Verification (Corporate Blue V6 @ 56015703)"
             echo "- **Rollback Source SHA:** \`$RB_HEAD\`"
             echo "- **Authoritative Rollback Artifact SHA-256:** \`$ROLLBACK_SHA256\`"
           } >> "$GITHUB_STEP_SUMMARY"

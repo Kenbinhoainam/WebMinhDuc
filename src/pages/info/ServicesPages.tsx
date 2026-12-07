@@ -456,8 +456,7 @@ function AdmissionsCoopBand() {
       if (err) nextErrors[key] = err;
     }
     if (!partnership) {
-      const targetProgram = chosenTrack === 'Cao đẳng & Đại học chính quy' ? 'chinh-quy-cong-nghe' : 'tu-xa-ke-toan';
-      if (!canSubmitForm('F05', targetProgram) && !canSubmitForm('F05', '')) {
+      if (!canSubmitForm('F05', '')) {
         nextErrors.track = 'Nhóm tư vấn tuyển sinh hiện tạm đóng.';
       }
     }
@@ -488,9 +487,8 @@ function AdmissionsCoopBand() {
           name: val('name'),
           phone: val('phone'),
           source: pathname,
-          linkId: chosenTrack === 'Cao đẳng & Đại học chính quy' ? 'chinh-quy-cong-nghe' : 'tu-xa-ke-toan',
           detail: val('notes') || chosenTrack,
-          fields: {track: chosenTrack, question: val('notes')},
+          fields: {track: chosenTrack, program: '', question: val('notes')},
         });
     setErrors({});
     setSent({id: record.id, name: val('name'), type: formType});

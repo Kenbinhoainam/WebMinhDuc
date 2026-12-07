@@ -227,51 +227,6 @@ html:is([lang="zh-Hans"], [lang="ko"], [lang="ja"]) .pub-contact-card-eyebrow {
   color: var(--pub-ink-body);
 }
 
-.pub-contact .form-mode {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  padding: 5px;
-  margin: 0 0 20px;
-  background: #eef4fc;
-  border: 1px solid var(--pub-hairline);
-  border-radius: 28px;
-}
-
-.pub-contact .form-mode button {
-  flex: 1 1 160px;
-  min-height: 44px;
-  padding: 10px 14px;
-  border: 1px solid transparent;
-  border-radius: 999px;
-  background: transparent;
-  color: var(--pub-ink-heading);
-  font-family: var(--pub-font-text);
-  font-size: 14px;
-  font-weight: 700;
-  line-height: 1.3;
-  white-space: normal;
-  text-align: center;
-  transition: background-color var(--pub-dur-ui) var(--pub-ease-ui), color var(--pub-dur-ui) var(--pub-ease-ui), border-color var(--pub-dur-ui) var(--pub-ease-ui);
-}
-
-.pub-contact .form-mode button[aria-pressed="true"] {
-  background: var(--cb-blue-corp, #103E8D);
-  color: #ffffff;
-  border-color: var(--cb-blue-corp, #103E8D);
-  box-shadow: 0 2px 8px rgba(16, 62, 141, 0.24);
-}
-
-.pub-contact .form-mode button:not([aria-pressed="true"]):hover {
-  background: rgba(255, 255, 255, 0.8);
-  border-color: var(--pub-hairline-strong);
-}
-
-.pub-contact .form-mode button:focus-visible {
-  outline: 3px solid var(--md-focus, #075fb9);
-  outline-offset: 2px;
-}
-
 .pub-contact form.contact-form {
   margin: 0;
   padding: 0;
@@ -282,45 +237,23 @@ html:is([lang="zh-Hans"], [lang="ko"], [lang="ja"]) .pub-contact-card-eyebrow {
 }
 
 .pub-contact form.contact-form .form-disclaimer {
-  margin: 0 0 8px;
+  margin: 0 0 6px;
   font-size: 13px;
-  line-height: 1.55;
-  color: var(--md-muted, #486178);
-}
-
-.pub-contact form.contact-form .form-requirements {
-  margin: 0 0 18px;
-  font-size: 13.5px;
   line-height: 1.5;
   color: var(--md-muted, #486178);
 }
 
-.pub-contact .contact-fieldset + .contact-fieldset {
-  margin-top: 22px;
-  border-top: 1px solid var(--pub-hairline);
-}
-
-.pub-contact .contact-fieldset legend {
-  margin: 0 0 14px;
-  font-family: var(--pub-font-heading);
-  font-size: 16px;
-  font-weight: 700;
-  line-height: 1.35;
-  color: var(--pub-ink-heading);
-}
-
-.pub-contact .contact-fieldset + .contact-fieldset legend {
-  padding-top: 18px;
+.pub-contact form.contact-form .form-requirements {
+  margin: 0 0 16px;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--md-muted, #486178);
 }
 
 .pub-contact form.contact-form .form-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-}
-
-.pub-contact form.contact-form .form-grid:has(textarea[name="message"]) label:has(input[name="email"]) {
-  grid-column: 1 / -1;
+  gap: 14px 16px;
 }
 
 .pub-contact form.contact-form .form-grid .full-field {
@@ -328,6 +261,7 @@ html:is([lang="zh-Hans"], [lang="ko"], [lang="ja"]) .pub-contact-card-eyebrow {
 }
 
 .pub-contact form.contact-form .form-grid label {
+  display: block;
   min-width: 0;
   font-size: 14px;
   font-weight: 600;
@@ -335,8 +269,35 @@ html:is([lang="zh-Hans"], [lang="ko"], [lang="ja"]) .pub-contact-card-eyebrow {
   color: var(--pub-ink-heading);
 }
 
-.pub-contact form.contact-form .form-grid label > span[aria-hidden="true"] {
-  color: var(--pub-accent);
+.pub-contact form.contact-form .form-grid label > span:first-child > span[aria-hidden="true"] {
+  color: var(--pub-accent, #c62828);
+}
+
+.pub-contact form.contact-form .form-optional {
+  font-weight: 400;
+  font-size: 13px;
+  color: var(--md-muted, #486178);
+}
+
+.pub-contact form.contact-form .pub-input-wrap {
+  position: relative;
+  display: block;
+  margin-top: 6px;
+}
+
+.pub-contact form.contact-form .pub-input-icon {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #546e88;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.pub-contact form.contact-form .pub-input-wrap--textarea .pub-input-icon {
+  top: 15px;
+  transform: none;
 }
 
 .pub-contact form.contact-form .form-grid :is(input, select, textarea) {
@@ -344,11 +305,11 @@ html:is([lang="zh-Hans"], [lang="ko"], [lang="ja"]) .pub-contact-card-eyebrow {
   width: 100%;
   min-width: 0;
   min-height: 48px;
-  margin-top: 6px;
-  padding: 11px 14px;
-  border: 1px solid #d0def3;
-  border-radius: var(--pub-radius-input);
-  background: #f3f7fd;
+  margin-top: 0;
+  padding: 11px 14px 11px 42px;
+  border: 1px solid #cdddf1;
+  border-radius: var(--pub-radius-input, 10px);
+  background: #f4f8fe;
   color: var(--md-ink, #183653);
   font-family: var(--pub-font-text);
   font-size: 16px;
@@ -356,8 +317,13 @@ html:is([lang="zh-Hans"], [lang="ko"], [lang="ja"]) .pub-contact-card-eyebrow {
   transition: border-color 150ms var(--pub-ease-ui), box-shadow 150ms var(--pub-ease-ui), background-color 150ms var(--pub-ease-ui);
 }
 
+.pub-contact form.contact-form .form-grid select {
+  padding-right: 34px;
+}
+
 .pub-contact form.contact-form .form-grid textarea {
-  min-height: 112px;
+  min-height: 98px;
+  padding-top: 12px;
   resize: vertical;
 }
 
@@ -374,8 +340,8 @@ html:is([lang="zh-Hans"], [lang="ko"], [lang="ja"]) .pub-contact-card-eyebrow {
 }
 
 .pub-contact form.contact-form .form-grid [aria-invalid="true"] {
-  border-color: var(--pub-accent);
-  box-shadow: 0 0 0 1px var(--pub-accent);
+  border-color: var(--pub-accent, #c62828);
+  box-shadow: 0 0 0 1px var(--pub-accent, #c62828);
 }
 
 .pub-contact form.contact-form .field-error {
@@ -384,14 +350,17 @@ html:is([lang="zh-Hans"], [lang="ko"], [lang="ja"]) .pub-contact-card-eyebrow {
   font-size: 13.5px;
   font-weight: 600;
   line-height: 1.45;
-  color: var(--pub-accent);
+  color: var(--pub-accent, #c62828);
 }
 
 .pub-contact form.contact-form button[type="submit"] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   width: 100%;
   min-height: 50px;
   margin-top: 18px;
-  justify-content: center;
   background: linear-gradient(135deg, #1764C7 0%, #103E8D 100%);
   border-color: #103E8D;
   color: #ffffff;
@@ -409,6 +378,59 @@ html:is([lang="zh-Hans"], [lang="ko"], [lang="ja"]) .pub-contact-card-eyebrow {
 
 .pub-contact .form-success {
   margin-top: 4px;
+  padding: 20px;
+  border-radius: 12px;
+  background: #f0f6ff;
+  border: 1px solid #c7dcf7;
+  color: var(--pub-ink-heading);
+}
+
+.pub-contact .pub-contact-receipt-heading {
+  margin: 8px 0 6px;
+  font-size: 20px;
+  line-height: 1.3;
+  color: var(--pub-ink-heading);
+}
+
+.pub-contact .pub-contact-receipt-meta {
+  margin: 14px 0;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #ffffff;
+  border: 1px solid #d8e6f8;
+  display: grid;
+  gap: 8px;
+}
+
+.pub-contact .pub-contact-receipt-meta > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 14px;
+}
+
+.pub-contact .pub-contact-receipt-meta dt {
+  color: var(--md-muted, #486178);
+  font-weight: 500;
+}
+
+.pub-contact .pub-contact-receipt-meta dd {
+  margin: 0;
+  color: var(--pub-ink-heading);
+  font-weight: 700;
+  text-align: right;
+}
+
+.pub-contact .pub-contact-receipt-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+}
+
+.pub-contact .pub-contact-receipt-actions .text-link {
+  min-height: 44px;
+  padding: 8px 4px;
 }
 
 .pub-contact .pub-contact-privacy {
@@ -431,8 +453,7 @@ html:is([lang="zh-Hans"], [lang="ko"], [lang="ja"]) .pub-contact-card-eyebrow {
   .pub-contact form.contact-form .form-grid {
     grid-template-columns: minmax(0, 1fr);
   }
-  .pub-contact form.contact-form .form-grid .full-field,
-  .pub-contact form.contact-form .form-grid:has(textarea[name="message"]) label:has(input[name="email"]) {
+  .pub-contact form.contact-form .form-grid .full-field {
     grid-column: auto;
   }
 }
@@ -457,7 +478,6 @@ html:is([lang="zh-Hans"], [lang="ko"], [lang="ja"]) .pub-contact-card-eyebrow {
 @media (prefers-reduced-motion: reduce) {
   .pub-contact-link,
   .pub-contact-icon,
-  .pub-contact .form-mode button,
   .pub-contact form.contact-form .form-grid :is(input, select, textarea) {
     transition: none;
   }
@@ -539,27 +559,11 @@ html:is([lang="zh-Hans"], [lang="ko"], [lang="ja"]) .pub-contact-card-eyebrow {
     font-size: 15px;
     line-height: 1.55;
   }
-  .pub-contact .form-mode {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 6px;
-    padding: 4px;
-    margin-bottom: 16px;
-    border-radius: 16px;
-  }
-  .pub-contact .form-mode button {
-    flex: initial;
-    min-height: 44px;
-    padding: 8px 10px;
-    font-size: 13.5px;
-    border-radius: 12px;
-  }
   .pub-contact form.contact-form .form-grid {
     grid-template-columns: minmax(0, 1fr);
     gap: 14px;
   }
-  .pub-contact form.contact-form .form-grid .full-field,
-  .pub-contact form.contact-form .form-grid:has(textarea[name="message"]) label:has(input[name="email"]) {
+  .pub-contact form.contact-form .form-grid .full-field {
     grid-column: auto;
   }
 }

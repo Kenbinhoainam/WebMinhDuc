@@ -1336,5 +1336,89 @@
     "zh": "留下您的信息获取咨询",
     "ko": "상담 신청 정보 남기기",
     "ja": "ご相談内容の入力"
+  },
+  "Tên công ty": {
+    "en": "Company name",
+    "zh": "公司名称",
+    "ko": "회사명",
+    "ja": "会社名"
+  },
+  "Chọn dịch vụ quan tâm": {
+    "en": "Select service of interest",
+    "zh": "选择意向服务",
+    "ko": "관심 서비스 선택",
+    "ja": "ご希望のサービス"
+  },
+  "Cho thuê lại lao động": {
+    "en": "Labour leasing",
+    "zh": "劳务派遣",
+    "ko": "근로자 파견",
+    "ja": "労働者派遣"
+  },
+  "Tuyển dụng nhân sự cấp cao": {
+    "en": "Executive headhunting",
+    "zh": "高端人才招聘",
+    "ko": "고급 인력 헤드헌팅",
+    "ja": "ハイクラス人材紹介"
+  },
+  "Tư vấn setup & vận hành doanh nghiệp": {
+    "en": "Enterprise setup & operations consulting",
+    "zh": "企业筹建与运营咨询",
+    "ko": "기업 셋업 및 운영 컨설팅",
+    "ja": "企業設立・運営コンサルティング"
+  },
+  "Tư vấn tuyển sinh Đại học / Cao đẳng": {
+    "en": "College & University admissions",
+    "zh": "大学与大专招生咨询",
+    "ko": "대학 및 전문대 입학 상담",
+    "ja": "大学・短期大学入学相談"
+  },
+  "Vui lòng chọn dịch vụ quan tâm.": {
+    "en": "Please select a service of interest.",
+    "zh": "请选择您关注的服务。",
+    "ko": "관심 있는 서비스를 선택해 주세요.",
+    "ja": "ご希望のサービスを選択してください。"
+  },
+  "Mã tham chiếu demo": {
+    "en": "Demo reference ID",
+    "zh": "演示参考编号",
+    "ko": "데모 참조 번호",
+    "ja": "デモ参照番号"
+  },
+  "Gửi yêu cầu mới": {
+    "en": "Submit another request",
+    "zh": "提交新请求",
+    "ko": "새 문의 남기기",
+    "ja": "新しい問い合わせを送る"
+  },
+  "Số điện thoại liên hệ": {
+    "en": "Contact phone number",
+    "zh": "联系电话",
+    "ko": "연락처 전화번호",
+    "ja": "ご連絡先電話番号"
+  },
+  "Tên công ty hoặc đơn vị": {
+    "en": "Company or organization name",
+    "zh": "公司或单位名称",
+    "ko": "회사 또는 기관명",
+    "ja": "会社名または団体名"
+  },
+  "Mô tả ngắn nhu cầu tuyển dụng hoặc câu hỏi của bạn": {
+    "en": "Briefly describe your staffing needs or inquiry",
+    "zh": "简述您的用工需求或咨询内容",
+    "ko": "채용 수요나 문의 내용을 간단히 입력해 주세요",
+    "ja": "採用ニーズやご質問を簡単にご記入ください"
+  },
+  "Biểu mẫu tiếp nhận thông tin đang tạm khóa.": {
+    "en": "This inquiry form is temporarily disabled.",
+    "zh": "该咨询表单暂时关闭。",
+    "ko": "이 문의 양식은 일시적으로 비활성화되어 있습니다.",
+    "ja": "このお問い合わせフォームは現在一時停止中です。"
+  },
+  "Tập thể đội ngũ Công ty TNHH Nhân lực Minh Đức Vina gắn kết trong hoạt động nội bộ": {
+    "en": "The Minh Đức Vina Human Resources team connected in internal team culture activities",
+    "zh": "明德Vina人力资源有限公司团队在内部团建活动中紧密联动",
+    "ko": "민득비나 인력 유한책임회사 임직원이 사내 문화 활동에서 함께하는 모습",
+    "ja": "ミンドゥック・ビナ人材有限会社のチームメンバーによる社内交流活動の様子"
   }
 }
