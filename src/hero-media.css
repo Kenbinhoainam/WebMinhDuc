@@ -4,7 +4,7 @@
 
 .home-hero.section-home-banner {
   --header-row: 0px;
-  --hero-room: clamp(540px, 74svh, 760px);
+  --hero-room: clamp(560px, 76svh, 720px);
   position: relative;
   display: grid;
   grid-template-rows: minmax(0, 1fr);
@@ -47,25 +47,26 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 72% 40%;
+  object-position: 74% 38%;
 }
 
 .pub-hero-scrim {
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(180deg, rgba(246, 250, 254, 0.72) 0%, rgba(234, 245, 253, 0.24) 24%, rgba(234, 245, 253, 0) 56%),
-    radial-gradient(ellipse 58% 72% at 48% 42%, rgba(244, 249, 255, 0.78) 0%, rgba(234, 245, 253, 0.42) 60%, rgba(234, 245, 253, 0) 100%),
-    linear-gradient(95deg, rgba(246, 250, 254, 0.62) 0%, rgba(234, 245, 253, 0.36) 44%, rgba(224, 242, 254, 0.08) 76%, rgba(16, 62, 141, 0) 100%);
+    linear-gradient(180deg, rgba(246, 250, 254, 0.76) 0%, rgba(234, 245, 253, 0.28) 24%, rgba(234, 245, 253, 0) 56%),
+    radial-gradient(ellipse 62% 68% at 48% 36%, rgba(244, 249, 255, 0.86) 0%, rgba(234, 245, 253, 0.50) 58%, rgba(234, 245, 253, 0) 100%),
+    linear-gradient(95deg, rgba(246, 250, 254, 0.64) 0%, rgba(234, 245, 253, 0.36) 44%, rgba(224, 242, 254, 0.08) 76%, rgba(16, 62, 141, 0) 100%);
 }
 
 .home-hero .hero-stage {
   position: relative;
   display: grid;
-  place-items: center;
+  align-items: start;
+  justify-items: center;
   width: 100%;
   min-width: 0;
-  padding: clamp(92px, 9.5vh, 122px) 0 clamp(94px, 11.5vh, 132px);
+  padding: clamp(102px, 11.5vh, 134px) 0 clamp(142px, 16vh, 192px);
 }
 
 .pub-hero-inner {
@@ -73,7 +74,7 @@
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: 12px;
+  gap: 10px;
 }
 
 .pub-hero-lockup {
@@ -84,7 +85,7 @@
 
 .pub-hero-logo {
   display: block;
-  width: clamp(132px, 11.8vw, 178px);
+  width: clamp(134px, 11vw, 168px);
   height: auto;
   object-fit: contain;
 }
@@ -93,7 +94,7 @@
   margin: 0;
   max-width: min(100%, 860px);
   font-family: var(--pub-font-heading);
-  font-size: clamp(28px, 3vw, 44px);
+  font-size: clamp(28px, 2.95vw, 43px);
   font-weight: 800;
   line-height: 1.18;
   letter-spacing: -0.02em;
@@ -128,8 +129,8 @@ html:is([lang="zh-Hans"], [lang="ko"], [lang="ja"]) .pub-hero-title {
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 14px;
-  margin-top: 10px;
+  gap: 16px;
+  margin-top: 14px;
 }
 
 .home-hero .hero-actions .btn {
@@ -184,7 +185,7 @@ html:is([lang="zh-Hans"], [lang="ko"], [lang="ja"]) .pub-hero-title {
   position: absolute;
   inset: auto 0 0 0;
   z-index: 1;
-  height: clamp(54px, 7vw, 108px);
+  height: clamp(52px, 6.2vw, 90px);
   pointer-events: none;
 }
 
@@ -214,7 +215,8 @@ html:is([lang="zh-Hans"], [lang="ko"], [lang="ja"]) .pub-hero-title {
 
 @media (max-width: 1279px), (max-width: 1400px) and (pointer: coarse) {
   .home-hero .hero-stage {
-    padding: clamp(44px, 7vh, 72px) 0 clamp(76px, 9vw, 108px);
+    align-items: center;
+    padding: clamp(44px, 7vh, 72px) 0 clamp(84px, 9vw, 110px);
   }
 }
 

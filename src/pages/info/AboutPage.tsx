@@ -186,9 +186,9 @@ function OpenLetterSection() {
         <RevealFrame effect="right" delayMs={300} className="about-openletter-aside">
           <figure className="about-letter-portrait">
             <img
-              src="/WebMinhDuc/assets/minhduc-v6/leader-duong-thi-luyen-cutout.webp"
-              width={480}
-              height={600}
+              src="/WebMinhDuc/assets/minhduc-v6/openletter-leader-duong-thi-luyen-cutout.webp"
+              width={400}
+              height={580}
               alt="Chân dung đại diện ban lãnh đạo Công ty TNHH Nhân lực Minh Đức Vina"
               loading="lazy"
               decoding="async"

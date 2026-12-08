@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-11-29T16:15:00Z",
+  "updated_at": "2026-12-08T00:40:00Z",
   "candidates": [
     {
       "candidate_id": "CAND-20261129-CMS-H2-BASELINE",
@@ -27,6 +27,18 @@
       "ci_evidence": "https://github.com/Kenbinhoainam/WebMinhDuc/actions/runs/47901691752",
       "preview_status": "DIRECT_OFFICIAL_RELEASE_APPROVED",
       "po_approval_url": "https://github.com/Kenbinhoainam/WebMinhDuc/pull/75#issuecomment-7493397069",
+      "live_status": "SUPERSEDED_BY_369F9824"
+    },
+    {
+      "candidate_id": "CAND-20261208-V6-CONTACT-VIDEO",
+      "wave": "Corporate Blue V6 Homepage Contact & Cinematic Video Release",
+      "source_sha": "369f9824754dfa2a5410aa462f42ac353e6ab26f",
+      "integration_head_sha": "369f9824754dfa2a5410aa462f42ac353e6ab26f",
+      "artifact_sha256": "6143b6fc2c2837a0f625419b2f8b56313cae5500ecf5beded22adaf660d5d047",
+      "ci_evidence": "https://github.com/Kenbinhoainam/WebMinhDuc/actions/runs/47926762886",
+      "release_run": "https://github.com/Kenbinhoainam/WebMinhDuc/actions/runs/47948290065",
+      "preview_status": "DIRECT_OFFICIAL_RELEASE_APPROVED",
+      "po_approval_url": "https://github.com/Kenbinhoainam/WebMinhDuc/pull/75#issuecomment-7499721299",
       "live_status": "ACTIVE_LIVE_ROLLBACK_ANCHOR"
     }
   ]

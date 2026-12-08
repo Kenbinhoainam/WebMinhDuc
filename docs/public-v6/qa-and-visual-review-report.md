@@ -89,3 +89,23 @@ Measured over local static `http://127.0.0.1:4177/WebMinhDuc/` with standard gzi
   - Purged active usage of `team-flag-salute.webp` in `src/editorial-data.ts` (`culture-birthday.webp`).
   - Rebuilt `BusinessSetupDiagram` (`POST-01`) with 5 stacked isometric discs and aligned dashed horizontal connectors across all 5 pillars (`01..05`).
   - Reconciled `/about-us#open-letter` close (`POST-02`), general F05 admissions mapping (`POST-03`), `npm run test:v6` CI integration (`POST-04`), all-14 before/after captures (`POST-05`, `0` broken images, `0` critical/serious Axe violations across `8` public routes), and rollback baseline `5601570352e180e37442c1677a7c88d6028edda0` (`POST-06`).
+
+---
+
+## 7. Task 05 14-Target Visual & Image-Quality Closure (Post-`369f9824` Fixes)
+
+- **Preceding Live Official Baseline / Rollback Anchor:** `369f9824754dfa2a5410aa462f42ac353e6ab26f` (`pages-dist.tar` SHA-256 `6143b6fc2c2837a0f625419b2f8b56313cae5500ecf5beded22adaf660d5d047`, Actions release run `47948290065`).
+- **Resolved Source & Preload Defects (`DEF-01`..`DEF-06`):**
+  1. `src/ServiceShowcase.tsx`: widened `HOME_SOLUTION_SIZES` to `(min-width: 1200px) 860px, (min-width: 768px) 84vw, 135vw` so `aspect-ratio: 0.92` Homepage Solution cards select crisp `960w`/`1024w` variants instead of upscaled `420w`.
+  2. `src/pages/info/ServicesPages.tsx` & `src/pages/info/data.ts`: switched `/services/college-admissions` wide `ServiceDecision` banner to `learning-space.webp` (`1600×900`, `1240px` sizes -> `upX 0.77`), switched `college-admissions` hero right card (`530×395`) to `business-team.webp` (`960×780`), and switched `card.photo` to `admissions-seminar.webp`.
+  3. `src/HomeAbout.tsx`: widened `IntroPosterPicture` `sizes` to `800px` desktop (`1024×576` variant).
+  4. `src/Education.tsx`: widened `.education-directory-photo img` `sizes` (`700px` desktop -> `hero-arch-1024.webp`) and program card `responsiveImage(..., '440px')` with `decoding="sync"` on linked track cards.
+  5. `scripts/prerender.mjs`: aligned `educationHeroPreload` to `homePosterPreload` (`hero-arch-*`) and stripped duplicate body `hero-arch` preload on `/education` (eliminating stale `learning-space.webp` preload contention on `/education`).
+  6. `src/HomeEditorial.tsx` & `src/EditorialPages.tsx`: widened `HomeEditorial` wide story `imageSizes` (`500px`) and `ArticlePhoto` desktop `sizes` (`800px`).
+
+### 7.1 Layout Precision, Sticky Map & `#open-letter` Portrait Verification (`MinhDucWeb-Platform#28`)
+
+- **Homepage & About Rail Margins (`issuecomment-7500607296`):** Verified across desktop (`1440x900`) and tablet/mobile viewports with `0` horizontal overflows and balanced section rails (`public-tokens.css`, `home-reference.css`, `home-about.css`, `home-partners.css`, `service-showcase.css`, `home-editorial.css`, `contact-home.css`, `footer-reference.css`).
+- **Contact Bounded Sticky Map (`issuecomment-7500607296`, `/contact`):** Verified in Playwright on `1440x900` across top (`scrollY=0`), scrolled mid-page (`scrollY=650`: `position: sticky`, `top: 100px >= headerHeight 80px`, `bottom: 879px <= 900px`, zero footer collision), and near-bottom (`scrollY=1573`: stops at grid container bottom `531px` above footer `603px`), reverting cleanly to `position: static` at `1023px`, `768px`, and `390px` with `0` overflow.
+- **About `#open-letter` Isolated Portrait (`issuecomment-7500693012`, `/about-us#open-letter`):** Verified `openletter-leader-duong-thi-luyen-cutout.webp` (`400x580`) loads (`complete: true`) and anchors flush cleanly at `1440px`, `900px`, and stacked below copy at `390px` without portrait clipping or text collision, while preserving the 3 existing Leadership cards untouched and leaving authentic executive identity unaltered.
+- **ChatGPT Image Generation Scope:** Zero ChatGPT-generated assets have been supplied or integrated into this release candidate (`approved/` contains only `README.md`); authentic executive cutouts, official certificates, partner marks, logos, and documentary photographs remain strictly protected.

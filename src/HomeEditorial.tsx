@@ -88,7 +88,7 @@ export function HomeNews() {
                   locale={locale}
                   variant="homeCompact"
                   showImage={Boolean(story.image)}
-                  imageSizes={idx === 0 ? '(max-width:639px) calc(100vw - 40px), (max-width:1023px) 40vw, 340px' : '84px'}
+                  imageSizes={idx === 0 ? '(max-width:639px) calc(100vw - 40px), (max-width:1023px) 40vw, 500px' : '84px'}
                 />
               ))}
             </div>

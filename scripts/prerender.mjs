@@ -49,7 +49,7 @@ const aboutHeroPreload=`<link rel="preload" as="image" href="${escape(`${heroV6B
 const jobsHeroMobilePreload=`<link rel="preload" as="image" href="${escape(`${heroV6Base}/hero-arch-mobile-480.webp`)}" media="(max-width: 767px)" type="image/webp" fetchpriority="high"/>`;
 const jobsHeroDesktopPreload=`<link rel="preload" as="image" href="${escape(`${heroV6Base}/hero-arch-1024.webp`)}" media="(min-width: 768px)" type="image/webp" fetchpriority="high"/>`;
 const jobsHeroPreload=`${jobsHeroMobilePreload}${jobsHeroDesktopPreload}`;
-const educationHeroPreload=`<link rel="preload" as="image" href="${escape(`${hostingBase}/assets/minhduc-v18/learning-space.webp`)}" imagesrcset="${escape(`${hostingBase}/assets/minhduc-v18/learning-space-480.webp 480w, ${hostingBase}/assets/minhduc-v18/learning-space-960.webp 960w, ${hostingBase}/assets/minhduc-v18/learning-space.webp 1600w`)}" imagesizes="(max-width:767px) 100vw, 55vw" type="image/webp" fetchpriority="high"/>`;
+const educationHeroPreload=homePosterPreload;
 const sharedCriticalParts=[
 `@font-face{font-family:'Be Vietnam Pro';font-style:normal;font-display:swap;font-weight:400;src:url(${fontBase}/be-vietnam-pro-vietnamese-400.woff2) format('woff2');unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}`,
 `@font-face{font-family:'Be Vietnam Pro';font-style:normal;font-display:swap;font-weight:400;src:url(${fontBase}/be-vietnam-pro-latin-400.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}`,
@@ -161,7 +161,7 @@ for(const page of pages) for(const locale of locales){
  // head preload for discovery and remove any redundant body preload hint.
  if(page.path==='/') body=body.replace(/<link\b(?=[^>]*\brel="preload")(?=[^>]*\bhref="[^"]*hero-arch[^"]*")[^>]*\/?>/gi,'');
  if(page.path==='/about-us') body=body.replace(/<link\b(?=[^>]*\brel="preload")(?=[^>]*\bhref="[^"]*about-hero[^"]*")[^>]*\/?>/gi,'');
- if(page.path==='/education') body=body.replace(/<link\b(?=[^>]*\brel="preload")(?=[^>]*\bhref="[^"]*learning-space[^"]*")[^>]*\/?>/gi,'');
+ if(page.path==='/education') body=body.replace(/<link\b(?=[^>]*\brel="preload")(?=[^>]*\bhref="[^"]*hero-arch[^"]*")[^>]*\/?>/gi,'');
  // React 19 static prerender still emits a completed Suspense segment; inline it
  // to expose content without relying on the streaming replacement script.
  const segment=body.match(/<script>requestAnimationFrame[\s\S]*?<\/script><div hidden id="S:0">([\s\S]*)<\/div><script>\$RB=[\s\S]*?<\/script>$/);

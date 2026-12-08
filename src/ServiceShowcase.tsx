@@ -23,7 +23,7 @@ export function serviceSlideDuration(rail: HTMLElement) {
   return Number.isFinite(value) ? value * (token.endsWith('ms') ? 1 : 1000) : (homeSlide ? 450 : 180);
 }
 
-const HOME_SOLUTION_SIZES = '(min-width: 1200px) 420px, (min-width: 768px) 44vw, 78vw';
+const HOME_SOLUTION_SIZES = '(min-width: 1200px) 860px, (min-width: 768px) 84vw, 135vw';
 const homeSolutionImages: Record<string, {stem: string; widths: readonly [number, number, number]}> = {
   'labor-supply': {stem: 'field-team', widths: [420, 640, 1024]},
   'labor-leasing': {stem: 'industrial-campus', widths: [420, 640, 1024]},

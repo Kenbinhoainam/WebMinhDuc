@@ -464,7 +464,7 @@ function ArticlePhoto({image, cover = false}: {image: EditorialImageData & {capt
   return <figure className={cover ? 'ed-story-photo' : 'ed-inline-photo'}>
     <EditorialImage image={image} loading={cover ? 'eager' : 'lazy'}
       className={portrait ? 'ed-cover ed-cover-portrait' : 'ed-cover'}
-      sizes="(max-width: 899px) calc(100vw - 36px), (max-width: 1279px) 63vw, 750px"/>
+      sizes="(max-width: 899px) calc(100vw - 36px), (max-width: 1279px) 63vw, 800px"/>
     {image.caption && <figcaption>{image.caption}</figcaption>}
   </figure>;
 }

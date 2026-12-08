@@ -18,7 +18,7 @@
     minmax(0, 1.38fr);
   gap: clamp(16px, 1.8vw, 28px);
   align-items: start;
-  padding-block: 28px 16px;
+  padding-block: 36px 22px;
 }
 
 .pub-footer .footer-brand,

@@ -346,7 +346,7 @@ export function HomeContact() {
                     )}
                   </label>
 
-                  <label className="full-field">
+                  <label>
                     <span>
                       Email <span className="form-optional">(không bắt buộc)</span>
                     </span>
@@ -368,7 +368,7 @@ export function HomeContact() {
                     )}
                   </label>
 
-                  <label className="full-field">
+                  <label>
                     <span>
                       Tên công ty <span className="form-optional">(không bắt buộc)</span>
                     </span>
@@ -420,7 +420,7 @@ export function HomeContact() {
                       <MessageSquare className="pub-input-icon" size={17} aria-hidden="true" />
                       <textarea
                         name="notes"
-                        rows={3}
+                        rows={2}
                         placeholder={tr('Mô tả ngắn nhu cầu tuyển dụng hoặc câu hỏi của bạn')}
                       />
                     </span>

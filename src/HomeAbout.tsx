@@ -59,7 +59,7 @@ function durationLabel(seconds: number) {
 
 function IntroPosterPicture() {
   const base = '/WebMinhDuc/assets/minhduc-pub/hero-poster';
-  const sizes = '(max-width: 767px) calc(100vw - 40px), (max-width: 1199px) 52vw, 660px';
+  const sizes = '(max-width: 767px) calc(100vw - 40px), (max-width: 1199px) 56vw, 800px';
   return (
     <picture>
       <source

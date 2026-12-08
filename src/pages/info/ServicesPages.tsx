@@ -601,19 +601,19 @@ function AdmissionsCoopBand() {
 
 function ServiceDecision({service}: {service: Service}) {
   if (service.slug !== 'college-admissions') return null;
-  const heroPic = responsiveImage('/WebMinhDuc/assets/editorial/business-team.webp', '(max-width: 767px) calc(100vw - 40px), 1160px');
+  const heroPic = responsiveImage('/WebMinhDuc/assets/minhduc-v18/learning-space.webp', '(max-width: 767px) calc(100vw - 40px), 1240px');
   return (
     <section className="section container service-decision md-ref-service-highlights service-study cb-admissions-frame" data-service-layout="college-admissions">
       <div className="cb-admissions-frame-card">
         <div className="cb-admissions-frame-media">
           <img
-            src="/WebMinhDuc/assets/editorial/business-team.webp"
+            src="/WebMinhDuc/assets/minhduc-v18/learning-space.webp"
             srcSet={heroPic?.srcSet}
             sizes={heroPic?.sizes}
             className="hr2b-zoom-media"
-            width={960}
-            height={780}
-            alt="Cố vấn và người học đang trao đổi thông tin chương trình học minh họa"
+            width={1600}
+            height={900}
+            alt="Phối cảnh minh họa không gian học tập"
             loading="lazy"
             decoding="async"
           />

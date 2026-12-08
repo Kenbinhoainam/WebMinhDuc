@@ -1,7 +1,1 @@
-.home-content-width { width:min(1320px,calc(100% - clamp(72px,10vw,160px))); margin-inline:auto; }
-@media(min-width:640px) and (max-width:1023px){
-  .home-content-width {width:calc(100% - 64px);}
-}
-@media(max-width:639px){
-  .home-content-width {width:calc(100% - 40px);}
-}
+.home-content-width { width: var(--pub-rail-std, min(1200px, calc(100% - clamp(64px, 9vw, 160px)))); margin-inline: auto; }

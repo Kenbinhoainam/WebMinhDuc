@@ -205,7 +205,7 @@ function ProgramDirectory({
           <img
             src="/WebMinhDuc/assets/minhduc-v6/hero-arch-1024.webp"
             srcSet="/WebMinhDuc/assets/minhduc-v6/hero-arch-640.webp 640w, /WebMinhDuc/assets/minhduc-v6/hero-arch-1024.webp 1024w, /WebMinhDuc/assets/minhduc-v6/hero-arch-1920.webp 1920w"
-            sizes="(max-width: 767px) calc(100vw - 40px), 520px"
+            sizes="(max-width: 767px) calc(100vw - 40px), 700px"
             width={1024}
             height={572}
             alt="Phối cảnh trụ sở Minh Đức Vina"
@@ -235,7 +235,7 @@ function ProgramDirectory({
               <ul>
                 {linked.map(program => {
                   const photo = programPhotos[program.slug] ?? {src: learningSpace, width: 1600, height: 900};
-                  const responsive = responsiveImage(photo.src, '(max-width: 767px) calc(100vw - 40px), 300px');
+                  const responsive = responsiveImage(photo.src, '(max-width: 767px) calc(100vw - 40px), 440px');
                   return (
                     <li key={program.slug}>
                       <Link to={`/education/${program.slug}${demoPreview ? '?demoPreview=1' : ''}`}>
@@ -249,7 +249,7 @@ function ProgramDirectory({
                             height={responsive?.height ?? photo.height}
                             alt=""
                             loading="lazy"
-                            decoding="async"
+                            decoding="sync"
                           />
                         </div>
                         <div className="education-program-body">
@@ -265,7 +265,7 @@ function ProgramDirectory({
                   );
                 })}
                 {companions.map(track => {
-                  const responsive = responsiveImage(track.image, '(max-width: 767px) calc(100vw - 40px), 300px');
+                  const responsive = responsiveImage(track.image, '(max-width: 767px) calc(100vw - 40px), 440px');
                   return (
                     <li key={track.slug}>
                       <button
