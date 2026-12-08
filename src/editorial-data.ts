@@ -22,6 +22,7 @@ export type ArticleSummary = {
   slug: string;
   title: string;
   category: 'Dành cho người lao động' | 'Dành cho doanh nghiệp' | 'Góc nhân sự';
+  activityTopic?: 'culture' | 'hr';
   image?: EditorialImageData;
   date: string;
   excerpt: string;
@@ -45,6 +46,7 @@ export const articles: ArticleSummary[] = [
     "slug": "nhung-dip-gap-nhau-cua-nguoi-minh-duc",
     "title": "Những dịp gặp nhau của người Minh Đức",
     "category": "Góc nhân sự",
+    "activityTopic": "culture",
     "date": "2026-11-27",
     "excerpt": "Một chiếc bánh sinh nhật, những hộp quà cuối năm và một buổi cầm chổi ngoài sân. Bộ ảnh tư liệu ghi lại ba dịp đồng nghiệp Minh Đức Vina ở bên nhau.",
     "image": {
@@ -117,6 +119,7 @@ export const articles: ArticleSummary[] = [
     "slug": "ban-giao-giua-tuyen-dung-va-san-xuat",
     "title": "Bàn giao từ tuyển dụng sang sản xuất: ai xác nhận điều gì?",
     "category": "Góc nhân sự",
+    "activityTopic": "hr",
     "date": "2026-11-21",
     "excerpt": "Một lần bàn giao có cấu trúc giúp thông tin ứng viên và yêu cầu công việc không bị đứt đoạn.",
     "image": {
@@ -129,6 +132,7 @@ export const articles: ArticleSummary[] = [
     "slug": "phan-hoi-ung-vien-ro-rang",
     "title": "Phản hồi ứng viên rõ ràng khi kết quả chưa có hoặc lịch thay đổi",
     "category": "Góc nhân sự",
+    "activityTopic": "culture",
     "date": "2026-11-20",
     "excerpt": "Một tin nhắn ngắn vẫn có thể nêu đủ tình trạng, bước tiếp theo và mốc cập nhật, mà không hứa thay người quyết định.",
     "image": {
@@ -190,6 +194,7 @@ export const articles: ArticleSummary[] = [
     "slug": "thong-tin-tuyen-dung-minh-bach",
     "title": "Thông tin tuyển dụng rõ ràng tạo nên kết nối tốt hơn",
     "category": "Góc nhân sự",
+    "activityTopic": "hr",
     "date": "2026-11-05",
     "excerpt": "Sự nhất quán giữa tin tuyển dụng, tư vấn và thực tế tiếp nhận giúp giảm hiểu nhầm.",
     "seo": {
@@ -217,6 +222,7 @@ export const articles: ArticleSummary[] = [
     "slug": "an-toan-thong-tin-khi-tim-viec",
     "title": "Giữ an toàn thông tin cá nhân khi tìm việc trực tuyến",
     "category": "Góc nhân sự",
+    "activityTopic": "hr",
     "date": "2026-10-30",
     "excerpt": "Xác minh nguồn tin, bảo vệ giấy tờ và thận trọng trước những yêu cầu chưa rõ ràng.",
     "seo": {
@@ -230,6 +236,11 @@ export const categories = [
   ['all', 'Tất cả'], ['workers', 'Dành cho người lao động'],
   ['employers', 'Dành cho doanh nghiệp'], ['hr', 'Góc nhân sự'],
 ] as const;
+export const activityCategories = [
+  ['all', 'Tất cả'], ['culture', 'Văn hóa & cộng đồng'], ['hr', 'Hoạt động nhân sự'],
+] as const;
 export const articleHref = (slug: string) => '/news/' + slug;
 export const leadArticle = articles.find(article => article.slug === 'nhu-cau-tuyen-dung') ?? articles[0];
 export const featuredArticles = articles.filter(article => ['don-tiep-lao-dong-moi', 'an-toan-thong-tin-khi-tim-viec'].includes(article.slug));
+export const companyActivityArticles = articles.filter(article => Boolean(article.activityTopic));
+export const featuredActivityArticles = articles.filter(article => ['nhung-dip-gap-nhau-cua-nguoi-minh-duc', 'phan-hoi-ung-vien-ro-rang'].includes(article.slug));

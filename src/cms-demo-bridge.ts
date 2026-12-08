@@ -54,6 +54,7 @@ export interface BridgePublishedArticle {
   sapo: string;
   categoryId: 'LABOR_NEWS' | 'CORPORATE_ACTIVITIES';
   categoryLabel: string;
+  isFeatured?: boolean;
   tags: string[];
   updatedAt: string;
   publishedAt: string;

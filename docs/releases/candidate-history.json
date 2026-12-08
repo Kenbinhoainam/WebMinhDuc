@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-08T05:00:00Z",
+  "updated_at": "2026-12-08T06:00:00Z",
   "candidates": [
     {
       "candidate_id": "CAND-20261129-CMS-H2-BASELINE",
@@ -51,14 +51,25 @@
       "release_run": "https://github.com/Kenbinhoainam/WebMinhDuc/actions/runs/47963552627",
       "preview_status": "DIRECT_OFFICIAL_RELEASE_APPROVED",
       "po_approval_url": "https://github.com/Kenbinhoainam/WebMinhDuc/pull/75#issuecomment-7502070493",
-      "live_status": "ACTIVE_LIVE_ROLLBACK_ANCHOR"
+      "live_status": "SUPERSEDED_BY_F38F7A3C"
     },
     {
       "candidate_id": "CAND-20261208-VISUAL-ASSETS-B01",
       "wave": "Visual Asset System — Designer Originals Integration Batch 01",
       "branch": "feat/visual-assets-batch-01",
+      "source_sha": "f38f7a3ccb0a2e1e0987e48319ef9a25e3b18437",
       "base_sha": "7575aeb875cee2ac67db4f73613d17e3ee8a0f54",
-      "preview_status": "LOCAL_VERIFIED_PENDING_PUSH_CI",
+      "artifact_sha256": "f31915108a628d417972fbddc2356a53ad62331191827ea74a0c42cbec8108e1",
+      "release_run": "https://github.com/Kenbinhoainam/WebMinhDuc/actions/runs/47993766514",
+      "preview_status": "DIRECT_OFFICIAL_RELEASE_APPROVED",
+      "live_status": "ACTIVE_LIVE_ROLLBACK_ANCHOR"
+    },
+    {
+      "candidate_id": "CAND-20261208-WAVE-A-HOTFIX",
+      "wave": "Wave A — Public Website UX Hotfixes (HOTFIX-01..04)",
+      "branch": "feat/cms-v2-public-hotfix",
+      "base_sha": "f38f7a3ccb0a2e1e0987e48319ef9a25e3b18437",
+      "preview_status": "LOCAL_IMPLEMENTATION_IN_PROGRESS",
       "live_status": "PENDING_RELEASE"
     }
   ]

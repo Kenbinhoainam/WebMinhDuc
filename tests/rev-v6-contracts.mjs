@@ -16,7 +16,8 @@ try {
         export {EducationPage} from './src/Education';
         export {ServicePage} from './src/pages/info/ServicesPages';
         export {AboutPage} from './src/pages/info/AboutPage';
-        export {ArticlePage, NewsPage} from './src/EditorialPages';
+        export {ArticlePage, NewsPage, EventsPage} from './src/EditorialPages';
+        export {ContactPage} from './src/Contact';
         export {LocaleProvider} from './src/i18n';
         export {loadLocale} from './src/i18n-runtime/catalog';
         export * from './src/demo-submissions';
@@ -302,6 +303,28 @@ try {
   assert.ok(existsSync('public/assets/minhduc-v6/hero-arch-1376.webp') && existsSync('public/assets/minhduc-v6/about-hero-1376.webp'), 'shared hero-arch and about-hero files preserved on disk');
   const v6Files = await readdir('public/assets/minhduc-v6');
   assert.equal(v6Files.some(f => /1200x1500|D0[1-8]|MDV-SVC-CARD-RECRUIT/i.test(f)), false, 'no interpolated 1200x1500 or raw private filenames in public/assets/minhduc-v6');
+
+  // Wave A HOTFIX-02 / HOTFIX-03 / HOTFIX-04 contracts
+  await renderRoute('/events', '/events', mod.EventsPage);
+  assert.equal(document.querySelectorAll('.ed-event-line').length, 0, 'HOTFIX-02: /events removes legacy event schedule');
+  assert.ok(q('.ed-events .ed-news-hero') && document.querySelectorAll('.ed-events .ed-archive-row').length === 5, 'HOTFIX-02: /events uses editorial archive with 5 company activity articles');
+  await renderRoute('/contact', '/contact', mod.ContactPage);
+  assert.equal(document.querySelectorAll('.contact-reference-form .form-mode').length, 0, 'HOTFIX-03: /contact removes default F01/F02 mode tabs');
+  assert.ok(q('#consultation [name="company"]') && q('#consultation [name="service"]'), 'HOTFIX-03: /contact uses unified 6-service general form');
+  assert.equal(q('#consultation [name="service"]').querySelectorAll('option[value]:not([value=""])').length, 6);
+  mod.resetDemoSubmissions();
+  await setVal(q('#consultation [name="name"]'), 'Doanh nghiep Contact');
+  await setVal(q('#consultation [name="phone"]'), '0912345678');
+  await setVal(q('#consultation [name="service"]'), 'labor-supply');
+  await submit(q('#consultation form.contact-general-form'), 2);
+  assert.equal(mod.getDemoSubmissions().length, 1);
+  assert.equal(mod.getDemoSubmissions().at(-1).source, '/contact', 'HOTFIX-03: /contact records distinct source telemetry');
+  await renderRoute('/contact?form=F01', '/contact', mod.ContactPage);
+  assert.ok(q('#consultation [name="location"][required]') && q('#consultation [name="notes"][required]'), 'HOTFIX-03: /contact?form=F01 preserves F01 form');
+  await renderRoute('/careers', '/careers', mod.CareersPage);
+  assert.equal(document.querySelectorAll('#open-positions .job-corner-ribbon').length, 0, 'HOTFIX-04: internal cards omit urgent red ribbon');
+  assert.ok(document.querySelectorAll('#open-positions .job-internal-status').length >= 1, 'HOTFIX-04: internal cards render authentic internal status pill');
+  assert.ok(document.querySelectorAll('#open-positions .job-card-emblem--internal').length >= 1, 'HOTFIX-04: internal cards render corporate emblem');
 
   await act(() => root.unmount());
   w.close();

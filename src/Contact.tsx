@@ -5,7 +5,8 @@ import {company} from './company';
 import {translate} from './i18n-runtime/catalog';
 import {useLocale, useTranslation} from './i18n';
 import {PageMasthead} from './PageMasthead';
-import {ContactForm, ModeSelector, type Mode} from './ContactForm';
+import {ContactForm, type Mode} from './ContactForm';
+import {GeneralContactForm} from './GeneralContactForm';
 import './contact-sprint.css';
 import './contact-reference.css';
 
@@ -17,8 +18,9 @@ const officeMapIds = ['10667900336702973064', '16104762975771422561', '120308316
 
 export function ContactPage() {
   const t = useTranslation(), locale = useLocale();
-  const [params, setParams] = useSearchParams();
+  const [params] = useSearchParams();
   const mode: Mode = params.get('form') === 'F01' ? 'F01' : 'F02';
+  const initialService = params.get('service') ?? undefined;
   const [officeIndex, setOfficeIndex] = useState(0);
   const formTitle = useRef<HTMLHeadingElement>(null);
   const office = company.offices[officeIndex];
@@ -29,10 +31,6 @@ export function ContactPage() {
   });
   const mapUrl = `https://maps.google.com/maps?cid=${officeMapIds[officeIndex]}&output=embed&hl=${locale === 'zh' ? 'zh-CN' : locale}`;
 
-  function choose(value: Mode) {
-    setParams(current => {const next = new URLSearchParams(current); next.set('form', value); return next;}, {preventScrollReset: true});
-    requestAnimationFrame(() => formTitle.current?.focus());
-  }
   function selectOffice(index: number) {setOfficeIndex(index);}
 
   return <div className="contact-page-v18 contact-page-reference">
@@ -65,9 +63,19 @@ export function ContactPage() {
       <section id="consultation" tabIndex={-1} className="contact-reference-form" aria-labelledby="contact-form-heading">
         <h2 id="contact-form-heading" ref={formTitle} tabIndex={-1}>{mode === 'F01' ? 'Nhu cầu nhân lực' : 'Gửi lời nhắn đến Minh Đức'}</h2>
         <p className="contact-form-lead">Để lại thông tin và nội dung bạn quan tâm để bắt đầu cuộc trao đổi.</p>
-        <ModeSelector mode={mode} choose={choose} generalFirst/>
-        <ContactForm mode={mode} lockMode/>
-        <Link className="contact-privacy-link" to="/privacy-policy">Chính sách bảo mật</Link>
+        {mode === 'F01' ? (
+          <ContactForm mode="F01" lockMode source="/contact?form=F01" initialService={initialService}/>
+        ) : (
+          <GeneralContactForm source="/contact" variant="contact" initialService={initialService}/>
+        )}
+        <div className="contact-form-footer-links">
+          <Link className="contact-privacy-link" to="/privacy-policy">Chính sách bảo mật</Link>
+          {mode === 'F01' ? (
+            <Link className="contact-workflow-switch" to="/contact#consultation">Quay lại biểu mẫu liên hệ chung</Link>
+          ) : (
+            <Link className="contact-workflow-switch" to="/contact?form=F01#consultation">Gửi nhu cầu nhân lực chi tiết cho doanh nghiệp</Link>
+          )}
+        </div>
       </section>
       <section id="contact-map" tabIndex={-1} className="contact-map" aria-labelledby="contact-map-heading">
         <div className="contact-map-heading"><h2 id="contact-map-heading">Tìm điểm liên hệ</h2>

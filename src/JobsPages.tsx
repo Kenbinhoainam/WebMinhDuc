@@ -194,15 +194,27 @@ function JobCard({job, origin, remember, afterRemove, savedIndex, cardRef}: {job
   const cardHref = `/jobs/${job.slug}${demoPreview ? '?demoPreview=1' : ''}`;
   const codeParts = job.id.match(/^([A-Z]+)(\d+)$/);
   const urgent = (job.status || 'active') === 'active';
-  return <article className={`job-card${urgent ? ' has-urgent-ribbon' : ''}`} ref={cardRef} data-saved-index={savedIndex}>
-    <span className={urgent ? 'job-corner-ribbon' : 'job-corner-ribbon is-closed'}>
-      {urgent ? 'Tuyển gấp' : jobStatusLabel('closed')}
-    </span>
+  return <article className={`job-card${job.internal ? ' is-internal-card' : ''}${!job.internal && urgent ? ' has-urgent-ribbon' : ''}`} ref={cardRef} data-saved-index={savedIndex}>
+    {job.internal ? (
+      <span className={`job-internal-status${urgent ? '' : ' is-closed'}`}>
+        {jobStatusLabel(urgent ? 'active' : 'closed')}
+      </span>
+    ) : (
+      <span className={urgent ? 'job-corner-ribbon' : 'job-corner-ribbon is-closed'}>
+        {urgent ? 'Tuyển gấp' : jobStatusLabel('closed')}
+      </span>
+    )}
     <div className="job-card-top">
-      <div className="job-card-emblem" aria-hidden="true">
-        <span>{codeParts?.[1] ?? 'MD'}</span>
-        <strong>{codeParts?.[2] ?? job.id.slice(-3)}</strong>
-      </div>
+      {job.internal ? (
+        <div className="job-card-emblem job-card-emblem--internal" aria-hidden="true">
+          <BriefcaseBusiness size={20} strokeWidth={1.9}/>
+        </div>
+      ) : (
+        <div className="job-card-emblem" aria-hidden="true">
+          <span>{codeParts?.[1] ?? 'MD'}</span>
+          <strong>{codeParts?.[2] ?? job.id.slice(-3)}</strong>
+        </div>
+      )}
       <div className="job-card-heading">
         <h3><Link to={cardHref} state={origin ? {jobOrigin:origin} : undefined} data-job-link={job.id} onClick={event => {if (plainClick(event)) remember?.();}}><span className="job-card-title-text"><JobTitle job={job}/></span><ArrowUpRight size={17} aria-hidden="true"/></Link></h3>
         <p className="job-card-company">{job.internal ? <span>Công ty TNHH Nhân lực Minh Đức Vina</span> : job.industrialPark ? <><span>Doanh nghiệp đối tác</span> · <span>{job.industrialPark}</span></> : <span>Doanh nghiệp đối tác Minh Đức</span>}</p>

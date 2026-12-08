@@ -144,10 +144,11 @@
   text-underline-offset: 4px;
 }
 
-/* 2. Open Positions 3-Column Section (PO Ref 11) */
+/* 2. Open Positions 2-Column Worker-Aligned Card Grid (HOTFIX-04) */
 .career-openings {
   padding-block: clamp(36px, 4.5vw, 60px);
-  background: #ffffff;
+  background: #F4F8FD;
+  border-bottom: 1px solid #DFECF9;
 }
 
 .career-section-head h2 {
@@ -204,55 +205,8 @@
 
 .careers-page .career-openings .jobs-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0;
-}
-
-.careers-page .is-internal .job-card {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: 18px 22px 22px 18px;
-  border-radius: 0;
-  background: transparent;
-  border: 0;
-  border-right: 1px solid #DFECF8;
-  border-bottom: 1px solid #E7EFF8;
-  box-shadow: none;
-}
-
-@media (min-width: 1024px) {
-  .careers-page .career-openings .jobs-grid > :nth-child(3n) {
-    border-right: 0;
-  }
-}
-
-.careers-page .is-internal .job-corner-ribbon {
-  display: none;
-}
-
-.careers-page .is-internal .job-card-emblem {
-  display: none;
-}
-
-.careers-page .is-internal .job-card-top {
-  grid-template-columns: minmax(0, 1fr) auto;
-  padding-top: 0;
-}
-
-.careers-page .is-internal .job-card-heading h3 {
-  padding-inline-start: 10px;
-  border-inline-start: 3px solid var(--cb-blue-primary, #1764C7);
-  margin: 0 0 8px;
-  font-size: 17.5px;
-}
-
-.careers-page .is-internal .job-row-pay {
-  margin-top: 10px;
-  justify-content: flex-start;
-  background: #F2F7FD;
-  color: var(--cb-blue-corp, #103E8D);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
 }
 
 .career-companion-card {
@@ -260,20 +214,52 @@
   flex-direction: column;
   justify-content: space-between;
   gap: 14px;
-  padding: 18px 22px 22px 18px;
-  border-radius: 0;
-  background: transparent;
-  border: 0;
-  border-right: 1px solid #DFECF8;
-  border-bottom: 1px solid #E7EFF8;
+  padding: 20px 18px 16px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #F8FBFF 0%, #EDF5FD 100%);
+  border: 1.5px dashed #96C3F0;
+  box-shadow: 0 4px 12px rgba(9, 35, 79, 0.04);
+  transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+}
+
+@media (hover: hover) {
+  .career-companion-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--cb-blue-primary, #1764C7);
+    box-shadow: 0 10px 22px rgba(9, 35, 79, 0.08);
+  }
+}
+
+@media (min-width: 861px) {
+  .career-companion-card {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    align-items: center;
+    padding: 18px 24px;
+  }
+
+  .career-companion-card .career-companion-body {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 24px;
+  }
+
+  .career-companion-card h3 {
+    flex-basis: 100%;
+    margin-bottom: 2px;
+  }
+
+  .career-companion-card .career-companion-pay,
+  .career-companion-card .career-companion-loc {
+    margin-top: 0;
+  }
 }
 
 .career-companion-card h3 {
   margin: 0 0 10px;
-  padding-inline-start: 10px;
-  border-inline-start: 3px solid var(--cb-blue-primary, #1764C7);
-  font: 800 17.5px/1.35 var(--pub-font-heading, sans-serif);
-  color: var(--career-ink);
+  font: 700 17px/1.35 var(--pub-font-heading, sans-serif);
+  color: var(--cb-navy, #09234F);
 }
 
 .career-companion-pay,
@@ -578,12 +564,6 @@
 }
 
 @media (max-width: 1023px) {
-  .careers-page .career-openings .jobs-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .careers-page .career-openings .jobs-grid > :nth-child(2n) {
-    border-right: 0;
-  }
   .career-benefits-split,
   .career-inline-card {
     grid-template-columns: minmax(0, 1fr);
@@ -593,18 +573,19 @@
   }
 }
 
+@media (max-width: 860px) {
+  .careers-page .career-openings .jobs-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 @media (max-width: 640px) {
   .careers-page .container:not(.md-masthead-shell) {
     width: calc(100% - 28px);
   }
-  .careers-page .career-openings .jobs-grid,
   .career-benefits-grid,
   .career-process-grid,
   .career-inline-grid {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .careers-page .career-openings .jobs-grid > * {
-    border-right: 0;
-    padding-inline: 2px;
   }
 }

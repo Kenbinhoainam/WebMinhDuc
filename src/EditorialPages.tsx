@@ -18,7 +18,18 @@ import {LocaleProvider, useLocale, useTranslation, localizedPath, type Locale} f
 import {RevealFrame} from './motion';
 import {ORIGIN} from './seo/routes';
 import {useHomeCarousel, advanceHomeRail} from './useHomeCarousel';
-import {articleHref, categories, featuredArticles, type Article, type ArticleSummary, type ArticleTable, type EditorialImageData} from './editorial-data';
+import {
+  activityCategories,
+  articleHref,
+  categories,
+  companyActivityArticles,
+  featuredActivityArticles,
+  featuredArticles,
+  type Article,
+  type ArticleSummary,
+  type ArticleTable,
+  type EditorialImageData,
+} from './editorial-data';
 import {getArticle} from './editorial-content';
 import {EditorialImage} from './EditorialCard';
 import {RoutedEditorialCard} from './RoutedEditorialCard';
@@ -29,6 +40,11 @@ import './editorial-reference.css';
 const contact = company;
 
 type PublishedArticle = Extract<PublishedVersion, {kind: 'article'}>;
+type BridgedPublishedArticle = PublishedArticle & {
+  cmsCategoryId?: 'LABOR_NEWS' | 'CORPORATE_ACTIVITIES';
+  activityTopic?: 'culture' | 'hr';
+  isFeatured?: boolean;
+};
 
 function normalizeBridgeIsoDate(raw?: string): string {
   const trimmed = String(raw || '').trim();
@@ -38,7 +54,7 @@ function normalizeBridgeIsoDate(raw?: string): string {
   return '2026-12-04';
 }
 
-function mapBridgeArticleToPublished(article: BridgePublishedArticle): PublishedArticle {
+function mapBridgeArticleToPublished(article: BridgePublishedArticle): BridgedPublishedArticle {
   const category: ArticleSummary['category'] =
     article.categoryId === 'LABOR_NEWS' ? 'Dành cho người lao động' : 'Dành cho doanh nghiệp';
   const coverSrc = resolveBridgeMediaSrc(article.coverMediaPath);
@@ -121,6 +137,11 @@ function mapBridgeArticleToPublished(article: BridgePublishedArticle): Published
     revisionId: 'REV-BRIDGE',
     publishedSeq: 99,
     publishedAt: article.publishedAt || '2026-12-04T08:35:00+07:00',
+    cmsCategoryId: article.categoryId,
+    activityTopic: article.categoryId === 'CORPORATE_ACTIVITIES'
+      ? (article.tags.some(tag => /nhân sự|tuyển dụng|quy trình/i.test(tag)) ? 'hr' : 'culture')
+      : undefined,
+    isFeatured: Boolean(article.isFeatured),
   };
 }
 
@@ -153,8 +174,30 @@ function useListingQuery() {
 
 const ARCHIVE_PAGE_SIZE = 9;
 
-function FeaturedNews({archive, locale, paused, togglePause, published, demoPreview}: {
-  archive: string; locale: Locale; paused: boolean; togglePause: () => void; published: readonly PublishedArticle[]; demoPreview?: boolean;
+function FeaturedNews({
+  archive,
+  locale,
+  paused,
+  togglePause,
+  published,
+  demoPreview,
+  featuredSeeds = featuredArticles,
+  heading = 'BÀI VIẾT NỔI BẬT',
+  sideAriaLabel = 'Tin tiêu điểm gần đây',
+  trackId = 'featured-news-track',
+  headingId = 'featured-news-heading',
+}: {
+  archive: string;
+  locale: Locale;
+  paused: boolean;
+  togglePause: () => void;
+  published: readonly ArticleSummary[];
+  demoPreview?: boolean;
+  featuredSeeds?: readonly ArticleSummary[];
+  heading?: string;
+  sideAriaLabel?: string;
+  trackId?: string;
+  headingId?: string;
 }) {
   const track = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(0);
@@ -179,20 +222,20 @@ function FeaturedNews({archive, locale, paused, togglePause, published, demoPrev
     setIndex(offsets.indexOf(Math.min(...offsets)));
   }
   const secondaryPicks = published
-    .filter(item => !featuredArticles.some(seed => seed.slug === item.slug))
+    .filter(item => !featuredSeeds.some(seed => seed.slug === item.slug))
     .slice(0, 3);
   return <section className="info-news-section ed-feature-band"><div className="ed-frame info-featured-news">
     <div className="ed-feature-header">
       <div>
-        <h2 className="ed-feature-heading" id="featured-news-heading">BÀI VIẾT NỔI BẬT</h2>
+        <h2 className="ed-feature-heading" id={headingId}>{heading}</h2>
       </div>
-      <button ref={pauseControl} className="ed-control ed-feature-pause" type="button" aria-controls="featured-news-track"
+      <button ref={pauseControl} className="ed-control ed-feature-pause" type="button" aria-controls={trackId}
         hidden={reduce} onClick={togglePause}>{paused ? 'Tiếp tục chuyển bài' : 'Tạm dừng chuyển bài'}</button>
     </div>
     <div className="ed-feature-split">
-      <div id="featured-news-track" ref={track} className="editorial-feature-track" data-auto-rail role="region" aria-labelledby="featured-news-heading"
+      <div id={trackId} ref={track} className="editorial-feature-track" data-auto-rail role="region" aria-labelledby={headingId}
         tabIndex={reduce ? -1 : 0} onScroll={syncIndex}>
-        {featuredArticles.map((seed, i) => {
+        {featuredSeeds.map((seed, i) => {
           // Keep the curated slots in their original order when another article is published.
           const article = published.find(item => item.slug === seed.slug) ?? seed;
           const cardHref = articleHref(article.slug) + (demoPreview ? '?demoPreview=1' : '');
@@ -203,7 +246,7 @@ function FeaturedNews({archive, locale, paused, togglePause, published, demoPrev
         })}
       </div>
       {secondaryPicks.length > 0 && (
-        <aside className="ed-feature-side-stack" aria-label="Tin tiêu điểm gần đây">
+        <aside className="ed-feature-side-stack" aria-label={sideAriaLabel}>
           {secondaryPicks.map(item => (
             <article key={item.slug} className="ed-feature-side-card">
               <Link className="ed-feature-side-link" to={articleHref(item.slug) + (demoPreview ? '?demoPreview=1' : '')} state={{archive}}>
@@ -508,7 +551,8 @@ function ArticleReader({article, allPublished, publishedVersion, demoPreview}: {
   const t = useTranslation();
   const {state} = useLocation();
   const defaultArchive = demoPreview ? '/news?demoPreview=1' : '/news';
-  const archive = typeof state?.archive === 'string' && /^\/news\/?(?:[?#]|$)/.test(state.archive) ? state.archive : defaultArchive;
+  const archive = typeof state?.archive === 'string' && /^\/(?:news|events)\/?(?:[?#]|$)/.test(state.archive) ? state.archive : defaultArchive;
+  const isEventsArchive = /^\/events\/?(?:[?#]|$)/.test(archive);
   const category = categories.find(([, label]) => label === article.category);
   const employer = article.category === 'Dành cho doanh nghiệp' || article.slug === 'thong-tin-tuyen-dung-minh-bach';
   const reading = allPublished.filter(item => item.slug !== article.slug).sort((a, b) =>
@@ -544,7 +588,7 @@ function ArticleReader({article, allPublished, publishedVersion, demoPreview}: {
   </div>;
 
   return <div className="ed-pages ed-reader"><div className="ed-frame">
-    <nav className="ed-crumbs" aria-label="Đường dẫn"><Link to="/">Trang chủ</Link><span aria-hidden="true">/</span><Link to={archive}>Tin tức</Link></nav>
+    <nav className="ed-crumbs" aria-label="Đường dẫn"><Link to="/">Trang chủ</Link><span aria-hidden="true">/</span><Link to={archive}>{isEventsArchive ? 'Hoạt động của Minh Đức Vina' : 'Tin tức'}</Link></nav>
     <article className="info-article ed-story">
       <div className="ed-reader-grid">
         <div className="ed-reading-column">
@@ -562,7 +606,7 @@ function ArticleReader({article, allPublished, publishedVersion, demoPreview}: {
           {photoNode && (cmsControlled ? <LocaleProvider value="vi">{photoNode}</LocaleProvider> : photoNode)}
           {cmsControlled ? <LocaleProvider value="vi">{sectionsNode}</LocaleProvider> : sectionsNode}
           <div className="ed-actions"><Link className="btn" to={employer ? '/#business-contact' : (demoPreview ? '/jobs?demoPreview=1' : '/jobs')}>{employer ? 'Gửi nhu cầu nhân lực' : 'Xem việc làm'}</Link>
-            <Link to={archive.includes('#') ? archive : archive + '#news-listings'}>Trở về tất cả bài viết</Link></div>
+            <Link to={archive.includes('#') ? archive : archive + (isEventsArchive ? '#event-listings' : '#news-listings')}>{isEventsArchive ? 'Trở về tất cả hoạt động' : 'Trở về tất cả bài viết'}</Link></div>
         </div>
         <aside className="info-related-news editorial-related-aside ed-related">
           <ReaderConsultationCard
@@ -646,23 +690,94 @@ function EventLine({event, archiveQuery = ''}: {event: EventData; archiveQuery?:
     <div className="ed-event-action"><span className="ed-status">{eventStatus(event) === 'upcoming' ? 'Sắp diễn ra' : 'Đã diễn ra'}</span><Link className="ed-schedule-link" to={destination + '#schedule'}>Xem lịch trình</Link></div>
   </article>;
 }
-export function EventsPage({entries = events}: {entries?: readonly EventData[]} = {}) {
-  const {params, update} = useListingQuery();
-  const selected = statuses.find(([key]) => key === params.get('status')) ?? statuses[0];
-  const filtered = entries.filter(event => selected[0] === 'all' || selected[0] === eventStatus(event));
-  const archiveQuery = selected[0] === 'all' ? '' : '?status=' + selected[0];
-  return <div className="ed-pages ed-events"><PageMasthead title="Hoạt động của Minh Đức Vina"
-    description="Gặp gỡ người lao động, trao đổi cùng doanh nghiệp và kết nối với cộng đồng."
-    image="/WebMinhDuc/assets/minhduc-v16/recruitment-event.webp" imageAlt="Mọi người đứng trên sân khấu trong một hoạt động tuyển dụng">
-    <Link className="btn" to="/about-us#activities">Xem ảnh hoạt động Minh Đức</Link>
-    <Link className="ed-directory-link" to="/news">Tin tức & cẩm nang</Link>
-  </PageMasthead>
-    <section className="ed-section"><div className="ed-frame"><h2 id="event-listings" tabIndex={-1}>Lịch chương trình minh họa</h2><SampleDate/>
-      <div className="info-tabs ed-filters" role="group" aria-label="Lọc sự kiện">{statuses.map(([key, label]) =>
-        <button type="button" key={key} aria-pressed={selected[0] === key} onClick={() => update({status:key === 'all' ? null : key})}>{label}</button>)}</div>
-      <p className="ed-result" aria-live="polite">{filtered.length} sự kiện</p>
-      <div className="ed-event-list">{filtered.map(event => <EventLine key={event.slug} event={event} archiveQuery={archiveQuery}/>)}</div>
-      {filtered.length === 0 && <p>Chưa có chương trình trong nhóm này. <button type="button" className="ed-control" onClick={() => update({status:null})}>Xem tất cả</button></p>}
+function resolveActivityTopic(article: ArticleSummary | BridgedPublishedArticle): 'culture' | 'hr' | undefined {
+  if ('activityTopic' in article && article.activityTopic) return article.activityTopic;
+  if ('cmsCategoryId' in article && article.cmsCategoryId === 'CORPORATE_ACTIVITIES') return 'culture';
+  const staticMatch = companyActivityArticles.find(seed => seed.slug === article.slug);
+  return staticMatch?.activityTopic;
+}
+
+export function EventsPage({entries}: {entries?: readonly ArticleSummary[]} = {}) {
+  const [featuredPaused, setFeaturedPaused] = useState(false);
+  const locale = useLocale();
+  const cms = useSyncExternalStore(subscribeCms, getCmsSnapshot, getCmsServerSnapshot);
+  const {demoPreview, bridge} = useClientDemoBridge();
+  const basePublished = selectPublishedArticles(cms);
+  const bridgedActivities =
+    demoPreview && bridge?.publishedArticles?.length
+      ? bridge.publishedArticles
+          .filter(article => article.categoryId === 'CORPORATE_ACTIVITIES')
+          .map(mapBridgeArticleToPublished)
+      : [];
+  const staticActivities = companyActivityArticles.map(seed => {
+    const matched = basePublished.find(item => item.slug === seed.slug);
+    return matched ? {...matched, activityTopic: seed.activityTopic} : seed;
+  });
+  const activityPool: readonly (ArticleSummary | BridgedPublishedArticle)[] = entries ?? (
+    bridgedActivities.length
+      ? [...bridgedActivities, ...staticActivities.filter(item => !bridgedActivities.some(b => b.slug === item.slug))]
+      : staticActivities
+  );
+  const featuredSeeds: readonly ArticleSummary[] = bridgedActivities.some(item => item.isFeatured)
+    ? [...bridgedActivities.filter(item => item.isFeatured), ...featuredActivityArticles.filter(seed => !bridgedActivities.some(b => b.slug === seed.slug))]
+    : featuredActivityArticles;
+  const {params, update, url} = useListingQuery();
+  const resultsHeading = useRef<HTMLHeadingElement>(null);
+  const selected = activityCategories.find(([key]) => key === params.get('topic')) ?? activityCategories[0];
+  const filtered = activityPool.filter(article => selected[0] === 'all' || resolveActivityTopic(article) === selected[0]);
+  const totalPages = Math.max(1, Math.ceil(filtered.length / ARCHIVE_PAGE_SIZE));
+  const requested = Number(params.get('page'));
+  const page = Number.isInteger(requested) && requested > 0 ? Math.min(requested, totalPages) : 1;
+  function changePage(next: number) {
+    update({page: next === 1 ? null : String(next)});
+    resultsHeading.current?.focus();
+  }
+  return <div className="ed-pages ed-news ed-events">{demoPreview && <DemoPreviewBanner cmsSection="articles"/>}
+    <section className="md-page-masthead md-photo-masthead ed-news-hero">
+      <ArchBannerBackdrop variant="hq-front" />
+      <div className="ed-frame ed-news-hero-shell">
+        <div className="ed-news-hero-copy">
+          <p className="ed-news-hero-eyebrow">MINH ĐỨC VINA</p>
+          <h1>HOẠT ĐỘNG CỦA MINH ĐỨC VINA</h1>
+          <p className="ed-news-hero-sub">Gặp gỡ người lao động, trao đổi cùng doanh nghiệp và kết nối với cộng đồng.</p>
+          <div className="ed-events-hero-actions">
+            <Link className="btn ed-events-hero-btn" to="/about-us#activities">Xem ảnh hoạt động Minh Đức</Link>
+            <Link className="ed-directory-link" to="/news">Tin tức &amp; cẩm nang</Link>
+          </div>
+        </div>
+      </div>
+    </section>
+    <div className="ed-category-strip">
+      <div className="ed-frame">
+        <div className="info-tabs ed-filters" role="group" aria-label="Nhóm hoạt động Minh Đức">{activityCategories.map(([key, label]) =>
+          <button type="button" key={key} aria-pressed={selected[0] === key} onClick={() => update({topic: key === 'all' ? null : key, page: null})}>{label}</button>)}</div>
+      </div>
+    </div>
+    {page === 1 && featuredSeeds.length > 0 && <FeaturedNews
+      published={activityPool}
+      featuredSeeds={featuredSeeds}
+      heading="HOẠT ĐỘNG TIÊU ĐIỂM"
+      sideAriaLabel="Hoạt động gần đây"
+      trackId="featured-events-track"
+      headingId="featured-events-heading"
+      archive={url}
+      locale={locale}
+      paused={featuredPaused}
+      togglePause={() => setFeaturedPaused(value => !value)}
+      demoPreview={demoPreview}
+    />}
+    <section className="info-news-listing ed-section" aria-labelledby="event-listings"><div className="ed-frame">
+      <h2 ref={resultsHeading} id="event-listings" tabIndex={-1}>HOẠT ĐỘNG MỚI NHẤT</h2>
+      <p className="info-result-count ed-result" aria-live="polite">{filtered.length} bài viết · Trang {page}/{totalPages}</p>
+      <div className="info-news-grid ed-archive">{filtered.slice((page - 1) * ARCHIVE_PAGE_SIZE, page * ARCHIVE_PAGE_SIZE).map(article =>
+        <RoutedEditorialCard key={article.slug} article={article} href={articleHref(article.slug) + (demoPreview ? '?demoPreview=1' : '')} locale={locale} variant="archive" archive={url}/>)}</div>
+      {filtered.length === 0 && <p>Chưa có bài hoạt động trong nhóm này. <button type="button" className="ed-control" onClick={() => update({topic: null, page: null})}>Xem tất cả</button></p>}
+      {totalPages > 1 && <nav className="info-pagination ed-pagination" aria-label="Phân trang hoạt động Minh Đức">
+        <button type="button" aria-label="Trang trước" disabled={page === 1} onClick={() => changePage(page - 1)}><ChevronLeft size={18}/></button>
+        {Array.from({length: totalPages}, (_, i) => <button type="button" key={i} aria-current={page === i + 1 ? 'page' : undefined} onClick={() => changePage(i + 1)}>{i + 1}</button>)}
+        <button type="button" aria-label="Trang sau" disabled={page === totalPages} onClick={() => changePage(page + 1)}><ChevronRight size={18}/></button>
+      </nav>}
+      <p className="ed-archive-note">Nội dung giới thiệu hoạt động nội bộ và đồng hành cùng doanh nghiệp của Minh Đức Vina.</p>
     </div></section>
   </div>;
 }

@@ -158,6 +158,7 @@ export interface BridgePublishedArticle {
     sapo: string;
     categoryId: "LABOR_NEWS" | "CORPORATE_ACTIVITIES";
     categoryLabel: string;
+    isFeatured?: boolean;
     tags: string[];
     updatedAt: string;
     publishedAt: string;
@@ -1200,6 +1201,7 @@ export function syncBridgePublications(state: PersistedCmsDemoState): boolean {
                     sapo: sanitizeText(snap.sapo, 500),
                     categoryId: snap.categoryId ?? article.categoryId,
                     categoryLabel: sanitizeText(snap.categoryLabel ?? article.categoryLabel, 80),
+                    isFeatured: Boolean(article.isFeatured),
                     tags: (snap.tags ?? article.tags).map((t) => sanitizeText(t, 48)).filter(Boolean),
                     updatedAt: snap.publishedAt,
                     publishedAt: snap.publishedAt,

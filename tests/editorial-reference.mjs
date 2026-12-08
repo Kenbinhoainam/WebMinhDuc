@@ -268,14 +268,20 @@ try {
     await click(document.querySelector('.ed-actions a:not(.btn)'));
     assert.equal(location.pathname + location.search + location.hash,from);
   }
-  await act(() => navigate('/events?status=upcoming'));
-  assert.equal(document.querySelectorAll('.ed-event-line').length,2);
-  await click([...document.querySelectorAll('.ed-filters button')].find(el => el.textContent === 'Đã diễn ra'));
-  assert.equal(location.search,'?status=past');
-  assert.equal(document.querySelectorAll('.ed-event-line').length,1);
+  await act(() => navigate('/events?topic=culture'));
+  assert.equal(document.querySelectorAll('.ed-event-line').length,0,'redesigned /events removes legacy EventLine schedule list');
+  assert.ok(document.querySelector('.ed-events .ed-news-hero'));
+  assert.equal(document.querySelectorAll('.ed-archive-row').length,2);
+  await click([...document.querySelectorAll('.ed-filters button')].find(el => el.textContent === 'Hoạt động nhân sự'));
+  assert.equal(location.search,'?topic=hr');
+  assert.equal(document.querySelectorAll('.ed-archive-row').length,3);
   await act(() => navigate(-1));
-  assert.equal(location.search,'?status=upcoming');
-  assert.equal(document.querySelectorAll('.ed-event-line').length,2);
+  assert.equal(location.search,'?topic=culture');
+  assert.equal(document.querySelectorAll('.ed-archive-row').length,2);
+  await click(document.querySelector('.ed-archive a'));
+  assert.match(document.querySelector('.ed-crumbs a:last-child').getAttribute('href'),/^\/events\?topic=culture/);
+  await click(document.querySelector('.ed-actions a:not(.btn)'));
+  assert.equal(location.pathname,'/events');
   await act(() => root.unmount()); dom.window.close();
 
   // Verify HomeNews 3/6/3 composition, variants, unique images, and CMS selector compatibility across all 5 locales.
