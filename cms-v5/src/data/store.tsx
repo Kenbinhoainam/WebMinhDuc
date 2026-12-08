@@ -30,6 +30,23 @@ import {
 } from "./clock";
 import { computeArticleContentFingerprint } from "./editorialFingerprint";
 import {
+    hasPiiPermission,
+    maskEmailForStorage,
+    ROLE_LABELS,
+    stripPiiFromAuditDetail,
+    type SimulatedRole,
+} from "./piiPolicy";
+import {
+    resolveSyntheticPiiField,
+    type PiiResolveResult,
+} from "./syntheticPiiVault";
+import {
+    buildLeadExportPayload,
+    type BuildLeadExportResult,
+    type ExportDatasetScope,
+    type ExportPiiMode,
+} from "./exportPipeline";
+import {
     AUTH_SESSION_STORAGE_KEY,
     CMS_STATE_STORAGE_KEY,
     DEMO_BRIDGE_STORAGE_KEY,
@@ -220,6 +237,23 @@ interface CmsStoreValue {
     saveServicePillar: (service: ServicePillar) => void;
     addTaxonomy: (tax: Omit<ContentTaxonomy, "id">) => void;
     addExportRun: (run: Omit<ExportRunRecord, "id" | "at">) => void;
+    simulatedRole: SimulatedRole;
+    setSimulatedRole: (role: SimulatedRole) => void;
+    revealLeadPii: (lead: LeadRecord, field: "phone" | "email") => PiiResolveResult;
+    copyLeadPii: (lead: LeadRecord, field: "phone" | "email") => PiiResolveResult;
+    executeAuthorizedExport: (opts: {
+        scope: ExportDatasetScope;
+        mode: ExportPiiMode;
+        format: "CSV" | "XLSX";
+        datasetLabel: string;
+        heldCount: number;
+    }) => BuildLeadExportResult;
+    recordPiiSync: (opts: {
+        datasetLabel: string;
+        rowCount: number;
+        heldCount: number;
+        mode: ExportPiiMode;
+    }) => { ok: boolean; message: string };
     inviteAdmin: (name: string, email: string) => void;
     toggleAdminMfaReset: (adminId: string) => void;
     addAuditEvent: (action: string, objectCode: string, detail: string) => void;
@@ -293,6 +327,7 @@ export function CmsStoreProvider({
     const [resetEpoch, setResetEpoch] = useState<number>(initialBoot.state.resetEpoch);
     const [resetNonce, setResetNonce] = useState<number>(initialBoot.state.resetNonce);
     const [clockOffsetDays, setClockOffsetDays] = useState<number>(initialBoot.state.clockOffsetDays);
+    const [simulatedRole, setSimulatedRoleState] = useState<SimulatedRole>(initialBoot.state.simulatedRole ?? "SUPER_ADMIN");
     const lastCommittedMetaRef = useRef<{ resetEpoch: number; stateRevision: number }>({
         resetEpoch: initialBoot.state.resetEpoch,
         stateRevision: initialBoot.state.stateRevision,
@@ -367,6 +402,7 @@ export function CmsStoreProvider({
             stateRevision: lastCommittedMetaRef.current.stateRevision,
             resetNonce,
             clockOffsetDays,
+            simulatedRole,
             leads,
             duplicateGroups,
             jobs,
@@ -397,6 +433,7 @@ export function CmsStoreProvider({
             resetEpoch,
             resetNonce,
             clockOffsetDays,
+            simulatedRole,
             leads,
             duplicateGroups,
             jobs,
@@ -435,6 +472,7 @@ export function CmsStoreProvider({
         setResetEpoch(next.resetEpoch);
         setResetNonce(next.resetNonce);
         setClockOffsetDays(next.clockOffsetDays);
+        setSimulatedRoleState(next.simulatedRole ?? "SUPER_ADMIN");
         setLeads(next.leads);
         setDuplicateGroups(next.duplicateGroups);
         setJobs(next.jobs);
@@ -600,19 +638,73 @@ export function CmsStoreProvider({
 
     const addAuditEvent = useCallback((action: string, objectCode: string, detail: string) => {
         const actor = admins.find((a) => a.id === authSession.adminId) ?? CURRENT_ADMIN;
+        const safeObjectCode = objectCode.includes("@")
+            ? (maskEmailForStorage(objectCode) ?? "[EMAIL-REDACTED]")
+            : stripPiiFromAuditDetail(objectCode);
+        const safeDetail = stripPiiFromAuditDetail(detail);
         setAuditEvents((prev) => [
             {
                 id: `aud-${Date.now()}-${prev.length + 1}`,
                 at: nowDisplay(),
                 actorName: actor.name,
                 action,
-                objectCode,
+                objectCode: safeObjectCode,
                 ipMasked: "113.190.•••.40",
-                detail,
+                detail: safeDetail,
             },
             ...prev,
         ]);
     }, [admins, authSession.adminId, nowDisplay]);
+
+    const setSimulatedRole = useCallback(
+        (role: SimulatedRole) => {
+            setSimulatedRoleState(role);
+            addAuditEvent("PII_ROLE_SWITCHED", role, `Chuyển vai trò mô phỏng PII sang ${ROLE_LABELS[role]}`);
+        },
+        [addAuditEvent],
+    );
+
+    const revealLeadPii = useCallback(
+        (lead: LeadRecord, field: "phone" | "email"): PiiResolveResult => {
+            const res = resolveSyntheticPiiField(lead, field, simulatedRole, "PII_VIEW");
+            if (res.ok) {
+                addAuditEvent(
+                    field === "phone" ? "PII_REVEAL_PHONE" : "PII_REVEAL_EMAIL",
+                    lead.referenceCode,
+                    `Xem dữ liệu tổng hợp (${field}) theo vai trò ${simulatedRole}`,
+                );
+            } else if (res.reason === "PERMISSION_DENIED") {
+                addAuditEvent(
+                    "PII_ACCESS_DENIED",
+                    lead.referenceCode,
+                    `Từ chối xem PII (${field}) dưới vai trò ${simulatedRole}`,
+                );
+            }
+            return res;
+        },
+        [simulatedRole, addAuditEvent],
+    );
+
+    const copyLeadPii = useCallback(
+        (lead: LeadRecord, field: "phone" | "email"): PiiResolveResult => {
+            const res = resolveSyntheticPiiField(lead, field, simulatedRole, "PII_COPY");
+            if (res.ok) {
+                addAuditEvent(
+                    "PII_COPY",
+                    lead.referenceCode,
+                    `Sao chép dữ liệu tổng hợp (${field}) theo vai trò ${simulatedRole}`,
+                );
+            } else if (res.reason === "PERMISSION_DENIED") {
+                addAuditEvent(
+                    "PII_ACCESS_DENIED",
+                    lead.referenceCode,
+                    `Từ chối sao chép PII (${field}) dưới vai trò ${simulatedRole}`,
+                );
+            }
+            return res;
+        },
+        [simulatedRole, addAuditEvent],
+    );
 
     const triggerConflictDemo = useCallback((refCode = "MDV-F03-9X2P1L") => {
         setConflictLeadRef(refCode);
@@ -707,7 +799,16 @@ export function CmsStoreProvider({
     const eraseLead = useCallback(
         (leadId: string, typedCode: string, reason: string): boolean => {
             const current = leads.find((l) => l.id === leadId);
-            if (!current || current.erasedAt || typedCode.trim() !== current.referenceCode) return false;
+            if (!current || current.erasedAt) return false;
+            if (!hasPiiPermission(simulatedRole, "PII_ERASE")) {
+                addAuditEvent(
+                    "PII_ACCESS_DENIED",
+                    current.referenceCode,
+                    `Từ chối xóa/ẩn danh hóa dữ liệu (PII_ERASE) dưới vai trò ${simulatedRole}`,
+                );
+                return false;
+            }
+            if (typedCode.trim() !== current.referenceCode) return false;
 
             const dupGroupId = current.duplicateGroupId;
             const remainingActiveSiblings = dupGroupId
@@ -811,9 +912,14 @@ export function CmsStoreProvider({
                 current.referenceCode,
                 "Ẩn danh hóa dữ liệu cá nhân; giữ dấu vết kiểm toán không chứa PII",
             );
+            addAuditEvent(
+                "PII_ERASE",
+                current.referenceCode,
+                `Thực hiện ẩn danh hóa PII theo vai trò ${simulatedRole}`,
+            );
             return true;
         },
-        [leads, bridgeSubmissionMap, addAuditEvent, nowDisplay],
+        [leads, bridgeSubmissionMap, simulatedRole, addAuditEvent, nowDisplay],
     );
 
     const mergeDuplicateGroup = useCallback(
@@ -1394,6 +1500,74 @@ export function CmsStoreProvider({
         [addAuditEvent, nowDisplay],
     );
 
+    const executeAuthorizedExport = useCallback(
+        (opts: {
+            scope: ExportDatasetScope;
+            mode: ExportPiiMode;
+            format: "CSV" | "XLSX";
+            datasetLabel: string;
+            heldCount: number;
+        }): BuildLeadExportResult => {
+            const result = buildLeadExportPayload({
+                leads,
+                scope: opts.scope,
+                mode: opts.mode,
+                role: simulatedRole,
+            });
+            if (!result.ok) {
+                addAuditEvent("PII_ACCESS_DENIED", opts.scope, result.message);
+                return result;
+            }
+            const actor = admins.find((a) => a.id === authSession.adminId) ?? CURRENT_ADMIN;
+            addExportRun({
+                format: opts.format,
+                dataset: `${opts.datasetLabel} [${opts.mode === "FULL_SYNTHETIC" ? "Tổng hợp đầy đủ" : "Che PII"}]`,
+                rowCount: result.summary.exportableCount,
+                heldCount: opts.heldCount,
+                status: "COMPLETED",
+                actor: actor.name,
+            });
+            addAuditEvent(
+                opts.mode === "FULL_SYNTHETIC" ? "PII_EXPORT_FULL" : "PII_EXPORT_MASKED",
+                opts.scope,
+                `${opts.format} ${opts.datasetLabel}: ${result.summary.exportableCount} hồ sơ (${result.summary.syntheticCount} tổng hợp, ${result.summary.maskedOnlyCount} giữ che)`,
+            );
+            return result;
+        },
+        [leads, simulatedRole, admins, authSession.adminId, addExportRun, addAuditEvent],
+    );
+
+    const recordPiiSync = useCallback(
+        (opts: {
+            datasetLabel: string;
+            rowCount: number;
+            heldCount: number;
+            mode: ExportPiiMode;
+        }): { ok: boolean; message: string } => {
+            if (!hasPiiPermission(simulatedRole, "PII_SYNC")) {
+                const msg = `Vai trò ${simulatedRole} không được phép đồng bộ dữ liệu (yêu cầu PII_SYNC).`;
+                addAuditEvent("PII_ACCESS_DENIED", "GOOGLE_SHEETS", msg);
+                return { ok: false, message: msg };
+            }
+            const actor = admins.find((a) => a.id === authSession.adminId) ?? CURRENT_ADMIN;
+            addExportRun({
+                format: "GOOGLE_SHEETS",
+                dataset: `${opts.datasetLabel} [${opts.mode === "FULL_SYNTHETIC" ? "Tổng hợp đầy đủ" : "Che PII"}]`,
+                rowCount: opts.rowCount,
+                heldCount: opts.heldCount,
+                status: "COMPLETED",
+                actor: actor.name,
+            });
+            addAuditEvent(
+                "PII_SYNC",
+                "GOOGLE_SHEETS",
+                `Đồng bộ mô phỏng (${opts.mode}): ${opts.rowCount} hồ sơ, giữ trùng ${opts.heldCount}`,
+            );
+            return { ok: true, message: "Đã ghi nhận phiên đồng bộ mô phỏng Google Sheets." };
+        },
+        [simulatedRole, admins, authSession.adminId, addExportRun, addAuditEvent],
+    );
+
     const inviteAdmin = useCallback(
         (name: string, email: string) => {
             const initials = name
@@ -1728,6 +1902,12 @@ export function CmsStoreProvider({
             saveServicePillar,
             addTaxonomy,
             addExportRun,
+            simulatedRole,
+            setSimulatedRole,
+            revealLeadPii,
+            copyLeadPii,
+            executeAuthorizedExport,
+            recordPiiSync,
             inviteAdmin,
             toggleAdminMfaReset,
             addAuditEvent,
@@ -1810,6 +1990,12 @@ export function CmsStoreProvider({
             saveServicePillar,
             addTaxonomy,
             addExportRun,
+            simulatedRole,
+            setSimulatedRole,
+            revealLeadPii,
+            copyLeadPii,
+            executeAuthorizedExport,
+            recordPiiSync,
             inviteAdmin,
             toggleAdminMfaReset,
             addAuditEvent,

@@ -33,6 +33,13 @@ import {
 } from "./fixture";
 import { FORM_META } from "./lifecycles";
 import { SYNTHETIC_FIXTURE_ANCHOR, SYNTHETIC_FIXTURE_CLOCK, type PrototypeClock } from "./clock";
+import {
+    isSimulatedRole,
+    maskEmailForStorage,
+    maskPhoneForStorage,
+    stripPiiFromAuditDetail,
+    type SimulatedRole,
+} from "./piiPolicy";
 import { hasLivePublishedSnapshot } from "@/screens/editorial/editorialWorkflow";
 import { cmsAsset } from "@/utils/asset";
 
@@ -214,6 +221,7 @@ export interface PersistedCmsDemoState {
     stateRevision: number;
     resetNonce: number;
     clockOffsetDays: number;
+    simulatedRole: SimulatedRole;
     leads: LeadRecord[];
     duplicateGroups: DuplicateGroup[];
     jobs: JobRecord[];
@@ -316,8 +324,20 @@ export function createDefaultPersistedCmsState(
         stateRevision: 0,
         resetNonce,
         clockOffsetDays: 0,
-        leads: INITIAL_LEADS.map((l) => structuredClone(l)),
-        duplicateGroups: INITIAL_DUPLICATE_GROUPS.map((g) => ({ ...g, leadRefs: [...g.leadRefs] })),
+        simulatedRole: "SUPER_ADMIN",
+        leads: INITIAL_LEADS.map((l) => {
+            const cloned = structuredClone(l);
+            return {
+                ...cloned,
+                phoneE164: maskPhoneForStorage(cloned.phoneE164),
+                email: maskEmailForStorage(cloned.email),
+            };
+        }),
+        duplicateGroups: INITIAL_DUPLICATE_GROUPS.map((g) => ({
+            ...g,
+            phoneE164: maskPhoneForStorage(g.phoneE164),
+            leadRefs: [...g.leadRefs],
+        })),
         jobs: INITIAL_JOBS.map((j) => structuredClone(j)),
         articles: INITIAL_ARTICLES.map((a) => structuredClone(a)),
         taxonomies: INITIAL_TAXONOMIES.map((t) => structuredClone(t)),
@@ -346,7 +366,9 @@ export function createDefaultPersistedCmsState(
         ingestedSubmissionIds: [],
         erasedSubmissionIds: [],
         erasedReferenceCodes: [],
-        bridgePhoneFingerprints: {},
+        bridgePhoneFingerprints: Object.fromEntries(
+            INITIAL_LEADS.map((lead) => [lead.id, computePhoneFingerprint(lead.phoneE164)]),
+        ),
         bridgeSubmissionMap: {},
     };
 }
@@ -368,23 +390,18 @@ export function computePhoneFingerprint(rawPhone: string): string {
     return `fnv:${(h1 >>> 0).toString(16).padStart(8, "0")}${(h2 >>> 0).toString(16).padStart(8, "0")}`;
 }
 
-const FREE_TEXT_PHONE_RE = /(?:\+84|0)(?:[\s.\-]*\d){8,10}\b/g;
+const FREE_TEXT_PHONE_RE = /(?<!\d)(?:\+84|0)(?:[\s.\-()]*\d){8,10}(?!\d)/g;
 const FREE_TEXT_EMAIL_RE = /\b[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g;
-const SYNTHETIC_FIXTURE_PHONE_RE = /^\+84 900 000 0\d{2}$/;
-const MASKED_PHONE_RE = /^\+84 ••• ••• \d{3}$/;
-const SYNTHETIC_EMAIL_RE = /^[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9.-]+\.example$/i;
-const MASKED_EMAIL_RE = /^[^@\s]+\*\*\*@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/i;
+const ADMIN_DEMO_EMAIL_RE = /^[A-Za-z0-9._%+-]{1,64}@minhduc\.example$/i;
+const MASKED_EMAIL_RE = /^[^@\s]\*\*\*@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/i;
 
 function sanitizeText(raw: unknown, maxLen = 180): string {
     if (typeof raw !== "string") return "";
     return raw
         .replace(/[\u0000-\u001F\u007F]/g, " ")
-        .replace(/\b\d{9,12}\b/g, "[ID-REDACTED]")
-        .replace(FREE_TEXT_PHONE_RE, (match) => {
-            const digits = match.replace(/\D/g, "");
-            return /^(?:84|0)9000000\d\d$/.test(digits) ? match : "[PHONE-REDACTED]";
-        })
+        .replace(FREE_TEXT_PHONE_RE, "[PHONE-REDACTED]")
         .replace(FREE_TEXT_EMAIL_RE, (match) => (MASKED_EMAIL_RE.test(match) ? match : "[EMAIL-REDACTED]"))
+        .replace(/\b\d{9,12}\b/g, "[ID-REDACTED]")
         .replace(/\s+/g, " ")
         .trim()
         .slice(0, maxLen);
@@ -401,28 +418,18 @@ function sanitizeMultilineText(raw: unknown, maxLen = 2000): string {
 }
 
 function sanitizeLeadPhone(raw: unknown): string {
-    if (typeof raw !== "string") return "+84 ••• ••• 000";
-    const trimmed = raw.trim();
-    if (trimmed === "ERASED") return "ERASED";
-    if (MASKED_PHONE_RE.test(trimmed) || SYNTHETIC_FIXTURE_PHONE_RE.test(trimmed)) {
-        return trimmed;
-    }
-    const tail3 = trimmed.replace(/\D/g, "").slice(-3) || "000";
-    return `+84 ••• ••• ${tail3}`;
+    return maskPhoneForStorage(raw);
 }
 
 function sanitizeLeadEmail(raw: unknown): string | null {
-    if (typeof raw !== "string") return null;
+    return maskEmailForStorage(raw);
+}
+
+function sanitizeAdminEmail(raw: unknown): string {
+    if (typeof raw !== "string") return "admin@minhduc.example";
     const trimmed = raw.replace(/[\u0000-\u001F\u007F]/g, " ").trim().slice(0, 120);
-    if (!trimmed) return null;
-    if (MASKED_EMAIL_RE.test(trimmed) || SYNTHETIC_EMAIL_RE.test(trimmed)) {
-        return trimmed;
-    }
-    const at = trimmed.indexOf("@");
-    if (at <= 0 || at === trimmed.length - 1) return null;
-    const domain = trimmed.slice(at + 1).replace(/[^A-Za-z0-9.-]/g, "");
-    if (!domain.includes(".")) return null;
-    return `${trimmed[0]}***@${domain}`;
+    if (ADMIN_DEMO_EMAIL_RE.test(trimmed)) return trimmed.toLowerCase();
+    return maskEmailForStorage(trimmed) ?? "admin@minhduc.example";
 }
 
 function sanitizeSafeRouteOrUrl(raw: unknown, fallback: string): string {
@@ -566,11 +573,37 @@ function sanitizeStateForStorage(state: PersistedCmsDemoState): PersistedCmsDemo
     const safeArticles = state.articles.map((article) => sanitizeArticleRecord(article, safeMediaIds));
 
     // FINAL-02: Uniform sanitization for ALL leads (no fixtureIds bypass!)
+    // Preserve F03 duplicate detection fingerprints before masking raw phones for storage
+    // Scrub erased lead IDs so no fingerprint residue survives erasure.
+    const erasedLeadIds = new Set(state.leads.filter((l) => Boolean(l.erasedAt)).map((l) => l.id));
+    const nextBridgeFingerprints: Record<string, string> = { ...(state.bridgePhoneFingerprints || {}) };
+    for (const erasedId of erasedLeadIds) {
+        delete nextBridgeFingerprints[erasedId];
+    }
+    for (const fx of INITIAL_LEADS) {
+        if (!erasedLeadIds.has(fx.id) && !nextBridgeFingerprints[fx.id]) {
+            nextBridgeFingerprints[fx.id] = computePhoneFingerprint(fx.phoneE164);
+        }
+    }
+    for (const lead of state.leads) {
+        if (
+            !lead.erasedAt &&
+            lead.phoneE164 &&
+            lead.phoneE164 !== "ERASED" &&
+            !lead.phoneE164.includes("•••") &&
+            !nextBridgeFingerprints[lead.id]
+        ) {
+            nextBridgeFingerprints[lead.id] = computePhoneFingerprint(lead.phoneE164);
+        }
+    }
+
     const safeLeads = state.leads.map((lead) => {
         if (lead.erasedAt) {
             return {
                 ...lead,
                 contactName: "[ĐÃ XÓA]",
+                company: "[ĐÃ XÓA]",
+                context: sanitizeText(lead.context, 160),
                 initials: "XX",
                 phoneE164: "ERASED",
                 email: null,
@@ -700,6 +733,7 @@ function sanitizeStateForStorage(state: PersistedCmsDemoState): PersistedCmsDemo
 
     return {
         ...state,
+        simulatedRole: isSimulatedRole(state.simulatedRole) ? state.simulatedRole : "SUPER_ADMIN",
         duplicateGroups: state.duplicateGroups.map((g) => ({
             ...g,
             jobTitle: sanitizeText(g.jobTitle, 160),
@@ -716,7 +750,7 @@ function sanitizeStateForStorage(state: PersistedCmsDemoState): PersistedCmsDemo
         admins: state.admins.map((a) => ({
             ...a,
             name: sanitizeText(a.name, 80),
-            email: sanitizeLeadEmail(a.email) ?? "admin@minhduc.example",
+            email: sanitizeAdminEmail(a.email),
         })),
         corporateProfile: {
             ...state.corporateProfile,
@@ -743,8 +777,14 @@ function sanitizeStateForStorage(state: PersistedCmsDemoState): PersistedCmsDemo
             actorName: sanitizeText(e.actorName, 80),
             action: sanitizeText(e.action, 64),
             objectCode: sanitizeText(e.objectCode, 80),
-            detail: sanitizeText(e.detail, 240),
+            detail: stripPiiFromAuditDetail(sanitizeText(e.detail, 240)),
         })),
+        exportRuns: state.exportRuns.map((run) => ({
+            ...run,
+            dataset: sanitizeText(run.dataset, 160),
+            actor: sanitizeText(run.actor, 80),
+        })),
+        bridgePhoneFingerprints: nextBridgeFingerprints,
         zaloThreads: safeThreads,
         webhookLogs: state.webhookLogs.map((w) => ({
             ...w,
@@ -865,6 +905,7 @@ export function parsePersistedCmsState(raw: string): {
             stateRevision: safeRev,
             resetNonce: safeNonce,
             clockOffsetDays: safeOffset,
+            simulatedRole: isSimulatedRole(parsed.simulatedRole) ? parsed.simulatedRole : "SUPER_ADMIN",
             duplicateGroups: Array.isArray(parsed.duplicateGroups) ? parsed.duplicateGroups : fallback.duplicateGroups,
             taxonomies: Array.isArray(parsed.taxonomies) ? parsed.taxonomies : fallback.taxonomies,
             media: Array.isArray(parsed.media) ? parsed.media : fallback.media,

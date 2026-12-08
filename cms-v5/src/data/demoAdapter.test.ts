@@ -538,4 +538,43 @@ describe("demoAdapter", () => {
         expect(raw).not.toContain("hr.secret@realcompany.com");
         expect(raw).not.toContain("001099012345");
     });
+
+    it("CMS-PII-V2: never persists unmasked synthetic phones/emails in localStorage while preserving F03 duplicate matching and cleaning erased fingerprints", () => {
+        const state = createDefaultPersistedCmsState();
+        // Even default created state holds masked PII + pre-seeded fingerprints
+        expect(state.leads.some((l) => l.phoneE164.includes("900 000"))).toBe(false);
+        expect(state.leads.some((l) => l.phoneE164.startsWith("+84 ••• •••"))).toBe(true);
+
+        // Add synthetic lead into audit text to verify audit scrubbing on persist
+        state.auditEvents.unshift({
+            id: "aud-leak-attempt",
+            at: "08/12/2026 10:00",
+            actorName: "Thảo Vy",
+            action: "PII_REVEAL_PHONE",
+            objectCode: state.leads[0].referenceCode,
+            ipMasked: "113.190.•••.40",
+            detail: "Viewed +84 900 000 001 and lan.nguyen@partner-demo.example",
+        });
+
+        persistCmsState(state);
+        const rawStored = window.localStorage.getItem(CMS_STATE_STORAGE_KEY) || "";
+        expect(rawStored).not.toContain("900 000");
+        expect(rawStored).not.toContain("0900000001");
+        expect(rawStored).not.toContain("lan.nguyen@partner-demo.example");
+        expect(rawStored).toContain("[PHONE-REDACTED]");
+        expect(rawStored).toContain("[EMAIL-REDACTED]");
+
+        // Erasing an INITIAL_LEADS item scrubs its bridgePhoneFingerprint on persist
+        const firstLeadId = state.leads[0].id;
+        expect(state.bridgePhoneFingerprints[firstLeadId]).toBeTruthy();
+        const afterErase = {
+            ...state,
+            leads: state.leads.map((l) =>
+                l.id === firstLeadId ? { ...l, erasedAt: "08/12/2026 10:05" } : l,
+            ),
+        };
+        persistCmsState(afterErase);
+        const reloadedErased = loadPersistedCmsState().state;
+        expect(reloadedErased.bridgePhoneFingerprints[firstLeadId]).toBeUndefined();
+    });
 });

@@ -23,6 +23,7 @@ import {
 } from "@/components/mdv";
 import type { ActiveSessionRow } from "@/data/demoAdapter";
 import type { AuditEvent } from "@/data/fixture";
+import { hasPiiPermission, ROLE_SHORT_LABELS } from "@/data/piiPolicy";
 import { normalizeVietnamese } from "@/data/selectors";
 import { useCmsStore, type PrototypeUiState } from "@/data/store";
 import { PageHeader } from "@/shell";
@@ -39,6 +40,7 @@ const TAB_ROUTES: Record<SystemTab, string> = {
 
 const AUDIT_FILTER_OPTIONS = [
     { id: "ALL", label: "Tất cả loại thao tác" },
+    { id: "PII", label: "PII_* (Bảo vệ & truy cập PII)" },
     { id: "LEAD_ERASED", label: "LEAD_ERASED (Ẩn danh hóa)" },
     { id: "DUPLICATE", label: "DUPLICATE_* (Rà soát trùng)" },
     { id: "ADMIN", label: "ADMIN_* (Tài khoản & MFA)" },
@@ -63,6 +65,7 @@ export function SystemScreen() {
         admins,
         currentAdmin,
         auditEvents,
+        simulatedRole,
         uiState,
         setUiState,
         triggerConflictDemo,
@@ -120,10 +123,14 @@ export function SystemScreen() {
         return hasErased ? auditEvents : [...auditEvents, HISTORICAL_ERASURE_TRACE];
     }, [auditEvents]);
 
+    const canViewAudit = hasPiiPermission(simulatedRole, "PII_AUDIT_VIEW");
+
     const filteredAudit = useMemo(() => {
+        if (!canViewAudit) return [];
         const q = normalizeVietnamese(auditQuery);
         return allAuditRows.filter((ev) => {
             if (auditActionFilter !== "ALL") {
+                if (auditActionFilter === "PII" && !ev.action.startsWith("PII_")) return false;
                 if (auditActionFilter === "LEAD_ERASED" && ev.action !== "LEAD_ERASED") return false;
                 if (auditActionFilter === "DUPLICATE" && !ev.action.startsWith("DUPLICATE")) return false;
                 if (auditActionFilter === "ADMIN" && !ev.action.startsWith("ADMIN")) return false;
@@ -134,7 +141,7 @@ export function SystemScreen() {
             const hay = normalizeVietnamese(`${ev.actorName} ${ev.action} ${ev.objectCode} ${ev.detail}`);
             return hay.includes(q);
         });
-    }, [allAuditRows, auditQuery, auditActionFilter]);
+    }, [canViewAudit, allAuditRows, auditQuery, auditActionFilter]);
 
     // Tab 4: System Settings (persisted in store)
     const [senderEmail, setSenderEmail] = useState("no-reply@minhduc.example");
@@ -174,11 +181,13 @@ export function SystemScreen() {
                         type="pill-color"
                         size="sm"
                         color={
-                            ev.action === "LEAD_ERASED"
+                            ev.action === "LEAD_ERASED" || ev.action === "PII_ERASE" || ev.action === "PII_ACCESS_DENIED"
                                 ? "error"
-                                : ev.action.startsWith("DUPLICATE")
+                                : ev.action.startsWith("DUPLICATE") || ev.action === "PII_EXPORT_FULL" || ev.action === "PII_SYNC"
                                   ? "warning"
-                                  : "gray"
+                                  : ev.action.startsWith("PII_")
+                                    ? "brand"
+                                    : "gray"
                         }
                     >
                         {ev.actorName}
@@ -517,94 +526,106 @@ export function SystemScreen() {
 
                     {activeTab === "audit" ? (
                         <div className="flex flex-col gap-5">
-                            <InlineAlert
-                                variant="info"
-                                title="Nhật ký kiểm toán bất biến (Append-only · Không chứa PII)"
-                                description="Mọi sự kiện cập nhật, giữ trùng (DUPLICATE_*), ẩn danh hóa (LEAD_ERASED), xuất dữ liệu và thao tác quản trị được lưu cục bộ trong trình duyệt hiện tại theo mã tham chiếu MDV-* (mô phỏng thiết kế bất biến không chứa PII; sẽ xóa khi đặt lại dữ liệu mẫu hoặc xóa bộ nhớ trình duyệt)."
-                            />
-
-                            <Card className="overflow-hidden">
-                                <CardHeader
-                                    title="Lịch sử thao tác hệ thống"
-                                    subtitle={`${filteredAudit.length} bản ghi hiển thị`}
+                            {!canViewAudit ? (
+                                <InlineAlert
+                                    variant="warning"
+                                    title={`Vai trò mô phỏng ${ROLE_SHORT_LABELS[simulatedRole]} không có quyền PII_AUDIT_VIEW`}
+                                    description="Bảng sự kiện kiểm toán và chi tiết truy cập PII bị khóa hoàn toàn ở cấp dữ liệu đối với vai trò này. Vui lòng chuyển sang Manager hoặc Super Admin để kiểm toán."
                                 />
-                                <div className="flex flex-col gap-3 border-b border-secondary px-4 py-4 md:flex-row md:items-center md:justify-between md:px-6" data-mdv-field>
-                                    <div className="w-full md:max-w-[320px]">
-                                        <Input
-                                            placeholder="Tìm mã MDV, hành động, chi tiết..."
-                                            icon={SearchLg}
-                                            size="sm"
-                                            value={auditQuery}
-                                            onChange={setAuditQuery}
-                                        />
-                                    </div>
-                                    <div className="w-full md:w-[280px]">
-                                        <Select
-                                            aria-label="Lọc theo loại sự kiện"
-                                            size="sm"
-                                            selectedKey={auditActionFilter}
-                                            onSelectionChange={(k) => setAuditActionFilter(String(k))}
-                                            items={AUDIT_FILTER_OPTIONS}
-                                        >
-                                            {(item) => <Select.Item id={item.id}>{item.label}</Select.Item>}
-                                        </Select>
-                                    </div>
-                                </div>
+                            ) : (
+                                <>
+                                    <InlineAlert
+                                        variant="info"
+                                        title="Nhật ký kiểm toán bất biến (Append-only · Không chứa PII)"
+                                        description="Mọi sự kiện truy cập PII (PII_*), cập nhật, giữ trùng (DUPLICATE_*), ẩn danh hóa (LEAD_ERASED), xuất dữ liệu và thao tác quản trị được lưu cục bộ trong trình duyệt hiện tại theo mã tham chiếu MDV-* (mô phỏng thiết kế bất biến không chứa PII; sẽ xóa khi đặt lại dữ liệu mẫu hoặc xóa bộ nhớ trình duyệt)."
+                                    />
 
-                                <div className="mdv-table-64 hidden md:block">
-                                    <Table aria-label="Nhật ký thao tác bất biến" size="md">
-                                        <Table.Header>
-                                            <Table.Head id="time" label="Thời gian" isRowHeader />
-                                            <Table.Head id="actor" label="Tác nhân" />
-                                            <Table.Head id="action" label="Sự kiện" />
-                                            <Table.Head id="object" label="Mã đối tượng" />
-                                            <Table.Head id="ip" label="IP (ẩn)" />
-                                            <Table.Head id="detail" label="Chi tiết (không PII)" />
-                                        </Table.Header>
-                                        <Table.Body>
-                                            {filteredAudit.map((ev) => (
-                                                <Table.Row key={ev.id} id={ev.id}>
-                                                    <Table.Cell className="tabular whitespace-nowrap">{ev.at}</Table.Cell>
-                                                    <Table.Cell className="whitespace-nowrap font-medium text-primary">
-                                                        {ev.actorName}
-                                                    </Table.Cell>
-                                                    <Table.Cell className="whitespace-nowrap">
-                                                        <Badge
-                                                            type="pill-color"
-                                                            size="sm"
-                                                            color={
-                                                                ev.action === "LEAD_ERASED"
-                                                                    ? "error"
-                                                                    : ev.action.startsWith("DUPLICATE")
-                                                                      ? "warning"
-                                                                      : "gray"
-                                                            }
-                                                        >
-                                                            <span className="font-mono-code text-[12px]">{ev.action}</span>
-                                                        </Badge>
-                                                    </Table.Cell>
-                                                    <Table.Cell className="whitespace-nowrap">
-                                                        <span className="font-mono-code text-[13px] font-medium text-primary">
-                                                            {ev.objectCode}
-                                                        </span>
-                                                    </Table.Cell>
-                                                    <Table.Cell className="whitespace-nowrap">
-                                                        <span className="font-mono-code text-[12px] text-tertiary">{ev.ipMasked}</span>
-                                                    </Table.Cell>
-                                                    <Table.Cell>
-                                                        <span className="line-clamp-2 text-[13px] leading-[18px] text-secondary">
-                                                            {ev.detail}
-                                                        </span>
-                                                    </Table.Cell>
-                                                </Table.Row>
-                                            ))}
-                                        </Table.Body>
-                                    </Table>
-                                </div>
-                                <div className="md:hidden">
-                                    <RowCardList items={mobileAuditCards} />
-                                </div>
-                            </Card>
+                                    <Card className="overflow-hidden">
+                                        <CardHeader
+                                            title="Lịch sử thao tác hệ thống"
+                                            subtitle={`${filteredAudit.length} bản ghi hiển thị`}
+                                        />
+                                        <div className="flex flex-col gap-3 border-b border-secondary px-4 py-4 md:flex-row md:items-center md:justify-between md:px-6" data-mdv-field>
+                                            <div className="w-full md:max-w-[320px]">
+                                                <Input
+                                                    placeholder="Tìm mã MDV, hành động, chi tiết..."
+                                                    icon={SearchLg}
+                                                    size="sm"
+                                                    value={auditQuery}
+                                                    onChange={setAuditQuery}
+                                                />
+                                            </div>
+                                            <div className="w-full md:w-[280px]">
+                                                <Select
+                                                    aria-label="Lọc theo loại sự kiện"
+                                                    size="sm"
+                                                    selectedKey={auditActionFilter}
+                                                    onSelectionChange={(k) => setAuditActionFilter(String(k))}
+                                                    items={AUDIT_FILTER_OPTIONS}
+                                                >
+                                                    {(item) => <Select.Item id={item.id}>{item.label}</Select.Item>}
+                                                </Select>
+                                            </div>
+                                        </div>
+
+                                        <div className="mdv-table-64 hidden md:block">
+                                            <Table aria-label="Nhật ký thao tác bất biến" size="md">
+                                                <Table.Header>
+                                                    <Table.Head id="time" label="Thời gian" isRowHeader />
+                                                    <Table.Head id="actor" label="Tác nhân" />
+                                                    <Table.Head id="action" label="Sự kiện" />
+                                                    <Table.Head id="object" label="Mã đối tượng" />
+                                                    <Table.Head id="ip" label="IP (ẩn)" />
+                                                    <Table.Head id="detail" label="Chi tiết (không PII)" />
+                                                </Table.Header>
+                                                <Table.Body>
+                                                    {filteredAudit.map((ev) => (
+                                                        <Table.Row key={ev.id} id={ev.id}>
+                                                            <Table.Cell className="tabular whitespace-nowrap">{ev.at}</Table.Cell>
+                                                            <Table.Cell className="whitespace-nowrap font-medium text-primary">
+                                                                {ev.actorName}
+                                                            </Table.Cell>
+                                                            <Table.Cell className="whitespace-nowrap">
+                                                                <Badge
+                                                                    type="pill-color"
+                                                                    size="sm"
+                                                                    color={
+                                                                        ev.action === "LEAD_ERASED" || ev.action === "PII_ERASE" || ev.action === "PII_ACCESS_DENIED"
+                                                                            ? "error"
+                                                                            : ev.action.startsWith("DUPLICATE") || ev.action === "PII_EXPORT_FULL" || ev.action === "PII_SYNC"
+                                                                              ? "warning"
+                                                                              : ev.action.startsWith("PII_")
+                                                                                ? "brand"
+                                                                                : "gray"
+                                                                    }
+                                                                >
+                                                                    <span className="font-mono-code text-[12px]">{ev.action}</span>
+                                                                </Badge>
+                                                            </Table.Cell>
+                                                            <Table.Cell className="whitespace-nowrap">
+                                                                <span className="font-mono-code text-[13px] font-medium text-primary">
+                                                                    {ev.objectCode}
+                                                                </span>
+                                                            </Table.Cell>
+                                                            <Table.Cell className="whitespace-nowrap">
+                                                                <span className="font-mono-code text-[12px] text-tertiary">{ev.ipMasked}</span>
+                                                            </Table.Cell>
+                                                            <Table.Cell>
+                                                                <span className="line-clamp-2 text-[13px] leading-[18px] text-secondary">
+                                                                    {ev.detail}
+                                                                </span>
+                                                            </Table.Cell>
+                                                        </Table.Row>
+                                                    ))}
+                                                </Table.Body>
+                                            </Table>
+                                        </div>
+                                        <div className="md:hidden">
+                                            <RowCardList items={mobileAuditCards} />
+                                        </div>
+                                    </Card>
+                                </>
+                            )}
                         </div>
                     ) : null}
 

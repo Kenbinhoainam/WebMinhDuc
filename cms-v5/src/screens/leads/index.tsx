@@ -27,6 +27,7 @@ import {
 import { SYNTHETIC_FIXTURE_ANCHOR } from "@/data/clock";
 import { maskPhone, type LeadRecord } from "@/data/fixture";
 import { FORM_META, FORM_ORDER, getFilterableStatuses, getStatusMeta, type FormCode } from "@/data/lifecycles";
+import { ROLE_SHORT_LABELS, SIMULATED_ROLE_ORDER, type SimulatedRole } from "@/data/piiPolicy";
 import {
     computeClockOffsetDays,
     computeFormTabCounts,
@@ -62,7 +63,12 @@ export function LeadsScreen() {
     const isMd = useBreakpoint("md");
     const { leadId } = useParams<{ leadId?: string }>();
     const [searchParams, setSearchParams] = useSearchParams();
-    const { leads, duplicateGroups, admins, clock, bridgeSubmissionMap } = useCmsStore();
+    const { leads, duplicateGroups, admins, clock, bridgeSubmissionMap, simulatedRole, setSimulatedRole } = useCmsStore();
+
+    const simulatedRoleOptions = useMemo(
+        () => SIMULATED_ROLE_ORDER.map((r) => ({ id: r, label: `Vai trò PII: ${ROLE_SHORT_LABELS[r]}` })),
+        [],
+    );
 
     const activeFormParam = searchParams.get("form");
     const activeForm: "ALL" | FormCode = isFormCode(activeFormParam) ? activeFormParam : "ALL";
@@ -383,6 +389,17 @@ export function LeadsScreen() {
                 className="mb-1.5 md:mb-2"
                 actions={
                     <>
+                        <div className="w-[196px]" data-mdv-field>
+                            <Select
+                                size="sm"
+                                aria-label="Vai trò mô phỏng PII"
+                                selectedKey={simulatedRole}
+                                onSelectionChange={(k) => setSimulatedRole(String(k) as SimulatedRole)}
+                                items={simulatedRoleOptions}
+                            >
+                                {(item) => <Select.Item id={item.id}>{item.label}</Select.Item>}
+                            </Select>
+                        </div>
                         {pendingDuplicates > 0 ? (
                             <Button
                                 color="secondary"

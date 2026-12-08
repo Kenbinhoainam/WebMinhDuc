@@ -10,7 +10,7 @@ const { chromium } = require('../node_modules/playwright');
 const AxeBuilder = require('../node_modules/@axe-core/playwright').default;
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
-const EVIDENCE_DIR = join(ROOT, 'docs', 'cms-demo', 'evidence');
+const EVIDENCE_DIR = process.env.MDV_EVIDENCE_DIR || join(ROOT, 'docs', 'cms-demo', 'evidence');
 
 const MIME_TYPES = {
     '.html': 'text/html; charset=utf-8',
@@ -759,7 +759,135 @@ async function runDemoWorkflows(browser, baseUrl, label, saveScreenshots) {
     assert.equal(leaderImgsBroken.length, 0, `Broken leader images: ${JSON.stringify(leaderImgsBroken)}`);
     console.log(`PASS [${label}] DEMO-09 (FINAL-04) Public non-regression: 5 partners + 3 cleared leaders`);
 
-    guards.assertClean(`${label} DEMO-01..09`);
+    // --- DEMO-10 (CMS-PII-V2): Zero raw PII in storage, role simulation, vault reveal/remask, public fail-closed, FULL_SYNTHETIC export & audit ---
+    const piiStoredBefore = await page.evaluate(() => localStorage.getItem('mdv.cms.demo.state.v1') || '');
+    assert.ok(!piiStoredBefore.includes('900 000'), 'localStorage must not persist raw synthetic +84 900 000 phones');
+    assert.ok(!piiStoredBefore.includes('0900000001'), 'localStorage must not persist raw synthetic local phones');
+    assert.ok(!piiStoredBefore.includes('minhquan.demo@viet-han-precision.example'), 'localStorage must not persist raw synthetic emails');
+
+    await page.goto(`${cmsRoot}leads`, { waitUntil: 'networkidle' });
+    await page.locator('tr', { hasText: 'MDV-F01-7K4M2P' }).first().click();
+    const synthDrawer = page.locator('[role="dialog"]').first();
+    await synthDrawer.waitFor({ timeout: 10000 });
+    await synthDrawer.locator('text=Dữ liệu tổng hợp (Demo)').first().waitFor({ timeout: 10000 });
+    if (saveScreenshots) {
+        await mkdir(EVIDENCE_DIR, { recursive: true });
+        await page.screenshot({ path: join(EVIDENCE_DIR, `wave-b-${label.toLowerCase().replace(/[^a-z0-9]/g, '_')}-drawer-masked.png`) });
+    }
+
+    await synthDrawer.locator('button', { hasText: 'Hiện SĐT' }).click();
+    await synthDrawer.locator('text=+84 900 000 001').first().waitFor({ timeout: 10000 });
+    await synthDrawer.locator('button', { hasText: 'Hiện email' }).click();
+    await synthDrawer.locator('text=minhquan.demo@viet-han-precision.example').first().waitFor({ timeout: 10000 });
+    await synthDrawer.locator('button', { hasText: 'Sao chép SĐT' }).click();
+    if (saveScreenshots) {
+        await page.screenshot({ path: join(EVIDENCE_DIR, `wave-b-${label.toLowerCase().replace(/[^a-z0-9]/g, '_')}-drawer-revealed.png`) });
+    }
+
+    // Navigating to next lead auto-remasks immediately
+    await page.keyboard.press('ArrowDown');
+    await page.waitForFunction(
+        () => !document.querySelector('[role="dialog"]')?.textContent?.includes('+84 900 000'),
+        null,
+        { timeout: 10000 },
+    );
+    await page.keyboard.press('Escape');
+
+    // Switch Simulated Role -> VIEWER and verify PII_VIEW denial
+    await page.getByRole('button', { name: /Vai trò mô phỏng PII/i }).click();
+    await page.getByRole('option', { name: /Viewer/i }).click();
+    await page.locator('tr', { hasText: 'MDV-F01-7K4M2P' }).first().click();
+    await synthDrawer.waitFor({ timeout: 10000 });
+    await synthDrawer.locator('button', { hasText: 'Hiện SĐT' }).click();
+    await synthDrawer.locator('text=/PII_VIEW/').first().waitFor({ timeout: 10000 });
+    assert.equal(await synthDrawer.locator('text=+84 900 000').count(), 0, 'VIEWER must NOT see unmasked synthetic phone');
+    await page.keyboard.press('Escape');
+
+    // Verify VIEWER also hits PII_AUDIT_VIEW gate on /system/audit
+    await page.goto(`${cmsRoot}system/audit`, { waitUntil: 'networkidle' });
+    await page.locator('text=/không có quyền PII_AUDIT_VIEW/i').first().waitFor({ timeout: 10000 });
+    assert.equal(await page.locator('table').count(), 0, 'VIEWER must NOT see audit table rows');
+    await page.goto(`${cmsRoot}leads`, { waitUntil: 'networkidle' });
+
+    // Restore SUPER_ADMIN
+    await page.getByRole('button', { name: /Vai trò mô phỏng PII/i }).click();
+    await page.getByRole('option', { name: /Super Admin/i }).click();
+
+    // Submit public F02 form and confirm fail-closed MASKED_ONLY provenance message
+    const futureDatePii = await page.evaluate(() => {
+        const d = new Date(Date.now() + 3 * 86400_000);
+        return d.toISOString().slice(0, 10);
+    });
+    await page.goto(`${baseUrl}consultation`, { waitUntil: 'networkidle' });
+    await page.locator('#consultation-date').fill(futureDatePii);
+    await page.locator('input[name="consultation-time"][value="09:00"]').check({ force: true });
+    await page.locator('button[type="submit"]', { hasText: 'Tiếp tục' }).click();
+    const pubF02 = page.locator('.contact-form').first();
+    await pubF02.waitFor({ timeout: 10000 });
+    await pubF02.locator('[name="name"]').fill('Trần PII Công Khai');
+    await pubF02.locator('[name="phone"]').fill('0907778889');
+    await pubF02.locator('[name="email"]').fill('public.masked@enterprise.invalid');
+    await pubF02.locator('[name="message"]').fill('Kiểm thử DEMO-10 bảo vệ PII công khai.');
+    await pubF02.locator('button[type="submit"]').click();
+    await page.locator('.consultation-success').waitFor({ timeout: 10000 });
+
+    await page.goto(`${cmsRoot}leads`, { waitUntil: 'networkidle' });
+    await page.locator('tr', { hasText: 'Trần PII Công Khai' }).first().click();
+    const pubDrawer = page.locator('[role="dialog"]').first();
+    await pubDrawer.waitFor({ timeout: 10000 });
+    await pubDrawer.locator('text=Dữ liệu gốc không được lưu trong môi trường demo.').first().waitFor({ timeout: 10000 });
+    await pubDrawer.locator('text=••• ••• 889').first().waitFor({ timeout: 10000 });
+    if (saveScreenshots) {
+        await page.screenshot({ path: join(EVIDENCE_DIR, `wave-b-${label.toLowerCase().replace(/[^a-z0-9]/g, '_')}-drawer-public-masked.png`) });
+    }
+    await page.keyboard.press('Escape');
+
+    // ExportsScreen: STAFF denied FULL_SYNTHETIC; SUPER_ADMIN exports mixed CSV (synthetic leading 0 preserved + public stays masked)
+    await page.goto(`${cmsRoot}exports`, { waitUntil: 'networkidle' });
+    await page.locator('label p', { hasText: 'FULL_SYNTHETIC' }).click();
+    assert.equal(
+        await page.getByRole('radio', { name: /Tổng hợp đầy đủ/i }).isChecked(),
+        true,
+        'FULL_SYNTHETIC radio must become checked',
+    );
+    await page.getByRole('button', { name: /Vai trò mô phỏng/i }).click();
+    await page.getByRole('option', { name: /Staff/i }).click();
+    await page.locator('button', { hasText: /Tạo tệp xuất CSV/i }).first().click();
+    await page.locator('[role="alert"]', { hasText: /PII_EXPORT/i }).first().waitFor({ timeout: 10000 });
+
+    await page.getByRole('button', { name: /Vai trò mô phỏng/i }).click();
+    await page.getByRole('option', { name: /Super Admin/i }).click();
+    await page.locator('label p', { hasText: 'CSV (UTF-8 BOM)' }).click();
+    const [fullCsvDownload] = await Promise.all([
+        page.waitForEvent('download'),
+        page.locator('button', { hasText: /Tạo tệp xuất CSV/i }).first().click(),
+    ]);
+    const fullCsvText = await readFile(await fullCsvDownload.path(), 'utf8');
+    assert.ok(fullCsvText.includes('09000000'), 'FULL_SYNTHETIC export must preserve leading zero synthetic phones');
+    assert.ok(fullCsvText.includes('+84 ••• ••• 889'), 'Mixed export must keep public submission masked');
+    assert.ok(!fullCsvText.includes('0907778889'), 'Raw public phone must never appear in export');
+    await page.locator('button', { hasText: 'Ghi nhận đồng bộ mô phỏng' }).click();
+    await page.locator('text=Đã ghi nhận phiên đồng bộ').first().waitFor({ timeout: 10000 });
+    if (saveScreenshots) {
+        await page.screenshot({ path: join(EVIDENCE_DIR, `wave-b-${label.toLowerCase().replace(/[^a-z0-9]/g, '_')}-exports.png`), fullPage: true });
+    }
+
+    // System Audit: PII_* events present with zero raw PII leaked
+    await page.goto(`${cmsRoot}system/audit`, { waitUntil: 'networkidle' });
+    await page.getByRole('button', { name: /Lọc theo loại sự kiện/i }).click();
+    await page.getByRole('option', { name: /PII_\*/i }).click();
+    await page.locator('text=PII_EXPORT_FULL').first().waitFor({ timeout: 10000 });
+    await page.locator('text=PII_ACCESS_DENIED').first().waitFor({ timeout: 10000 });
+    const auditBody = (await page.locator('main').textContent()) || '';
+    assert.ok(!auditBody.includes('0907778889'), 'Audit view must never display raw public phone');
+    assert.ok(!auditBody.includes('0900000001'), 'Audit view must never display raw synthetic phone');
+    assert.ok(!auditBody.includes('minhquan.demo@viet-han-precision.example'), 'Audit view must never display raw synthetic email');
+    if (saveScreenshots) {
+        await page.screenshot({ path: join(EVIDENCE_DIR, `wave-b-${label.toLowerCase().replace(/[^a-z0-9]/g, '_')}-audit.png`), fullPage: true });
+    }
+    console.log(`PASS [${label}] DEMO-10 (CMS-PII-V2) Zero-PII storage, RBAC reveal/remask, fail-closed public message, mixed export & PII audit`);
+
+    guards.assertClean(`${label} DEMO-01..10`);
     await context.close();
 }
 

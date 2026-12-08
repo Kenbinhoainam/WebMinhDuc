@@ -62,13 +62,26 @@
       "artifact_sha256": "f31915108a628d437972fbddc2356a53ad62331191827ea74a0c42cbec8108e1",
       "release_run": "https://github.com/Kenbinhoainam/WebMinhDuc/actions/runs/47993766514",
       "preview_status": "DIRECT_OFFICIAL_RELEASE_APPROVED",
-      "live_status": "ACTIVE_LIVE_ROLLBACK_ANCHOR"
+      "live_status": "SUPERSEDED_BY_76990358"
     },
     {
       "candidate_id": "CAND-20261208-WAVE-A-HOTFIX",
       "wave": "Wave A — Public Website UX Hotfixes (HOTFIX-01..04)",
       "branch": "feat/cms-v2-public-hotfix",
+      "source_sha": "76990358c9782d8e5f69404ae80d5cf664d2dcae",
       "base_sha": "f38f7a3ccb0a2e1e0987e48319ef9a25e3b18437",
+      "artifact_sha256": "471000ab3cb51f16aff69748c02a7b8773d46291b55c5644e249bd4f5d5f6bc7",
+      "ci_evidence": "https://github.com/Kenbinhoainam/WebMinhDuc/actions/runs/48002950511",
+      "release_run": "https://github.com/Kenbinhoainam/WebMinhDuc/actions/runs/48004269105",
+      "po_approval_url": "https://github.com/Kenbinhoainam/WebMinhDuc/pull/77#issuecomment-7508437946",
+      "preview_status": "DIRECT_OFFICIAL_RELEASE_APPROVED",
+      "live_status": "ACTIVE_LIVE_ROLLBACK_ANCHOR"
+    },
+    {
+      "candidate_id": "CAND-20261208-WAVE-B-PII-V2",
+      "wave": "Wave B — CMS PII Protection V2 (CMS-PII-V2)",
+      "branch": "feat/cms-v2-public-hotfix",
+      "base_sha": "76990358c9782d8e5f69404ae80d5cf664d2dcae",
       "preview_status": "LOCAL_IMPLEMENTATION_IN_PROGRESS",
       "live_status": "PENDING_RELEASE"
     }
