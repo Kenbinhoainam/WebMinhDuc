@@ -71,8 +71,8 @@ def journey(page, fixture, touch):
     assert main.locator(".ed-agenda time").all_text_contents()==starts
     assert main.locator(".ed-agenda time").evaluate_all("els=>els.map(e=>e.dateTime)")==[f"{date}T{t}:00+07:00" for t in starts]
     tel=main.locator('.ed-location a')
-    expect(tel).to_have_attribute("href","tel:0818919666")
-    expect(tel).to_have_accessible_name(re.compile(r"^Gọi hỏi thông tin\s+081 8919666$"))
+    expect(tel).to_have_attribute("href","tel:+84364562868")
+    expect(tel).to_have_accessible_name(re.compile(r"^Gọi hỏi thông tin\s+0364 562 868$"))
     expect(main.locator(".ed-gallery")).to_contain_text("Ảnh do Minh Đức cung cấp từ các hoạt động khác.")
     gallery=main.locator(".ed-gallery figure")
     assert gallery.locator("figcaption").all_text_contents()==["Kết nối cộng đồng","Buổi gặp mặt cuối năm"]
@@ -103,7 +103,7 @@ def journey(page, fixture, touch):
 
 
 def tel_hint():
-    return "tel:0818919666 (attribute inspected, never activated)"
+    return "tel:+84364562868 (attribute inspected, never activated)"
 
 
 if __name__ == "__main__":

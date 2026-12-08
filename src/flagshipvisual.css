@@ -23,7 +23,12 @@
  .info-partner { min-width: 0; overflow-wrap: anywhere; font-size: 16px; }
 }
 
+.partner-logo img[src*="luxshare"] { max-height: 48px; transform: scale(1.08); transform-origin: center; }
+
 .partners-strip[data-static="true"] .partners-viewport { overflow:visible; }
 .partners-strip[data-static="true"] .partners-track { display:block; width:auto; }
 .partners-strip[data-static="true"] .partners-set { display:grid; grid-auto-flow:row; grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr)); grid-auto-columns:auto; gap:14px; padding:16px 0; }
-.partners-viewport:focus-visible { outline:2px solid var(--flagship-red); outline-offset:4px; }
+@media (min-width: 900px) {
+ .partners-strip[data-static="true"] .partners-set { grid-template-columns:repeat(4,minmax(0,1fr)); }
+}
+.partners-viewport:focus-visible { outline:2px solid var(--pub-focus-ring, var(--md-focus, #075fb9)); outline-offset:4px; }

@@ -1,16 +1,17 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-11-29T16:15:00Z",
+  "updated_at": "2026-12-08T00:40:00Z",
   "policy": "MANDATORY_PREVIEW_FIRST_DEVELOPMENT",
   "environments": {
     "live": {
-      "status": "ACTIVE_UNCHANGED",
-      "platform": "github-pages-legacy",
+      "status": "ACTIVE_CORPORATE_BLUE_V6",
+      "platform": "github-pages-official",
       "url": "https://kenbinhoainam.github.io/WebMinhDuc/",
-      "source_branch": "prototype",
+      "source_branch": "refine/pub-v6-strict-reference-conformance",
       "source_path": "/",
-      "served_sha": "19ac2b365f2264399fde4312639127b8de80736f",
-      "last_pages_run": "https://github.com/Kenbinhoainam/WebMinhDuc/actions/runs/46103834830",
+      "served_sha": "369f9824754dfa2a5410aa462f42ac353e6ab26f",
+      "served_artifact_sha256": "6143b6fc2c2837a0f625419b2f8b56313cae5500ecf5beded22adaf660d5d047",
+      "last_pages_run": "https://github.com/Kenbinhoainam/WebMinhDuc/actions/runs/47948290065",
       "auto_deploy_from_pr": false,
       "release_gate": "MANUAL_PO_APPROVAL_ONLY"
     },

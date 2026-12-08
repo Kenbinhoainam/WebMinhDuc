@@ -1,0 +1,391 @@
+/* CORPORATE BLUE V6 — Semantic Public Website Design System Tokens.
+   Existing :root tokens in brand-colors.css / brand-type.css keep their names and values
+   so Header (Roboto/Inter) and CMS Admin Demo (/admin-demo, Roboto) remain visually untouched. */
+
+:root {
+  /* Corporate Blue V6 Core Palette (validated against official Minh Duc logo & WCAG AA >= 4.5:1) */
+  --cb-navy: #09234F;
+  --cb-navy-deep: #061838;
+  --cb-blue-corp: #103E8D;
+  --cb-blue-primary: #1764C7;
+  --cb-red: #D51F35;
+  --cb-red-hover: #B3182B;
+  --cb-sky: #B9DDF5;
+  --cb-ice: #EAF5FD;
+  --cb-canvas: #F6FAFE;
+  --cb-white: #FFFFFF;
+  --cb-ink-body: #334E68;
+  --cb-ink-muted: #4A6580;
+  --cb-border: #CFE2F5;
+  --cb-border-strong: #A7CBEF;
+  --cb-border-subtle: #DFECF9;
+  --cb-blue-mid: #288AE2;
+  --cb-surface-subtle: #F8FBFF;
+  --cb-success-bg: #EAF7F0;
+  --cb-success-ink: #166534;
+  --cb-danger-bg: #FDF1F2;
+  --cb-danger-ink: #9B1927;
+  --pub-focus-ring: var(--md-focus, #075fb9);
+  --pub-focus-ring-dark: #FFFFFF;
+  --cb-grad-navy: linear-gradient(145deg, #09234F 0%, #0E3476 54%, #134A9E 100%);
+  --cb-grad-royal: linear-gradient(128deg, #0B3A99 0%, #1158D6 55%, #1974F2 100%);
+  --cb-grad-cta: linear-gradient(105deg, #0D5BD7 0%, #1974EC 55%, #2383F5 100%);
+  --pub-icon-stroke: 1.75;
+
+  /* Typography — Quang Minh Holdings empirically verified pairing (SIL OFL 1.1) */
+  --pub-font-text: 'Be Vietnam Pro', 'Be Vietnam Pro Fallback', 'Inter', 'Roboto', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --pub-font-body: var(--pub-font-text);
+  --pub-font-heading: 'Montserrat', 'Montserrat Fallback', 'Be Vietnam Pro', 'Inter', 'Roboto', system-ui, sans-serif;
+  --pub-eyebrow: 13px;
+  --pub-h1-hero: clamp(28px, calc(1.75vw + 21px), 50px);
+  --pub-h2: clamp(26px, calc(1.35vw + 20.5px), 40px);
+  --pub-h2-compact: clamp(22px, calc(1vw + 18px), 32px);
+  --pub-h3: clamp(19px, calc(0.55vw + 17px), 25px);
+  --pub-h3-solution: clamp(21px, calc(0.7vw + 18.5px), 28px);
+  --pub-lead: clamp(15.5px, calc(0.18vw + 14.8px), 17.5px);
+  --pub-body: 16px;
+  --pub-small: 14px;
+  --pub-stat: clamp(40px, calc(0.95vw + 36px), 52px);
+  --pub-stat-sup: 0.56em;
+  --pub-button: 15px;
+
+  /* Colour & surfaces (Corporate Blue V6 mappings preserving --pub-* API) */
+  --pub-ink-heading: var(--cb-navy);
+  --pub-ink-body: var(--cb-ink-body);
+  --pub-accent: var(--cb-red);
+  --pub-accent-hover: var(--cb-red-hover);
+  --pub-link: var(--cb-blue-corp);
+  --pub-surface: var(--cb-white);
+  --pub-surface-tint: var(--cb-canvas);
+  --pub-surface-blue: var(--cb-ice);
+  --pub-surface-sky: var(--cb-sky);
+  --pub-surface-warm: #FFFFFF;
+  --pub-surface-navy: var(--cb-navy);
+  --pub-surface-navy-deep: var(--cb-navy-deep);
+  --pub-overlay-solution: rgba(9, 35, 79, 0.94);
+  --pub-hairline: var(--cb-border);
+  --pub-hairline-strong: var(--cb-border-strong);
+  --pub-gradient-contact: linear-gradient(128deg, rgba(9, 35, 79, 0.98) 0%, rgba(16, 62, 141, 0.94) 52%, rgba(23, 100, 199, 0.86) 100%);
+  --pub-scrim-top: linear-gradient(180deg, rgba(9, 35, 79, 0.64), rgba(9, 35, 79, 0) 44%);
+  --pub-scrim-bottom: linear-gradient(180deg, rgba(9, 35, 79, 0) 14%, rgba(6, 24, 56, 0.90) 100%);
+
+  /* Spacing & rhythm */
+  --pub-rail-std: min(1200px, calc(100% - clamp(64px, 9vw, 160px)));
+  --pub-rail-wide: min(1280px, calc(100% - clamp(48px, 6vw, 112px)));
+  --pub-rail-compact: min(1120px, calc(100% - clamp(64px, 10.5vw, 180px)));
+  --pub-section-y: clamp(56px, calc(4.8vw + 36px), 96px);
+  --pub-section-y-refined: clamp(48px, calc(3vw + 24px), 68px);
+  --pub-head-gap: clamp(24px, calc(1.8vw + 18px), 40px);
+  --pub-stack-sm: 8px;
+  --pub-stack-md: 16px;
+  --pub-stack-lg: 24px;
+
+  /* Shape & restrained elevation */
+  --pub-radius-card: 16px;
+  --pub-radius-tile: 12px;
+  --pub-radius-panel: 20px;
+  --pub-radius-input: 10px;
+  --pub-radius-media: 18px;
+  --pub-shadow-card: 0 6px 20px rgba(9, 35, 79, 0.06);
+  --pub-shadow-tile-hover: 0 12px 28px rgba(9, 35, 79, 0.11);
+  --pub-shadow-panel: 0 16px 40px rgba(9, 35, 79, 0.14);
+
+  /* Motion — Empirically calibrated to https://www.hr2b.com/ (MOT-01..MOT-14) */
+  --pub-ease-out: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --pub-ease-std: ease;
+  --pub-ease-ui: cubic-bezier(0.4, 0, 0.2, 1);
+  --pub-ease-zoom: ease-in-out;
+  --pub-ease-aos: ease;
+  --pub-dur-hover: 300ms;
+  --pub-dur-ui: 150ms;
+  --pub-dur-reveal: 1000ms;
+  --pub-dur-image-hover: 500ms;
+  --pub-shift-reveal: 100px;
+  --pub-shift-stat: 100px;
+  --pub-stagger: 200ms;
+  --pub-rail-slide: 450ms;
+}
+
+/* Scoped Public HR2B motion tokens (keeps :root brand-colors & Locked Header untouched) */
+.pub-type,
+.site-header ~ main#main {
+  --motion-ease: var(--pub-ease-aos, ease);
+  --motion-ease-ui: var(--pub-ease-ui, cubic-bezier(0.4, 0, 0.2, 1));
+  --motion-ease-zoom: var(--pub-ease-zoom, ease-in-out);
+  --motion-t1: 150ms;
+  --motion-t2: 300ms;
+  --motion-t3: 1000ms;
+  --motion-t-zoom: 500ms;
+  --motion-travel: 100px;
+  --motion-travel-x: 100px;
+}
+
+@media (max-width: 1023px) {
+  :root {
+    --pub-rail-std: calc(100% - 56px);
+    --pub-rail-wide: calc(100% - 56px);
+    --pub-rail-compact: calc(100% - 56px);
+    --pub-radius-card: 14px;
+    --pub-radius-panel: 16px;
+  }
+}
+
+@media (max-width: 767px) {
+  :root {
+    --pub-rail-std: calc(100% - 36px);
+    --pub-rail-wide: calc(100% - 36px);
+    --pub-rail-compact: calc(100% - 36px);
+    --pub-section-y-refined: clamp(40px, 6vw, 56px);
+    --pub-eyebrow: 12px;
+    --pub-radius-tile: 10px;
+    --pub-gradient-contact: linear-gradient(180deg, rgba(9, 35, 79, 0.98) 0%, rgba(16, 62, 141, 0.94) 100%);
+  }
+}
+
+@media (max-width: 359px) {
+  :root {
+    --pub-rail-std: calc(100% - 28px);
+    --pub-rail-wide: calc(100% - 28px);
+    --pub-rail-compact: calc(100% - 28px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --pub-dur-hover: 0ms;
+    --pub-dur-ui: 0ms;
+    --pub-dur-reveal: 0ms;
+    --pub-dur-image-hover: 0ms;
+    --pub-shift-reveal: 0px;
+    --pub-shift-stat: 0px;
+    --pub-stagger: 0ms;
+    --pub-rail-slide: 0ms;
+  }
+  .pub-type,
+  .site-header ~ main#main {
+    --motion-t1: 0ms;
+    --motion-t2: 0ms;
+    --motion-t3: 0ms;
+    --motion-t-zoom: 0ms;
+    --motion-travel: 0px;
+    --motion-travel-x: 0px;
+  }
+}
+
+/* CJK / Korean fallback stacks keep Montserrat & Be Vietnam Pro first for Latin & tabular digits */
+html[lang="zh-Hans"] {
+  --pub-font-text: 'Be Vietnam Pro', 'Inter', 'Roboto', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+  --pub-font-body: var(--pub-font-text);
+  --pub-font-heading: 'Montserrat', 'Be Vietnam Pro', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+}
+
+html[lang="ko"] {
+  --pub-font-text: 'Be Vietnam Pro', 'Inter', 'Roboto', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
+  --pub-font-body: var(--pub-font-text);
+  --pub-font-heading: 'Montserrat', 'Be Vietnam Pro', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
+}
+
+html[lang="ja"] {
+  --pub-font-text: 'Be Vietnam Pro', 'Inter', 'Roboto', 'Noto Sans JP', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', system-ui, sans-serif;
+  --pub-font-body: var(--pub-font-text);
+  --pub-font-heading: 'Montserrat', 'Be Vietnam Pro', 'Noto Sans JP', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', system-ui, sans-serif;
+}
+
+/* Scoped Public Website typography: covers .pub-type homepage/footer sections AND public inner pages inside main#main,
+   while keeping .site-header and CMS /admin-demo (no .site-header) strictly isolated. */
+.pub-type,
+.site-header ~ main#main > :not(.home-hero) {
+  --font-body: var(--pub-font-text);
+  --font-display: var(--pub-font-heading);
+  font-family: var(--pub-font-text);
+}
+
+.pub-type {
+  color: var(--pub-ink-body);
+  font-size: var(--pub-body);
+  line-height: 1.625;
+}
+
+.pub-type :is(h1, h2, h3, h4) {
+  font-family: var(--pub-font-heading);
+  color: var(--pub-ink-heading);
+}
+
+html:is([lang="zh-Hans"], [lang="ko"], [lang="ja"]) .pub-type {
+  line-height: 1.72;
+  --pub-h2: clamp(24px, calc(1.15vw + 19.5px), 36px);
+}
+
+html:is([lang="zh-Hans"], [lang="ko"], [lang="ja"]) .pub-type :is(h1, h2, h3, h4) {
+  letter-spacing: 0;
+}
+
+html:is([lang="zh-Hans"], [lang="ko"], [lang="ja"]) .pub-type :is(.pub-eyebrow, .pub-news-colhead, .pub-footer-heading) {
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+html[lang="ko"] .pub-type {
+  word-break: keep-all;
+}
+
+/* Shared Corporate Blue V6 section header, eyebrow, link, and focus helpers */
+.pub-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 10px;
+  font-family: var(--pub-font-text);
+  font-size: var(--pub-eyebrow);
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--pub-accent);
+}
+
+.pub-eyebrow::before {
+  content: "";
+  width: 26px;
+  height: 2px;
+  flex: none;
+  background: var(--pub-accent);
+}
+
+.pub-section-head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin-bottom: var(--pub-head-gap);
+}
+
+.pub-section-head h2,
+.pub-type .pub-section-head h2 {
+  margin: 0;
+  font-family: var(--pub-font-heading);
+  font-size: var(--pub-h2);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  color: var(--pub-ink-heading);
+  text-wrap: balance;
+}
+
+.pub-heading-accent {
+  color: var(--pub-accent);
+}
+
+.pub-section-head .pub-lead {
+  max-width: 62ch;
+  margin: 12px 0 0;
+  font-size: var(--pub-lead);
+  line-height: 1.6;
+  color: var(--pub-ink-body);
+}
+
+.pub-section-head--center {
+  align-items: center;
+  text-align: center;
+}
+
+.pub-section-head--center .pub-eyebrow {
+  justify-content: center;
+}
+
+.pub-section-head--split {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 24px;
+}
+
+@media (max-width: 767px) {
+  .pub-section-head--split {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+.pub-text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-family: var(--pub-font-text);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--pub-link);
+  text-decoration: none;
+}
+
+.pub-text-link svg {
+  flex: none;
+  transition: transform 180ms var(--pub-ease-out);
+}
+
+.pub-text-link:is(:hover, :focus-visible) {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pub-text-link:is(:hover, :focus-visible) svg {
+    transform: translateX(4px);
+  }
+}
+
+.pub-on-dark :focus-visible {
+  outline: 3px solid #ffffff;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 6px var(--md-focus, #075fb9);
+}
+
+:is(.section-home-about, .section-home-solution, .section-home-partners, .home-b2b-contact, .home-editorial, .home-films) {
+  scroll-margin-top: var(--header-height, 80px);
+}
+
+/* Inner-page Vietnamese stacked-diacritic clearance (line-height >= 1.22 on headings) */
+.site-header ~ main#main > :not(.home-hero):not(.pub-type) :is(.md-page-masthead h1, .ed-story .ed-story-head h1) {
+  line-height: 1.22;
+  letter-spacing: -0.02em;
+}
+
+.site-header ~ main#main > :not(.home-hero):not(.pub-type) :is(
+  .about-page h2,
+  .info-about-statement h2,
+  .ed-feature .ed-feature-copy h2,
+  .ed-section > h2,
+  .ed-section > .ed-frame > h2,
+  .ed-section > div > h2,
+  .ed-feature-heading,
+  .service-overview h2,
+  .service-directory h2,
+  .service-card-title,
+  .service-comparison h2,
+  .service-decision h2,
+  .service-fees h2,
+  .service-workflow h2,
+  .service-process h2,
+  .service-faq h2,
+  .service-explore h2,
+  .service-education-action h2,
+  .education-directory h2,
+  .education-form-layout h2,
+  .consultation-card h2,
+  .section-heading h2,
+  .partners-contact-layout h2,
+  .careers-page .career-block h2,
+  .jobs-browser .jobs-heading-row h2,
+  .contact-company-name,
+  .jobs-section-head h2,
+  .jobs-directory h2
+) {
+  line-height: 1.22;
+  letter-spacing: -0.015em;
+}
+
+html:is([lang="zh-Hans"], [lang="ko"], [lang="ja"]) .site-header ~ main#main > :not(.home-hero):not(.pub-type) :is(h1, h2, h3) {
+  letter-spacing: 0;
+}

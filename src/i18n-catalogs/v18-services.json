@@ -622,5 +622,2987 @@
     "zh": "了解劳务派遣详情",
     "ko": "근로자 파견 자세히 보기",
     "ja": "労働者派遣の詳細"
+  },
+  "4 Nhóm gói hỗ trợ": {
+    "en": "4 Support Packages",
+    "zh": "4大支持方案组",
+    "ko": "4가지 지원 패키지 그룹",
+    "ja": "4つの支援パッケージ"
+  },
+  "4 bước tìm hiểu lộ trình học tập": {
+    "en": "4 steps to explore your study pathway",
+    "zh": "4步了解升学培养路径",
+    "ko": "학습 과정을 알아보는 4단계",
+    "ja": "進学ルートを確認する4ステップ"
+  },
+  "4 bước đơn giản": {
+    "en": "4 simple steps",
+    "zh": "简单4步",
+    "ko": "간단한 4단계",
+    "ja": "シンプルな4ステップ"
+  },
+  "5 Trụ cột Quản trị": {
+    "en": "5 Governance Pillars",
+    "zh": "五大企业治理支柱",
+    "ko": "5대 경영 관리 핵심 축",
+    "ja": "経営管理の5つの柱"
+  },
+  "Am hiểu môi trường doanh nghiệp FDI": {
+    "en": "Deep familiarity with FDI enterprise environments",
+    "zh": "深谙外商投资企业运作环境",
+    "ko": "FDI 기업 환경에 대한 높은 이해도",
+    "ja": "FDI企業の職場環境への深い理解"
+  },
+  "Am hiểu đặc thù sản xuất miền Bắc": {
+    "en": "Deep knowledge of Northern Vietnam manufacturing",
+    "zh": "熟悉越南北部制造业特点",
+    "ko": "베트남 북부 제조업 특성 이해",
+    "ja": "ベトナム北部製造業の特性を熟知"
+  },
+  "Am hiểu đặc thù sản xuất nhiều ca/kíp trong khu công nghiệp miền Bắc.": {
+    "en": "In-depth understanding of multi-shift factory operations across Northern Vietnam industrial parks.",
+    "zh": "深入了解越南北部工业区多班倒制造产线特点。",
+    "ko": "베트남 북부 산업단지의 다교대 생산 현장 특성을 깊이 이해하고 있습니다.",
+    "ja": "ベトナム北部工業団地における多交代生産現場の特性を深く理解しています。"
+  },
+  "Biến động lao động ảnh hưởng tiến độ dây chuyền": {
+    "en": "Workforce turnover disrupting production line schedules",
+    "zh": "人员波动影响产线进度",
+    "ko": "인력 변동으로 인한 생산 라인 일정 차질",
+    "ja": "人員変動による生産ラインへの影響"
+  },
+  "Biến động nhân sự theo đơn hàng, mùa vụ": {
+    "en": "Seasonal & order-driven staffing fluctuations",
+    "zh": "随订单与季节波动的用工需求",
+    "ko": "주문 및 계절에 따른 인력 변동",
+    "ja": "受注・季節に応じた人員変動"
+  },
+  "Biết trước các giấy tờ thường cần đối chiếu khi đăng ký xét tuyển.": {
+    "en": "Know in advance which documents typically need verification for admissions.",
+    "zh": "提前了解报名审核通常需要核对的资料清单。",
+    "ko": "입학 신청 시 확인이 필요한 기본 서류를 미리 파악합니다.",
+    "ja": "出願時に確認が求められる主な書類を事前に把握できます。"
+  },
+  "Buổi trao đổi thông tin chương trình tuyển sinh minh họa": {
+    "en": "Illustrative admissions information briefing session",
+    "zh": "招生项目信息说明会（示例）",
+    "ko": "입학 프로그램 안내 상담 세션(예시)",
+    "ja": "入学プログラム情報説明会（参考イメージ）"
+  },
+  "Báo giá theo khảo sát phạm vi thực tế": {
+    "en": "Scope-based quotation following an on-site assessment",
+    "zh": "根据实地调研范围制定报价",
+    "ko": "현장 진단 후 범위 기반 맞춤 견적 안내",
+    "ja": "現状調査に基づく範囲別の明確な見積もり"
+  },
+  "Bước 01": {
+    "en": "Step 01",
+    "zh": "第01步",
+    "ko": "01단계",
+    "ja": "ステップ01"
+  },
+  "Bước 02": {
+    "en": "Step 02",
+    "zh": "第02步",
+    "ko": "02단계",
+    "ja": "ステップ02"
+  },
+  "Bước 03": {
+    "en": "Step 03",
+    "zh": "第03步",
+    "ko": "03단계",
+    "ja": "ステップ03"
+  },
+  "Bước 04": {
+    "en": "Step 04",
+    "zh": "第04步",
+    "ko": "04단계",
+    "ja": "ステップ04"
+  },
+  "Bước 05": {
+    "en": "Step 05",
+    "zh": "第05步",
+    "ko": "05단계",
+    "ja": "ステップ05"
+  },
+  "Bước 06": {
+    "en": "Step 06",
+    "zh": "第06步",
+    "ko": "06단계",
+    "ja": "ステップ06"
+  },
+  "Bản yêu cầu nhân lực thống nhất và rõ điều kiện.": {
+    "en": "A unified workforce brief with clear terms.",
+    "zh": "一份标准统一、条件明确的人力需求单。",
+    "ko": "조건이 명확히 정리된 통합 인력 요청서.",
+    "ja": "条件が明確に整理された統一採用要項。"
+  },
+  "Bảo mật thông tin": {
+    "en": "Information confidentiality",
+    "zh": "信息安全保密",
+    "ko": "정보 보안 유지",
+    "ja": "情報保護の徹底"
+  },
+  "Bảo mật thông tin tuyển dụng": {
+    "en": "Confidential recruitment handling",
+    "zh": "严格保护招聘信息安全",
+    "ko": "채용 정보 보안",
+    "ja": "採用情報の秘密厳守"
+  },
+  "Bắt đầu tìm kiếm, cập nhật hồ sơ ứng viên và phối hợp phỏng vấn.": {
+    "en": "Begin sourcing, share candidate updates and coordinate interviews.",
+    "zh": "启动人才寻访，更新候选人资料并协调面试安排。",
+    "ko": "후보자 탐색을 시작하고 프로필 업데이트 및 면접 일정을 조율합니다.",
+    "ja": "候補者探索を開始し、プロフィール共有と面接調整を行います。"
+  },
+  "Bố sung nhân sự đồng bộ với kế hoạch mở rộng chuyền hoặc mùa cao điểm.": {
+    "en": "Align workforce onboarding smoothly with line expansions or peak seasons.",
+    "zh": "配合产线扩建或生产旺季，同步补充合适人员。",
+    "ko": "라인 증설이나 성수기 일정에 맞춰 인력을 원활히 보충합니다.",
+    "ja": "ライン増設や繁忙期計画に合わせてスムーズに人員を補充します。"
+  },
+  "Bộ khung tổ chức & tiêu chí công cụ thống nhất.": {
+    "en": "Aligned organizational blueprint and software criteria.",
+    "zh": "统一的组织架构框架与软件工具选型标准。",
+    "ko": "통합 조직 구조 프레임 및 도구 기준.",
+    "ja": "統一された組織設計フレームとツール選定基準。"
+  },
+  "Bộ phận kỹ thuật chỉ trao đổi cùng những hồ sơ đã được sàng lọc bước đầu.": {
+    "en": "Technical leads only interview candidates pre-screened for key fit.",
+    "zh": "技术部门只需与经过初步筛选的适配候选人沟通。",
+    "ko": "기술 부서는 1차 검증을 마친 적합한 지원자만 면접하면 됩니다.",
+    "ja": "技術部門は事前スクリーニング済みの適合候補者のみと面談できます。"
+  },
+  "Bộ phận tuyển dụng nội bộ quá tải hồ sơ": {
+    "en": "Internal HR teams overloaded with unscreened resumes",
+    "zh": "内部招聘团队面对大量简历应接不暇",
+    "ko": "내부 채용팀의 서류 검토 과부하",
+    "ja": "社内採用チームの書類選考負荷過多"
+  },
+  "Bức tranh điểm nghẽn vận hành hiện tại.": {
+    "en": "Clear picture of current operational bottlenecks.",
+    "zh": "清晰梳理当前运营痛点与瓶颈。",
+    "ko": "현재 운영상 병목 구간 현황 파악.",
+    "ja": "現在の業務ボトルネックの可視化。"
+  },
+  "CHƯƠNG TRÌNH & HÌNH THỨC HỌC": {
+    "en": "PROGRAMS & STUDY MODES",
+    "zh": "专业项目与学习形式",
+    "ko": "교육 과정 및 학습 형태",
+    "ja": "プログラム・学習形態"
+  },
+  "Ca ngày / Ca đêm": {
+    "en": "Day shift / Night shift",
+    "zh": "白班 / 夜班",
+    "ko": "주간 / 야간 교대",
+    "ja": "日勤 / 夜勤"
+  },
+  "Chi phí minh bạch": {
+    "en": "Transparent cost structure",
+    "zh": "费用透明公开",
+    "ko": "투명한 비용 구조",
+    "ja": "明確な料金体系"
+  },
+  "Chia sẻ tiêu chí vị trí cùng Minh Đức Vina để trao đổi kế hoạch tìm kiếm và đánh giá ứng viên phù hợp.": {
+    "en": "Share role criteria with Minh Đức Vina to plan candidate sourcing and technical screening.",
+    "zh": "与明德维纳分享岗位标准，共同制定寻访计划与候选人评估流程。",
+    "ko": "Minh Đức Vina와 직무 요건을 공유해 맞춤 탐색 및 평가 계획을 논의해 보세요.",
+    "ja": "ポジション要件を Minh Đức Vina と共有し、適切な人材探索と評価計画をご相談ください。"
+  },
+  "Chia sẻ tên vị trí, địa điểm và tiêu chí kỹ năng cơ bản qua biểu mẫu.": {
+    "en": "Share the job title, work location and core skill requirements via the form.",
+    "zh": "通过表单分享岗位名称、工作地点及核心技能要求。",
+    "ko": "양식을 통해 직무명, 근무지 및 핵심 역량 요건을 공유하세요.",
+    "ja": "フォームから職種名、勤務地、必須スキル要件をお知らせください。"
+  },
+  "Chia sẻ yêu cầu tuyển dụng — Minh Đức Vina cùng bạn đánh giá thực tế và đề xuất phương án phù hợp.": {
+    "en": "Share your staffing request — Minh Đức Vina will review practical options with your team.",
+    "zh": "分享您的用工需求 — 明德维纳将为您评估实际情况并推荐合适方案。",
+    "ko": "채용 요청을 공유해 주시면 Minh Đức Vina가 현장 여건을 함께 검토하고 적합한 방안을 제안드립니다.",
+    "ja": "採用要件をご共有いただければ、Minh Đức Vina が現場状況に応じた最適なプランをご提案します。"
+  },
+  "Chiến lược tìm nguồn theo đúng tiêu chí kỹ năng.": {
+    "en": "Targeted sourcing strategy aligned with skill requirements.",
+    "zh": "紧密围绕技能标准定制的人才寻访策略。",
+    "ko": "역량 기준에 맞춘 정밀 소싱 전략.",
+    "ja": "スキル要件に即したターゲット人材探索戦略。"
+  },
+  "Chuyên viên theo sát từ lúc tiếp nhận chân dung vị trí đến khi ứng viên nhận việc.": {
+    "en": "Dedicated specialist follows through from role briefing to candidate onboarding.",
+    "zh": "专属顾问从岗位画像确认全程跟进至候选人顺利入职。",
+    "ko": "전담 매니저가 포지션 접수부터 입사 배치까지 일관되게 관리합니다.",
+    "ja": "専任担当者が要件ヒアリングから入社受け入れまで一貫して伴走します。"
+  },
+  "Chuyển dịch từ điều hành thủ công sang cơ chế rõ vai trò và báo cáo.": {
+    "en": "Transition from ad-hoc manual coordination to clear roles and reporting.",
+    "zh": "从手工零散管理转向职责清晰、报表规范的运营机制。",
+    "ko": "수기·임기응변식 운영에서 명확한 역할과 보고 체계로 전환합니다.",
+    "ja": "属人的な手作業管理から、役割と報告が明確な運用体制へ移行します。"
+  },
+  "Chuyển tiếp trực tiếp tới cổng Tư vấn (F05) và Hồ sơ đăng ký (F06).": {
+    "en": "Direct routing to Admissions Advice (F05) and Application File (F06).",
+    "zh": "直接跳转至招生咨询（F05）和报名申请（F06）入口。",
+    "ko": "입학 상담(F05) 및 등록 서류(F06) 접수 창구로 바로 연결됩니다.",
+    "ja": "進学相談（F05）および出願申請（F06）フォームへ直接案内します。"
+  },
+  "Chuẩn bị & xác nhận": {
+    "en": "Preparation & Confirmation",
+    "zh": "材料准备与确认",
+    "ko": "서류 준비 및 확인",
+    "ja": "書類準備・確認"
+  },
+  "Chuẩn bị hồ sơ tham khảo (F06) và xác nhận điều kiện, học phí trực tiếp với đơn vị đào tạo.": {
+    "en": "Prepare a sample application (F06) and verify admission terms and tuition directly with the institution.",
+    "zh": "准备参考报名资料（F06），并与办学单位直接核实招生条件及学费标准。",
+    "ko": "참고 서류(F06)를 준비하고 교육 기관에 입학 요건 및 등록금을 직접 확인하세요.",
+    "ja": "参考出願書類（F06）を準備し、募集要項と学費は教育機関へ直接ご確認ください。"
+  },
+  "Chuẩn hóa 5 trụ cột quản trị cốt lõi": {
+    "en": "Standardize 5 core governance pillars",
+    "zh": "规范五大核心企业管理支柱",
+    "ko": "5대 핵심 경영 관리 축 표준화",
+    "ja": "中核となる5つの経営柱を標準化"
+  },
+  "Chuẩn hóa bộ khung con người & chính sách": {
+    "en": "Standardize people & HR policy framework",
+    "zh": "规范人力资源架构与制度政策",
+    "ko": "인사 조직 및 정책 프레임워크 표준화",
+    "ja": "人事体制・社内規定フレームワークの整備"
+  },
+  "Chuẩn hóa bộ máy vận hành.": {
+    "en": "Standardized operational organization.",
+    "zh": "标准规范的运营管理架构。",
+    "ko": "체계화된 운영 조직 기반 구축.",
+    "ja": "標準化された業務運営体制。"
+  },
+  "Chuẩn hóa kiểm soát tài liệu nội bộ": {
+    "en": "Standardize internal document controls",
+    "zh": "规范内部文档与记录管控",
+    "ko": "사내 문서 관리 통제 표준화",
+    "ja": "社内文書管理の標準化"
+  },
+  "Chuẩn hóa quy trình kế toán, kiểm soát dòng tiền, chi phí và báo cáo tài chính minh bạch đúng quy định.": {
+    "en": "Standardize accounting workflows, cash flow controls, expense tracking and compliant financial reporting.",
+    "zh": "规范会计核算流程、现金流与成本控制，以及合规透明的财务报表机制。",
+    "ko": "회계 업무 절차, 자금 흐름, 비용 통제 및 규정에 맞는 재무 보고 체계를 정비합니다.",
+    "ja": "会計処理、キャッシュフロー・コスト管理、適正な財務報告フローを標準化します。"
+  },
+  "Chuẩn hóa quy trình tiếp nhận khách hàng": {
+    "en": "Standardize client onboarding workflows",
+    "zh": "规范客户接待与跟进流程",
+    "ko": "고객 응대 및 온보딩 절차 표준화",
+    "ja": "顧客受け入れフローの標準化"
+  },
+  "Chuẩn hóa quy trình tập hợp chứng từ nội bộ": {
+    "en": "Standardize internal voucher collection workflows",
+    "zh": "规范内部凭证汇总与审核流程",
+    "ko": "사내 증빙 서류 취합 절차 표준화",
+    "ja": "社内証憑回収フローの標準化"
+  },
+  "Chân dung vị trí tuyển dụng được thống nhất.": {
+    "en": "Aligned candidate profile criteria.",
+    "zh": "清晰统一的岗位用人画像。",
+    "ko": "명확히 합의된 채용 직무 프로필.",
+    "ja": "明確に合意された人材要件プロファイル。"
+  },
+  "Chính quy & Đào tạo từ xa": {
+    "en": "Campus & Distance Learning",
+    "zh": "全日制与远程学习",
+    "ko": "정규 및 원격 학습",
+    "ja": "通学課程・遠隔学習"
+  },
+  "Chưa nắm đầy đủ giấy tờ hồ sơ cần xác minh": {
+    "en": "Unclear which admission documents must be verified",
+    "zh": "尚不了解报名所需核对的完整材料",
+    "ko": "확인이 필요한 입학 구비 서류 파악 부족",
+    "ja": "出願時に確認すべき書類一式が分かりにくい"
+  },
+  "Chưa rõ sự khác biệt giữa Chính quy & Từ xa": {
+    "en": "Unsure how Campus and Distance modes differ in schedule",
+    "zh": "不明确全日制面授与远程学习的日程差异",
+    "ko": "정규 과정과 원격 과정의 일정 차이 불명확",
+    "ja": "通学課程と遠隔学習のスケジュール差が分かりにくい"
+  },
+  "Chấm công, tổng hợp dữ liệu khó kiểm soát": {
+    "en": "Timekeeping & attendance summaries hard to reconcile",
+    "zh": "考勤数据汇总繁琐且难以核对管控",
+    "ko": "근태 및 데이터 취합 통제 어려움",
+    "ja": "勤怠集計・データ管理の煩雑さと管理難"
+  },
+  "Chọn biểu mẫu Tư vấn tuyển sinh (F05) hoặc Hồ sơ đăng ký (F06) để trải nghiệm đầy đủ quy trình trên prototype.": {
+    "en": "Choose Admissions Advice (F05) or Application File (F06) to explore the full interactive workflow on this prototype.",
+    "zh": "请选择招生咨询（F05）或报名资料（F06）表单，体验完整的原型交互流程。",
+    "ko": "입학 상담(F05) 또는 등록 서류(F06) 양식을 선택해 프로토타입의 전체 절차를 체험해 보세요.",
+    "ja": "進学相談（F05）または出願書類（F06）フォームを選び、プロトタイプ上の流れをお試しください。"
+  },
+  "Chồng chéo phân quyền & trách nhiệm": {
+    "en": "Overlapping roles & unclear accountability",
+    "zh": "职责划分不清与权责重叠",
+    "ko": "권한 및 책임 범위의 중복과 모호함",
+    "ja": "権限と責任範囲の重複・曖昧さ"
+  },
+  "Chủ doanh nghiệp muốn chuẩn hóa quản trị": {
+    "en": "Business owners aiming to standardize governance",
+    "zh": "希望实现规范化管理的企业主",
+    "ko": "경영 관리 체계 표준화를 원하는 기업 대표",
+    "ja": "ガバナンスと管理体制を整えたい経営者"
+  },
+  "Chủ động nguồn nhân lực.": {
+    "en": "Proactive workforce readiness.",
+    "zh": "更加主动可控的人力储备。",
+    "ko": "안정적인 인력 수급 주도권 확보.",
+    "ja": "計画的・主体的な人材確保。"
+  },
+  "Chủ động rà soát mạng lưới ứng viên có kinh nghiệm thực tế phù hợp từng vị trí.": {
+    "en": "Proactively screen candidates with hands-on industrial experience.",
+    "zh": "主动筛选具备实际工业岗位经验的合适人选。",
+    "ko": "직무별 현장 경험을 보유한 후보자 풀을 능동적으로 검토합니다.",
+    "ja": "職務に応じた実務経験を持つ候補者ネットワークを能動的に精査します。"
+  },
+  "Chủ động theo từng đợt": {
+    "en": "Structured batch planning",
+    "zh": "分批次有序推进",
+    "ko": "단계별 배치 계획 수립",
+    "ja": "計画的な段階補充"
+  },
+  "Cung cấp câu hỏi kiểm chứng cần thiết": {
+    "en": "Provide essential verification checklists",
+    "zh": "提供入学前必须核实的关键问题清单",
+    "ko": "사전 확인이 필요한 핵심 점검 질문 제공",
+    "ja": "出願前に確認すべき必須質問リストの提示"
+  },
+  "Cung cấp thông tin so sánh khách quan về lịch học, yêu cầu có mặt và tự học.": {
+    "en": "Objective comparison of schedules, attendance rules and self-study load.",
+    "zh": "客观对比不同学习形式的上课时间、到校考勤及自学安排。",
+    "ko": "수업 일정, 출석 요건, 자율 학습 비중을 객관적으로 비교 안내합니다.",
+    "ja": "授業日程・通学要件・自習負担を客観的に比較してご案内します。"
+  },
+  "Cung ứng theo kế hoạch thực tế của nhà máy": {
+    "en": "Aligned strictly with real factory onboarding schedules",
+    "zh": "紧贴工厂实际排班与投产计划提供人力支持",
+    "ko": "공장의 실제 투입 일정에 맞춘 맞춤형 인력 공급",
+    "ja": "工場の実稼働・増産計画に即した柔軟な人材供給"
+  },
+  "CÁCH BẮT ĐẦU HỢP TÁC": {
+    "en": "HOW TO GET STARTED",
+    "zh": "开启合作流程",
+    "ko": "협업 시작 방법",
+    "ja": "ご相談・連携の進め方"
+  },
+  "CÂU HỎI THƯỜNG GẶP": {
+    "en": "FREQUENTLY ASKED QUESTIONS",
+    "zh": "常见问题解答",
+    "ko": "자주 묻는 질문",
+    "ja": "よくあるご質問"
+  },
+  "Cân nhắc quỹ thời gian làm việc hiện tại để chọn lịch học tập trung hay từ xa.": {
+    "en": "Weigh your current shift hours to choose between on-campus or distance schedules.",
+    "zh": "结合当前上班排班情况，选择面授或远程学习时间。",
+    "ko": "현재 근무 시간을 고려하여 대면 또는 원격 수업 일정을 선택하세요.",
+    "ja": "現在のシフト時間を踏まえ、通学または遠隔の日程を検討できます。"
+  },
+  "Cấu trúc tài liệu giới thiệu năng lực chuẩn": {
+    "en": "Standardized company profile & capability collateral",
+    "zh": "标准企业能力介绍文档架构",
+    "ko": "표준 기업 역량 소개서 구성",
+    "ja": "標準的な会社案内・実績資料の構成"
+  },
+  "Cấu trúc đối soát được thỏa thuận rõ theo thời hạn và điều kiện hợp đồng.": {
+    "en": "Clear reconciliation terms aligned with contract period and conditions.",
+    "zh": "按照合同期限与约定条件制定清晰透明的对账标准。",
+    "ko": "계약 기간 및 조건에 따라 명확히 합의된 정산 구조.",
+    "ja": "契約期間と条件に基づく明確な精算・確認ルール。"
+  },
+  "Cần cơ chế theo dõi dữ liệu công và phối hợp bàn giao ca rõ ràng giữa các đầu mối.": {
+    "en": "Need clear timekeeping tracking and shift-handover points of contact.",
+    "zh": "需要清晰的考勤数据追踪与明确的跨部门交接对接人。",
+    "ko": "근태 데이터 관리 및 교대 인계를 위한 명확한 전담 창구가 필요합니다.",
+    "ja": "勤怠データの追跡体制と、シフト引き継ぎを担う明確な窓口が必要です。"
+  },
+  "Cần cấu trúc trao đổi minh bạch ngay từ đầu trước khi thống nhất triển khai.": {
+    "en": "Need clear roles, terms and cost scope before contract launch.",
+    "zh": "在签约实施前需具备透明清晰的沟通与权责架构。",
+    "ko": "본격 운영 전에 역할과 비용 범위를 투명하게 정리해야 합니다.",
+    "ja": "運用開始前に、役割分担と費用範囲を明確に整理しておく必要があります。"
+  },
+  "Cần nhân sự hiểu môi trường nhà máy FDI": {
+    "en": "Need specialists experienced in FDI factory standards",
+    "zh": "需要熟悉外资工厂运作标准与纪律的技术人才",
+    "ko": "FDI 제조 공장 환경과 규율에 익숙한 인재 필요",
+    "ja": "FDI工場の基準と職場環境に適応できる人材が不足"
+  },
+  "Cần thêm nhân lực linh hoạt mà không tăng áp lực hành chính?": {
+    "en": "Need flexible capacity without added admin overhead?",
+    "zh": "需要灵活补充用工，同时避免加重人事行政负担？",
+    "ko": "행정 부담 없이 유연하게 현장 인력을 확충하고 싶으신가요?",
+    "ja": "管理事務の負担を増やさず、柔軟に人員を確保したいですか？"
+  },
+  "Cần tài liệu quy trình và phần mềm giảm thao tác nhập liệu thủ công.": {
+    "en": "Need clear SOPs and business tools that cut repetitive manual entry.",
+    "zh": "需要标准化流程手册及合适的软件，减少重复手工录入。",
+    "ko": "반복 수기 입력을 줄이는 표준 매뉴얼과 업무 소프트웨어가 필요합니다.",
+    "ja": "手作業の重複入力を減らす標準手順書と業務システムが必要です。"
+  },
+  "Cần xác nhận học phí & văn bằng chính thức": {
+    "en": "Official tuition & accreditation must be verified",
+    "zh": "必须核实学校官方学费标准及学历文凭认证",
+    "ko": "공식 등록금 및 학위 인증 여부 확인 필요",
+    "ja": "公式の学費および学位認定の確認が必須"
+  },
+  "Cập nhật tiêu chuẩn mới khi doanh nghiệp tăng quy mô nhân sự hoặc mở rộng địa bàn.": {
+    "en": "Adapt operational standards as headcount grows or new sites launch.",
+    "zh": "随着团队规模扩张或新设分支机构，同步更新制度标准。",
+    "ko": "인력 증가 및 사업장 확장에 맞춰 관리 기준을 유연하게 업데이트합니다.",
+    "ja": "人員拡大や拠点増設に合わせて運用基準をアップデートします。"
+  },
+  "Cập nhật tiến độ sàng lọc thường xuyên cho bộ phận nhân sự và lãnh đạo.": {
+    "en": "Regular screening pipeline updates for HR and management.",
+    "zh": "定期向企业人事和团队负责人同步筛选与面试进度。",
+    "ko": "인사팀 및 부서장에게 채용 진행 현황을 정기적으로 보고합니다.",
+    "ja": "人事部門および責任者へ選考の進捗を定期的に共有します。"
+  },
+  "DANH MỤC GIẢI PHÁP": {
+    "en": "SOLUTIONS DIRECTORY",
+    "zh": "核心服务目录",
+    "ko": "솔루션 디렉터리",
+    "ja": "ソリューション一覧"
+  },
+  "Danh sách câu hỏi được giải đáp cụ thể.": {
+    "en": "Clear checklist of enrollment questions answered.",
+    "zh": "针对关键入学的疑问清单提供明确解答。",
+    "ko": "사전 확인이 필요한 질의 목록이 정리됩니다.",
+    "ja": "確認すべき入学上の疑問点が明確に整理されます。"
+  },
+  "Danh sách ứng viên sẵn sàng trao đổi phỏng vấn.": {
+    "en": "Curated shortlist of candidates ready to interview.",
+    "zh": "可随时安排面试对接的适配候选人名单。",
+    "ko": "면접 조율이 가능한 적합 후보자 목록.",
+    "ja": "面接調整が可能な厳選候補者リスト。"
+  },
+  "Doanh nghiệp cần rà soát lại cơ cấu": {
+    "en": "Organizations reviewing structure & roles",
+    "zh": "需要重新梳理组织架构的企业",
+    "ko": "조직 구조 및 업무 분장 점검이 필요한 기업",
+    "ja": "組織体制・権限の見直しが必要な企業"
+  },
+  "Doanh nghiệp mới thiết lập đội ngũ": {
+    "en": "Newly established teams setting core SOPs",
+    "zh": "初创或新建团队需要搭建管理框架的企业",
+    "ko": "초기 조직 세팅이 필요한 신규 기업",
+    "ja": "初期体制を整える立ち上げ期企業"
+  },
+  "Doanh nghiệp tăng trưởng nhanh,": {
+    "en": "Fast-growing businesses,",
+    "zh": "高速成长的企业，",
+    "ko": "빠르게 성장하는 기업,",
+    "ja": "成長フェーズの企業、"
+  },
+  "Doanh nghiệp tập trung sản xuất.": {
+    "en": "Businesses stay focused on production.",
+    "zh": "企业专注生产运营核心。",
+    "ko": "기업은 핵심 생산 운영에만 집중할 수 있습니다.",
+    "ja": "企業は本来の生産運営に集中できます。"
+  },
+  "Doanh nghiệp đang mở rộng quy mô": {
+    "en": "Scaling enterprises opening lines or sites",
+    "zh": "处于扩张阶段的制造与服务企业",
+    "ko": "사업 규모 및 지점을 확장 중인 기업",
+    "ja": "拠点・人員規模を拡大中の企業"
+  },
+  "Duy trì kênh giải đáp qua Hotline 0364 562 868 và Zalo để giảm bỡ ngỡ ngày đầu nhận việc.": {
+    "en": "Keep direct Hotline 0364 562 868 & Zalo support open to ease workers' first days on site.",
+    "zh": "保持热线 0364 562 868 与 Zalo 沟通畅通，协助新员工平稳度过适应期。",
+    "ko": "핫라인 0364 562 868 및 Zalo 지원 창구를 유지해 입사 초기 적응을 돕습니다.",
+    "ja": "ホットライン 0364 562 868 と Zalo で入社初日の不安を丁寧にフォローします。"
+  },
+  "Duy trì nhịp phối hợp ổn định và minh bạch.": {
+    "en": "Consistent, transparent operational coordination.",
+    "zh": "保持稳定、透明的日常协同机制。",
+    "ko": "안정적이고 투명한 협업 리듬 유지.",
+    "ja": "安定的かつ透明な連携体制の維持。"
+  },
+  "Dấu hiệu doanh nghiệp cần chuẩn hóa": {
+    "en": "Signs your organization needs standardization",
+    "zh": "企业需要规范管理架构的典型信号",
+    "ko": "조직 및 프로세스 표준화가 필요한 신호",
+    "ja": "体制・業務標準化が必要となるサイン"
+  },
+  "DỊCH VỤ TRƯỚC": {
+    "en": "PREVIOUS SERVICE",
+    "zh": "上一项服务",
+    "ko": "이전 서비스",
+    "ja": "前のサービス"
+  },
+  "Dữ liệu nhân sự, chấm công & tài chính phân tán": {
+    "en": "Fragmented HR, attendance & accounting spreadsheets",
+    "zh": "人事、考勤与财务数据分散割裂",
+    "ko": "인사·근태·재무 데이터의 분산 관리",
+    "ja": "人事・勤怠・財務データの分散と分断"
+  },
+  "GIẢI PHÁP TỔNG THỂ": {
+    "en": "HOLISTIC ARCHITECTURE",
+    "zh": "整体治理架构",
+    "ko": "통합 관리 모델",
+    "ja": "全体設計アプローチ"
+  },
+  "Ghi nhận phản hồi sau tiếp nhận từ doanh nghiệp và người lao động để hoàn thiện các đợt tiếp theo.": {
+    "en": "Collect onboarding feedback from both employer and workers to refine next batches.",
+    "zh": "收集企业与员工上岗后的反馈，持续优化后续批次的招募与对接。",
+    "ko": "배치 후 기업과 근로자의 피드백을 수렴해 다음 차수 일정을 고도화합니다.",
+    "ja": "受け入れ後に企業・就業者双方からフィードバックを得て次回に活かします。"
+  },
+  "Ghi nhận vị trí, thời hạn thuê lại dự kiến, ca làm việc, số lượng và yêu cầu đặc thù.": {
+    "en": "Document roles, expected lease duration, shift patterns, headcount and site criteria.",
+    "zh": "记录岗位名称、拟租赁期限、班次安排、人数规模及特定要求。",
+    "ko": "직무, 예상 파견 기간, 교대 형태, 인원 및 현장 요구사항을 접수합니다.",
+    "ja": "職種、予定期間、シフト、人数、現場ごとの要件を確認します。"
+  },
+  "Giúp công nhân, kỹ thuật viên cân đối lịch làm ca và kế hoạch nâng cao trình độ.": {
+    "en": "Help workers and technicians balance factory shifts with structured upskilling.",
+    "zh": "协助工厂操作工与技术人员平衡倒班工作与进修提升计划。",
+    "ko": "현장 근로자와 기술자가 교대 근무 일정과 학업 계획을 조율할 수 있도록 지원합니다.",
+    "ja": "交代勤務を続けながら無理なく学び直せる計画づくりを支援します。"
+  },
+  "Giúp doanh nghiệp chủ động hơn trong vận hành.": {
+    "en": "Helping enterprises run operations more proactively.",
+    "zh": "助力企业更从容掌控用工与生产节奏。",
+    "ko": "기업의 유연하고 주도적인 운영을 지원합니다.",
+    "ja": "企業の計画的・安定的な運営を支えます。"
+  },
+  "Giúp doanh nghiệp lựa chọn đúng người phù hợp.": {
+    "en": "Helping enterprises select the right specialists.",
+    "zh": "协助企业精准匹配关键岗位合适人选。",
+    "ko": "기업에 꼭 맞는 핵심 인재 선발을 돕습니다.",
+    "ja": "企業の要件に最適な人材選定を支援します。"
+  },
+  "Giải pháp Minh Đức Vina": {
+    "en": "Minh Đức Vina Solution",
+    "zh": "明德维纳解决方案",
+    "ko": "Minh Đức Vina 솔루션",
+    "ja": "Minh Đức Vina ソリューション"
+  },
+  "Giải pháp Thiết lập Hệ thống Quản trị": {
+    "en": "Business System Setup Solution",
+    "zh": "企业管理体系搭建方案",
+    "ko": "기업 경영 관리 시스템 구축 솔루션",
+    "ja": "組織体制・業務システム構築ソリューション"
+  },
+  "Giải pháp linh hoạt theo nhu cầu nhà máy": {
+    "en": "Flexible staffing tailored to plant schedules",
+    "zh": "契合工厂实际需求的弹性人力方案",
+    "ko": "공장 일정에 맞춘 유연한 인력 솔루션",
+    "ja": "工場稼働に合わせた柔軟なソリューション"
+  },
+  "Giải thích rõ công việc, ca kíp và yêu cầu an toàn để ứng viên lựa chọn phù hợp trước khi hẹn.": {
+    "en": "Explain job duties, shifts and safety rules clearly so applicants commit confidently.",
+    "zh": "提前向候选人清晰说明工作内容、班次及安全规范，确保确认无误再赴约。",
+    "ko": "업무 내용, 교대 일정 및 안전 수칙을 미리 명확히 안내해 지원자의 적합성을 높입니다.",
+    "ja": "業務内容・シフト・安全ルールを事前に説明し、納得の上で面接へ案内します。"
+  },
+  "Giảm khâu nhập lại dữ liệu rời rạc": {
+    "en": "Eliminate duplicate manual re-entry",
+    "zh": "减少跨表格重复手工录入",
+    "ko": "분산된 수기 데이터 중복 입력 축소",
+    "ja": "散在データの重複入力を削減"
+  },
+  "Giảm thủ tục hành chính": {
+    "en": "Reduce administrative burden",
+    "zh": "减轻日常行政事务负担",
+    "ko": "행정 절차 부담 경감",
+    "ja": "管理事務の負担軽減"
+  },
+  "Giảm tải cho HR nội bộ": {
+    "en": "Relieve internal HR workload",
+    "zh": "为企业内部 HR 团队有效减负",
+    "ko": "사내 HR 실무 부담 경감",
+    "ja": "社内HR担当者の負荷を軽減"
+  },
+  "Giữ liên hệ trong giai đoạn đầu tiếp nhận để hỗ trợ quá trình thích nghi công việc mới.": {
+    "en": "Maintain active check-ins during early onboarding to support retention.",
+    "zh": "在新员工入职初期保持定期沟通，协助顺利适应产线节奏。",
+    "ko": "입사 초기 적응 기간 동안 지속 소통하며 안정적인 정착을 지원합니다.",
+    "ja": "受け入れ初期の定着フォローを継続し、早期離職を防ぎます。"
+  },
+  "Gói Basic Vận hành": {
+    "en": "Core Operations Package",
+    "zh": "基础运营版",
+    "ko": "기본 운영 패키지",
+    "ja": "基本オペレーションパッケージ"
+  },
+  "Gói Nhân sự": {
+    "en": "HR System Package",
+    "zh": "人力资源版",
+    "ko": "인사 관리 패키지",
+    "ja": "人事管理パッケージ"
+  },
+  "Gói Sale & Marketing": {
+    "en": "Sales & Marketing Package",
+    "zh": "销售与市场版",
+    "ko": "영업·마케팅 패키지",
+    "ja": "営業・マーケティングパッケージ"
+  },
+  "Gói Tài chính — Kế toán": {
+    "en": "Finance & Accounting Package",
+    "zh": "财务会计版",
+    "ko": "재무·회계 패키지",
+    "ja": "財務・会計パッケージ"
+  },
+  "Gợi ý các câu hỏi quan trọng về lịch thi, tín chỉ và thực hành trước khi quyết định.": {
+    "en": "Highlight essential questions on exam dates, credits and lab attendance.",
+    "zh": "提示报读前需重点确认的考试安排、学分认证及实训要求。",
+    "ko": "결정 전 꼭 확인해야 할 시험 일정, 이수 학점, 실습 요건 질문을 안내합니다.",
+    "ja": "決定前に確認すべき試験日程・単位・実習条件の質問を提示します。"
+  },
+  "Gợi ý cách sắp xếp khung giờ học trực tuyến hoặc tập trung theo ca làm việc.": {
+    "en": "Practical guidance on aligning online or weekend study around factory shift rotations.",
+    "zh": "结合工厂倒班周期，建议合理安排在线学习或集中授课时间。",
+    "ko": "현장 교대 근무 주기에 맞춘 온라인 또는 주말 집중 수업 일정 구성을 안내합니다.",
+    "ja": "交代勤務と両立しやすいオンライン・週末通学のスケジュール例を案内します。"
+  },
+  "Gợi ý ứng viên sát yêu cầu thực tế": {
+    "en": "Role-matched candidate suggestions",
+    "zh": "贴合岗位实际需求的精准候选人推荐",
+    "ko": "현장 요구에 부합하는 후보자 추천",
+    "ja": "現場要件に即した候補者のご提案"
+  },
+  "Gửi câu hỏi tư vấn": {
+    "en": "Request Admissions Advice",
+    "zh": "提交入学咨询",
+    "ko": "입학 상담 문의",
+    "ja": "進学相談を送る"
+  },
+  "Gửi yêu cầu vị trí": {
+    "en": "Submit role request",
+    "zh": "提交岗位需求",
+    "ko": "채용 요건 접수",
+    "ja": "求人要件を送る"
+  },
+  "HIỆN TRẠNG DOANH NGHIỆP": {
+    "en": "OPERATIONAL CHALLENGES",
+    "zh": "企业当前痛点",
+    "ko": "기업 현황 진단",
+    "ja": "企業の課題認識"
+  },
+  "Hai bên thống nhất đề nghị và lịch nhận việc.": {
+    "en": "Agreed offer details and confirmed onboarding date.",
+    "zh": "双方确认录用意向及入职报到时间。",
+    "ko": "처우 제안 합의 및 입사 일정 확정.",
+    "ja": "条件合意および入社日程の確定。"
+  },
+  "Huy động mạng lưới": {
+    "en": "Targeted Network Sourcing",
+    "zh": "多渠道网络寻访",
+    "ko": "전담 네트워크 탐색",
+    "ja": "専門ネットワーク探索"
+  },
+  "Hình ảnh minh họa": {
+    "en": "Illustrative visual",
+    "zh": "概念示意图片",
+    "ko": "예시 이미지",
+    "ja": "参考イメージ"
+  },
+  "Hướng dẫn chuyển giao": {
+    "en": "Implementation & Handover",
+    "zh": "方案落地与团队交接",
+    "ko": "구축 및 운영 이관",
+    "ja": "導入支援・引き継ぎ"
+  },
+  "Hướng dẫn chuẩn bị danh sách giấy tờ cơ bản để đối chiếu cùng bộ phận tuyển sinh.": {
+    "en": "Step-by-step guidance on standard checklists to verify with admissions offices.",
+    "zh": "指导梳理基础报名材料清单，方便与招生办公室核对。",
+    "ko": "입학처 대조를 위한 기본 서류 목록 준비를 안내합니다.",
+    "ja": "入学窓口と照合するための基本書類チェックリスト作成を支援します。"
+  },
+  "Hướng dẫn hồ sơ gọn gàng": {
+    "en": "Structured documentation guidance",
+    "zh": "清晰规范的报名资料指引",
+    "ko": "체계적인 서류 준비 안내",
+    "ja": "分かりやすい書類準備サポート"
+  },
+  "Hướng dẫn hồ sơ từng bước cụ thể": {
+    "en": "Clear step-by-step application guidance",
+    "zh": "分步骤清晰的报名申请指导",
+    "ko": "단계별 명확한 서류 준비 안내",
+    "ja": "ステップごとの丁寧な出願案内"
+  },
+  "HỆ SINH THÁI DỊCH VỤ MINH ĐỨC VINA": {
+    "en": "MINH ĐỨC VINA SERVICE ECOSYSTEM",
+    "zh": "明德维纳综合服务生态",
+    "ko": "Minh Đức Vina 서비스 에코시스템",
+    "ja": "Minh Đức Vina サービスエコシステム"
+  },
+  "HỆ SINH THÁI LIÊN QUAN": {
+    "en": "RELATED SOLUTIONS",
+    "zh": "相关服务体系",
+    "ko": "연계 서비스",
+    "ja": "関連サービス"
+  },
+  "Hệ thống 5 dịch vụ chuyên biệt từ cung ứng lao động phổ thông, cho thuê lại, headhunt tay nghề đến tuyển sinh và chuẩn hóa tổ chức doanh nghiệp.": {
+    "en": "Five focused services covering general workforce supply, labor leasing, headhunting & skilled hiring, college admissions, and business setup consulting.",
+    "zh": "五大专业服务板块涵盖普工与企业劳务供应、劳务租赁、猎头与技工寻访、高职大学招生及企业组织与软件咨询。",
+    "ko": "일반 인력 공급, 인력 파견, 숙련직 헤드헌팅, 대학 입학 지원, 기업 시스템 구축까지 5대 특화 서비스를 제공합니다.",
+    "ja": "一般人材供給・人材派遣・技能人材紹介から進学支援・企業体制構築まで、5つの専門サービスをご案内します。"
+  },
+  "Hệ thống báo cáo định kỳ cho Ban Lãnh đạo": {
+    "en": "Periodic reporting pack for executive management",
+    "zh": "管理层定期经营数据报表框架",
+    "ko": "경영진을 위한 정기 보고 체계",
+    "ja": "経営層向け定期レポート体系"
+  },
+  "Hệ thống quản trị doanh nghiệp 5 trụ cột": {
+    "en": "5-Pillar Business Management System",
+    "zh": "五大支柱企业管理体系",
+    "ko": "5대 핵심 축 기반 경영 시스템",
+    "ja": "5つの柱による企業マネジメント体系"
+  },
+  "Hệ thống vận hành gọn gàng, giảm nhập liệu lặp.": {
+    "en": "Streamlined operations with reduced manual re-entry.",
+    "zh": "高效简明、减少重复录入的运营系统。",
+    "ko": "중복 입력을 줄인 간결한 운영 체계.",
+    "ja": "重複入力を減らした簡潔な運用体制。"
+  },
+  "Hồ sơ shortlist kèm nhận xét chi tiết từng ứng viên.": {
+    "en": "Candidate shortlist paired with concise screening notes.",
+    "zh": "附带详细评估意见的复试候选人短名单。",
+    "ko": "후보자별 상세 평가 의견이 포함된 숏리스트.",
+    "ja": "各候補者の評価コメント付きショートリスト。"
+  },
+  "Hồ sơ điều kiện tuân thủ đầy đủ quy định hiện hành.": {
+    "en": "Compliant onboarding documentation & contract scope.",
+    "zh": "符合现行劳动法规要求的合规实施档案。",
+    "ko": "현행 규정에 부합하는 적법한 계약 및 서류 체계.",
+    "ja": "現行法令に適合した適正な契約・運用書類。"
+  },
+  "Hồ sơ đăng ký (F06)": {
+    "en": "Enrollment Application (F06)",
+    "zh": "报名资料表（F06）",
+    "ko": "입학 신청 서류 (F06)",
+    "ja": "出願登録フォーム (F06)"
+  },
+  "Hỗ trợ công tác hồ sơ, theo dõi bảo hiểm và đối soát theo phạm vi thống nhất.": {
+    "en": "Assist with worker files, statutory insurance tracking and agreed settlement.",
+    "zh": "按约定范围协助员工档案管理、社保核对及定期账务核对。",
+    "ko": "합의된 범위에 따라 근로자 서류, 보험 관리 및 정기 정산을 지원합니다.",
+    "ja": "合意した範囲で労務書類・保険手続き・定期精算をサポートします。"
+  },
+  "Hỗ trợ tra cứu định hướng học tập song song công việc hiện tại.": {
+    "en": "Guidance on studying pathways alongside ongoing factory employment.",
+    "zh": "协助在职人员规划兼顾现有工作与学历提升的学习方案。",
+    "ko": "현재 직장 근무와 병행 가능한 학습 과정 탐색을 지원합니다.",
+    "ja": "現在の仕事を続けながら学べる進学ルートの確認を支援します。"
+  },
+  "Hỗ trợ xây dựng cơ cấu tổ chức, mô tả công việc rõ ràng, phân quyền trách nhiệm và chính sách nhân sự.": {
+    "en": "Help establish clear org charts, job descriptions, authority matrices and core HR policies.",
+    "zh": "协助梳理组织架构、岗位职责说明书、权责分工与基础人事政策。",
+    "ko": "조직도, 직무기술서, 책임·권한 분장 및 기본 인사 규정 수립을 지원합니다.",
+    "ja": "組織図、職務記述書、権限分掌、人事ルールの基礎構築を支援します。"
+  },
+  "Hỗ trợ đồng bộ người lao động": {
+    "en": "End-to-end worker support",
+    "zh": "全程协同支持劳动者",
+    "ko": "근로자 적응 전 과정 지원",
+    "ja": "就業者の一貫サポート"
+  },
+  "Khi nhu cầu sản xuất tăng tốc,": {
+    "en": "When production demand scales,",
+    "zh": "当生产需求加快扩容时，",
+    "ko": "생산 수요가 빠르게 증가할 때,",
+    "ja": "生産計画の拡大に伴い、"
+  },
+  "Khi tuyển thêm nhân sự hoặc mở chi nhánh mới, bộ máy mất nhiều thời gian thích nghi.": {
+    "en": "Adding teams or launching new branches creates slow, uneven coordination.",
+    "zh": "扩张团队或新设分支时，组织架构与协作节奏难以迅速跟上。",
+    "ko": "인원 충원이나 지점 확장 시 조직 적응에 많은 시간이 소요됩니다.",
+    "ja": "増員や拠点拡大の際に、体制の立ち上がりと連携に時間がかかる。"
+  },
+  "Khoanh vùng lĩnh vực phù hợp định hướng cá nhân.": {
+    "en": "Shortlisted tracks matching individual goals.",
+    "zh": "聚焦契合个人职业发展方向的专业类别。",
+    "ko": "개인 목표에 부합하는 전공 및 분야 정리.",
+    "ja": "希望キャリアに沿った専攻・分野の整理。"
+  },
+  "Khoanh vùng ngành nghề tương đồng và kênh tiếp cận ứng viên có tay nghề phù hợp.": {
+    "en": "Map comparable industries and specialized talent sourcing channels.",
+    "zh": "精准定位同行业圈层与技能型候选人触达渠道。",
+    "ko": "유사 산업군과 적합 인재 접근 채널을 체계적으로 도출합니다.",
+    "ja": "関連業界の経験者へアクセスする最適な探索チャネルを選定します。"
+  },
+  "Khung báo cáo hiệu quả kênh tiếp cận": {
+    "en": "Channel performance tracking framework",
+    "zh": "渠道推广与客户转化效果统计框架",
+    "ko": "유입 채널별 성과 보고 프레임",
+    "ja": "集客・商談チャネルの効果測定枠組み"
+  },
+  "Khung chính sách lương thưởng tham khảo": {
+    "en": "Reference compensation & welfare framework",
+    "zh": "薪酬福利制度参考架构",
+    "ko": "보상 및 복리후생 기준 프레임",
+    "ja": "給与・処遇制度の参考フレーム"
+  },
+  "Khung theo dõi dòng tiền & chi phí định kỳ": {
+    "en": "Periodic cash flow & cost tracking framework",
+    "zh": "定期现金流与成本追踪框架",
+    "ko": "정기 현금 흐름 및 비용 관리 프레임",
+    "ja": "月次の資金・コスト管理フレーム"
+  },
+  "Khuôn viên nhà máy và khu công nghiệp phía Bắc minh họa": {
+    "en": "Illustrative Northern Vietnam industrial campus concept",
+    "zh": "越南北部工业园区工厂示意图",
+    "ko": "베트남 북부 산업단지 공장 예시",
+    "ja": "ベトナム北部工業団地キャンパスのイメージ"
+  },
+  "Khám phá danh sách chương trình mẫu hoặc trải nghiệm ngay hai biểu mẫu Tư vấn (F05) và Hồ sơ (F06).": {
+    "en": "Browse illustrative study tracks or test Admissions Advice (F05) and Application File (F06).",
+    "zh": "浏览示例课程目录，或直接体验招生咨询（F05）与报名资料（F06）表单。",
+    "ko": "예시 과정 목록을 확인하고 입학 상담(F05) 및 등록 서류(F06) 양식을 체험해 보세요.",
+    "ja": "サンプルプログラム一覧の確認や、進学相談（F05）・出願書類（F06）の体験ができます。"
+  },
+  "Khám phá quy trình triển khai": {
+    "en": "Explore implementation workflow",
+    "zh": "了解实施合作流程",
+    "ko": "진행 절차 살펴보기",
+    "ja": "導入フローを見る"
+  },
+  "Khó cân đối quy mô ca làm khi sản lượng tăng giảm ngắn hạn theo chu kỳ thị trường.": {
+    "en": "Difficult to adjust shift headcount swiftly as short-term order cycles fluctuate.",
+    "zh": "当订单周期出现短期波动时，难以及时动态调整各班次人员编制。",
+    "ko": "단기 생산량 변동에 맞춰 교대별 인력 규모를 탄력적으로 조절하기 어렵습니다.",
+    "ja": "短期的な生産変動に合わせて各シフトの人員を柔軟に調整しづらい。"
+  },
+  "Khó dự báo chi phí nhân sự theo giai đoạn": {
+    "en": "Hard to plan phased workforce costs clearly",
+    "zh": "按阶段核算与预估用工成本缺乏清晰依据",
+    "ko": "단계별 인건비 및 운영 비용 예측의 어려움",
+    "ja": "期間・増員規模に応じた労務コストの見通しが立てづらい"
+  },
+  "Khó mở rộng hoặc chuyển giao quy trình": {
+    "en": "Hard to scale or hand over undocumented workflows",
+    "zh": "流程未文档化，导致难以复制扩展或人员交接",
+    "ko": "업무 표준 부재로 인한 확장 및 인수인계 지연",
+    "ja": "属人化により体制拡大や引き継ぎが進みにくい"
+  },
+  "Khó tiếp cận ứng viên phù hợp mùa cao điểm": {
+    "en": "Tight candidate supply during peak hiring waves",
+    "zh": "生产旺季用工集中时，难以触达适配候选人",
+    "ko": "성수기 인력 집중 수요 시 적합 인력 확보 어려움",
+    "ja": "繁忙期に適合人材へ安定的にリーチすることが難しい"
+  },
+  "Khó xác định đầu mối chịu trách nhiệm chính khi phát sinh sự cố vận hành.": {
+    "en": "Unclear single point of accountability when operational issues arise.",
+    "zh": "出现运营或现场问题时，难以明确主要牵头负责对接人。",
+    "ko": "현장 이슈 발생 시 책임 있는 전담 소통 창구 구분이 모호해집니다.",
+    "ja": "課題発生時の主担当窓口が曖昧になり、迅速な対応が難しい。"
+  },
+  "Không chỉ bổ sung nhân lực.": {
+    "en": "More than just adding headcount.",
+    "zh": "不仅是补充人力数量，",
+    "ko": "단순한 인원 충원을 넘어선 솔루션.",
+    "ja": "単なる人数確保にとどまらない支援。"
+  },
+  "Không chỉ giới thiệu hồ sơ.": {
+    "en": "Beyond forwarding raw resumes.",
+    "zh": "不止于简单转发简历，",
+    "ko": "단순한 이력서 전달을 넘어섭니다.",
+    "ja": "単なる書類紹介にとどまりません。"
+  },
+  "Không gian nhà máy đối tác tại khu công nghiệp phía Bắc minh họa": {
+    "en": "Illustrative partner plant setting across Northern industrial parks",
+    "zh": "越南北部工业区合作工厂环境概念图",
+    "ko": "베트남 북부 산업단지 파트너 공장 환경 예시",
+    "ja": "北部工業団地の協力工場イメージ"
+  },
+  "Không phát sinh cam kết sai thực tế": {
+    "en": "Zero unverified or misleading promises",
+    "zh": "坚持如实告知，不作脱离实际的承诺",
+    "ko": "현실과 다른 과장된 약속 배제",
+    "ja": "実態と異なる誇大約束の排除"
+  },
+  "Không áp đặt mô hình cồng kềnh; tập trung đúng khâu doanh nghiệp đang vướng mắc.": {
+    "en": "No bloated generic templates; we focus strictly on your active bottlenecks.",
+    "zh": "不生搬硬套繁琐模板，聚焦解决企业当前最迫切的管理瓶颈。",
+    "ko": "복잡한 획일적 모델을 강요하지 않고 기업이 겪는 실제 병목 해결에 집중합니다.",
+    "ja": "画一的な重い仕組みを押し付けず、現在の課題に即して設計します。"
+  },
+  "Khảo sát & lập phương án": {
+    "en": "Audit & Plan Scope",
+    "zh": "调研并制定方案",
+    "ko": "현황 진단 및 설계",
+    "ja": "現状調査・方針策定"
+  },
+  "Khảo sát hiện trạng": {
+    "en": "Current State Audit",
+    "zh": "现状深度调研",
+    "ko": "현황 진단",
+    "ja": "現状ヒアリング・診断"
+  },
+  "Khảo sát minh bạch trước khi triển khai": {
+    "en": "Transparent assessment before engagement",
+    "zh": "实施前透明客观评估企业现状",
+    "ko": "도입 전 투명한 현장 사전 진단",
+    "ja": "導入前の透明な現状診断"
+  },
+  "Khắc phục tình trạng chồng chéo nhiệm vụ và thiếu đồng bộ dữ liệu.": {
+    "en": "Eliminate duplicated work and disconnected departmental files.",
+    "zh": "消除职能重叠与跨部门数据不一致的痛点。",
+    "ko": "업무 중복과 부서 간 데이터 불일치 문제를 해소합니다.",
+    "ja": "業務の重複と部門間データの分断を解消します。"
+  },
+  "Kinh nghiệm vận hành tại nhà máy": {
+    "en": "Manufacturing floor operations experience",
+    "zh": "具备扎实的工业制造产线运作经验",
+    "ko": "제조 현장 실무 운영 경험",
+    "ja": "製造現場の運営・実務知見"
+  },
+  "Kiểm soát từng giai đoạn.": {
+    "en": "Control every stage clearly.",
+    "zh": "分阶段清晰把握全局进展。",
+    "ko": "각 단계를 명확하게 관리합니다.",
+    "ja": "各段階を確実にコントロール。"
+  },
+  "Kiểm tra kinh nghiệm thực tế, thái độ nghề nghiệp và sự phù hợp văn hóa nhà máy.": {
+    "en": "Assess hands-on track record, work ethic and industrial environment fit.",
+    "zh": "考察实际操作经验、职业素养以及对工厂生产文化的适配度。",
+    "ko": "실무 경력, 직업 태도 및 공장 환경 적응력을 꼼꼼히 확인합니다.",
+    "ja": "実務経験・仕事への姿勢・工場文化への適合性を丁寧に確認します。"
+  },
+  "Ký kết thỏa thuận": {
+    "en": "Formalize Scope & Terms",
+    "zh": "签署合作协议",
+    "ko": "합의 및 계약 체결",
+    "ja": "条件合意・契約締結"
+  },
+  "KẾT QUẢ ĐẦU RA": {
+    "en": "KEY DELIVERABLE",
+    "zh": "阶段输出成果",
+    "ko": "단계별 산출물",
+    "ja": "主なアウトプット"
+  },
+  "Kế hoạch tuyển chọn khả thi theo lịch sản xuất.": {
+    "en": "Actionable hiring schedule aligned with production milestones.",
+    "zh": "切实可行、配合生产进度的招聘计划。",
+    "ko": "생산 일정에 맞춘 실현 가능한 선발 계획.",
+    "ja": "生産スケジュールに沿った現実的な採用計画。"
+  },
+  "Kết hợp con người và công cụ": {
+    "en": "Aligning people and practical software tools",
+    "zh": "兼顾人员职责分工与务实软件工具匹配",
+    "ko": "인력 구조와 실무 소프트웨어의 조화로운 결합",
+    "ja": "人材体制と業務ツールの両立"
+  },
+  "Kết nối cùng đội ngũ Minh Đức để tháo gỡ điểm nghẽn vận hành.": {
+    "en": "Connect with Minh Đức Vina to resolve operational and workflow bottlenecks.",
+    "zh": "联系明德维纳团队，共同梳理并打通企业管理瓶颈。",
+    "ko": "Minh Đức Vina와 함께 조직 운영의 병목 지점을 해결해 보세요.",
+    "ja": "Minh Đức Vina とともに業務と組織体制の課題解消を進めましょう。"
+  },
+  "Kết nối lộ trình học tập phù hợp.": {
+    "en": "Match the right study schedule.",
+    "zh": "匹配适合的升学进修节奏。",
+    "ko": "개인의 여건에 맞는 학습 경로를 연결합니다.",
+    "ja": "一人ひとりに合った学びのルートへつなぎます。"
+  },
+  "Kết nối đúng biểu mẫu": {
+    "en": "Direct Form Routing",
+    "zh": "直达对应登记入口",
+    "ko": "맞춤 양식 즉시 연결",
+    "ja": "適切な窓口への直接案内"
+  },
+  "Kết nối ứng viên tay nghề tại Bắc Ninh, Hải Phòng, Quảng Ninh và các tỉnh lân cận.": {
+    "en": "Connect skilled specialists across Bắc Ninh, Hải Phòng, Quảng Ninh and neighboring hubs.",
+    "zh": "在北宁、海防、广宁及周边省份广泛对接具备实际技能的人才。",
+    "ko": "박닌, 하이퐁, 꽝닌 및 인근 지역의 숙련 기술 인재와 연결합니다.",
+    "ja": "バクニン・ハイフォン・クアンニンおよび周辺地域の技能人材をつなぎます。"
+  },
+  "Kết nối ứng viên từ lao động phổ thông đến kỹ thuật vận hành theo yêu cầu.": {
+    "en": "Connect both general operators and technical personnel to match plant requirements.",
+    "zh": "按企业岗位标准对接普工操作员与产线技术操作人才。",
+    "ko": "생산직 일반 근로자부터 기술 운영 인력까지 요구 수준에 맞춰 연결합니다.",
+    "ja": "一般作業員から設備・工程の技術者まで現場要件に合わせてご紹介します。"
+  },
+  "Linh hoạt nhân sự theo nhu cầu.": {
+    "en": "Adaptive workforce capacity by shift.",
+    "zh": "按实际生产所需弹性调配人力。",
+    "ko": "수요 변화에 맞춘 유연한 인력 운용.",
+    "ja": "稼働ニーズに応じた柔軟な人員体制。"
+  },
+  "Linh hoạt quy mô": {
+    "en": "Scalable shift capacity",
+    "zh": "按需灵活调节人员规模",
+    "ko": "유연한 인원 규모 조절",
+    "ja": "柔軟な人員規模の調整"
+  },
+  "Linh hoạt điều chỉnh": {
+    "en": "Agile Shift Adjustment",
+    "zh": "灵活协同调整",
+    "ko": "유연한 규모 조정",
+    "ja": "状況に応じた調整"
+  },
+  "Linh hoạt đáp ứng biến động sản xuất.": {
+    "en": "Respond smoothly to production fluctuations.",
+    "zh": "从容应对订单变化与产线节奏波动。",
+    "ko": "생산량 변동에 유연하게 대응할 수 있습니다.",
+    "ja": "生産変動にもスムーズに対応できます。"
+  },
+  "Luôn khuyến nghị xác minh học phí, lịch thi trực tiếp với đơn vị đào tạo.": {
+    "en": "Always verify official tuition and exam details directly with the institution.",
+    "zh": "始终建议向官方办学单位直接核实学费标准与考试时间。",
+    "ko": "등록금 및 시험 일정은 반드시 교육 기관에 직접 확인하도록 안내합니다.",
+    "ja": "学費・試験日程は必ず教育機関へ直接ご確認いただくよう案内しています。"
+  },
+  "Làm rõ mô tả công việc, năng lực kỹ thuật, yêu cầu ngoại ngữ và đãi ngộ dự kiến.": {
+    "en": "Clarify responsibilities, technical competencies, language needs and pay expectations.",
+    "zh": "明确岗位职责描述、核心技术能力、外语要求及拟定薪酬范围。",
+    "ko": "직무 기술서, 요구 기술, 외국어 역량 및 예상 처우 기준을 명확히 정리합니다.",
+    "ja": "職務内容・専門スキル・語学要件・想定処遇を明確に整理します。"
+  },
+  "Làm rõ mục tiêu & phạm vi": {
+    "en": "Define business goals & scope",
+    "zh": "厘清管理目标与实施范围",
+    "ko": "목표 및 개선 범위 명확화",
+    "ja": "目的・対象範囲の明確化"
+  },
+  "Làm rõ năng lực bắt buộc, kinh nghiệm mong muốn và quy trình đánh giá.": {
+    "en": "Define mandatory capabilities, preferred experience and technical evaluation steps.",
+    "zh": "明确必备专业能力、期望工作年限及评估标准流程。",
+    "ko": "필수 역량, 우대 경력 및 기술 면접 평가 기준을 조율합니다.",
+    "ja": "必須能力・希望経験・選考評価基準を明確にすり合わせます。"
+  },
+  "Làm việc qua đầu mối phụ trách xuyên suốt, hạn chế thông tin rời rạc.": {
+    "en": "Collaborate via one continuous coordinator to prevent fragmented communication.",
+    "zh": "由单一专属对接人全程跟进，避免信息断层与多头沟通。",
+    "ko": "전담 담당자 일원화 소통으로 정보 누락과 혼선을 줄입니다.",
+    "ja": "専任窓口を通じた一貫連携により情報伝達の分断を防ぎます。"
+  },
+  "Lập cẩm nang hạch toán và bàn giao nghiệp vụ": {
+    "en": "Build accounting handbooks and handover controls",
+    "zh": "建立会计核算操作手册与账务交接规范",
+    "ko": "회계 처리 매뉴얼 구축 및 업무 인수인계",
+    "ja": "経理実務マニュアル整備と引き継ぎ支援"
+  },
+  "Lập kế hoạch tìm kiếm": {
+    "en": "Search Strategy Design",
+    "zh": "制定寻访与评估方案",
+    "ko": "탐색 전략 수립",
+    "ja": "探索計画の策定"
+  },
+  "Lập phương án tìm nguồn theo đợt và phối hợp bổ sung đúng kế hoạch vận hành.": {
+    "en": "Prepare phased sourcing schedules coordinated with production ramp-up milestones.",
+    "zh": "制定分批次寻访计划，并紧贴产线运行节奏推进补员。",
+    "ko": "단계별 소싱 일정을 수립하고 현장 운영 계획에 맞춰 충원합니다.",
+    "ja": "稼働計画に沿った段階的な募集・受け入れスケジュールを策定します。"
+  },
+  "Lắng nghe mục tiêu kinh doanh, rà soát cơ cấu nhân sự, quy trình làm việc và công cụ sẵn có.": {
+    "en": "Understand strategic targets while auditing current staffing, processes and software tools.",
+    "zh": "深入了解企业经营目标，梳理现有人员架构、业务流程及办公系统基础。",
+    "ko": "경영 목표를 청취하고 현재 인력 구조, 업무 프로세스 및 활용 도구를 진단합니다.",
+    "ja": "経営目標をヒアリングし、現状の組織・業務フロー・使用ツールを確認します。"
+  },
+  "LỘ TRÌNH TRIỂN KHAI": {
+    "en": "IMPLEMENTATION ROADMAP",
+    "zh": "实施推进路线图",
+    "ko": "구축 로드맵",
+    "ja": "導入ロードマップ"
+  },
+  "Lộ trình đồng hành rõ ràng —": {
+    "en": "A structured engagement path —",
+    "zh": "清晰明确的合作路线 —",
+    "ko": "명확한 단계별 협업 과정 —",
+    "ja": "明確な導入ステップ —"
+  },
+  "LỢI ÍCH CỐT LÕI": {
+    "en": "CORE ADVANTAGES",
+    "zh": "核心优势与价值",
+    "ko": "핵심 장점",
+    "ja": "主な導入メリット"
+  },
+  "MINH BẠCH PHẠM VI": {
+    "en": "SCOPE TRANSPARENCY",
+    "zh": "服务范围透明说明",
+    "ko": "범위 투명성",
+    "ja": "料金・確認範囲の透明性"
+  },
+  "MINH HỌA ĐIỀU PHỐI": {
+    "en": "COORDINATED BATCH EXAMPLE",
+    "zh": "分批调度示例",
+    "ko": "배치 조율 예시",
+    "ja": "段階配属の参考例"
+  },
+  "Minh bạch nguồn thông tin": {
+    "en": "Clear informational sources",
+    "zh": "清晰标明招生信息来源与属性",
+    "ko": "투명한 안내 출처",
+    "ja": "情報の明確な区分"
+  },
+  "Minh bạch phạm vi tư vấn": {
+    "en": "Transparent advisory boundaries",
+    "zh": "咨询与实施边界明确清晰",
+    "ko": "투명한 자문 범위 안내",
+    "ja": "明確な支援範囲"
+  },
+  "Minh bạch số liệu & luồng kiểm soát chi phí": {
+    "en": "Clear financial figures & expense tracking flow",
+    "zh": "财务数据与费用审批流清晰透明",
+    "ko": "재무 수치 및 비용 통제 흐름의 투명화",
+    "ja": "数値とコスト管理フローの可視化"
+  },
+  "Minh Đức Vina phối hợp đồng hành phần quản lý hồ sơ.": {
+    "en": "Minh Đức Vina supports worker administration & file coordination.",
+    "zh": "明德维纳协助处理人员建档与在职合规管理环节。",
+    "ko": "Minh Đức Vina가 인력 서류 및 운영 관리를 함께 지원합니다.",
+    "ja": "Minh Đức Vina が労務書類・運用面の管理を連携して支援します。"
+  },
+  "Minh Đức Vina sẵn sàng trao đổi phương án phù hợp với quy mô và kế hoạch vận hành của doanh nghiệp.": {
+    "en": "Minh Đức Vina is ready to discuss practical solutions tailored to your headcount and operational goals.",
+    "zh": "明德维纳团队随时愿与您探讨契合企业规模及产线运营计划的人力方案。",
+    "ko": "Minh Đức Vina는 기업의 규모와 운영 계획에 맞춘 현실적인 방안을 함께 논의할 준비가 되어 있습니다.",
+    "ja": "Minh Đức Vina は貴社の規模と稼働計画に沿った最適なプランをご相談いたします。"
+  },
+  "Minh Đức Vina đồng hành sàng lọc bước đầu, giúp HR tập trung công tác chuyên môn.": {
+    "en": "Minh Đức Vina handles initial candidate screening so HR focuses on strategic hiring.",
+    "zh": "明德维纳协同开展初步筛查，助力企业人事团队专注核心用人决策。",
+    "ko": "Minh Đức Vina가 1차 선별을 담당하여 사내 HR 팀이 핵심 업무에 집중할 수 있게 합니다.",
+    "ja": "Minh Đức Vina が一次選考を代行し、貴社HRが本業に専念できるよう支えます。"
+  },
+  "MÔ HÌNH TỔNG THỂ": {
+    "en": "SERVICE OVERVIEW",
+    "zh": "模式总览",
+    "ko": "전체 프로세스",
+    "ja": "全体プロセス"
+  },
+  "Mạng lưới chi nhánh 03 tỉnh trọng điểm": {
+    "en": "03 regional branches across core industrial belts",
+    "zh": "三大重点工业省份直属分支网络",
+    "ko": "핵심 산업 거점 03개 지사 네트워크",
+    "ja": "主要工業地帯3省を結ぶ拠点ネットワーク"
+  },
+  "Mạng lưới ứng viên rộng khắp phía Bắc": {
+    "en": "Extensive northern workforce network",
+    "zh": "覆盖越南北部的广泛求职人脉网络",
+    "ko": "베트남 북부 전역의 폭넓은 인력 풀",
+    "ja": "ベトナム北部一帯の広範な人材ネットワーク"
+  },
+  "Một đầu mối chuyên trách": {
+    "en": "Dedicated Single Contact",
+    "zh": "单一专属对接窗口",
+    "ko": "전담 단일 소통 창구",
+    "ja": "専任の窓口担当"
+  },
+  "Một đầu mối phối hợp": {
+    "en": "Single coordinator contact",
+    "zh": "专人全程跟进协调",
+    "ko": "일원화된 전담 소통",
+    "ja": "一貫した窓口対応"
+  },
+  "Mở rộng kênh truyền thông việc làm rõ ràng, tư vấn điều kiện trước khi phỏng vấn.": {
+    "en": "Deploy clear job outreach and consult terms openly before scheduling interviews.",
+    "zh": "拓展规范透明的招工渠道，并在面试前清晰沟通岗位待遇与条件。",
+    "ko": "명확한 채용 안내 채널을 운영하고 면접 전 근무 조건을 투명하게 상담합니다.",
+    "ja": "明確な募集告知と面接前の条件確認でミスマッチを防ぎます。"
+  },
+  "NGUYÊN TẮC PHỐI HỢP": {
+    "en": "OPERATIONAL GOVERNANCE",
+    "zh": "协同管理原则",
+    "ko": "운영 협력 원칙",
+    "ja": "連携・運用ルール"
+  },
+  "Nguồn lao động đa dạng": {
+    "en": "Diverse workforce pool",
+    "zh": "多元化人才与劳动者储备",
+    "ko": "다양한 인력 풀 확보",
+    "ja": "多様な人材プール"
+  },
+  "Nguồn ứng viên tiếp cận thông tin chính xác.": {
+    "en": "Applicants receive accurate role expectations upfront.",
+    "zh": "确保候选人从一开始就掌握真实准确的岗位信息。",
+    "ko": "후보자가 정확한 채용 정보를 사전에 확인합니다.",
+    "ja": "候補者が正確な募集情報を事前に把握できます。"
+  },
+  "Người học có thể gửi yêu cầu tư vấn (F05) hoặc thử hồ sơ (F06) ngay trên cổng Tuyển sinh.": {
+    "en": "Learners can submit inquiry requests (F05) or test registration files (F06) right on the Admissions portal.",
+    "zh": "学员可直接通过招生页面提交咨询需求（F05）或试填报名资料（F06）。",
+    "ko": "학습자는 입학 포털에서 입학 상담(F05)이나 신청 서류(F06)를 바로 접수할 수 있습니다.",
+    "ja": "ポータル上からそのまま進学相談（F05）や出願体験（F06）が可能です。"
+  },
+  "Người đang đi làm băn khoăn thời gian học": {
+    "en": "Working staff balancing job hours and classes",
+    "zh": "在职员工面临工学时间平衡难题",
+    "ko": "직장 근무와 학업 시간 병행 고민",
+    "ja": "働きながらの通学時間の確保が不安"
+  },
+  "Nhiều hồ sơ nhưng chưa sát yêu cầu kỹ thuật": {
+    "en": "High resume volume without matching technical depth",
+    "zh": "简历量多但符合专业技术条件的人选寥寥",
+    "ko": "다수의 지원서 대비 기술 요건 부합 인재 부족",
+    "ja": "応募数は多いが専門スキル要件を満たす人材が少ない"
+  },
+  "Nhu cầu nhân lực thay đổi liên tục,": {
+    "en": "Workforce demand shifts quickly,",
+    "zh": "面对用工需求的持续动态变化，",
+    "ko": "시시각각 변하는 현장 인력 수요,",
+    "ja": "絶えず変化する人員ニーズに対して、"
+  },
+  "Nhân sự": {
+    "en": "HR Structure",
+    "zh": "人事组织",
+    "ko": "인사",
+    "ja": "人事"
+  },
+  "Nhân sự nắm rõ quy trình phối hợp liên phòng ban.": {
+    "en": "Staff aligned cleanly across departmental handoffs.",
+    "zh": "员工明晰跨部门协同流程与岗位职责。",
+    "ko": "부서 간 협업 절차와 역할을 명확히 숙지합니다.",
+    "ja": "部門間の連携手順と役割分担が明確に定着。"
+  },
+  "Nhân sự sẵn sàng hòa nhập vào dây chuyền.": {
+    "en": "Workers prepared to integrate into factory lines.",
+    "zh": "按时就位并迅速融入产线操作节奏的新人。",
+    "ko": "현장 라인에 바로 적응할 수 있는 인원 투입.",
+    "ja": "工場ラインへスムーズに合流できる人材配置。"
+  },
+  "Nhận tư vấn khảo sát": {
+    "en": "Request Scope Audit",
+    "zh": "预约调研咨询",
+    "ko": "현황 진단 상담 신청",
+    "ja": "現状相談を申し込む"
+  },
+  "Nhắc người học xác nhận trực tiếp mọi thông tin đào tạo với trường trước khi nộp.": {
+    "en": "Remind every applicant to confirm official terms directly with the school before submitting.",
+    "zh": "提醒报读者在正式报名缴费前直接与目标院校核实所有办学与招生信息。",
+    "ko": "정식 등록 전 모든 학사 정보를 해당 학교에 직접 확인하도록 안내합니다.",
+    "ja": "正式出願前には必ず学校へ直接諸条件をご確認いただくようご案内しています。"
+  },
+  "Những điều doanh nghiệp & người học thường hỏi": {
+    "en": "Common Questions from Employers & Learners",
+    "zh": "企业及学员常见疑问解答",
+    "ko": "기업 및 지원자 주요 질문",
+    "ja": "企業・求職者からよくある質問"
+  },
+  "Nâng cao chất lượng tuyển chọn.": {
+    "en": "Raise selection accuracy & fit.",
+    "zh": "切实提升重点岗位的选人精准度。",
+    "ko": "핵심 직무 선발의 정확도와 질을 높입니다.",
+    "ja": "専門人材の選考精度を高めます。"
+  },
+  "NĂNG LỰC TRIỂN KHAI": {
+    "en": "OPERATIONAL CAPABILITY",
+    "zh": "服务实施实力",
+    "ko": "실무 수행 역량",
+    "ja": "サポート体制・強み"
+  },
+  "Nắm bắt tiêu chuẩn tác phong, ngoại ngữ và yêu cầu quy trình tại khu công nghiệp.": {
+    "en": "Familiar with discipline, language expectations and standards in FDI plants.",
+    "zh": "精准把握外企制造园区对工作素养、语言及现场规范的标准要求。",
+    "ko": "산업단지 내 근무 태도, 외국어 역량 및 표준 규정을 숙지하고 있습니다.",
+    "ja": "工業団地内工場で求められる規律・語学・安全基準を的確に把握しています。"
+  },
+  "Nền tảng sẵn sàng cho giai đoạn tăng trưởng tiếp theo.": {
+    "en": "Structured operational backbone ready to scale.",
+    "zh": "为下一阶段扩张做好准备的标准化体系基础。",
+    "ko": "다음 성장 단계를 뒷받침할 탄탄한 운영 기반.",
+    "ja": "次の成長フェーズに耐えうる組織基盤。"
+  },
+  "PHẠM VI TRIỂN KHAI THAM KHẢO": {
+    "en": "ILLUSTRATIVE ENGAGEMENT TIERS",
+    "zh": "参考实施服务组别",
+    "ko": "참고 구축 패키지",
+    "ja": "参考導入パッケージ一覧"
+  },
+  "Phát sinh áp lực hành chính lên bộ phận nhân sự khi triển khai nhân sự thời hạn.": {
+    "en": "Fixed-term staffing drives heavy onboarding paperwork & attendance tracking overhead.",
+    "zh": "开展临时性或阶段性用工时，合同档案与日常考勤统计给人事带来沉重行政负担。",
+    "ko": "기간제·탄력 인력 운영 시 서류, 근태 및 정산 업무 부담이 크게 가중됩니다.",
+    "ja": "期間限定の増員に伴う労務書類・勤怠・精算の手間が人事部門に集中する。"
+  },
+  "Phân loại rõ kỹ năng & tay nghề": {
+    "en": "Clear skill & trade classification",
+    "zh": "按工种与技能等级清晰分类评估",
+    "ko": "직무 기술 및 숙련도 세분화",
+    "ja": "スキル・技能レベル別の整理"
+  },
+  "Phân tích điều kiện học tập": {
+    "en": "Assess Study Availability",
+    "zh": "评估学习时间与条件",
+    "ko": "학습 조건 분석",
+    "ja": "受講条件の整理"
+  },
+  "Phù hợp doanh nghiệp sản xuất & FDI": {
+    "en": "Built for Manufacturing & FDI Plants",
+    "zh": "专为制造及外资园区企业打造",
+    "ko": "제조업 및 FDI 기업 특화",
+    "ja": "製造業・FDI企業に最適"
+  },
+  "Phù hợp người đang đi làm": {
+    "en": "Working-learner friendly guidance",
+    "zh": "兼顾在职工作人士的真实日程",
+    "ko": "직장인·현장 근로자 친화적 안내",
+    "ja": "就労中でも無理なく検討可能"
+  },
+  "Phù hợp nhiều nhóm ngành sản xuất & kho vận": {
+    "en": "Covers Electronics, Assembly, Logistics & More",
+    "zh": "适配电子装配、物流仓储等多类产线工种",
+    "ko": "제조·전자·물류 등 다양한 산업군 대응",
+    "ja": "電子・組立・物流など幅広い現場に対応"
+  },
+  "Phương pháp lập kế hoạch & theo dõi tiến độ": {
+    "en": "Work planning & progress tracking standards",
+    "zh": "工作目标计划设定与执行进度追踪规范",
+    "ko": "업무 계획 수립 및 진행률 관리 기준",
+    "ja": "計画策定および進捗管理の定着"
+  },
+  "Phương án nhân sự theo ca kíp linh hoạt": {
+    "en": "Flexible multi-shift workforce planning",
+    "zh": "灵活契合工厂排班倒班的用工方案",
+    "ko": "유연한 교대 근무별 인력 배치 방안",
+    "ja": "交代勤務シフトに柔軟対応する人員計画"
+  },
+  "Phương án triển khai rõ ràng trước khi điều động.": {
+    "en": "Confirmed shift plan prior to worker deployment.",
+    "zh": "发人员进厂前明确实施分工与调配计划。",
+    "ko": "인력 투입 전 명확히 정리된 현장 배치 계획.",
+    "ja": "配置前に双方で合意された明確な運用計画。"
+  },
+  "Phạm vi công việc và báo giá được xác định rõ dựa trên khảo sát thực tế.": {
+    "en": "Work scope and pricing are confirmed strictly based on actual site assessment.",
+    "zh": "项目服务范围及报价完全依据企业实地调研情况予以确认。",
+    "ko": "과업 범위와 비용은 실제 현장 진단을 바탕으로 투명하게 책정됩니다.",
+    "ja": "業務範囲と費用は現状調査の結果に基づき個別にご提示・合意します。"
+  },
+  "Phạm vi cải tiến và lộ trình thực hiện.": {
+    "en": "Agreed priority improvements & phased milestones.",
+    "zh": "分阶段的改善工作范围与实施计划表。",
+    "ko": "합의된 개선 범위 및 단계별 이행 일정.",
+    "ja": "優先改善範囲と導入スケジュールの合意。"
+  },
+  "Phạm vi và chi phí cụ thể được thống nhất sau buổi khảo sát hiện trạng thực tế — không áp dụng mức giá cố định chung.": {
+    "en": "Exact scope and pricing are agreed only after auditing your real workflows — zero generic flat fees.",
+    "zh": "具体范围及费用将在实地调研现状后明确协商 — 不采取脱离实际的统一定价。",
+    "ko": "구체적인 범위와 비용은 현장 진단 이후 맞춤 협의되며, 획일적인 정액 요금을 적용하지 않습니다.",
+    "ja": "具体的な範囲と費用は現状ヒアリング後に決定するため、一律料金は設けておりません。"
+  },
+  "Phạm vi đồng hành đa lĩnh vực": {
+    "en": "Cross-functional operational coverage",
+    "zh": "涵盖企业核心运营板块的跨职能支持",
+    "ko": "기업 핵심 영역 전반을 아우르는 지원 범위",
+    "ja": "主要管理部門を横断した総合支援"
+  },
+  "Phải nhập lại thủ công qua nhiều tệp rời rạc, khó tổng hợp báo cáo kịp thời.": {
+    "en": "Re-entering data manually across scattered spreadsheets delays timely reporting.",
+    "zh": "依赖分散表格反复手工汇总数据，造成经营报表严重滞后且易出错。",
+    "ko": "여러 파일에 수동 재입력하는 구조로 인해 실시간 현황 보고가 지연됩니다.",
+    "ja": "複数の表への重複入力により、迅速かつ正確な集計報告が難しい。"
+  },
+  "Phỏng vấn & đề nghị": {
+    "en": "Interview & Offer Coordination",
+    "zh": "面试安排与入职沟通",
+    "ko": "면접 및 처우 조율",
+    "ja": "面接・条件調整"
+  },
+  "Phối hợp chăm sóc & theo dõi phản hồi": {
+    "en": "Ongoing check-ins & retention follow-up",
+    "zh": "跟进员工稳定留存并收集各方反馈",
+    "ko": "배치 후 현장 적응 관리 및 피드백 반영",
+    "ja": "配属後の定着支援とフィードバック確認"
+  },
+  "Phối hợp kiểm soát công nợ & kho vật tư": {
+    "en": "Coordinate AR/AP & inventory controls",
+    "zh": "协同规范往来账款与库存物料核对",
+    "ko": "매출·매입 채권 및 재고 자산 관리 정비",
+    "ja": "債権債務および在庫管理の連携整備"
+  },
+  "Phối hợp sát nhịp nhà máy": {
+    "en": "Synchronized with plant timelines",
+    "zh": "紧密配合工厂排产与招聘节奏",
+    "ko": "공장 일정에 맞춘 긴밀한 협업",
+    "ja": "工場スケジュールに即応した連携"
+  },
+  "Phối hợp thường xuyên cùng quản lý xưởng để xử lý các phát sinh nhân sự.": {
+    "en": "Maintain steady coordination with shift supervisors to resolve daily staffing issues.",
+    "zh": "与车间主管保持日常协同，及时妥善处理各类用工衔接问题。",
+    "ko": "생산 현장 관리자와 상시 소통하며 인력 변동 이슈에 신속히 대응합니다.",
+    "ja": "現場管理者と密に連携し、日々の労務課題を迅速に解決します。"
+  },
+  "Phối hợp đầu mối nhà máy theo dõi chuyên cần, chế độ bảo hiểm và đối soát định kỳ.": {
+    "en": "Align with plant coordinators on attendance, insurance records and routine reconciliations.",
+    "zh": "与厂方对接考勤统计、社保手续办理及周期性对账核查。",
+    "ko": "공장 담당자와 근태 기록, 보험 처리 및 정기 정산 내역을 긴밀히 점검합니다.",
+    "ja": "工場窓口と連携し、勤怠記録・保険管理・定期照合を実施します。"
+  },
+  "Phối hợp đội ngũ nội bộ làm quen quy trình mới và thiết lập dữ liệu vận hành mẫu.": {
+    "en": "Support internal staff adoption of new workflows and initialize starter data templates.",
+    "zh": "辅导企业内部人员熟悉新工作流程，并协助建立初始运营台账模板。",
+    "ko": "내부 실무진이 새 절차에 적응하도록 교육하고 초기 운영 데이터 양식을 세팅합니다.",
+    "ja": "社内スタッフへの定着支援と運用テンプレートデータの初期構築を行います。"
+  },
+  "Prototype minh họa rõ phạm vi tư vấn, chưa thay thế thông báo tuyển sinh của từng trường.": {
+    "en": "Prototype clearly scopes guidance only and does not replace official institutional announcements.",
+    "zh": "原型页面清晰界定信息指引范围，不替代具体高校或职业院校官方招生简章。",
+    "ko": "본 프로토타입은 상담 참고 범위를 안내하며 개별 학교의 공식 모집 요강을 대신하지 않습니다.",
+    "ja": "本プロトタイプは相談案内の範囲に留まり、各校の公式募集要項に代わるものではありません。"
+  },
+  "QUY TRÌNH 6 BƯỚC": {
+    "en": "6-STEP WORKFLOW",
+    "zh": "6步标准化实施流程",
+    "ko": "6단계 표준 절차",
+    "ja": "導入の6ステップ"
+  },
+  "QUY TRÌNH TÌM HIỂU": {
+    "en": "EXPLORATION FLOW",
+    "zh": "报读了解流程",
+    "ko": "안내 및 신청 절차",
+    "ja": "確認・相談の流れ"
+  },
+  "Quy trình": {
+    "en": "Processes",
+    "zh": "业务流程",
+    "ko": "프로세스",
+    "ja": "業務フロー"
+  },
+  "Quy trình phản hồi minh bạch": {
+    "en": "Transparent status updates",
+    "zh": "流程进度与反馈公开透明",
+    "ko": "투명한 피드백 절차",
+    "ja": "透明な選考フィードバック"
+  },
+  "Quy trình phối hợp công việc giữa các bộ phận": {
+    "en": "Inter-departmental workflow SOPs",
+    "zh": "跨部门工作衔接标准作业流程",
+    "ko": "부서 간 업무 협조 표준 절차",
+    "ja": "部門間連携の標準作業手順"
+  },
+  "Quy trình rõ ràng, trách nhiệm minh bạch": {
+    "en": "Clear compliance & shared oversight",
+    "zh": "流程规范严谨，各方权责界定明确",
+    "ko": "명확한 절차 및 책임 소재",
+    "ja": "明確な運用ルールと責任分担"
+  },
+  "Quy trình rõ ràng. Phối hợp xuyên suốt.": {
+    "en": "Clear workflows. Unified follow-through.",
+    "zh": "流程清晰规范，全程协同推进。",
+    "ko": "명확한 절차와 일관된 협업.",
+    "ja": "明確な手順と一貫した伴走体制。"
+  },
+  "Quy trình tuyển dụng & tiếp nhận nhân sự": {
+    "en": "Standard recruiting & onboarding workflows",
+    "zh": "员工招聘与入职接待标准流程",
+    "ko": "채용 및 입사 온보딩 표준 절차",
+    "ja": "採用および受け入れ標準フロー"
+  },
+  "Quy trình đánh giá tiêu chí rõ ràng giúp thống nhất lịch trao đổi gọn gàng hơn.": {
+    "en": "Structured criteria alignment streamlines technical interview scheduling.",
+    "zh": "明确清晰的评估标准使双方面试对接流程更加紧凑顺畅。",
+    "ko": "체계적인 역량 기준 조율로 기술 면접 일정 수립이 간결해집니다.",
+    "ja": "明確な評価基準により、技術面接の日程調整がスムーズに進みます。"
+  },
+  "Quá trình phỏng vấn kéo dài nhiều vòng": {
+    "en": "Protracted multi-round hiring delays onboarding",
+    "zh": "面试评估流程繁琐漫长，错失关键人才",
+    "ko": "길어지는 다단계 면접 및 채용 지연",
+    "ja": "選考ステップの長期化による人材確保の遅れ"
+  },
+  "Quản lý · Kỹ thuật viên · Lao động có tay nghề": {
+    "en": "Managers · Technicians · Skilled Specialists",
+    "zh": "管理人员 · 技术专员 · 技能型骨干",
+    "ko": "관리자 · 기술자 · 숙련 전문 인력",
+    "ja": "管理者 · 技術者 · 専門技能人材"
+  },
+  "Rà soát cơ cấu tổ chức & phân quyền": {
+    "en": "Audit org hierarchy & role authority",
+    "zh": "梳理优化组织层级与岗位权责",
+    "ko": "조직 구조 및 직무 권한 점검",
+    "ja": "組織体制・権限の見直し"
+  },
+  "Rà soát mức độ vận hành thực tế sau triển khai để điều chỉnh các khâu chưa thông suốt.": {
+    "en": "Review post-launch adoption and fine-tune friction points in daily workflows.",
+    "zh": "投入运行后开展实效复盘，针对衔接不畅环节进行敏捷优化调整。",
+    "ko": "구축 후 실제 현장 운영 현황을 점검하고 미흡한 구간을 보완합니다.",
+    "ja": "導入後の実運用状況を確認し、詰まりやすい箇所を調整します。"
+  },
+  "Rà soát quy mô từng ca theo tiến độ dự án để đề xuất tăng, giảm hoặc kết thúc phù hợp.": {
+    "en": "Review shift volumes against project milestones to adjust capacity appropriately.",
+    "zh": "结合项目运行进度定期核对各班人数，及时提出增补、回调或收尾建议。",
+    "ko": "프로젝트 일정에 따라 교대별 인원 규모를 점검하고 증원·감축 또는 종료를 조율합니다.",
+    "ja": "プロジェクト進捗に応じてシフトごとの人員を見直し、増減や終了を調整します。"
+  },
+  "Rà soát tính pháp lý rõ ràng": {
+    "en": "Clear legal eligibility verification",
+    "zh": "签约前清晰核实行业资质与合规条件",
+    "ko": "명확한 법적 적격성 사전 확인",
+    "ja": "事前の法令適合性確認"
+  },
+  "Rà soát điều kiện": {
+    "en": "Compliance Review",
+    "zh": "评估合法合规条件",
+    "ko": "법적 요건 검토",
+    "ja": "法的要件の事前確認"
+  },
+  "Rõ hình thức đào tạo": {
+    "en": "Clear Study Modes",
+    "zh": "明晰培养学习形式",
+    "ko": "명확한 학습 형태 비교",
+    "ja": "学習形態の明確な比較"
+  },
+  "SO SÁNH MÔ HÌNH": {
+    "en": "MODEL COMPARISON",
+    "zh": "用工模式对比",
+    "ko": "서비스 모델 비교",
+    "ja": "モデル比較"
+  },
+  "Setup tổ chức & phần mềm quản trị.": {
+    "en": "Organization setup & management software.",
+    "zh": "企业组织构建与运营管理软件落地。",
+    "ko": "조직 구축 및 경영 관리 소프트웨어.",
+    "ja": "組織体制・管理ソフトウェア構築。"
+  },
+  "Sinh viên và cố vấn đang trao đổi thông tin chương trình học minh họa": {
+    "en": "Illustrative photo of a student and advisor discussing program details",
+    "zh": "学生与招生顾问交流课程信息示意图",
+    "ko": "학생과 상담사가 과정 정보를 논의하는 모습(예시)",
+    "ja": "進路について相談する受講者とアドバイザー（参考イメージ）"
+  },
+  "Sàng lọc & tư vấn": {
+    "en": "Screen & Advise",
+    "zh": "初筛与岗位咨询",
+    "ko": "1차 선별 및 안내",
+    "ja": "一次選考・案内"
+  },
+  "Sàng lọc & đánh giá": {
+    "en": "Skill Screening",
+    "zh": "简历初筛与专业评估",
+    "ko": "서류 및 역량 검증",
+    "ja": "スキル評価・選抜"
+  },
+  "Sàng lọc và trao đổi chuyên môn bước đầu trước khi gửi hồ sơ đến bộ phận kỹ thuật.": {
+    "en": "Pre-screen skills and work history thoroughly before technical team review.",
+    "zh": "向技术部门推荐前进行扎实的专业初筛与经历沟通。",
+    "ko": "기술 부서 전달 전 1차 역량 인터뷰와 경력 검증을 실시합니다.",
+    "ja": "技術部門への推薦前に実務経験と基礎スキルの事前確認を行います。"
+  },
+  "Sàng lọc, hướng dẫn nội quy an toàn và bàn giao nhân sự đến nơi làm việc theo lịch hẹn.": {
+    "en": "Screen candidates, orient safety rules and accompany scheduled site check-in.",
+    "zh": "实施人选筛选、入职安全须知讲解，并按约定时间安排到厂交接。",
+    "ko": "후보자 선별 및 안전 수칙 안내 후 지정 일정에 맞춰 현장 배치를 진행합니다.",
+    "ja": "選考・安全ルールの説明を行い、予定通りに現場への受け入れを行います。"
+  },
+  "Sơ đồ vận hành luồng công việc cốt lõi": {
+    "en": "Core departmental workflow & handoff maps",
+    "zh": "企业核心业务流程运转图谱",
+    "ko": "핵심 업무 흐름도 설계",
+    "ja": "中核業務フロー図の整備"
+  },
+  "Sẵn sàng hoàn tất bước đăng ký chính thức.": {
+    "en": "Ready to verify and complete enrollment directly.",
+    "zh": "准备好前往校方完成正式注册核验。",
+    "ko": "정식 입학 등록 절차 진행 준비 완료.",
+    "ja": "正式出願に向けた準備の完了。"
+  },
+  "Sẵn sàng tìm hiểu chương trình Cao đẳng & Đại học phù hợp?": {
+    "en": "Ready to explore a suitable College or University pathway?",
+    "zh": "准备好了解契合您个人日程的高职或大学提升项目了吗？",
+    "ko": "나에게 맞는 전문대·대학교 과정을 알아볼 준비가 되셨나요?",
+    "ja": "働き方に合う短期大学・大学の学び方を探してみませんか？"
+  },
+  "THẤU HIỂU BÀI TOÁN": {
+    "en": "PAIN POINTS WE SOLVE",
+    "zh": "聚焦破解用工痛点",
+    "ko": "기업의 현장 과제",
+    "ja": "現場の課題認識"
+  },
+  "TIÊU CHÍ ĐÁNH GIÁ": {
+    "en": "EVALUATION CRITERIA",
+    "zh": "评估考察维度",
+    "ko": "평가 기준 예시",
+    "ja": "評価基準サンプル"
+  },
+  "TRỌNG TÂM TRAO ĐỔI": {
+    "en": "CONSULTATION FOCUS",
+    "zh": "沟通梳理核心要点",
+    "ko": "주요 상담 초점",
+    "ja": "ヒアリングの要点"
+  },
+  "Thao tác trực tuyến tiện lợi": {
+    "en": "Convenient online form simulation",
+    "zh": "便捷线上模拟填写",
+    "ko": "간편한 온라인 접수 모의 체험",
+    "ja": "オンラインでの手軽な操作確認"
+  },
+  "Theo dõi & tối ưu": {
+    "en": "Monitor & Optimize",
+    "zh": "跟踪复盘与持续优化",
+    "ko": "모니터링 및 개선",
+    "ja": "定着確認・継続改善"
+  },
+  "Theo dõi & đối soát": {
+    "en": "Attendance & Compliance Sync",
+    "zh": "日常考勤及合规对账",
+    "ko": "근태 확인 및 정산",
+    "ja": "勤怠確認・定期精算"
+  },
+  "Theo dõi từng đợt phỏng vấn và bàn giao nhân sự với đầu mối phụ trách cụ thể.": {
+    "en": "Track each interview batch and onboarding handoff through named coordinators.",
+    "zh": "明确各批次对接专员，全程追踪面试推进与员工交接表现。",
+    "ko": "지정된 전담 매니저와 함께 각 차수 면접 및 인계 현황을 관리합니다.",
+    "ja": "専任窓口を通じて各選考バッチの進捗と受け入れ状況を共有します。"
+  },
+  "Theo sát lịch nhận việc và duy trì đầu mối trao đổi để xử lý kịp thời các thay đổi.": {
+    "en": "Stay close to onboarding dates and address any scheduling updates quickly.",
+    "zh": "紧盯入职报到日程，确保及时沟通并响应任何动态调整。",
+    "ko": "입사 일정을 끝까지 확인하고 변동 사항 발생 시 즉시 소통합니다.",
+    "ja": "入社日までのフォローを徹底し、日程変更にも迅速に対応します。"
+  },
+  "Thiết kế phương án tổ chức": {
+    "en": "Org & Tool Blueprint",
+    "zh": "设计组织与工具方案",
+    "ko": "조직 및 도구 설계",
+    "ja": "体制・システム設計"
+  },
+  "Thiết lập quy trình nền tảng & báo cáo": {
+    "en": "Establish starter workflows & core reporting",
+    "zh": "搭设基础业务运转流程与数据报表",
+    "ko": "기초 업무 절차 및 핵심 보고 양식 구축",
+    "ja": "基本業務フローとレポートの立ち上げ"
+  },
+  "Thiếu nhân sự đột xuất khi có đơn hàng mới": {
+    "en": "Urgent hiring gaps when new orders arrive",
+    "zh": "承接突发新订单时出现即时用工缺口",
+    "ko": "신규 물량 수주 시 갑작스러운 인력 공백 발생",
+    "ja": "新規受注に伴う急な人員不足"
+  },
+  "Thiếu sơ đồ tổ chức và quy chuẩn phối hợp rõ ràng giữa các phòng ban.": {
+    "en": "Lack clear org charts and standardized cross-team rules.",
+    "zh": "缺乏清晰的组织架构图与跨部门协同作业标准。",
+    "ko": "명확한 조직도와 부서 간 협업 표준이 미비한 상태.",
+    "ja": "明確な組織図や部門間連携ルールが整備されていない。"
+  },
+  "Thu thập vị trí, số lượng, ca làm, điều kiện làm việc, thu nhập tham khảo và thời gian tiếp nhận.": {
+    "en": "Capture role titles, headcount, shifts, working terms, pay reference and target start date.",
+    "zh": "详细收集岗位名称、需求人数、班次时间、劳动条件、参考收入及预计报到日期。",
+    "ko": "직무, 인원, 교대, 근무 조건, 참고 급여 및 배치 희망일을 구체적으로 확인합니다.",
+    "ja": "職種・人数・シフト・職場環境・想定収入・受け入れ希望日をヒアリングします。"
+  },
+  "Thông tin chi tiết": {
+    "en": "Detailed Information",
+    "zh": "详细参考信息",
+    "ko": "세부 정보 안내",
+    "ja": "詳細情報"
+  },
+  "Thông tin minh bạch": {
+    "en": "Transparent Guidance",
+    "zh": "信息清晰客观",
+    "ko": "투명한 안내",
+    "ja": "明確な情報提供"
+  },
+  "Thông tin minh họa rõ ràng, không gây hiểu nhầm": {
+    "en": "Clear prototype data, never overstated",
+    "zh": "清晰标明示例数据属性，杜绝夸大误导",
+    "ko": "오해 없는 명확한 예시 정보 제공",
+    "ja": "誤解を招かない明瞭なサンプル案内"
+  },
+  "Thông tin tuyển dụng và hồ sơ ứng viên được xử lý cẩn trọng, riêng tư.": {
+    "en": "Hiring requirements and candidate records are handled strictly in confidence.",
+    "zh": "严格规范管理企业招聘需求与候选人隐私资料，严防信息外泄。",
+    "ko": "기업의 채용 요건과 후보자 개인정보는 철저한 보안 속에 취급됩니다.",
+    "ja": "募集情報および応募者データは厳重な秘密保持のもとで取り扱います。"
+  },
+  "Thông tin tư vấn nhất quán": {
+    "en": "Consistent candidate briefing",
+    "zh": "岗位咨询信息标准统一",
+    "ko": "일관된 채용 정보 안내",
+    "ja": "一貫した事前説明"
+  },
+  "Thỏa thuận theo vị trí": {
+    "en": "Agreed by role scope",
+    "zh": "按具体岗位范围协商",
+    "ko": "직무 범위별 협의",
+    "ja": "職種ごとの範囲合意"
+  },
+  "Thống nhất ca làm, địa điểm và điều kiện trước khi truyền đạt tới người tìm việc.": {
+    "en": "Verify shifts, work site and terms before communicating with applicants.",
+    "zh": "向求职者发布招聘信息前，先全面核定班次、地点及劳动条件。",
+    "ko": "지원자에게 안내하기 전 근무 조, 사업장 위치 및 조건을 사전에 명확히 확정합니다.",
+    "ja": "求職者へ案内する前に、勤務シフト・勤務地・条件を正確に確認・統一します。"
+  },
+  "Thống nhất chân dung": {
+    "en": "Align candidate profile",
+    "zh": "共同校准用人画像",
+    "ko": "인재상 기준 조율",
+    "ja": "採用要件のすり合わせ"
+  },
+  "Thống nhất điều khoản phối hợp, đầu mối quản lý, quy trình chấm công và thanh toán.": {
+    "en": "Confirm service agreement terms, managers, timekeeping workflows and billing cycle.",
+    "zh": "就合作条款、现场管理接口人、考勤规则与结算方式达成书面共识。",
+    "ko": "협력 조건, 현장 관리 담당자, 근태 관리 및 정산 절차를 공식 합의합니다.",
+    "ja": "連携条件・現地管理者・勤怠確認フロー・精算条件を合意します。"
+  },
+  "Thống nhất đầu mối cập nhật thông tin tuyển dụng trong suốt quá trình triển khai.": {
+    "en": "Confirm one primary coordinator responsible for ongoing updates.",
+    "zh": "在实施全程中指定唯一明确的沟通负责接口人。",
+    "ko": "운영 전 기간 동안 일관된 정보를 공유할 전담 소통 창구를 지정합니다.",
+    "ja": "導入期間全体を通じた一元的な情報更新窓口を確定します。"
+  },
+  "Thủ tục hồ sơ, hợp đồng & bảo hiểm nhiều": {
+    "en": "Complex admin load across files, contracts & insurance",
+    "zh": "入离职档案、合同签署与社保手续繁重琐碎",
+    "ko": "계약, 4대 보험 및 인력 행정 절차 과다",
+    "ja": "契約・書類・保険等の労務事務が煩雑"
+  },
+  "Thực hiện công việc theo phân công tại dây chuyền.": {
+    "en": "Perform assigned tasks across production lines.",
+    "zh": "按照工厂产线安排有序开展日常作业。",
+    "ko": "현장 배정에 따른 라인 업무 수행.",
+    "ja": "工場ラインの業務割り当てに沿った実務稼働。"
+  },
+  "Tiêu chí kỹ năng được thống nhất rõ": {
+    "en": "Clear consensus on technical criteria",
+    "zh": "清晰的岗前技能考察标准",
+    "ko": "명확히 조율된 직무 역량 기준",
+    "ja": "明確化された技術・選考要件"
+  },
+  "Tiêu chí đánh giá rõ ràng": {
+    "en": "Clear evaluation criteria",
+    "zh": "规范明确的考核标准",
+    "ko": "명확한 역량 평가 기준",
+    "ja": "明確なスキル評価基準"
+  },
+  "Tiến độ minh bạch": {
+    "en": "Transparent pipeline progress",
+    "zh": "招聘进展透明可见",
+    "ko": "투명한 채용 진행 공유",
+    "ja": "選考進捗の透明な共有"
+  },
+  "Tiếp cận ứng viên phù hợp": {
+    "en": "Reach vetted specialized candidates",
+    "zh": "精准触达适配型技术候选人",
+    "ko": "적합한 전문 인재 집중 발굴",
+    "ja": "実務経験ある適合人材へリーチ"
+  },
+  "Tiếp nhận & bàn giao": {
+    "en": "Site Onboarding",
+    "zh": "报到接待与交接",
+    "ko": "현장 투입 및 인계",
+    "ja": "受け入れ・配属立ち会い"
+  },
+  "Tiết kiệm thời gian phỏng vấn": {
+    "en": "Save technical interviewing time",
+    "zh": "大幅节省用人部门初面筛选时间",
+    "ko": "기술 면접 및 검증 시간 절약",
+    "ja": "面接調整・一次選考の工数を削減"
+  },
+  "Tiết kiệm thời gian rà soát hồ sơ ban đầu và sắp xếp lịch hẹn.": {
+    "en": "Cut initial CV review workload and streamline interview coordination.",
+    "zh": "大幅缩减简历初筛耗时及双方邀约对接时间。",
+    "ko": "초기 이력서 검토 및 면접 일정 조율 시간을 크게 단축합니다.",
+    "ja": "初期書類確認と日程調整の手間を大幅に削減します。"
+  },
+  "Toàn diện": {
+    "en": "Holistic System",
+    "zh": "全景式架构",
+    "ko": "전방위 체계",
+    "ja": "包括的なアプローチ"
+  },
+  "Trao đổi bảo mật với các ứng viên tiềm năng về bối cảnh vị trí và cơ hội phát triển.": {
+    "en": "Conduct confidential career briefings with vetted candidates regarding role growth.",
+    "zh": "与意向候选人开展严格保密的岗位背景介绍与职业发展沟通。",
+    "ko": "잠재 후보자와 직무 배경 및 커리어 비전에 대해 보안 속에 심층 소통합니다.",
+    "ja": "秘密保持のもと、有望な候補者へ業務背景やキャリア機会を打診します。"
+  },
+  "Trao đổi khảo sát": {
+    "en": "Request Scope Discussion",
+    "zh": "沟通现状调研",
+    "ko": "진단 상담 신청",
+    "ja": "調査の相談をする"
+  },
+  "Trao đổi và cung cấp thông tin pháp lý liên quan dịch vụ trước khi triển khai.": {
+    "en": "Share regulatory requirements and service compliance boundaries upfront.",
+    "zh": "在启动合作前主动对接并说明服务涉及的现行劳动法规要件。",
+    "ko": "사업 개시 전 관련 법적 요건 및 준수 사항을 투명하게 안내·점검합니다.",
+    "ja": "運用開始前に法令上の要件・許認可に関する確認事項を整理します。"
+  },
+  "Trao đổi điều chỉnh số lượng nhân sự phù hợp mùa vụ và đơn hàng.": {
+    "en": "Adjust deployed workforce volumes smoothly across seasonal and order cycles.",
+    "zh": "紧密配合生产旺淡季与订单变化，协商灵活调配派驻人手规模。",
+    "ko": "계절 및 주문 변동에 따라 배치 인원 규모를 유연하게 조율합니다.",
+    "ja": "繁忙期や受注変動に合わせ、人員規模を柔軟に協議・調整します。"
+  },
+  "Trao đổi điều chỉnh tiêu chí và lịch tiếp nhận khi sản lượng nhà máy thay đổi.": {
+    "en": "Refine sourcing criteria and intake batches quickly as production volumes shift.",
+    "zh": "随着工厂排产计划变化，敏捷微调岗位需求与进厂接收排期。",
+    "ko": "공장 생산 계획 변경 시 채용 기준과 배치 일정을 신속히 조율합니다.",
+    "ja": "生産量の変動に応じ、募集基準と受け入れスケジュールを柔軟に調整します。"
+  },
+  "Trao đổi đặc thù nhà máy, tuyến xe đưa đón và lộ trình bàn giao theo từng đợt phù hợp.": {
+    "en": "Account for shuttle routes, shift schedules and realistic multi-batch handovers.",
+    "zh": "贴合工厂接送班车路线、食宿安排及实际接纳能力，定制分批交接节奏。",
+    "ko": "공장별 통근 버스 노선, 근무 특성에 맞춘 현실적인 배치 일정을 협의합니다.",
+    "ja": "工場ごとの送迎バス路線や受け入れ体制を踏まえた配属計画を立案します。"
+  },
+  "Triển khai cho thuê lao động rõ ràng": {
+    "en": "Transparent labor leasing rollout",
+    "zh": "清晰合规的劳务租赁实施管理",
+    "ko": "투명한 인력 파견 운영",
+    "ja": "明確・適正な人材派遣運用"
+  },
+  "Triển khai sàng lọc": {
+    "en": "Execute targeted search",
+    "zh": "开展精准寻访评估",
+    "ko": "후보자 탐색 실행",
+    "ja": "候補者探索の実行"
+  },
+  "Triển khai thuận tiện tại Bắc Ninh, Hải Phòng và Quảng Ninh.": {
+    "en": "Seamless local operations across Bắc Ninh, Hải Phòng and Quảng Ninh.",
+    "zh": "覆盖北宁、海防与广宁工业地带的便捷实地交付。",
+    "ko": "박닌, 하이퐁, 꽝닌 주요 산업 거점 전반에서 원활히 지원합니다.",
+    "ja": "バクニン・ハイフォン・クアンニンの主要工業地帯で円滑に対応します。"
+  },
+  "Triển khai truyền thông tuyển dụng minh bạch tại các khu vực Bắc Ninh, Hải Phòng, Quảng Ninh.": {
+    "en": "Run accurate job outreach across Bắc Ninh, Hải Phòng and Quảng Ninh hubs.",
+    "zh": "在北宁、海防、广宁等重点区域开展真实透明的招工推广宣传。",
+    "ko": "박닌, 하이퐁, 꽝닌 지역에서 투명한 채용 홍보를 전개합니다.",
+    "ja": "バクニン・ハイフォン・クアンニン地域で正確な募集広報を実施します。"
+  },
+  "Tuyển chọn & bàn giao": {
+    "en": "Shortlist & Onboarding",
+    "zh": "评估录用与报到衔接",
+    "ko": "선발 및 입사 지원",
+    "ja": "選考・入社フォロー"
+  },
+  "Tuyển dụng nhân sự chuyên môn": {
+    "en": "Targeted Skilled Hiring",
+    "zh": "专注技术与管理人才寻访",
+    "ko": "전문·기술 인재 채용",
+    "ja": "専門・技能人材の採用"
+  },
+  "Tuyển đúng người cần": {
+    "en": "Hire exact role skills",
+    "zh": "精准延揽急需骨干人才",
+    "ko": "꼭 필요한 적합 인재 선발",
+    "ja": "要件に合う確かな採用"
+  },
+  "Tuân thủ nội quy an toàn tại nhà máy.": {
+    "en": "Strict adherence to plant safety protocols.",
+    "zh": "严格遵守用工工厂现场安全操作规定。",
+    "ko": "현장 안전 수칙 및 작업 규정 철저 준수.",
+    "ja": "工場内の安全規則・作業基準の厳守。"
+  },
+  "Tuân thủ quy định": {
+    "en": "Strict Regulatory Compliance",
+    "zh": "严格遵循法规标准",
+    "ko": "관련 법령 준수",
+    "ja": "関連法令の遵守"
+  },
+  "Tài chính": {
+    "en": "Finance",
+    "zh": "财务管理",
+    "ko": "재무",
+    "ja": "財務"
+  },
+  "Tách bạch lộ trình học Chính quy và Đào tạo Từ xa ngay từ đầu.": {
+    "en": "Clearly distinguish Campus and Distance Learning requirements from the outset.",
+    "zh": "一开始就将全日制面授与远程培养两类路径的条件区别清晰展现。",
+    "ko": "처음부터 정규 과정과 원격 교육 과정의 요건을 명확히 구분하여 안내합니다.",
+    "ja": "最初から通学課程と遠隔学習の違いと要件を明確に切り分けてご案内します。"
+  },
+  "Tìm hiểu rõ hình thức học,": {
+    "en": "Understand your study options,",
+    "zh": "深入了解学习形式，",
+    "ko": "학습 형태를 정확히 확인하고,",
+    "ja": "学び方を正しく確認し、"
+  },
+  "Tìm kiếm & tiếp cận": {
+    "en": "Sourcing & Direct Outreach",
+    "zh": "定向寻访与接洽",
+    "ko": "탐색 및 접촉",
+    "ja": "探索・直接アプローチ"
+  },
+  "Tìm kiếm ứng viên có kinh nghiệm tay nghề ngoài các kênh đăng tin phổ thông.": {
+    "en": "Source proven specialists beyond ordinary mass job board postings.",
+    "zh": "超越常规大众招聘启事，定向发掘拥有扎实技能履历的实操人才。",
+    "ko": "일반 채용 공고를 넘어 실질적인 기술 경력을 보유한 인재를 직접 발굴합니다.",
+    "ja": "一般求人媒体に頼らず、実務経験と技能を持つ人材を直接探索します。"
+  },
+  "Tìm đúng người cho vị trí quan trọng.": {
+    "en": "Place the right talent into key positions.",
+    "zh": "为关键核心岗位精准匹配理想人选。",
+    "ko": "핵심 보직에 꼭 맞는 전문 인재를 연결합니다.",
+    "ja": "重要ポジションに確かな実務人材を。"
+  },
+  "Tăng nhanh nhân sự hoặc phòng ban và cần chuẩn hóa quy trình liên kết.": {
+    "en": "Fast-growing organizations needing standardized inter-team SOPs.",
+    "zh": "处于人员或部门快速扩张期，亟需打通协同机制的企业。",
+    "ko": "조직 규모가 빠르게 성장하며 부서 간 협업 표준화가 필요한 기업.",
+    "ja": "組織拡大に伴い、部門間連携の標準化が必要な企業。"
+  },
+  "Tư vấn lộ trình vừa học vừa làm": {
+    "en": "Work-study pathway consulting",
+    "zh": "在职工学平衡学习方案咨询",
+    "ko": "직장 병행 학습 과정 안내",
+    "ja": "仕事と学びの両立プラン案内"
+  },
+  "Tư vấn phương án nhân lực theo thời hạn & phạm vi thống nhất": {
+    "en": "Fixed-term staffing tailored to agreed operational scope",
+    "zh": "按约定合作期限及职责范围灵活制定用工方案",
+    "ko": "합의된 기간 및 범위 기반 탄력적 인력 파견",
+    "ja": "期間と範囲を合意した柔軟な派遣運用"
+  },
+  "Tư vấn quản trị tổng quát, không thay thế tư vấn pháp lý hay kiểm toán chuyên biệt.": {
+    "en": "General business advisory only; does not substitute specialized legal counsel or audit.",
+    "zh": "侧重一般经营运作辅导，不替代专业法律顾问或法定财务审计。",
+    "ko": "일반 경영 관리 자문이며 전문 법률·감사 자문을 대체하지 않습니다.",
+    "ja": "一般的な組織・業務コンサルティングであり、専門的な法務・監査の代替ではありません。"
+  },
+  "Tư vấn thực tế, bám sát quy mô": {
+    "en": "Practical, scale-matched consulting",
+    "zh": "立足企业真实规模制定务实方案",
+    "ko": "기업 규모에 맞춘 실용적 자문",
+    "ja": "企業規模に応じた現実的な提案"
+  },
+  "Tư vấn tuyển sinh (F05)": {
+    "en": "Admissions Advice (F05)",
+    "zh": "招生咨询（F05）",
+    "ko": "입학 상담 (F05)",
+    "ja": "進学相談フォーム (F05)"
+  },
+  "Tư vấn tổ chức hoạt động sản xuất phù hợp quy mô doanh nghiệp, tối ưu nguồn lực và kiểm soát chất lượng.": {
+    "en": "Optimize production workflows, resource utilization and plant quality coordination.",
+    "zh": "契合工厂规模指导规划生产运营体系，助力高效配置资源与管控品质。",
+    "ko": "기업 규모에 맞는 생산 운영 체계 수립과 자원 효율화 및 품질 관리를 지원합니다.",
+    "ja": "工場規模に即した生産運用体制の整理、資源最適化、品質管理連携を支援します。"
+  },
+  "Tư vấn tổ chức · Quy trình · Phần mềm doanh nghiệp": {
+    "en": "Organization · SOPs · Business Software Setup",
+    "zh": "组织架构 · 业务流程 · 企业管理软件",
+    "ko": "조직 설계 · 업무 프로세스 · 경영 소프트웨어",
+    "ja": "組織設計 · 業務プロセス · 管理ソフトウェア導入"
+  },
+  "Tất cả dịch vụ": {
+    "en": "All Services",
+    "zh": "全部服务",
+    "ko": "전체 서비스",
+    "ja": "すべてのサービス"
+  },
+  "Tập hợp danh sách ứng viên phù hợp quan tâm.": {
+    "en": "Compile shortlist of verified interested candidates.",
+    "zh": "汇集确认意向且资质吻合的候选人名册。",
+    "ko": "자격 요건을 충족하는 관심 후보자 명단을 확보합니다.",
+    "ja": "要件に合致した応募意欲のある候補者リストを編成します。"
+  },
+  "Tập trung nhóm kỹ thuật bảo trì, vận hành CNC/PLC, QC/QA, trưởng ca và quản lý khối sản xuất.": {
+    "en": "Specializing in maintenance, CNC/PLC operators, QC/QA engineers, shift leads and plant managers.",
+    "zh": "重点服务设备维护、CNC/PLC操作技工、QC/QA质检、车间班组长及制造管理岗位。",
+    "ko": "설비 보전, CNC/PLC, QC/QA, 반장 및 생산 관리자 직군에 집중합니다.",
+    "ja": "設備保全・CNC/PLC・QC/QA・工程リーダー・製造管理者層に特化しています。"
+  },
+  "Tối ưu chi phí vận hành.": {
+    "en": "Streamline operating costs.",
+    "zh": "实现降本增效与规范管理。",
+    "ko": "운영 효율 및 비용 최적화.",
+    "ja": "運用コストの最適化。"
+  },
+  "Từ tiếp nhận nhu cầu đến điều phối —": {
+    "en": "From workforce brief to dispatch —",
+    "zh": "从用工需求确认到人员协调部署 —",
+    "ko": "수요 접수부터 현장 배치까지 —",
+    "ja": "ご要望のヒアリングから配属まで —"
+  },
+  "Vận hành còn phụ thuộc cảm tính": {
+    "en": "Operations still rely on informal habits",
+    "zh": "日常运作仍过多依赖个人经验拍板",
+    "ko": "주먹구구식·경험 의존적 현장 운영",
+    "ja": "属人的・感覚的な運用からの脱却が必要"
+  },
+  "Vận hành minh bạch, giảm áp lực thủ tục cho doanh nghiệp.": {
+    "en": "Transparent operation reducing paperwork pressure on internal HR.",
+    "zh": "流程合法规范、减少企业日常人力建档与行政事务压力。",
+    "ko": "투명한 운영을 통해 기업의 노무·행정 서류 부담을 덜어드립니다.",
+    "ja": "透明な運用により、貴社内の煩雑な事務手続き負担を軽減します。"
+  },
+  "Vị trí then chốt bỏ trống": {
+    "en": "Key technical or shift leadership roles left open",
+    "zh": "关键技术人员或车间骨干管理岗位长期空缺",
+    "ko": "핵심 기술 및 생산 관리 직책 공석 장기화",
+    "ja": "重要な技術職・現場リーダー職の欠員継続"
+  },
+  "Vừa làm rõ mô tả công việc, vừa đánh giá phần mềm hỗ trợ nhập liệu và theo dõi.": {
+    "en": "Align job descriptions while evaluating practical software to reduce manual input.",
+    "zh": "梳理岗位职责说明书并同步考察精简人工录入的协同管理软件。",
+    "ko": "직무 기술서를 정비함과 동시에 수기 입력을 줄여줄 업무 도구를 함께 검토합니다.",
+    "ja": "職務要件の整理と並行して、入力負荷を減らす業務ツールを検討します。"
+  },
+  "Vững vàng mọi kế hoạch sản xuất.": {
+    "en": "Keep every production plan steady.",
+    "zh": "全力守护每一项生产计划稳步推进。",
+    "ko": "모든 생산 계획의 안정적 이행을 뒷받침합니다.",
+    "ja": "あらゆる生産計画を揺るぎなく支えます。"
+  },
+  "XEM TIẾP DỊCH VỤ": {
+    "en": "NEXT SERVICE",
+    "zh": "下一项服务",
+    "ko": "다음 서비스",
+    "ja": "次のサービス"
+  },
+  "Xem các ngành và hình thức Chính quy hoặc Từ xa được giới thiệu trên trang Tuyển sinh.": {
+    "en": "Explore illustrative majors across Campus and Distance modes on the Admissions page.",
+    "zh": "浏览招生专题页介绍的各类全日制面授及远程教育参考专业。",
+    "ko": "입학 페이지에서 소개되는 정규 및 원격 과정별 전공 정보를 확인해 보세요.",
+    "ja": "入学支援ページで紹介している通学課程・遠隔学習の参考プログラムをご覧いただけます。"
+  },
+  "Xác minh điều kiện & trách nhiệm trước khi ký": {
+    "en": "Confirm conditions & responsibilities upfront",
+    "zh": "签约前明确核实各方条件与对应责任",
+    "ko": "계약 전 조건 및 책임 범위 상호 확인",
+    "ja": "契約前に要件と責任範囲を明確化"
+  },
+  "Xác minh đầy đủ điều kiện ngành nghề và nghĩa vụ theo quy định lao động.": {
+    "en": "Ensure industry eligibility and legal responsibilities align with current labor law.",
+    "zh": "全面核实所在行业资质及劳动法规所规定的义务划分。",
+    "ko": "해당 업종 요건과 노동 관계 법령상의 의무를 사전에 철저히 검토합니다.",
+    "ja": "対象業種および労働法令に基づく双方の義務・要件を十分に確認します。"
+  },
+  "Xác nhận trực tiếp với đơn vị đào tạo": {
+    "en": "Verify directly with target institutions",
+    "zh": "建议直接向具体院校核实官方细则",
+    "ko": "교육 기관 직접 확인 원칙",
+    "ja": "教育機関への直接確認を推奨"
+  },
+  "Xác nhận đầu mối": {
+    "en": "Assign Dedicated Consultant",
+    "zh": "明确专属顾问窗口",
+    "ko": "전담 담당자 배정",
+    "ja": "専任窓口の確定"
+  },
+  "Xác định các bộ phận ưu tiên chuẩn hóa: Nhân sự, Quy trình, Marketing hay Tài chính.": {
+    "en": "Prioritize key improvement areas across HR, Workflows, Marketing or Finance.",
+    "zh": "优先锁定亟需理顺规范的核心板块：人事、流程、营销或财务管理。",
+    "ko": "인사, 업무 절차, 마케팅, 재무 중 우선적으로 정비할 핵심 부서를 선정합니다.",
+    "ja": "人事・業務フロー・営業・財務の中から優先的に整備する領域を特定します。"
+  },
+  "Xác định hình thức học tập phù hợp nhất.": {
+    "en": "Identify your ideal study mode and schedule.",
+    "zh": "精准确认契合自身条件的学习路径。",
+    "ko": "가장 적합한 학습 형태를 파악합니다.",
+    "ja": "最適な学習形態の見極め。"
+  },
+  "Xác định nhu cầu": {
+    "en": "Define Staffing Need",
+    "zh": "明确用工需求",
+    "ko": "수요 파악",
+    "ja": "要件の整理"
+  },
+  "Xây dựng mô tả công việc & phân quyền rõ ràng": {
+    "en": "Establish clear job specs & delegation matrices",
+    "zh": "明确建立岗位说明书与审批权责表",
+    "ko": "직무기술서 및 권한 분장 명확화",
+    "ja": "明確な職務記述書と権限規程の策定"
+  },
+  "Xây dựng mô tả công việc theo vị trí": {
+    "en": "Draft role-based job descriptions",
+    "zh": "编制各岗位标准职责说明书",
+    "ko": "직무별 명확한 직무기술서 작성",
+    "ja": "職種別の職務記述書作成"
+  },
+  "Xây dựng nền tảng mô tả công việc, chấm công và công cụ ngay từ đầu.": {
+    "en": "Build clean role specs, attendance and starter operational tools from day one.",
+    "zh": "帮助新建团队从一开始就搭建好规范的岗位职责、考勤及协作工具。",
+    "ko": "초기 단계부터 체계적인 직무 정의, 근태 및 실무 도구의 기틀을 세웁니다.",
+    "ja": "立ち上げ段階から職務要件・勤怠・業務ツールの基盤を整えます。"
+  },
+  "Xây dựng và chuẩn hóa quy trình làm việc nội bộ, luồng xử lý công việc và cơ chế phối hợp giữa các bộ phận.": {
+    "en": "Establish clear internal SOPs, approval steps and cross-department coordination mechanisms.",
+    "zh": "制定并规范企业内部作业流程、单据流转路径以及跨部门协同机制。",
+    "ko": "사내 업무 절차, 처리 흐름 및 부서 간 협업 규정을 체계적으로 구축합니다.",
+    "ja": "社内業務フロー、処理手順、部門間連携の仕組みを体系的に構築します。"
+  },
+  "Xây dựng định hướng truyền thông và kinh doanh phù hợp mô hình doanh nghiệp từ chiến lược đến triển khai.": {
+    "en": "Design practical sales workflows and branding aligned from strategy through daily execution.",
+    "zh": "围绕企业经营模式制定从顶层策略到一线落地的品牌传播与销售增长方案。",
+    "ko": "기업 모델에 맞춘 전략 수립부터 실행 단계까지의 영업·홍보 체계를 설계합니다.",
+    "ja": "事業モデルに沿った営業・広報戦略と実行フローを構築します。"
+  },
+  "Xây dựng đồng bộ cơ cấu tổ chức, luồng quy trình làm việc và công cụ quản trị phù hợp quy mô từng doanh nghiệp.": {
+    "en": "Co-design org structures, workflow SOPs and business software tailored precisely to company scale.",
+    "zh": "同步构建契合企业实际体量的组织架构、作业流程以及数字管理工具体系。",
+    "ko": "기업 규모에 맞춰 조직 구조, 업무 프로세스 및 관리 도구를 일관되게 구축합니다.",
+    "ja": "企業規模に合わせ、組織・業務フロー・管理システムを一体的に構築します。"
+  },
+  "Yêu cầu sử dụng lao động được thống nhất rõ.": {
+    "en": "Agreed staffing volume, shift plan and compliance scope.",
+    "zh": "清晰明确的用工数量、班次及协作范围协议。",
+    "ko": "명확히 합의된 인력 운영 범위 및 조건.",
+    "ja": "合意された人数・シフト・運用ルールの確定。"
+  },
+  "Yêu cầu tìm kiếm nhân sự": {
+    "en": "Request Headhunting Consultation",
+    "zh": "提交专业猎聘需求",
+    "ko": "핵심 인재 탐색 의뢰",
+    "ja": "専門人材の紹介を相談"
+  },
+  "Yêu cầu tư vấn phương án": {
+    "en": "Request Leasing Proposal",
+    "zh": "咨询劳务租赁方案",
+    "ko": "인력 파견 방안 상담",
+    "ja": "人材派遣の相談をする"
+  },
+  "bộ máy quản lý có đang quá tải?": {
+    "en": "are management workflows keeping pace?",
+    "zh": "内部管理运营是否已承受过重负荷？",
+    "ko": "기존 관리 체계가 과부하에 걸려 있나요?",
+    "ja": "管理体制が成長に追いついていますか？"
+  },
+  "cho lộ trình chuẩn hóa quản trị.": {
+    "en": "toward standardized operations.",
+    "zh": "助力迈向规范管理路径。",
+    "ko": "표준화된 경영 관리를 위한 로드맵.",
+    "ja": "業務・組織標準化へのロードマップ。"
+  },
+  "cho quyết định học tập vững chắc.": {
+    "en": "for confident educational planning.",
+    "zh": "辅助做出稳健可靠的升学决策。",
+    "ko": "신중한 학업 선택을 돕는 정확한 안내.",
+    "ja": "納得感のある進学判断のために。"
+  },
+  "cần hiểu cả doanh nghiệp lẫn ứng viên.": {
+    "en": "requires understanding both factory needs and talent.",
+    "zh": "既需懂企业用人标准，更需贴近人才实操期待。",
+    "ko": "기업과 후보자 모두를 깊이 이해해야 합니다.",
+    "ja": "企業と候補者の双方を深く理解すること。"
+  },
+  "hệ thống quản trị đã theo kịp quy mô?": {
+    "en": "have internal systems scaled with growth?",
+    "zh": "内部运营体系是否已跟上企业扩张的步伐？",
+    "ko": "내부 경영 시스템이 기업 성장 속도를 따라가고 있나요?",
+    "ja": "管理システムが事業規模に追いついていますか？"
+  },
+  "hồ sơ và điều kiện trước khi đăng ký.": {
+    "en": "documents and requirements before enrolling.",
+    "zh": "报读核查材料以及前瞻评估要点。",
+    "ko": "등록 전 지원 자격과 준비 서류 확인.",
+    "ja": "出願前の必要書類と受講要件の把握。"
+  },
+  "một quy trình chặt chẽ từ đầu đến cuối.": {
+    "en": "one seamless end-to-end process.",
+    "zh": "从头至尾严谨衔接的标准闭环流程。",
+    "ko": "처음부터 끝까지 빈틈없는 체계적 프로세스.",
+    "ja": "最初から最後まで一貫した精密なプロセス。"
+  },
+  "một đầu mối xuyên suốt.": {
+    "en": "one dedicated partner contact.",
+    "zh": "专属单一窗口全过程协同。",
+    "ko": "하나의 전담 창구로 일관되게.",
+    "ja": "専任の窓口でスムーズに連携。"
+  },
+  "nguồn nhân lực của bạn đã sẵn sàng?": {
+    "en": "is your workforce readiness on track?",
+    "zh": "您的工厂人员储备是否已就绪？",
+    "ko": "공장의 현장 인력 수급은 준비되어 있나요?",
+    "ja": "工場の人材体制は万全ですか？"
+  },
+  "rõ ràng và chủ động.": {
+    "en": "clear and proactive.",
+    "zh": "清晰、主动且可控。",
+    "ko": "명확하고 주도적인 방식.",
+    "ja": "明確で主体的なアプローチ。"
+  },
+  "theo mục tiêu doanh nghiệp": {
+    "en": "tailored by business priority",
+    "zh": "按企业目标拆解匹配",
+    "ko": "기업 목표별 맞춤 구성",
+    "ja": "企業課題別の導入構成"
+  },
+  "theo nhu cầu thực tế của người học.": {
+    "en": "tailored to working learners.",
+    "zh": "贴合在职学员的真实需求。",
+    "ko": "학습자의 실제 여건에 맞춘 안내.",
+    "ja": "受講者の状況に応じた案内。"
+  },
+  "theo thực tế từng doanh nghiệp.": {
+    "en": "tailored to every operation.",
+    "zh": "贴合每家企业实际运作情况。",
+    "ko": "기업별 실제 현장에 맞춤화.",
+    "ja": "各企業の実情に合わせて。"
+  },
+  "từ sự phối hợp sát sao cùng doanh nghiệp.": {
+    "en": "built on close factory coordination.",
+    "zh": "源自与用人企业全周期紧密协同。",
+    "ko": "기업 현장과의 긴밀한 협업에서 시작됩니다.",
+    "ja": "現場との密接な連携から生まれます。"
+  },
+  "từng bước chuẩn hóa.": {
+    "en": "step-by-step system clarity.",
+    "zh": "助力分步走上规范管理之路。",
+    "ko": "단계별 체계적인 표준화.",
+    "ja": "段階的な体制の標準化。"
+  },
+  "với quy trình kiểm soát thực tế.": {
+    "en": "with grounded operational controls.",
+    "zh": "依托贴合实际的闭环控制流程。",
+    "ko": "실무 중심의 투명한 관리 프로세스.",
+    "ja": "実務に根ざした管理体制で。"
+  },
+  "Đa dạng hình thức Chính quy & Từ xa": {
+    "en": "Diverse Campus & Distance Learning options",
+    "zh": "丰富多元的全日制与远程教育选择",
+    "ko": "다양한 정규 및 원격 교육 형태 안내",
+    "ja": "多様な通学課程・遠隔学習の選択肢"
+  },
+  "Đang tìm kiếm nhân sự kỹ thuật hoặc quản lý then chốt?": {
+    "en": "Searching for key technical engineers or shift leaders?",
+    "zh": "正在寻找紧缺的技术骨干或一线生产管理人员？",
+    "ko": "핵심 기술 인력이나 현장 관리자를 찾고 계신가요?",
+    "ja": "中核となる技術者・現場リーダーをお探しですか？"
+  },
+  "Điều hướng dịch vụ": {
+    "en": "Service breadcrumb navigation",
+    "zh": "服务页面路径导航",
+    "ko": "서비스 탐색 경로",
+    "ja": "サービス階層ナビゲーション"
+  },
+  "Điều hướng giữa các dịch vụ": {
+    "en": "Switch between services",
+    "zh": "服务项目间切换导航",
+    "ko": "다른 서비스로 이동",
+    "ja": "サービス間ナビゲーション"
+  },
+  "Điều phối lịch phỏng vấn kỹ thuật cùng trưởng bộ phận và hỗ trợ trao đổi điều kiện.": {
+    "en": "Schedule technical interviews with department heads and assist offer discussions.",
+    "zh": "协同部门负责人安排专业技术面试，并协助沟通岗前薪资条件。",
+    "ko": "현업 부서장과의 기술 면접 일정을 조율하고 처우 협의를 지원합니다.",
+    "ja": "現場責任者との技術面接の日程調整と条件面談の連携を行います。"
+  },
+  "Điều phối lịch phỏng vấn, hướng dẫn hồ sơ cơ bản và phối hợp cùng đầu mối nhà máy khi nhận việc.": {
+    "en": "Coordinate interview slots, guide starter checklists and align factory check-in.",
+    "zh": "协调面试日期、指导整理基础报到资料，并与工厂对接人协作安排入职。",
+    "ko": "면접 일정을 조율하고 기본 서류를 안내하며 입사 시 공장 담당자와 연계합니다.",
+    "ja": "面接日程の調整、必要書類の案内、工場窓口との受け入れ連携を行います。"
+  },
+  "Điều tạo nên khác biệt": {
+    "en": "What makes our search effective",
+    "zh": "缔造精准招聘交付的核心区别",
+    "ko": "Minh Đức Vina의 차별화된 역량",
+    "ja": "成果につながる採用の違い"
+  },
+  "Đào tạo ban đầu và phúc lợi đầy đủ theo chính sách.": {
+    "en": "Initial training & standard statutory benefits.",
+    "zh": "完善的岗前引导培训与规范福利保障体系。",
+    "ko": "초기 직무 교육 및 규정에 따른 복리후생.",
+    "ja": "充実した初期研修と規定に基づく福利厚生。"
+  },
+  "Đào tạo quy trình làm việc nhóm kinh doanh": {
+    "en": "Commercial & sales workflow training",
+    "zh": "销售团队标准化跟单流程内训",
+    "ko": "영업팀 표준 업무 절차 교육",
+    "ja": "営業チームの業務フロー定着研修"
+  },
+  "Đánh giá & điều chỉnh": {
+    "en": "Review & Refine",
+    "zh": "复盘跟踪与微调优化",
+    "ko": "운영 점검 및 보완",
+    "ja": "運用検証・改善調整"
+  },
+  "Đánh giá mở rộng": {
+    "en": "Scalable Assessment",
+    "zh": "多维能力评估",
+    "ko": "확장형 역량 검증",
+    "ja": "体系的な要件検証"
+  },
+  "Đánh giá nhu cầu phần mềm văn phòng cơ bản": {
+    "en": "Assess core office software needs",
+    "zh": "评估企业所需的基础办公协作软件工具",
+    "ko": "기초 사내 업무 소프트웨어 요구 진단",
+    "ja": "基本業務ソフトウェア導入要件の整理"
+  },
+  "Đúng người, đúng lịch hẹn theo kế hoạch đã thống nhất.": {
+    "en": "Right workers arriving on schedule as agreed.",
+    "zh": "人员资质符合要求且按计划时间准时到达岗。",
+    "ko": "합의된 일정에 맞춰 적합한 인력이 투입됩니다.",
+    "ja": "合意した予定通りに適合人材が着任。"
+  },
+  "ĐĂNG KÝ TUYỂN SINH": {
+    "en": "ADMISSIONS PORTAL",
+    "zh": "报名与咨询入口",
+    "ko": "입학 신청 안내",
+    "ja": "入学相談・出願"
+  },
+  "Đầu mối giám sát trực tiếp": {
+    "en": "Dedicated onsite coordinator support",
+    "zh": "专人驻厂直接对接协调",
+    "ko": "현장 직접 소통 및 관리 전담",
+    "ja": "現場に近い専任窓口による連携"
+  },
+  "Đặt câu hỏi qua biểu mẫu tư vấn tuyển sinh (F05) để trao đổi thông tin cần làm rõ.": {
+    "en": "Submit specific questions via Admissions Advice (F05) to clarify program expectations.",
+    "zh": "通过招生咨询表单（F05）在线提交具体想了解或需澄清的问题。",
+    "ko": "입학 상담 양식(F05)을 통해 궁금한 교육 과정 정보를 문의하세요.",
+    "ja": "進学相談フォーム（F05）から確認したい点をお気軽にお問い合わせください。"
+  },
+  "Đề xuất cấu trúc phòng ban, mô tả công việc, phân quyền và lựa chọn phần mềm phù hợp.": {
+    "en": "Propose org structures, role definitions, authority matrices and suitable tools.",
+    "zh": "提出清晰的部门结构设计、岗位职责描述、授权机制与匹配的软件方案。",
+    "ko": "부서 구조, 직무 정의, 권한 위임 및 적합한 업무 소프트웨어를 제안합니다.",
+    "ja": "部門構成・職務分掌・権限規程と、実情に適したソフトウェアをご提案します。"
+  },
+  "Để lại thông tin hiện trạng doanh nghiệp để được trao đổi giải pháp thiết lập tổ chức và phần mềm phù hợp.": {
+    "en": "Share your current operational setup to discuss tailored org design and software solutions.",
+    "zh": "留下企业现状概要，与我们共同探讨匹配的组织建设与数字化落地解法。",
+    "ko": "현재 기업의 현황 정보를 남겨주시면 적합한 조직 및 소프트웨어 구축 방안을 안내드립니다.",
+    "ja": "現在の企業課題をお知らせいただければ、組織設計とシステム導入案をご相談します。"
+  },
+  "Định hướng lựa chọn phần mềm kế toán phù hợp": {
+    "en": "Guide suitable accounting tool selection",
+    "zh": "指导挑选契合企业规模的财务软件工具",
+    "ko": "적합한 회계 소프트웨어 선정 안내",
+    "ja": "規模に応じた会計ソフト選定支援"
+  },
+  "ĐỐI TƯỢNG PHÙ HỢP": {
+    "en": "WHO THIS FITS BEST",
+    "zh": "适用企业特征画像",
+    "ko": "주요 적용 대상",
+    "ja": "このような企業に最適"
+  },
+  "Đối chiếu danh mục công việc, điều kiện pháp lý và phạm vi trách nhiệm của hai bên.": {
+    "en": "Verify job scope, regulatory status and mutual duties prior to agreement.",
+    "zh": "双方共同核对岗位清单、法定合规资质以及各自的权责划分边界。",
+    "ko": "업무 목록, 법적 요건 및 양측의 책임 범위를 사전에 대조 확인합니다.",
+    "ja": "業務一覧・法令条件・双方の責任分担を契約前に明確に確認します。"
+  },
+  "Đối chiếu sát sao kỹ năng thực tế với mô tả vị trí doanh nghiệp yêu cầu.": {
+    "en": "Check practical trade experience carefully against client role specifications.",
+    "zh": "将候选人实操经历与用人部门岗位说明书要求进行精准比对。",
+    "ko": "실무 숙련도를 기업이 요청한 직무 요건과 정밀하게 대조 평가합니다.",
+    "ja": "実務経験・技能を募集要項の詳細要件と丁寧に照合します。"
+  },
+  "Đối tác nhân sự đồng hành sát kế hoạch": {
+    "en": "Workforce partner aligned with factory schedules",
+    "zh": "紧跟企业生产计划的靠谱人力伙伴",
+    "ko": "기업 계획과 보폭을 맞추는 인력 파트너",
+    "ja": "計画に寄り添う人材パートナー"
+  },
+  "Đối tượng doanh nghiệp phù hợp": {
+    "en": "Enterprises suited for this setup",
+    "zh": "最适合实施本方案的企业类型",
+    "ko": "적합한 기업 유형",
+    "ja": "導入に適した企業フェーズ"
+  },
+  "ĐỒNG HÀNH CÙNG NGƯỜI HỌC": {
+    "en": "SUPPORT FOR WORKING LEARNERS",
+    "zh": "陪伴在职求学者成长",
+    "ko": "학습자 동행 지원",
+    "ja": "受講者への寄り添い"
+  },
+  "Đồng bộ quy trình kinh doanh & truyền thông": {
+    "en": "Align sales operations & brand communication",
+    "zh": "统一规范营销销售作业流程与企业对外形象",
+    "ko": "영업 및 홍보 커뮤니케이션 프로세스 일원화",
+    "ja": "営業・広報プロセスの統一整備"
+  },
+  "Đồng hành cùng nhiều doanh nghiệp sản xuất và FDI tại Bắc Ninh, Hải Phòng, Quảng Ninh.": {
+    "en": "Supporting manufacturing & FDI facilities across Bắc Ninh, Hải Phòng and Quảng Ninh.",
+    "zh": "长期陪伴并服务北宁、海防、广宁等北部核心园区的外资与制造企业。",
+    "ko": "박닌, 하이퐁, 꽝닌 지역의 다수 제조 및 FDI 기업과 함께하고 있습니다.",
+    "ja": "バクニン・ハイフォン・クアンニン各地の製造・FDI企業様と連携しています。"
+  },
+  "Đồng hành giúp người lao động và học viên lựa chọn lộ trình Cao đẳng, Đại học phù hợp lịch làm việc thực tế.": {
+    "en": "Guide workers and learners to compare College & University tracks compatible with real job schedules.",
+    "zh": "协助企业员工与求学者结合真实工作排班，稳妥挑选适合自己的高职或本科学历深造路径。",
+    "ko": "근로자와 학습자가 실제 근무 일정과 조화로운 전문대·대학교 과정을 선택하도록 돕습니다.",
+    "ja": "働く皆さまが勤務シフトと両立しやすい短期大学・大学の学び方を選べるよう支援します。"
+  },
+  "Đồng hành hội nhập": {
+    "en": "Onboarding Support",
+    "zh": "到岗融入跟进",
+    "ko": "현장 적응 지원",
+    "ja": "入社後の定着フォロー"
+  },
+  "Đồng hành trong giai đoạn nhận việc": {
+    "en": "Follow-through during early onboarding",
+    "zh": "入职初期协同跟进助力稳定上岗",
+    "ko": "입사 초기 단계 밀착 동행 지원",
+    "ja": "入社直後の定着立ち上げ支援"
+  },
+  "Đồng hành đối soát rõ ràng, hiệu quả": {
+    "en": "Clear, dependable monthly reconciliation",
+    "zh": "清晰高效完成日常考勤与周期对账",
+    "ko": "명확하고 효율적인 운영 정산",
+    "ja": "透明・効率的な運用確認"
+  },
+  "Đội ngũ HR & Vận hành nội bộ": {
+    "en": "Internal HR & Operations teams optimizing efficiency",
+    "zh": "致力于提升日常管理效能的内部人事与运营团队",
+    "ko": "운영 효율화를 추진하는 사내 HR·운영팀",
+    "ja": "業務効率化を進める社内HR・管理部門"
+  },
+  "Đội ngũ Minh Đức Vina trao đổi đánh giá hồ sơ chuyên môn": {
+    "en": "Minh Đức Vina specialists reviewing technical candidate profiles",
+    "zh": "明德维纳顾问团队开展专业人才简历评估讨论",
+    "ko": "Minh Đức Vina 팀의 전문 직무 후보자 서류 검토 모습",
+    "ja": "Minh Đức Vina チームによる専門候補者の書類評価の様子"
+  },
+  "Đội ngũ Minh Đức trao đổi thiết lập quy trình cùng doanh nghiệp": {
+    "en": "Minh Đức Vina team consulting with business leaders on workflow setup",
+    "zh": "明德团队与企业共同梳理企业组织流程设置方案",
+    "ko": "Minh Đức 팀이 기업 관계자와 업무 프로세스 구축을 논의하는 모습",
+    "ja": "企業担当者と業務プロセス設計を打ち合わせる Minh Đức チーム"
+  },
+  "Đội tư vấn Minh Đức Vina liên hệ xác nhận thông tin và xếp lịch trao đổi.": {
+    "en": "Minh Đức Vina consultants verify your details and schedule an initial alignment call.",
+    "zh": "明德维纳顾问主动致电确认需求细节并预约详细沟通时间。",
+    "ko": "Minh Đức Vina 전담팀이 요청 내용을 확인하고 상세 미팅 일정을 조율합니다.",
+    "ja": "Minh Đức Vina の担当者が要件を確認し、ヒアリング日程を調整します。"
+  },
+  "Đừng để bài toán thiếu hụt nhân lực làm gián đoạn kế hoạch sản xuất.": {
+    "en": "Don't let workforce shortages disrupt your plant schedule.",
+    "zh": "别让用工缺口影响您的产线进度与生产交付。",
+    "ko": "인력 공백으로 생산 계획이 차질을 빚지 않도록 대비하세요.",
+    "ja": "人手不足による生産計画の遅れを防ぎましょう。"
+  },
+  "để bắt đầu phối hợp tìm kiếm.": {
+    "en": "to launch targeted candidate search.",
+    "zh": "即刻开启精准人才寻访与匹配。",
+    "ko": "핵심 인재 채용을 바로 시작해 보세요.",
+    "ja": "専門人材の探索をスムーズに開始。"
+  },
+  "Ưu tiên ứng viên từng vận hành dây chuyền, cơ điện, QA/QC và quản lý sản xuất.": {
+    "en": "Focus on production line, M&E, QA/QC and plant supervision backgrounds.",
+    "zh": "重点聚焦具备产线运行、机电工程、QA/QC及制造管理经验的专业人选。",
+    "ko": "생산 라인, 기전 설비, QA/QC 및 공정 관리 경력자 중심으로 발굴합니다.",
+    "ja": "生産ライン・機械電気・QA/QC・生産管理経験者を重視して探索します。"
+  },
+  "ảnh hưởng trực tiếp đến tiến độ vận hành.": {
+    "en": "disrupting plant momentum.",
+    "zh": "直接影响生产交付进度与稳态运转。",
+    "ko": "현장 운영 일정에 직접적인 영향을 줄 수 있습니다.",
+    "ja": "現場の稼働スケジュールへ直結する課題。"
+  },
+  "Ổn định vị trí then chốt lâu dài.": {
+    "en": "Stabilize critical positions long term.",
+    "zh": "确保关键岗位人才长期稳健履职。",
+    "ko": "핵심 보직의 장기 안정화를 도모합니다.",
+    "ja": "重要ポジションの長期定着を実現。"
+  },
+  "Ứng viên tay nghề cao ít, khó tiếp cận": {
+    "en": "Scarce skilled technicians hard to reach directly",
+    "zh": "高技能专业人才稀缺且难以通过普通渠道触达",
+    "ko": "숙련 기술 인력 부족 및 직접 접촉 난항",
+    "ja": "熟練技能者の不足と直接アプローチの難しさ"
+  },
+  "Định hướng ngành học rõ ràng.": {
+    "en": "Clarify your academic major.",
+    "zh": "明晰专业发展方向。",
+    "ko": "명확한 전공 방향을 설계하세요.",
+    "ja": "学びたい専攻を明確に。"
+  },
+  "Định hướng lộ trình học tập.": {
+    "en": "Guide your study pathway.",
+    "zh": "规划清晰学习路径。",
+    "ko": "맞춤형 학습 경로를 설계하세요.",
+    "ja": "最適な学びの進路を選ぶ。"
+  },
+  "Cố vấn và người học đang trao đổi thông tin chương trình học minh họa": {
+    "en": "Advisor and learners discussing illustrative study programs",
+    "zh": "顾问与学员探讨示例升学课程方案",
+    "ko": "상담사와 학습자가 예시 교육 과정을 논의하는 모습",
+    "ja": "アドバイザーと受講者が参考となる進学プログラムについて相談している様子"
+  },
+  "Đội ngũ Minh Đức đứng trao đổi tại khu công nghiệp phía Bắc": {
+    "en": "Minh Đức team consulting near a northern industrial park",
+    "zh": "明德团队在北部工业园外开展沟通协调",
+    "ko": "북부 산업단지 인근에서 협의 중인 민득 팀",
+    "ja": "北部工業団地周辺で打ち合わせを行うミンドゥックのチーム"
+  },
+  "Cán bộ tư vấn Minh Đức trao đổi thông tin hồ sơ tuyển sinh": {
+    "en": "Minh Đức advisors reviewing college admissions records",
+    "zh": "明德顾问团队沟通审核招生申请资料",
+    "ko": "민득 상담팀이 입학 지원 서류 안내를 협의하는 모습",
+    "ja": "ミンドゥックの担当者が進学相談・出願書類について打ち合わせる様子"
+  },
+  "MINH ĐỨC VINA SERVICE ECOSYSTEM": {
+    "en": "MINH ĐỨC VINA SERVICE ECOSYSTEM",
+    "zh": "Minh Đức Vina 服务生态",
+    "ko": "Minh Đức Vina 서비스 생태계",
+    "ja": "Minh Đức Vina サービスエコシステム"
+  },
+  "Những điều doanh nghiệp thường hỏi trước khi hợp tác": {
+    "en": "Common questions businesses ask before partnering",
+    "zh": "企业合作前常见咨询问题",
+    "ko": "협력 전 기업이 자주 묻는 질문",
+    "ja": "提携前に企業様からよく寄せられるご質問"
+  },
+  "Báo cáo tiến độ rõ ràng theo đợt": {
+    "en": "Clear batch-by-batch progress reporting",
+    "zh": "清晰的批次进度报告",
+    "ko": "차수별 명확한 진행 보고",
+    "ja": "バッチごとの明確な進捗報告"
+  },
+  "Cập nhật tình hình tìm nguồn, lịch hẹn phỏng vấn và số lượng nhận việc để nhà máy chủ động sắp xếp ca.": {
+    "en": "Keep sourcing metrics, interview schedules, and onboarding counts updated so factories plan shifts proactively.",
+    "zh": "及时同步寻源进度、面试安排及上岗人数，便于工厂主动排班。",
+    "ko": "인재 소싱 현황, 면접 일정 및 입사 인원을 공유하여 공장이 교대 근무를 미리 편성할 수 있도록 지원합니다.",
+    "ja": "募集状況・面接日程・入社予定数を共有し、工場側が計画的にシフトを組めるよう支援します。"
+  },
+  "Thời gian triển khai cung ứng thường mất bao lâu?": {
+    "en": "How long does labor supply deployment usually take?",
+    "zh": "劳务供应通常需要多长时间部署？",
+    "ko": "인력 공급 배치는 보통 얼마나 걸리나요?",
+    "ja": "人材供給の展開には通常どのくらいかかりますか。"
+  },
+  "Thời gian phụ thuộc vào số lượng, vị trí và điều kiện làm việc; lịch trình dự kiến được trao đổi rõ ngay khi tiếp nhận nhu cầu.": {
+    "en": "Timelines depend on headcount, role, and working conditions; target schedules are clarified upon intake.",
+    "zh": "周期取决于用工人数、岗位要求与工作条件；在受理需求后即会明确预计排期。",
+    "ko": "일정은 인원, 직무 및 근무 조건에 따라 달라지며 수요 접수 즉시 예상 일정을 협의합니다.",
+    "ja": "所要期間は人数・職種・労働条件により異なり、ご要望の受理後すぐに予定スケジュールを提示します。"
+  },
+  "Minh Đức Vina có hỗ trợ đón và hướng dẫn ngày nhận việc không?": {
+    "en": "Does Minh Đức Vina support arrival coordination and onboarding day guidance?",
+    "zh": "Minh Đức Vina 是否协助入职接站与报到引导？",
+    "ko": "Minh Đức Vina는 첫 출근일 안내 및 인솔을 지원하나요?",
+    "ja": "Minh Đức Vinaは入社日の出迎えや受付案内もサポートしますか。"
+  },
+  "Đầu mối phụ trách phối hợp hẹn lịch, hướng dẫn giấy tờ cơ bản và kết nối cùng bộ phận tiếp nhận của nhà máy.": {
+    "en": "Dedicated coordinators align schedules, guide basic paperwork, and hand off directly with the factory onboarding team.",
+    "zh": "专人统筹预约时间、指导基础材料办理，并与工厂接收部门直接对接。",
+    "ko": "전담 담당자가 일정을 조율하고 기본 서류를 안내하며 공장 인사 접수팀과 연결합니다.",
+    "ja": "専任担当者が日程調整や基本書類の案内を行い、工場側の受入部署とスムーズに連携します。"
+  },
+  "Có thể điều chỉnh số lượng tuyển khi kế hoạch sản xuất thay đổi không?": {
+    "en": "Can recruitment headcount be adjusted if production plans change?",
+    "zh": "生产计划变动时，能否调整招聘人数？",
+    "ko": "생산 계획이 변경되면 채용 인원을 조정할 수 있나요?",
+    "ja": "生産計画が変更された場合、募集人数を調整できますか。"
+  },
+  "Có. Hai bên trao đổi cập nhật lịch bổ sung hoặc điều chỉnh tiêu chí theo tiến độ thực tế của chuyền sản xuất.": {
+    "en": "Yes. Both sides coordinate to update intake schedules or criteria according to actual production line needs.",
+    "zh": "可以。双方会根据产线实际进度协商更新补充批次或调整岗位要求。",
+    "ko": "네. 양측이 생산 라인의 실제 일정에 맞춰 추가 충원 일정 또는 기준을 협의하여 조정합니다.",
+    "ja": "はい。生産ラインの実際の進捗に合わせて、追加スケジュールや採用条件を双方で柔軟に調整します。"
+  },
+  "Quy trình đối soát minh bạch": {
+    "en": "Transparent reconciliation process",
+    "zh": "透明的对账核算流程",
+    "ko": "투명한 근태 및 정산 절차",
+    "ja": "透明な勤怠・精算プロセス"
+  },
+  "Tổng hợp dữ liệu chuyên cần, ca kíp và phản hồi tại xưởng rõ ràng qua một đầu mối thống nhất.": {
+    "en": "Consolidate attendance records, shift schedules, and workshop feedback through a single coordinator.",
+    "zh": "通过统一对接窗口清晰汇总考勤记录、班次数据与现场反馈。",
+    "ko": "단일 창구를 통해 출결 데이터, 교대 일정 및 현장 피드백을 명확히 취합합니다.",
+    "ja": "統一窓口を通じて出勤状況、シフト実績、現場からのフィードバックを明確に管理します。"
+  },
+  "Doanh nghiệp có thể tăng hoặc giảm quy mô nhân sự giữa kỳ không?": {
+    "en": "Can the company scale staffing up or down mid-term?",
+    "zh": "企业可以在协议期内增加或缩减用工规模吗？",
+    "ko": "계약 기간 중 인력 규모를 늘리거나 줄일 수 있나요?",
+    "ja": "契約期間中に人員規模を増減させることはできますか。"
+  },
+  "Mọi điều chỉnh số lượng hoặc cơ cấu ca làm việc được hai bên rà soát và thống nhất trước theo thỏa thuận.": {
+    "en": "Any adjustments in headcount or shift structure are reviewed and agreed upon by both parties per the contract.",
+    "zh": "任何用工人数或班次结构的调整均由双方按协议提前评审并确认一致。",
+    "ko": "인원수 또는 교대 근무 구조 조정은 합의된 약정에 따라 양측의 사전 검토 및 협의로 진행됩니다.",
+    "ja": "人数やシフト体制の変更は、合意事項に基づき事前に双方で確認・調整を行います。"
+  },
+  "Ai chịu trách nhiệm điều hành công việc trực tiếp tại xưởng?": {
+    "en": "Who is responsible for direct operational supervision on the factory floor?",
+    "zh": "车间现场工作的直接指挥由哪方负责？",
+    "ko": "작업장 현장 업무의 직접 지휘는 누가 담당하나요?",
+    "ja": "工場現場での直接的な業務指揮は誰が担いますか。"
+  },
+  "Doanh nghiệp trực tiếp phân công và quản lý chuyên môn sản xuất; Minh Đức Vina phối hợp đầu mối hồ sơ, chấm công và hỗ trợ người lao động.": {
+    "en": "The client company assigns and supervises daily production work; Minh Đức Vina manages records, attendance coordination, and worker support.",
+    "zh": "用工企业直接安排并管理日常生产作业；Minh Đức Vina 统筹人事档案、考勤协同与员工关怀支持。",
+    "ko": "기업이 직접 생산 업무를 배정·관리하며, Minh Đức Vina는 서류, 근태 조율 및 근로자 지원을 담당합니다.",
+    "ja": "受入企業様が生産業務の指示・管理を直接担い、Minh Đức Vinaは労務書類・勤怠調整・働き手サポートを担います。"
+  },
+  "Minh Đức Vina triển khai cho thuê lao động tại những địa bàn nào?": {
+    "en": "Which regions does Minh Đức Vina cover for labor leasing?",
+    "zh": "Minh Đức Vina 在哪些地区开展劳务派遣服务？",
+    "ko": "Minh Đức Vina의 근로자 파견 서비스 제공 지역은 어디인가요?",
+    "ja": "Minh Đức Vinaの労働者派遣対応エリアはどこですか。"
+  },
+  "Ưu tiên khu vực công nghiệp trọng điểm phía Bắc gồm Bắc Ninh, Hải Phòng, Quảng Ninh và các tỉnh lân cận.": {
+    "en": "Focused on Northern Vietnam industrial hubs including Bắc Ninh, Hải Phòng, Quảng Ninh, and neighboring provinces.",
+    "zh": "重点覆盖越南北部工业走廊，包括北宁、海防、广宁及周边省份。",
+    "ko": "박닌, 하이퐁, 꽝닌 및 인근 성을 포함한 베트남 북부 핵심 산업단지를 중심으로 운영합니다.",
+    "ja": "バクニン、ハイフォン、クアンニンおよび近隣省などベトナム北部の主要工業団地エリアに対応しています。"
+  },
+  "Theo sát giai đoạn thử việc ban đầu": {
+    "en": "Close follow-up during initial onboarding",
+    "zh": "跟进试用期初期适应情况",
+    "ko": "수습 초기 적응 밀착 지원",
+    "ja": "試用期間初期の手厚いフォロー"
+  },
+  "Giữ trao đổi cùng quản lý trực tiếp và ứng viên sau nhận việc để kịp thời tháo gỡ vướng mắc phát sinh.": {
+    "en": "Maintain check-ins with direct managers and new hires after placement to resolve questions early.",
+    "zh": "在候选人入职后持续与直线主管及本人保持沟通，及时疏解磨合问题。",
+    "ko": "입사 후 현장 관리자 및 후보자와 꾸준히 소통하며 초기 적응 애로를 신속히 해소합니다.",
+    "ja": "入社後も配属先の上長および応募者と連絡を保ち、初期の課題を迅速に解消します。"
+  },
+  "Thông tin vị trí tuyển dụng và hồ sơ ứng viên có được bảo mật không?": {
+    "en": "Are job briefs and candidate profiles kept confidential?",
+    "zh": "企业的招聘职位信息与候选人简历是否严格保密？",
+    "ko": "채용 포지션 정보와 지원자 이력서는 비공개로 보호되나요?",
+    "ja": "求人要件や応募者プロフィールは機密として保持されますか。"
+  },
+  "Yêu cầu vị trí của doanh nghiệp và thông tin cá nhân của ứng viên được trao đổi đúng phạm vi tuyển chọn và giữ bảo mật.": {
+    "en": "Role requirements and candidate personal details are shared strictly within the authorized selection scope and kept confidential.",
+    "zh": "企业岗位需求与候选人个人信息仅在既定甄选范围内沟通并严格保密。",
+    "ko": "기업의 직무 요건과 지원자 개인정보는 승인된 채용 범위 내에서만 공유되며 보안을 유지합니다.",
+    "ja": "企業の求人情報および応募者の個人情報は、選考に必要な範囲に限定して適切かつ秘密保持のもと取り扱います。"
+  },
+  "Đối tác nhà trường & định hướng chương trình": {
+    "en": "Academic partners & study path orientation",
+    "zh": "合作院校与专业方向介绍",
+    "ko": "협력 대학 및 교육과정 안내",
+    "ja": "提携校および履修コースのご案内"
+  },
+  "Đại học, Cao đẳng & Hệ Đào tạo từ xa — lựa chọn lộ trình phù hợp lịch làm việc thực tế": {
+    "en": "University, College & Distance Learning — choose schedules suited to real work shifts",
+    "zh": "本科、大专与远程教育体系 — 契合在职排班的灵活学习路径",
+    "ko": "대학교, 전문대 및 원격 교육 — 실제 근무 일정에 맞는 학습 경로 선택",
+    "ja": "大学・短期大学・遠隔教育 — 実務シフトに合わせた学び方を選択"
+  },
+  "Đồng hành giúp người lao động và học viên so sánh rõ hình thức học tập, điều kiện tham gia và hồ sơ cần đối chiếu trực tiếp với nhà trường.": {
+    "en": "Help workers and learners compare study formats, entry requirements, and paperwork to verify directly with institutions.",
+    "zh": "协助劳动者与学员清晰对比学习形式、报考条件以及需直接向学校核对的报名材料。",
+    "ko": "근로자와 학습자가 교육 형태, 지원 자격 및 학교에 직접 확인할 구비 서류를 비교할 수 있도록 안내합니다.",
+    "ja": "働き手や受講希望者が学習形態、出願条件、学校へ直接確認すべき必要書類を明確に比較できるよう支援します。"
+  },
+  "Đào tạo từ xa": {
+    "en": "Distance learning",
+    "zh": "远程教育",
+    "ko": "원격 교육",
+    "ja": "遠隔学習"
+  },
+  "Hệ Chính quy": {
+    "en": "Full-time Program",
+    "zh": "全日制体系",
+    "ko": "정규 과정",
+    "ja": "全日制課程"
+  },
+  "Xem các chương trình tuyển sinh": {
+    "en": "Explore admissions programs",
+    "zh": "浏览招生专业目录",
+    "ko": "모집 과정 보기",
+    "ja": "募集プログラム一覧を見る"
+  },
+  "Chi phí vận hành tăng nhưng thiếu kiểm soát": {
+    "en": "Rising operating costs without clear oversight",
+    "zh": "运营成本上升却缺乏有效管控",
+    "ko": "운영 비용 증가에도 관리 통제 미흡",
+    "ja": "管理体制不足による運営コストの増加"
+  },
+  "Khó đo lường hiệu quả sử dụng nguồn lực và chi phí từng khâu theo kỳ.": {
+    "en": "Difficult to track resource efficiency and periodic departmental costs.",
+    "zh": "难以按周期衡量各环节的资源利用效率与成本构成。",
+    "ko": "기간별 자원 활용 효율과 단계별 비용을 측정하기 어렵습니다.",
+    "ja": "各工程の資源効率や期間ごとのコストを正確に把握することが困難です。"
+  },
+  "Quy trình vận hành & sản xuất": {
+    "en": "Operations & production workflow",
+    "zh": "运营与生产流程",
+    "ko": "운영 및 생산 프로세스",
+    "ja": "業務運営・生産プロセス"
+  },
+  "CAM KẾT ĐỒNG HÀNH THỰC TẾ": {
+    "en": "PRACTICAL PARTNERSHIP PRINCIPLES",
+    "zh": "务实协同实施原则",
+    "ko": "실질적 동반 지원 원칙",
+    "ja": "実践的な伴走支援の原則"
+  },
+  "Nguyên tắc triển khai": {
+    "en": "Execution principles",
+    "zh": "项目实施原则",
+    "ko": "실행 원칙",
+    "ja": "導入支援の原則"
+  },
+  "bám sát thực tế doanh nghiệp": {
+    "en": "grounded in real enterprise operations",
+    "zh": "紧贴企业运营实际",
+    "ko": "기업 현장 실정에 밀착",
+    "ja": "企業の実情に寄り添う支援"
+  },
+  "Khảo sát thực tế trước khi thiết lập": {
+    "en": "On-site assessment before structuring",
+    "zh": "架构设计前先进行实地调研",
+    "ko": "구축 전 현장 현황 실사",
+    "ja": "設計前の現場ヒアリング・調査"
+  },
+  "Bám sát hiện trạng nhà máy & doanh nghiệp": {
+    "en": "Aligned with actual factory & office workflows",
+    "zh": "紧贴工厂及企业真实运转现状",
+    "ko": "공장 및 기업 실제 현황 반영",
+    "ja": "工場・企業の実態に即したアプローチ"
+  },
+  "Minh Đức Vina làm việc trực tiếp cùng bộ phận nhân sự và vận hành để nhận diện đúng nút thắt trước khi đề xuất sơ đồ tổ chức hoặc phần mềm.": {
+    "en": "Minh Đức Vina works directly with HR and operations teams to identify bottlenecks before proposing org charts or software.",
+    "zh": "Minh Đức Vina 与企业人事及运营部门直接对接，先找准真实卡点再建议组织架构或系统工具。",
+    "ko": "Minh Đức Vina는 조직도나 소프트웨어를 제안하기 전 인사·운영팀과 직접 소통해 핵심 병목을 진단합니다.",
+    "ja": "組織図やソフトウェアを提案する前に、人事・現場部門と直接協議し本質的な課題を特定します。"
+  },
+  "Đồng bộ quy trình liên phòng ban": {
+    "en": "Synchronized cross-departmental workflows",
+    "zh": "跨部门流程协同统一",
+    "ko": "부서 간 업무 프로세스 동기화",
+    "ja": "部門間プロセスの連携標準化"
+  },
+  "Kết nối Nhân sự · Kinh doanh · Tài chính": {
+    "en": "Connecting HR · Sales · Finance",
+    "zh": "打通人事 · 业务 · 财务协作链",
+    "ko": "인사 · 영업 · 재무 연결",
+    "ja": "人事・営業・財務の連携"
+  },
+  "Thống nhất biểu mẫu, mô tả công việc và phân quyền xử lý để giảm thao tác nhập lại dữ liệu rời rạc giữa các nhóm.": {
+    "en": "Standardize forms, role descriptions, and approvals to eliminate fragmented manual re-entry across teams.",
+    "zh": "统一各部门表单模板、岗位说明书及审批权责，减少跨团队重复录入。",
+    "ko": "부서 간 양식, 직무기술서 및 권한 체계를 통일해 중복 데이터 입력을 줄입니다.",
+    "ja": "書式・職務記述書・権限規定を統一し、部門間の手作業による重複入力を削減します。"
+  },
+  "Chuyển giao gọn & hỗ trợ điều chỉnh": {
+    "en": "Streamlined handover & ongoing refinement",
+    "zh": "轻量交付与动态调优支持",
+    "ko": "간결한 이관 및 지속적 보완 지원",
+    "ja": "簡潔な引き継ぎと調整サポート"
+  },
+  "Minh bạch phạm vi & tiến độ triển khai": {
+    "en": "Transparent scope & milestone tracking",
+    "zh": "范围边界与推进节点清晰透明",
+    "ko": "투명한 범위 및 일정 관리",
+    "ja": "範囲と進捗の透明な管理"
+  },
+  "Phạm vi tư vấn và hướng dẫn sử dụng được thống nhất thành từng chặng rõ ràng, không tạo thêm thủ tục nặng nề cho đội ngũ hiện tại.": {
+    "en": "Consulting scope and user guidance are divided into clear stages without adding heavy bureaucracy for existing staff.",
+    "zh": "咨询范围与操作指导划分为清晰阶段，不给现有团队增加繁琐行政负担。",
+    "ko": "컨설팅 범위와 활용 가이드를 명확한 단계로 구분해 현업 팀에 불필요한 절차를 추가하지 않습니다.",
+    "ja": "支援範囲と運用ガイドを明確なフェーズに分け、既存チームに過度な事務負担をかけません。"
+  },
+  "4 khối thiết lập trọng tâm": {
+    "en": "Four core setup pillars",
+    "zh": "四大核心搭建模块",
+    "ko": "4대 핵심 구축 영역",
+    "ja": "4つの主要構築領域"
+  },
+  "LIÊN HỆ TƯ VẤN": {
+    "en": "CONSULTATION",
+    "zh": "咨询联系",
+    "ko": "상담 문의",
+    "ja": "ご相談窓口"
+  },
+  "Trao đổi bài toán thiết lập": {
+    "en": "Discuss your organizational setup goals",
+    "zh": "交流企业组织搭建需求",
+    "ko": "조직 구축 과제 상담하기",
+    "ja": "組織構築の課題について相談する"
+  },
+  "cùng Minh Đức Vina": {
+    "en": "with Minh Đức Vina",
+    "zh": "与 Minh Đức Vina 团队",
+    "ko": "Minh Đức Vina와 함께",
+    "ja": "Minh Đức Vinaとともに"
+  },
+  "Chia sẻ hiện trạng tổ chức và mục tiêu vận hành của doanh nghiệp. Đội tư vấn sẽ sắp xếp buổi khảo sát thực tế để thống nhất phạm vi phù hợp.": {
+    "en": "Share your current structure and operational goals. Our advisory team will schedule an on-site assessment to align on the right scope.",
+    "zh": "请分享企业当前架构与运营目标，我们的顾问团队将安排实地调研并确认合适方案。",
+    "ko": "기업의 현재 조직 구조와 운영 목표를 공유해 주시면, 컨설팅 팀이 현장 진단을 통해 적합한 범위를 협의합니다.",
+    "ja": "現在の組織体制と運用目標をお知らせください。現地調査の日程を調整し、適切な支援範囲をご提案します。"
+  },
+  "Đã ghi nhận yêu cầu khảo sát mẫu": {
+    "en": "Demo assessment inquiry recorded",
+    "zh": "已记录示例调研请求",
+    "ko": "데모 사전 진단 요청이 접수되었습니다",
+    "ja": "事前調査デモの受付が完了しました"
+  },
+  "Gửi yêu cầu khác": {
+    "en": "Submit another inquiry",
+    "zh": "提交其他咨询",
+    "ko": "다른 요청 보내기",
+    "ja": "別の問い合わせを送る"
+  },
+  "Nhu cầu cụ thể": {
+    "en": "Specific requirements",
+    "zh": "具体需求说明",
+    "ko": "구체적인 요청 사항",
+    "ja": "具体的なご相談内容"
+  },
+  "Gửi yêu cầu khảo sát": {
+    "en": "Request an assessment",
+    "zh": "提交调研请求",
+    "ko": "현장 진단 요청하기",
+    "ja": "調査・相談を申し込む"
+  },
+  "ĐĂNG KÝ HỢP TÁC": {
+    "en": "PARTNERSHIP & INQUIRY",
+    "zh": "合作与招生登记",
+    "ko": "협력 및 입학 문의",
+    "ja": "連携・出願のご相談"
+  },
+  "Đồng hành tư vấn minh bạch theo thông báo của nhà trường và hỗ trợ chuẩn bị hồ sơ thuận tiện cho người học lẫn doanh nghiệp liên kết.": {
+    "en": "Providing transparent guidance aligned with partner schools and practical application support for learners and partnering enterprises.",
+    "zh": "依据院校官方招生公告提供透明咨询，并为学员与合作企业提供便捷的资料准备支持。",
+    "ko": "협력 학교의 공식 공고에 맞춘 투명한 안내와 학습자·협력 기업을 위한 간편한 서류 준비를 지원합니다.",
+    "ja": "提携校の公式案内に基づく明確な進学相談と、受講者・連携企業向けの出願書類準備を支援します。"
+  },
+  "Đã tiếp nhận thông tin tư vấn mẫu": {
+    "en": "Demo consultation inquiry received",
+    "zh": "已收到示例咨询信息",
+    "ko": "데모 상담 정보가 접수되었습니다",
+    "ja": "ご相談デモ情報を受け付けました"
+  },
+  "Đăng ký tư vấn lại": {
+    "en": "Submit new inquiry",
+    "zh": "重新填写咨询",
+    "ko": "다시 상담 신청하기",
+    "ja": "もう一度相談を申し込む"
+  },
+  "Đăng ký tư vấn & hợp tác": {
+    "en": "Consultation & partnership form",
+    "zh": "咨询与合作登记",
+    "ko": "상담 및 협력 신청",
+    "ja": "ご相談・連携お申し込み"
+  },
+  "Hệ đào tạo quan tâm": {
+    "en": "Preferred study track",
+    "zh": "意向培养方式",
+    "ko": "관심 교육 과정",
+    "ja": "ご希望の履修形態"
+  },
+  "Hệ Đào tạo từ xa": {
+    "en": "Distance learning program",
+    "zh": "远程教育项目",
+    "ko": "원격 교육 과정",
+    "ja": "遠隔教育プログラム"
+  },
+  "Cao đẳng & Đại học chính quy": {
+    "en": "Full-time college & university",
+    "zh": "全日制大专与本科",
+    "ko": "정규 전문대·대학교 과정",
+    "ja": "正規の短期大学・大学課程"
+  },
+  "Liên kết tuyển sinh doanh nghiệp": {
+    "en": "Enterprise workforce partnership",
+    "zh": "企业联合招生合作",
+    "ko": "기업 연계 입학 협력",
+    "ja": "企業連携の進学支援"
+  },
+  "Gửi đăng ký tư vấn": {
+    "en": "Submit consultation request",
+    "zh": "提交咨询登记",
+    "ko": "상담 신청서 제출",
+    "ja": "相談申し込みを送信"
+  },
+  "Hồ sơ minh bạch:": {
+    "en": "Transparent requirements:",
+    "zh": "清晰透明的标准：",
+    "ko": "투명한 입학 정보:",
+    "ja": "明確な募集要項:"
+  },
+  "Đối chiếu học phí, điều kiện đầu vào và thời gian xét tuyển trực tiếp từ thông báo chính thức của trường.": {
+    "en": "Verify tuition fees, entry criteria, and admission timelines directly against official school notices.",
+    "zh": "直接对照院校官方通知核验学费、入学条件与录取时间。",
+    "ko": "등록금, 지원 자격 및 전형 일정을 학교 공식 공고와 직접 대조하여 안내합니다.",
+    "ja": "学費・出願要件・選考日程を学校側の公式発表と直接照合してご案内します。"
+  },
+  "Phù hợp người đi làm:": {
+    "en": "Built for working learners:",
+    "zh": "贴合在职学习节奏：",
+    "ko": "재직자 맞춤 일정:",
+    "ja": "働きながら学びやすい環境:"
+  },
+  "So sánh lịch học cuối tuần, trực tuyến và hỗ trợ chuyển đổi kế hoạch học tập linh hoạt theo ca làm việc.": {
+    "en": "Compare weekend and online class schedules to align study plans flexibly around factory shifts.",
+    "zh": "对比周末及线上授课安排，灵活匹配工厂班次调整学习计划。",
+    "ko": "주말 및 온라인 수업 일정을 비교해 교대 근무 일정에 맞게 유연하게 학습할 수 있도록 돕습니다.",
+    "ja": "週末やオンライン授業の日程を比較し、シフト勤務に合わせた柔軟な学習計画を支援します。"
+  },
+  "THIẾT LẬP HỆ THỐNG BÀI BẢN": {
+    "en": "STRUCTURED SYSTEM DESIGN",
+    "zh": "系统化组织搭建",
+    "ko": "체계적인 조직 시스템 구축",
+    "ja": "体系的な組織基盤づくり"
+  },
+  "Chuyển từ quản trị theo thói quen sang vận hành chuẩn hóa": {
+    "en": "Move from ad-hoc habits to standardized operations",
+    "zh": "从习惯式管理迈向标准化运营",
+    "ko": "관행 중심 운영에서 표준화된 시스템으로 전환",
+    "ja": "属人的な運用から標準化されたオペレーションへ"
+  },
+  "Khi doanh nghiệp mở rộng quy mô, cách làm việc phụ thuộc cá nhân dễ tạo ra điểm nghẽn giữa các phòng ban. Minh Đức Vina đồng hành khảo sát, thiết kế cấu trúc và chuyển giao quy trình để đội ngũ chủ động vận hành lâu dài.": {
+    "en": "As organizations grow, person-dependent workflows create cross-team bottlenecks. Minh Đức Vina partners with you to assess current gaps, structure workflows, and hand over practical processes your team can sustain.",
+    "zh": "随着企业规模扩大，依赖个人的管理方式容易造成部门协作瓶颈。Minh Đức Vina 协助调研现状、设计组织架构并移交标准流程，助力团队长期自主运作。",
+    "ko": "기업 규모가 커질수록 개인에게 의존하는 업무 방식은 부서 간 병목을 만듭니다. Minh Đức Vina는 현황 진단, 구조 설계, 실무 프로세스 이관을 통해 팀이 장기적으로 주도 운영할 수 있도록 지원합니다.",
+    "ja": "事業規模の拡大に伴い、個人任せの運用は部門間の停滞を生みやすくなります。Minh Đức Vinaは現状調査から組織設計・手順定着まで伴走し、現場が自走できる仕組みづくりを支援します。"
+  },
+  "Tỉnh thành / KCN": {
+    "en": "Province / Industrial Park",
+    "zh": "省市 / 工业园区",
+    "ko": "지역 / 산업단지",
+    "ja": "省・市 / 工業団地"
+  },
+  "Xem hồ sơ mẫu": {
+    "en": "View sample record",
+    "zh": "查看示例记录",
+    "ko": "예시 기록 보기",
+    "ja": "サンプル記録を見る"
+  },
+  "Đã ghi nhận yêu cầu khảo sát mẫu": {
+    "en": "Demo assessment request recorded",
+    "zh": "已记录示例调研需求",
+    "ko": "예시 진단 요청 접수 완료",
+    "ja": "模擬調査リクエストを記録しました"
+  },
+  "Đã tiếp nhận yêu cầu mẫu": {
+    "en": "Demo request recorded",
+    "zh": "已收到示例申请",
+    "ko": "예시 요청이 접수되었습니다",
+    "ja": "模擬リクエストを受付しました"
+  },
+  "Nhóm nhu cầu / Hệ đào tạo": {
+    "en": "Inquiry group / Study format",
+    "zh": "需求类别 / 培养形式",
+    "ko": "문의 유형 / 교육 형태",
+    "ja": "ご希望分野 / 履修形態"
+  },
+  "Hợp tác nhà trường (ĐH / CĐ / Trung cấp nghề)": {
+    "en": "School partnership (University / College / Vocational)",
+    "zh": "院校合作（本科 / 专科 / 职业院校）",
+    "ko": "교육기관 협력 (대학·전문대·직업학교)",
+    "ja": "教育機関連携（大学・短大・専門学校）"
+  },
+  "Đơn vị / Tỉnh thành": {
+    "en": "Organization / Province",
+    "zh": "单位名称 / 省市",
+    "ko": "기관명 / 지역",
+    "ja": "団体名 / 地域"
+  },
+  "Bắc Ninh / Trường đối tác / Doanh nghiệp": {
+    "en": "Bắc Ninh / Partner School / Enterprise",
+    "zh": "北宁 / 合作院校 / 企业",
+    "ko": "박닌 / 협력 학교 / 기업",
+    "ja": "バクニン / 提携校 / 企業"
+  },
+  "Nội dung hợp tác": {
+    "en": "Partnership scope",
+    "zh": "合作内容",
+    "ko": "협력 내용",
+    "ja": "連携内容"
+  },
+  "Gửi đề xuất hợp tác": {
+    "en": "Submit partnership proposal",
+    "zh": "提交合作意向",
+    "ko": "협력 제안 제출",
+    "ja": "連携提案を送信"
+  },
+  "Đăng ký hợp tác & liên kết (F01)": {
+    "en": "Partnership & Institutional Cooperation (F01)",
+    "zh": "院校与企业合作登记（F01）",
+    "ko": "기관 및 기업 연계 협력 신청 (F01)",
+    "ja": "学校・企業連携お申し込み（F01）"
+  },
+  "Đăng ký tư vấn tuyển sinh (F05)": {
+    "en": "Admissions Guidance Inquiry (F05)",
+    "zh": "招生咨询登记（F05）",
+    "ko": "입학 진로 상담 신청 (F05)",
+    "ja": "入学・進学相談お申し込み（F05）"
+  },
+  "Nhóm tư vấn tuyển sinh hiện tạm đóng.": {
+    "en": "Admissions counseling for this track is temporarily paused.",
+    "zh": "该方向的招生咨询当前暂未开放。",
+    "ko": "해당 과정의 입학 상담은 일시 중단되었습니다.",
+    "ja": "このコースの進学相談は現在一時停止中です。"
   }
 }

@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowRight, ChevronRight } from 'lucide-react';
 import { PageMasthead } from './PageMasthead';
+import { ArchBannerBackdrop } from './CorporateLayers';
 import { learningSpace, learningAlt } from './pages/info/data';
+import { responsiveImage } from './media';
 import { RevealFrame } from './motion';
 import {AttachmentPicker} from './AttachmentPicker';
 import './education.css';
@@ -118,33 +120,202 @@ function ProgramOption({program}: {program: PublicProgram}) {
   </LocaleProvider>;
 }
 
-function ProgramDirectory({programs, demoPreview}: {programs: PublicProgram[]; demoPreview?: boolean}) {
+const programPhotos: Record<string, {src: string; width: number; height: number}> = {
+  'tu-xa-quan-tri': {src: '/WebMinhDuc/assets/editorial/business-team.webp', width: 960, height: 780},
+  'tu-xa-ke-toan': {src: '/WebMinhDuc/assets/minhduc-working-60s.webp', width: 1280, height: 720},
+  'chinh-quy-cong-nghe': {src: learningSpace, width: 1600, height: 900},
+};
+
+type CompanionTrack = {
+  slug: string;
+  mode: 'Từ xa' | 'Chính quy';
+  title: string;
+  image: string;
+  alt: string;
+};
+
+const companionTracks: readonly CompanionTrack[] = [
+  {
+    slug: 'chinh-quy-tieng-anh',
+    mode: 'Chính quy',
+    title: 'Ngôn ngữ & Giao tiếp doanh nghiệp',
+    image: '/WebMinhDuc/assets/minhduc-v16/community.webp',
+    alt: 'Hoạt động trao đổi nhóm và thực hành ngoại ngữ minh họa',
+  },
+  {
+    slug: 'chinh-quy-ky-thuat-dien',
+    mode: 'Chính quy',
+    title: 'Kỹ thuật điện — tự động hóa',
+    image: '/WebMinhDuc/assets/minhduc-v18/industrial-campus.webp',
+    alt: 'Khu vực thực hành sản xuất công nghiệp minh họa',
+  },
+  {
+    slug: 'chinh-quy-quan-tri-san-xuat',
+    mode: 'Chính quy',
+    title: 'Quản lý vận hành sản xuất',
+    image: '/WebMinhDuc/assets/minhduc-meeting-10s.webp',
+    alt: 'Trao đổi kế hoạch điều hành tại bàn họp minh họa',
+  },
+  {
+    slug: 'tu-xa-thuong-mai-dien-tu',
+    mode: 'Từ xa',
+    title: 'Thương mại điện tử',
+    image: '/WebMinhDuc/assets/editorial/business-team.webp',
+    alt: 'Đội ngũ làm việc trực tuyến và thương mại điện tử minh họa',
+  },
+  {
+    slug: 'tu-xa-logistics',
+    mode: 'Từ xa',
+    title: 'Logistics & Quản lý chuỗi cung ứng',
+    image: '/WebMinhDuc/assets/minhduc-v18/field-team.webp',
+    alt: 'Đội ngũ điều phối kho vận và giao nhận khu công nghiệp',
+  },
+];
+
+function ProgramDirectory({
+  programs,
+  demoPreview,
+  onSelectTrack,
+}: {
+  programs: PublicProgram[];
+  demoPreview?: boolean;
+  onSelectTrack: (value: string, noteHint?: string) => void;
+}) {
   const t = useTranslation();
-  return <section id="programs" tabIndex={-1} className="section container education-directory">
-    <header><h2>Chương trình theo hình thức học</h2>
-      <p>Các chương trình dưới đây là dữ liệu giả định để trải nghiệm giao diện, chưa đại diện cho trường hoặc đợt tuyển sinh có thật. Điều kiện, học phí và văn bằng cần được xác nhận trước khi đăng ký.</p>
-      <nav className="education-mode-links" aria-label="Chương trình theo hình thức học">
-        <a className="education-link" href="#distance-learning">Từ xa</a>
-        <a className="education-link" href="#full-time-learning">Chính quy</a>
-      </nav>
-    </header>
-    <div className="education-program-groups">{(['Từ xa', 'Chính quy'] as const).map(mode =>
-      <section key={mode} id={mode === 'Từ xa' ? 'distance-learning' : 'full-time-learning'} tabIndex={-1}><h3>{mode}</h3><ul>{programs.filter(program => program.mode === mode).map(program =>
-        <li key={program.slug}><Link to={`/education/${program.slug}${demoPreview ? '?demoPreview=1' : ''}`}>
-          <strong>{programText(program.title, program.lang)}</strong>
-          <span>{programText(program.description, program.lang)}
-            {program.status === 'closed' && <> · {t(closedLabel)}</>}
-            {program.fallback && <> · {t(fallbackLabel)}</>}
-          </span>
-          <ArrowUpRight size={22} strokeWidth={1.6} aria-hidden="true"/>
-        </Link></li>)}</ul></section>)}
-    </div>
-  </section>;
+  const modeMeta: Record<'Chính quy' | 'Từ xa', {id: string; heading: string}> = {
+    'Chính quy': {id: 'full-time-learning', heading: 'Chương trình đại học & cao đẳng chính quy'},
+    'Từ xa': {id: 'distance-learning', heading: 'Chương trình đào tạo từ xa'},
+  };
+
+  function jumpToForm(programValue: string, noteHint?: string) {
+    onSelectTrack(programValue, noteHint);
+    document.getElementById('dang-ky')?.scrollIntoView({behavior: 'smooth', block: 'start'});
+  }
+
+  return (
+    <section id="programs" tabIndex={-1} className="section container education-directory">
+      <header className="education-directory-head">
+        <div className="education-directory-copy">
+          <h2>Tư vấn tuyển sinh cùng Minh Đức Vina</h2>
+          <p>
+            Minh Đức Vina đồng hành cùng người học tìm hiểu hình thức đào tạo Chính quy và Từ xa, cung cấp thông tin minh họa và hỗ trợ chuẩn bị hồ sơ đối chiếu trực tiếp với nhà trường.
+          </p>
+        </div>
+        <div className="education-directory-photo">
+          {(() => {
+            const pic = responsiveImage('/WebMinhDuc/assets/minhduc-working-60s.webp', '(max-width: 767px) calc(100vw - 40px), 700px');
+            return (
+              <img
+                src={pic?.src ?? '/WebMinhDuc/assets/minhduc-working-60s.webp'}
+                srcSet={pic?.srcSet}
+                sizes={pic?.sizes}
+                width={pic?.width ?? 1024}
+                height={pic?.height ?? 576}
+                alt="Cán bộ tư vấn Minh Đức trao đổi thông tin hồ sơ tuyển sinh"
+                loading="lazy"
+                decoding="async"
+              />
+            );
+          })()}
+        </div>
+      </header>
+
+      <div className="education-program-groups">
+        {(['Chính quy', 'Từ xa'] as const).map(mode => {
+          const linked = programs.filter(program => program.mode === mode);
+          const companions = companionTracks.filter(track => track.mode === mode);
+          return (
+            <section key={mode} id={modeMeta[mode].id} tabIndex={-1}>
+              <div className="education-group-header">
+                <h3>{modeMeta[mode].heading}</h3>
+                <button
+                  type="button"
+                  className="education-group-jump"
+                  onClick={() => jumpToForm(linked[0]?.slug ?? 'other')}
+                >
+                  <span>Xem chi tiết tuyển sinh</span>
+                  <ChevronRight size={15} aria-hidden="true" />
+                </button>
+              </div>
+              <ul>
+                {linked.map(program => {
+                  const photo = programPhotos[program.slug] ?? {src: learningSpace, width: 1600, height: 900};
+                  const responsive = responsiveImage(photo.src, '(max-width: 767px) calc(100vw - 40px), 440px');
+                  return (
+                    <li key={program.slug}>
+                      <Link to={`/education/${program.slug}${demoPreview ? '?demoPreview=1' : ''}`}>
+                        <div className="education-program-media">
+                          <img
+                            src={responsive?.src ?? photo.src}
+                            srcSet={responsive?.srcSet}
+                            sizes={responsive?.sizes}
+                            className="hr2b-zoom-media"
+                            width={responsive?.width ?? photo.width}
+                            height={responsive?.height ?? photo.height}
+                            alt=""
+                            loading="lazy"
+                            decoding="sync"
+                          />
+                        </div>
+                        <div className="education-program-body">
+                          <strong>{programText(program.title, program.lang)}</strong>
+                          <span>
+                            {programText(program.description, program.lang)}
+                            {program.status === 'closed' && <> · {t(closedLabel)}</>}
+                            {program.fallback && <> · {t(fallbackLabel)}</>}
+                          </span>
+                        </div>
+                      </Link>
+                    </li>
+                  );
+                })}
+                {companions.map(track => {
+                  const responsive = responsiveImage(track.image, '(max-width: 767px) calc(100vw - 40px), 440px');
+                  return (
+                    <li key={track.slug}>
+                      <button
+                        type="button"
+                        className="education-program-tile"
+                        onClick={() => jumpToForm('other', `${track.title} (${track.mode})`)}
+                      >
+                        <div className="education-program-media">
+                          <img
+                            src={responsive?.src ?? track.image}
+                            srcSet={responsive?.srcSet}
+                            sizes={responsive?.sizes}
+                            className="hr2b-zoom-media"
+                            width={responsive?.width ?? 960}
+                            height={responsive?.height ?? 600}
+                            alt={track.alt}
+                            loading="lazy"
+                            decoding="async"
+                          />
+                        </div>
+                        <div className="education-program-body">
+                          <strong>{track.title}</strong>
+                          <span>Ngành tham khảo định hướng · Trao đổi điều kiện thực tế qua biểu mẫu tư vấn.</span>
+                        </div>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          );
+        })}
+      </div>
+    </section>
+  );
 }
 type EducationMode = 'F05' | 'F06';
 type EducationDraft = {fields: Record<string, string>; files: FileSummary[]};
 
-function EducationForm({program, programs}: {program?: string; programs: PublicProgram[]}) {
+function EducationForm({program, noteHint, selectionSeq = 0, programs}: {
+  program?: string;
+  noteHint?: string;
+  selectionSeq?: number;
+  programs: PublicProgram[];
+}) {
   const location = useLocation();
   const navigate = useNavigate();
   const type = new URLSearchParams(location.search).get('form') === 'F06' ? 'F06' : 'F05';
@@ -155,17 +326,68 @@ function EducationForm({program, programs}: {program?: string; programs: PublicP
     navigate({pathname: location.pathname, search: query.toString(), hash:'#dang-ky'});
   };
   const drafts = useRef<Record<EducationMode, EducationDraft>>({
-    F05:{fields:{program:program ?? ''}, files:[]}, F06:{fields:{program:program ?? ''}, files:[]},
+    F05:{fields:{program:program ?? '', question:noteHint ?? ''}, files:[]},
+    F06:{fields:{program:program ?? ''}, files:[]},
   });
-  return <section className="section education-form-section" id="dang-ky" tabIndex={-1}><div className="container education-form-layout">
-    <div><h2>Tư vấn hoặc nộp hồ sơ</h2><p>Chọn tư vấn nếu bạn muốn tìm hiểu thêm, hoặc chọn hồ sơ để trải nghiệm bước đăng ký.</p>
-      <p className="education-note">Chỉ dùng dữ liệu giả. Thông tin được giữ tạm trong bộ nhớ trang để xem ở ADMIN, không gửi ra ngoài. Không tải giấy tờ thật.</p></div>
+  const lastSeq = useRef(selectionSeq);
+  if (selectionSeq !== lastSeq.current) {
+    lastSeq.current = selectionSeq;
+    if (program) {
+      drafts.current.F05.fields.program = program;
+      drafts.current.F06.fields.program = program;
+    }
+    if (noteHint) {
+      drafts.current.F05.fields.question = noteHint;
+    }
+  }
+  useEffect(() => {
+    if (program && selectionSeq === 0) {
+      drafts.current.F05.fields.program = program;
+      drafts.current.F06.fields.program = program;
+    }
+  }, [program, selectionSeq]);
+  return <section className="section education-form-section pub-on-dark" id="dang-ky" tabIndex={-1}><div className="container education-form-layout">
+    <div className="education-intake-copy">
+      <h2>TIẾP NHẬN HỒ SƠ &amp; TƯ VẤN LỘ TRÌNH HỌC</h2>
+      <p className="education-intake-sub">THÔNG TIN TUYỂN SINH MINH HỌA CHO HỆ CHÍNH QUY &amp; ĐÀO TẠO TỪ XA</p>
+      <div className="education-intake-visual">
+        <div className="education-emblem" aria-hidden="true">
+          <img
+            src="/WebMinhDuc/assets/minhduc-v6/hero-arch-640.webp"
+            srcSet="/WebMinhDuc/assets/minhduc-v6/hero-arch-640.webp 640w, /WebMinhDuc/assets/minhduc-v6/hero-arch-1024.webp 1024w"
+            sizes="132px"
+            width={640}
+            height={357}
+            alt=""
+            loading="lazy"
+            decoding="async"
+          />
+        </div>
+        <div className="education-intake-badges" aria-label="4 trọng tâm tư vấn tuyển sinh">
+          {[
+            ['01', 'Chính quy'],
+            ['02', 'Từ xa'],
+            ['03', 'Hồ sơ'],
+            ['04', 'Tư vấn'],
+          ].map(([step, label]) => (
+            <div key={step} className="education-amber-step">
+              <span className="education-amber-circle">{step}</span>
+              <span className="education-amber-label">{label}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+      <div className="education-eligibility-box">
+        <p><strong>Điều kiện tham khảo:</strong> Thí sinh tốt nghiệp THPT hoặc văn bằng tương đương; thời gian nhận hồ sơ, học phí và lịch học được xác nhận trực tiếp theo thông báo từng trường đối tác.</p>
+        <p className="education-note">Prototype dùng dữ liệu mẫu trong bộ nhớ trình duyệt; không thu hồ sơ thật hoặc tạo cam kết tuyển sinh tự động.</p>
+      </div>
+    </div>
     <div className="education-form-card">
       <div className="education-form-tabs" role="group" aria-label="Mục đích đăng ký">
         <button type="button" aria-pressed={type === 'F05'} onClick={() => queryMode('F05')}>Tư vấn tuyển sinh</button>
         <button type="button" aria-pressed={type === 'F06'} onClick={() => queryMode('F06')}>Hồ sơ đăng ký</button>
       </div>
-      <EducationFields key={type} type={type} draft={drafts.current[type]} source={location.pathname} programs={programs}/>
+      <EducationFields key={`${type}-${program ?? ''}-${selectionSeq}`} type={type} draft={drafts.current[type]} source={location.pathname} programs={programs}/>
     </div>
   </div></section>;
 }
@@ -262,14 +484,15 @@ function EducationFields({type, draft, source, programs}: {
 
   return <form ref={formRef} onSubmit={submit} onInput={remember} onChange={remember} noValidate>
     <h3>{type === 'F05' ? 'Đăng ký tư vấn tuyển sinh' : 'Hồ sơ đăng ký tuyển sinh'}</h3>
-    <label>Họ và tên <span aria-hidden="true">*</span><input name="name" defaultValue={draft.fields.name} required autoComplete="name" {...invalid('name')}/>{fieldError('name')}</label>
-    <label>Số điện thoại <span aria-hidden="true">*</span><input name="phone" defaultValue={draft.fields.phone} required type="tel" inputMode="tel" autoComplete="tel" {...invalid('phone')}/>{fieldError('phone')}</label>
-    {type === 'F06' && <label>Email (không bắt buộc)<input name="email" defaultValue={draft.fields.email} type="email" autoComplete="email" {...invalid('email')}/>{fieldError('email')}</label>}
+    {type === 'F05' && <p className="education-form-subcopy">Nhận thông tin chi tiết về học phí &amp; lộ trình học</p>}
+    <label>Họ và tên <span aria-hidden="true">*</span><input name="name" defaultValue={draft.fields.name} required autoComplete="name" placeholder="Nhập họ và tên" {...invalid('name')}/>{fieldError('name')}</label>
+    <label>Số điện thoại <span aria-hidden="true">*</span><input name="phone" defaultValue={draft.fields.phone} required type="tel" inputMode="tel" autoComplete="tel" placeholder="Nhập số điện thoại" {...invalid('phone')}/>{fieldError('phone')}</label>
+    {type === 'F06' && <label>Email (không bắt buộc)<input name="email" defaultValue={draft.fields.email} type="email" autoComplete="email" placeholder="email@example.com" {...invalid('email')}/>{fieldError('email')}</label>}
     <label>Chương trình quan tâm <select name="program" defaultValue={draft.fields.program} {...invalid('program')}>
       <option value="">Chưa chọn</option><option value="other">Khác / Chưa rõ</option>
       {programs.map(item => <ProgramOption key={item.slug} program={item}/>)}
     </select>{fieldError('program')}</label>
-    {type === 'F05' ? <label>Nội dung cần tư vấn<textarea name="question" rows={3} defaultValue={draft.fields.question}/></label> : <>
+    {type === 'F05' ? <label>Nội dung cần tư vấn<textarea name="question" rows={3} defaultValue={draft.fields.question} placeholder="Nhập nhu cầu nhân lực hoặc câu hỏi của bạn"/></label> : <>
       <AttachmentPicker id="education-document" name="document" label="Tệp hồ sơ minh họa (không bắt buộc)"
         helpId="education-file-help" errorId={errors.document ? 'education-document-error' : undefined}
         files={files} onChange={updateFiles}/>
@@ -281,13 +504,29 @@ function EducationFields({type, draft, source, programs}: {
 
 export function EducationPage() {
   const {programs, demoPreview} = usePrograms();
+  const [selection, setSelection] = useState<{program: string; noteHint?: string; seq: number}>({program: '', seq: 0});
+  function handleSelectTrack(program: string, noteHint?: string) {
+    setSelection(prev => ({program, noteHint, seq: prev.seq + 1}));
+  }
   return <div className="education-pages">
     {demoPreview && <DemoPreviewBanner cmsSection="jobs&tab=education"/>}
-    <PageMasthead eyebrow="Tuyển sinh" title="Tuyển sinh cao đẳng & đại học" description="Tìm hiểu hình thức học từ xa hoặc chính quy và chọn chương trình bạn muốn trao đổi." image={learningSpace} imageAlt={learningAlt} imageCaption={learningAlt}>
-      <a href="#programs" className="btn">Xem chương trình</a>
-      <Link to={demoPreview ? '?demoPreview=1&form=F05#dang-ky' : '?form=F05#dang-ky'} className="education-link">Tư vấn tuyển sinh</Link>
-    </PageMasthead>
-    <ProgramDirectory programs={programs} demoPreview={demoPreview}/><EducationForm programs={programs}/>
+    <section className="md-page-masthead md-photo-masthead education-arch-banner pub-on-dark">
+      <ArchBannerBackdrop variant="hero" scrim="clean" />
+      <div className="education-banner-strip">
+        <div className="container education-banner-strip-row">
+          <h1>Tuyển sinh</h1>
+          <span className="education-banner-rule" aria-hidden="true" />
+          <div className="md-masthead-actions">
+            <Link to={demoPreview ? '?demoPreview=1&form=F05#dang-ky' : '?form=F05#dang-ky'} className="cb-btn-outline education-banner-cta">
+              <span>Tư vấn tuyển sinh</span>
+              <ArrowRight size={16} aria-hidden="true" />
+            </Link>
+          </div>
+        </div>
+      </div>
+    </section>
+    <ProgramDirectory programs={programs} demoPreview={demoPreview} onSelectTrack={handleSelectTrack}/>
+    <EducationForm program={selection.program || undefined} noteHint={selection.noteHint} selectionSeq={selection.seq} programs={programs}/>
   </div>;
 }
 
@@ -304,7 +543,7 @@ export function EducationDetailPage() {
     {demoPreview && <DemoPreviewBanner cmsSection="jobs&tab=education"/>}
     <PageMasthead eyebrow={program.mode} title={programText(program.title, program.lang)}
       description={programText(program.description, program.lang)}
-      image={program.mode === 'Chính quy' ? learningSpace : undefined} imageAlt={learningAlt} imageCaption={learningAlt}>
+      image={program.mode === 'Chính quy' ? learningSpace : undefined} imageAlt={learningAlt}>
       <Link to={demoPreview ? '?demoPreview=1&form=F05#dang-ky' : '?form=F05#dang-ky'} className="btn">Tư vấn tuyển sinh</Link>
       <Link to={demoPreview ? '?demoPreview=1&form=F06#dang-ky' : '?form=F06#dang-ky'} className="education-link">Nộp hồ sơ tuyển sinh</Link>
     </PageMasthead>

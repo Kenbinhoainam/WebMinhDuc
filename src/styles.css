@@ -8,7 +8,7 @@
 
 .navigation-backdrop{justify-content:flex-end;padding:0}.navigation-panel{height:100dvh;max-height:100dvh;border-radius:0;width:min(550px,100%);padding:36px 45px}.navigation-panel .modal-heading{margin-bottom:30px}.navigation-panel .drawer-nav a{padding-block:14px}.navigation-panel .drawer-contact{margin-top:20px}@media(max-width:575px){.navigation-panel{padding:24px}.navigation-panel .drawer-nav a{padding-block:12px}.navigation-panel .modal-heading{margin-bottom:20px}}
 
-.route-loading{min-height:60vh;padding-top:180px}
+.route-loading{min-height:100vh;padding-top:180px}
 
 /* Shared navigation and compact-screen usability */
 .header-search,.header-contact,.header-saved,.menu-button{min-height:44px}

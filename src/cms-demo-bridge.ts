@@ -256,6 +256,7 @@ export function appendPublicBridgeSubmission(record: DemoRecord, locale = 'vi'):
     fields.service ||
     fields.location ||
     fields.program ||
+    fields.track ||
     fields.position ||
     record.detail ||
     record.source;
@@ -279,7 +280,10 @@ export function appendPublicBridgeSubmission(record: DemoRecord, locale = 'vi'):
     company: company || 'Khách demo Website',
     context: redactText(rawContext, 160) || `Gửi từ ${record.source}`,
     jobCode: isJob && record.linkId && record.linkId !== '—' ? redactText(record.linkId, 48) : undefined,
-    programCode: isProgram && record.linkId && record.linkId !== '—' ? redactText(record.linkId, 48) : undefined,
+    programCode:
+      isProgram && record.linkId && record.linkId !== '—' && record.linkId !== 'other'
+        ? redactText(record.linkId, 48)
+        : undefined,
     sourcePath: redactText(record.source, 96) || '/',
     locale: redactText(locale, 8) || 'vi',
     attachmentMeta: [],

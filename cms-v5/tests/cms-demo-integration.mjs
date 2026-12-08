@@ -323,7 +323,7 @@ async function runDemoWorkflows(browser, baseUrl, label, saveScreenshots) {
         sessionStorage.clear();
     });
 
-    // --- DEMO-01: Public F01/F02/F05 submissions -> visible in CMS Leads + status transition + PII-safe storage ---
+    // --- DEMO-01: Public F02 Home Contact + Consultation + F05 -> visible in CMS Leads + status transition + PII-safe storage ---
     await page.goto(`${baseUrl}#business-contact`, { waitUntil: 'domcontentloaded' });
     const contactForm = page.locator('.contact-form').first();
     await contactForm.waitFor({ timeout: 15000 });
@@ -331,7 +331,7 @@ async function runDemoWorkflows(browser, baseUrl, label, saveScreenshots) {
     await contactForm.locator('[name="phone"]').fill('0901234567');
     await contactForm.locator('[name="email"]').fill('hr.demo@example.invalid');
     await contactForm.locator('[name="company"]').fill('Công ty Điện tử E2E');
-    await contactForm.locator('[name="location"]').fill('KCN Yên Phong');
+    await contactForm.locator('select[name="service"]').selectOption('labor-supply');
     await contactForm.locator('[name="notes"]').fill('Cần cung ứng 80 nhân sự lắp ráp E2E.');
     await contactForm.locator('button[type="submit"]').click();
 
@@ -342,6 +342,8 @@ async function runDemoWorkflows(browser, baseUrl, label, saveScreenshots) {
     await page.waitForURL((u) => u.pathname.includes('/admin-demo/'), { timeout: 15000 });
     await page.locator('h1').first().waitFor({ timeout: 15000 });
     await page.locator('text=Nguyễn Demo E2E').first().waitFor({ timeout: 10000 });
+    await page.locator('text=Công ty Điện tử E2E').first().waitFor({ timeout: 10000 });
+    await page.locator('text=Cung ứng nhân lực').first().waitFor({ timeout: 10000 });
 
     // Submit F02 (/consultation) and F05 (/education?form=F05#dang-ky)
     const futureDate = new Date(Date.now() + 2 * 86400 * 1000).toISOString().slice(0, 10);
@@ -709,10 +711,17 @@ async function runDemoWorkflows(browser, baseUrl, label, saveScreenshots) {
     await page.locator('main h1, main video, main img').first().waitFor({ timeout: 15000 });
 
     await page.goto(`${baseUrl}partners`, { waitUntil: 'domcontentloaded' });
-    await page.locator('text=Luxshare ICT').first().waitFor({ timeout: 15000 });
-    for (const partnerName of ['Luxshare ICT', 'FOXCONN', 'SAMSUNG', 'JEILTECH VINA', 'TACU']) {
-        assert.ok((await page.locator(`text=${partnerName}`).count()) > 0, `Preserved partner missing on /partners: ${partnerName}`);
+    await page.locator('.pub-partners-grid .pub-partner-tile').first().waitFor({ timeout: 15000 });
+    const tileCount = await page.locator('.pub-partners-grid .pub-partner-tile').count();
+    assert.equal(tileCount, 12, `Expected 12 official partner tiles on /partners, got ${tileCount}`);
+    for (const partnerFragment of ['Foxconn', 'Goertek', 'Jinko', 'Pegatron']) {
+        assert.ok((await page.locator(`.pub-partners-grid [title*="${partnerFragment}"]`).count()) > 0, `Preserved partner missing on /partners: ${partnerFragment}`);
     }
+    for (const partnerText of ['Jeil-Tech Vina', 'CTTV']) {
+        assert.ok((await page.locator(`.pub-partners-grid :text("${partnerText}")`).count()) > 0, `Preserved partner text missing on /partners: ${partnerText}`);
+    }
+    const brokenPartnerImgs = await page.locator('main img').evaluateAll((imgs) => imgs.filter((img) => !img.complete || img.naturalWidth === 0).length);
+    assert.equal(brokenPartnerImgs, 0, `Broken images on /partners: ${brokenPartnerImgs}`);
     const partnerImgs = page.locator('main img');
     const pCount = await partnerImgs.count();
     for (let i = 0; i < pCount; i += 1) {

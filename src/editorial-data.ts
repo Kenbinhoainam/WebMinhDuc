@@ -96,8 +96,8 @@ export const articles: ArticleSummary[] = [
     "date": "2026-11-23",
     "excerpt": "Gói nhu cầu vào một bản ngắn, có người xác nhận và cách cập nhật, thay vì nhiều tin nhắn rời rạc.",
     "image": {
-      "src": "/WebMinhDuc/assets/minhduc-r2/team-flag-salute.webp",
-      "alt": "Tập thể Công ty TNHH Nhân lực Minh Đức Vina tại trụ sở",
+      "src": "/WebMinhDuc/assets/minhduc-v16/culture-birthday.webp",
+      "alt": "Tập thể đội ngũ Công ty TNHH Nhân lực Minh Đức Vina gắn kết trong hoạt động nội bộ",
       "caption": "Đội ngũ Công ty TNHH Nhân lực Minh Đức Vina sẵn sàng phối hợp cùng doanh nghiệp."
     }
   },
@@ -130,7 +130,12 @@ export const articles: ArticleSummary[] = [
     "title": "Phản hồi ứng viên rõ ràng khi kết quả chưa có hoặc lịch thay đổi",
     "category": "Góc nhân sự",
     "date": "2026-11-20",
-    "excerpt": "Một tin nhắn ngắn vẫn có thể nêu đủ tình trạng, bước tiếp theo và mốc cập nhật, mà không hứa thay người quyết định."
+    "excerpt": "Một tin nhắn ngắn vẫn có thể nêu đủ tình trạng, bước tiếp theo và mốc cập nhật, mà không hứa thay người quyết định.",
+    "image": {
+      "src": "/WebMinhDuc/assets/minhduc-v18/event-hall.webp",
+      "alt": "Hoạt động kết nối và trao đổi thông tin tuyển dụng tại hội trường Minh Đức Vina",
+      "caption": "Gặp gỡ và cập nhật thông tin tuyển dụng trực tiếp cùng người lao động."
+    }
   },
   {
     "slug": "ho-so-xin-viec",

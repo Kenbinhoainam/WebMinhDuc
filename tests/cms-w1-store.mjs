@@ -48,7 +48,7 @@ function checkSession(s) {
     assert.equal(admin.json['@graph'].find(node => node['@type'] === 'WebPage').inLanguage, 'vi');
   }
   const assets = Object.values(seed.media);
-  assert.equal(assets.filter(a => a.origin === 'company').length, 21);
+  assert.equal(assets.filter(a => a.origin === 'company').length, 20);
   assert.equal(assets.filter(a => a.origin === 'illustration').length, 4);
   assert.ok(assets.every(a => !a.src.includes('/mirror/')));
 

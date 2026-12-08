@@ -1,0 +1,253 @@
+import assert from 'node:assert/strict';
+import {build} from 'esbuild';
+import {mkdtemp, rm} from 'node:fs/promises';
+import {pathToFileURL} from 'node:url';
+import {JSDOM} from 'jsdom';
+
+const dir = await mkdtemp('.rev-v6-contracts-');
+try {
+  await build({
+    stdin: {
+      contents: `
+        export {JobsPage, JobDetailPage, CareersPage, jobs} from './src/JobsPages';
+        export {EducationPage} from './src/Education';
+        export {ServicePage} from './src/pages/info/ServicesPages';
+        export {AboutPage} from './src/pages/info/AboutPage';
+        export {ArticlePage, NewsPage} from './src/EditorialPages';
+        export {LocaleProvider} from './src/i18n';
+        export {loadLocale} from './src/i18n-runtime/catalog';
+        export * from './src/demo-submissions';
+      `,
+      resolveDir: process.cwd(),
+      sourcefile: 'rev-v6-entry.tsx',
+    },
+    bundle: true,
+    platform: 'node',
+    format: 'esm',
+    outfile: `${dir}/bundle.mjs`,
+    packages: 'external',
+    loader: {'.css': 'empty'},
+    logLevel: 'silent',
+  });
+
+  const dom = new JSDOM('<div id="root"></div>', {url: 'https://fixture.invalid/', pretendToBeVisual: true});
+  const w = dom.window;
+  for (const key of ['window', 'document', 'navigator', 'HTMLElement', 'Element', 'Node', 'Event', 'KeyboardEvent', 'MutationObserver', 'FormData', 'localStorage', 'requestAnimationFrame', 'cancelAnimationFrame']) {
+    Object.defineProperty(globalThis, key, {value: w[key], configurable: true});
+  }
+  w.matchMedia = () => ({matches: true, addEventListener() {}, removeEventListener() {}});
+  w.HTMLElement.prototype.scrollIntoView = () => {};
+  w.scrollTo = () => {};
+  globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+
+  const React = await import('react');
+  const {act} = React;
+  const {createRoot} = await import('react-dom/client');
+  const {MemoryRouter, Routes, Route} = await import('react-router-dom');
+  const mod = await import(pathToFileURL(`${process.cwd()}/${dir}/bundle.mjs`).href);
+  const root = createRoot(document.getElementById('root'));
+  let renderSeq = 0;
+
+  const settle = () => act(() => new Promise(resolve => setTimeout(resolve, 25)));
+  const q = (sel, scope = document) => {
+    const el = scope.querySelector(sel);
+    assert.ok(el, `Missing selector: ${sel}`);
+    return el;
+  };
+  const click = async el => act(() => { el.click(); });
+  const setVal = async (node, value) => act(() => {
+    const proto = node.tagName === 'SELECT'
+      ? w.HTMLSelectElement.prototype
+      : node.tagName === 'TEXTAREA'
+        ? w.HTMLTextAreaElement.prototype
+        : w.HTMLInputElement.prototype;
+    Object.getOwnPropertyDescriptor(proto, 'value').set.call(node, value);
+    node.dispatchEvent(new Event('input', {bubbles: true}));
+    node.dispatchEvent(new Event('change', {bubbles: true}));
+  });
+  const submit = async (form, repeat = 1) => {
+    await act(() => {
+      for (let i = 0; i < repeat; i++) {
+        form.dispatchEvent(new Event('submit', {bubbles: true, cancelable: true}));
+      }
+    });
+    await settle();
+  };
+  async function renderRoute(path, pattern, Component, locale = 'vi') {
+    await mod.loadLocale(locale);
+    await act(() => root.render(
+      React.createElement(mod.LocaleProvider, {value: locale},
+        React.createElement(MemoryRouter, {key: ++renderSeq, initialEntries: [path]},
+          React.createElement(Routes, null,
+            React.createElement(Route, {path: pattern, element: React.createElement(Component)}),
+            React.createElement(Route, {path: '*', element: React.createElement('div')}),
+          ),
+        ),
+      ),
+    ));
+    await settle();
+  }
+
+  // REV-01 & REV-07: JobDetailPage inline position switching updates linkId, F03/F04 & CV field + modal unmount isolation
+  mod.resetDemoSubmissions();
+  await renderRoute('/jobs/cong-nhan-lap-rap-bac-ninh', '/jobs/:slug', mod.JobDetailPage);
+  const inlinePos = q('.job-inline-application [name="position"]');
+  assert.equal(inlinePos.value, 'MD001');
+  assert.equal(document.querySelector('.job-inline-application [name="cv"]'), null);
+  await setVal(inlinePos, 'MD007');
+  assert.ok(q('.job-inline-application [name="cv"]'), 'switching inline position to internal role reveals CV uploader');
+  await setVal(q('.job-inline-application [name="name"]'), 'Ứng viên REV01');
+  await setVal(q('.job-inline-application [name="phone"]'), '0912345678');
+  await submit(q('.job-inline-application'), 3);
+  assert.equal(mod.getDemoSubmissions().length, 1, 'REV-07: rapid double submit creates one record');
+  const r01 = mod.getDemoSubmissions().at(-1);
+  assert.equal(r01.type, 'F04');
+  assert.equal(r01.linkId, 'MD007');
+  assert.equal(document.activeElement, q('.job-inline-success h3'));
+
+  // Modal opens cleanly and unmounts inline card to avoid [name] collisions
+  await click(q('.job-apply-button'));
+  assert.equal(document.querySelector('.job-inline-application'), null, 'inline form unmounts while ApplicationDialog modal is open');
+
+  // REV-02 & REV-07: CareersPage unsolicited 'CAREER-OPEN' option must NOT fall back to openPositions[0].id
+  mod.resetDemoSubmissions();
+  await renderRoute('/careers', '/careers', mod.CareersPage);
+  const careerSel = q('.career-inline-form [name="position"]');
+  await setVal(careerSel, 'CAREER-OPEN');
+  await setVal(q('.career-inline-form [name="name"]'), 'Ứng viên REV02');
+  await setVal(q('.career-inline-form [name="phone"]'), '0912345678');
+  await submit(q('.career-inline-form'), 3);
+  assert.equal(mod.getDemoSubmissions().length, 1);
+  assert.equal(mod.getDemoSubmissions().at(-1).type, 'F04');
+  assert.equal(mod.getDemoSubmissions().at(-1).linkId, 'CAREER-OPEN');
+
+  // REV-03: Education companion track cards update visible select='other' and prefill track note
+  await renderRoute('/education', '/education', mod.EducationPage);
+  const tiles = [...document.querySelectorAll('.education-program-tile')];
+  assert.ok(tiles.length >= 2);
+  await click(tiles[0]);
+  assert.equal(q('.education-form-card [name="program"]').value, 'other');
+  assert.ok(q('.education-form-card [name="question"]').value.includes('Ngôn ngữ & Giao tiếp doanh nghiệp'));
+  await click(tiles[1]);
+  assert.equal(q('.education-form-card [name="program"]').value, 'other');
+  assert.ok(q('.education-form-card [name="question"]').value.includes('Kỹ thuật điện'));
+
+  // REV-04: JobsPage 'Công ty' sidebar tab renders grouped company cards inside real role="tabpanel"
+  await renderRoute('/jobs', '/jobs', mod.JobsPage);
+  assert.equal(q('#jobs-tab-jobs').getAttribute('aria-selected'), 'true');
+  assert.ok(q('#jobs-panel .jobs-grid'));
+  await click(q('#jobs-tab-company'));
+  assert.equal(q('#jobs-tab-company').getAttribute('aria-selected'), 'true');
+  assert.equal(q('#jobs-panel').getAttribute('aria-labelledby'), 'jobs-tab-company');
+  assert.ok(document.querySelectorAll('#jobs-panel .jobs-company-card').length >= 3);
+  await click(q('.jobs-company-filter-btn'));
+  assert.equal(q('#jobs-tab-jobs').getAttribute('aria-selected'), 'true');
+  assert.ok(q('#jobs-panel .jobs-grid .job-card'));
+
+  // REV-05 & REV-07: CompactSetupContact shared F01 contract + duplicate submit guard
+  mod.resetDemoSubmissions();
+  await renderRoute('/services/hr-consulting', '/services/:slug', mod.ServicePage);
+  const setupForm = q('#business-contact form.cb-setup-compact-form');
+  await submit(setupForm);
+  assert.equal(document.activeElement, q('#business-contact [name="name"]'));
+  assert.equal(setupForm.querySelectorAll('[aria-invalid="true"]').length, 4, 'requires name, phone, location, notes');
+  await setVal(q('[name="email"]', setupForm), 'not-an-email');
+  await submit(setupForm);
+  assert.equal(q('[name="email"]', setupForm).getAttribute('aria-invalid'), 'true');
+  await setVal(q('[name="email"]', setupForm), '');
+  assert.equal(q('[name="email"]', setupForm).getAttribute('aria-invalid'), 'false', 'live recheckField clears corrected optional email');
+  await setVal(q('[name="name"]', setupForm), 'Doanh nghiệp REV05');
+  await setVal(q('[name="phone"]', setupForm), '0912345678');
+  await setVal(q('[name="location"]', setupForm), 'Bắc Ninh');
+  await setVal(q('[name="notes"]', setupForm), 'Khảo sát chuẩn hóa nhân sự');
+  await submit(setupForm, 4);
+  assert.equal(mod.getDemoSubmissions().length, 1);
+  const r05 = mod.getDemoSubmissions().at(-1);
+  assert.equal(r05.type, 'F01');
+  assert.equal(r05.fields.location, 'Bắc Ninh');
+  assert.equal(r05.fields.service, 'Setup tổ chức & phần mềm doanh nghiệp');
+  assert.equal(document.activeElement, q('#business-contact .form-success h3'));
+  assert.ok(q('#business-contact .form-success a').getAttribute('href').includes('type=F01'));
+
+  // POST-01: BusinessSetupDiagram renders 5 stacked isometric discs & 5 horizontal connectors
+  assert.equal(document.querySelectorAll('.cb-setup-diagram .cb-setup-pillar-card').length, 5);
+  assert.equal(document.querySelectorAll('.cb-setup-hub-svg .cb-setup-connectors line').length, 5, 'POST-01: 5 horizontal connectors present');
+
+  // REV-06 & REV-07 & POST-03: AdmissionsCoopBand distinguishes student F05 vs institutional partnership F01
+  mod.resetDemoSubmissions();
+  await renderRoute('/services/college-admissions', '/services/:slug', mod.ServicePage);
+  const coopForm = q('.cb-admissions-coop-form');
+  await setVal(q('[name="name"]', coopForm), 'Học viên REV06');
+  await setVal(q('[name="phone"]', coopForm), '0912345678');
+  await submit(coopForm, 2);
+  assert.equal(mod.getDemoSubmissions().length, 1);
+  const f05Sub = mod.getDemoSubmissions().at(-1);
+  assert.equal(f05Sub.type, 'F05');
+  assert.equal(f05Sub.linkId, '—', 'POST-03: general admissions inquiry does not hardcode a program slug');
+  assert.equal(f05Sub.fields.program, '');
+  await click(q('.cb-admissions-coop-card .cb-edu-outline-btn'));
+  await setVal(q('[name="track"]', q('.cb-admissions-coop-form')), 'Liên kết tuyển sinh doanh nghiệp');
+  assert.ok(q('.cb-admissions-coop-form [name="location"][required]'), 'partnership switches to F01 required location & notes');
+  await submit(q('.cb-admissions-coop-form'));
+  assert.equal(mod.getDemoSubmissions().length, 1, 'missing required partnership fields blocked');
+  await setVal(q('.cb-admissions-coop-form [name="name"]'), 'Trường đối tác REV06');
+  await setVal(q('.cb-admissions-coop-form [name="phone"]'), '0912345678');
+  await setVal(q('.cb-admissions-coop-form [name="location"]'), 'Bắc Giang');
+  await setVal(q('.cb-admissions-coop-form [name="notes"]'), 'Liên kết tuyển sinh đầu ra');
+  await submit(q('.cb-admissions-coop-form'), 3);
+  assert.equal(mod.getDemoSubmissions().length, 2);
+  assert.equal(mod.getDemoSubmissions().at(-1).type, 'F01');
+  assert.equal(mod.getDemoSubmissions().at(-1).linkId, 'college-admissions');
+
+  // REV-12 & REV-13 & POST-02: AboutPage ARIA timeline keyboard & Canva P2b institutional signoff + legal docs across 5 locales
+  for (const locale of ['vi', 'en', 'zh', 'ko', 'ja']) {
+    await renderRoute('/about-us', '/about-us', mod.AboutPage, locale);
+    const sig = q('#open-letter .about-letter-signature').textContent;
+    if (locale === 'vi') {
+      assert.ok(sig.includes('Công ty TNHH Nhân lực Minh Đức Vina'));
+      assert.equal(sig.includes('Ông Hà Ngọc Trung'), false, 'POST-02: Open Letter uses institutional close without mismatched executive attribution');
+    } else {
+      assert.ok(sig.trim().length > 10 && !sig.includes('Công ty TNHH Nhân lực Minh Đức Vina'), `${locale}: translated signature present`);
+    }
+    assert.ok(q('#open-letter img[src*="leader-duong-thi-luyen-cutout.webp"]'));
+    assert.equal(document.querySelectorAll('#achievements .about-cert-card img[src*="cert-"]').length, 3);
+  }
+  await renderRoute('/about-us', '/about-us', mod.AboutPage, 'vi');
+  const panel = q('#history-panel');
+  assert.equal(panel.hasAttribute('hidden'), false, 'REV-12: active tabpanel must never be hidden at rest');
+  assert.ok(panel.classList.contains('is-compact'));
+  const tab0 = q('#history-tab-0');
+  tab0.focus();
+  await act(() => { tab0.dispatchEvent(new KeyboardEvent('keydown', {key: 'ArrowRight', bubbles: true})); });
+  assert.equal(q('#history-tab-1').getAttribute('aria-selected'), 'true');
+  assert.equal(document.activeElement, q('#history-tab-1'));
+  assert.ok(q('#history-panel').classList.contains('is-expanded'));
+  await act(() => { q('#history-panel').dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape', bubbles: true})); });
+  assert.ok(q('#history-panel').classList.contains('is-compact'));
+  assert.equal(document.activeElement, q('#history-tab-1'));
+
+  // ArticlePage Canva P14 consultation card + F01 duplicate guard + TOC disclosure
+  mod.resetDemoSubmissions();
+  await renderRoute('/news/ho-so-xin-viec', '/news/:slug', mod.ArticlePage);
+  assert.equal(q('.ed-toc details').open, false);
+  assert.equal(document.querySelectorAll('.ed-reader-consult a').length, 0);
+  const rcForm = q('.ed-reader-consult-form');
+  await setVal(q('[name="name"]', rcForm), 'Độc giả mẫu');
+  await setVal(q('[name="phone"]', rcForm), '0912345678');
+  await setVal(q('[name="location"]', rcForm), 'Bắc Ninh');
+  await setVal(q('[name="notes"]', rcForm), 'Tư vấn nhân sự nhà máy');
+  await submit(rcForm, 3);
+  assert.equal(mod.getDemoSubmissions().length, 1);
+  assert.equal(mod.getDemoSubmissions().at(-1).type, 'F01');
+  assert.equal(document.activeElement, q('.ed-reader-consult-success h3'));
+
+  // Withheld legacy photo purge check on NewsPage & editorial dataset
+  await renderRoute('/news', '/news', mod.NewsPage);
+  assert.equal(document.documentElement.innerHTML.includes('team-flag-salute.webp'), false, 'Withheld legacy photo must not render on /news');
+
+  await act(() => root.unmount());
+  w.close();
+  console.log('PASS REV-V6-CONTRACTS: REV-01..REV-07, REV-12, REV-13, modal isolation & Canva P14 consultation card verified');
+} finally {
+  await rm(dir, {recursive: true, force: true});
+}

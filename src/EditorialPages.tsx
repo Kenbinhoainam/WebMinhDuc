@@ -1,7 +1,9 @@
-import {useEffect, useRef, useState, useSyncExternalStore} from 'react';
+import {useEffect, useId, useRef, useState, useSyncExternalStore, type FormEvent} from 'react';
 import {Link, useLocation, useNavigate, useParams} from 'react-router-dom';
-import {ChevronDown, ChevronLeft, ChevronRight, Link2, Phone, ShieldCheck} from 'lucide-react';
+import {ArrowRight, CheckCircle2, ChevronDown, ChevronLeft, ChevronRight, Link2, List, Phone, ShieldCheck} from 'lucide-react';
 import {company} from './company';
+import {createDemoSubmission} from './demo-submissions';
+import {f01FieldError} from './sharedformvalidation';
 import {
   getCmsServerSnapshot, getCmsSnapshot, selectContentLocale, selectPublishedArticles, subscribeCms,
   type PublishedVersion,
@@ -10,16 +12,18 @@ import {resolveBridgeMediaSrc, type BridgePublishedArticle} from './cms-demo-bri
 import {DemoPreviewBanner, useClientDemoBridge} from './DemoPreviewBanner';
 import {ButtonLink} from './shared';
 import {PageMasthead} from './PageMasthead';
+import {ArchBannerBackdrop} from './CorporateLayers';
 import {responsiveImage} from './media';
 import {LocaleProvider, useLocale, useTranslation, localizedPath, type Locale} from './i18n';
 import {RevealFrame} from './motion';
 import {ORIGIN} from './seo/routes';
 import {useHomeCarousel, advanceHomeRail} from './useHomeCarousel';
-import {articleHref, categories, featuredArticles, leadArticle, type Article, type ArticleSummary, type ArticleTable, type EditorialImageData} from './editorial-data';
+import {articleHref, categories, featuredArticles, type Article, type ArticleSummary, type ArticleTable, type EditorialImageData} from './editorial-data';
 import {getArticle} from './editorial-content';
 import {EditorialImage} from './EditorialCard';
 import {RoutedEditorialCard} from './RoutedEditorialCard';
 import {ArticleDate, formatEditorialDate} from './EditorialDate';
+import './info.css';
 import './editorial-reference.css';
 
 const contact = company;
@@ -147,6 +151,8 @@ function useListingQuery() {
   return {params, update, url:location.pathname + location.search + location.hash};
 }
 
+const ARCHIVE_PAGE_SIZE = 9;
+
 function FeaturedNews({archive, locale, paused, togglePause, published, demoPreview}: {
   archive: string; locale: Locale; paused: boolean; togglePause: () => void; published: readonly PublishedArticle[]; demoPreview?: boolean;
 }) {
@@ -172,23 +178,60 @@ function FeaturedNews({archive, locale, paused, togglePause, published, demoPrev
     const offsets = Array.from(el.children, child => Math.abs((child as HTMLElement).offsetLeft - first - el.scrollLeft));
     setIndex(offsets.indexOf(Math.min(...offsets)));
   }
+  const secondaryPicks = published
+    .filter(item => !featuredArticles.some(seed => seed.slug === item.slug))
+    .slice(0, 3);
   return <section className="info-news-section ed-feature-band"><div className="ed-frame info-featured-news">
     <div className="ed-feature-header">
-      <h2 className="ed-feature-heading" id="featured-news-heading">Bài chọn lọc</h2>
+      <div>
+        <h2 className="ed-feature-heading" id="featured-news-heading">BÀI VIẾT NỔI BẬT</h2>
+      </div>
       <button ref={pauseControl} className="ed-control ed-feature-pause" type="button" aria-controls="featured-news-track"
         hidden={reduce} onClick={togglePause}>{paused ? 'Tiếp tục chuyển bài' : 'Tạm dừng chuyển bài'}</button>
     </div>
-    <div id="featured-news-track" ref={track} className="editorial-feature-track" data-auto-rail role="region" aria-labelledby="featured-news-heading"
-      tabIndex={reduce ? -1 : 0} onScroll={syncIndex}>
-      {featuredArticles.map((seed, i) => {
-        // Keep the curated slots in their original order when another article is published.
-        const article = published.find(item => item.slug === seed.slug) ?? seed;
-        const cardHref = articleHref(article.slug) + (demoPreview ? '?demoPreview=1' : '');
-        return <div key={article.slug} className="editorial-feature-slide" inert={!reduce && i !== index}>
-          <RoutedEditorialCard article={article} href={cardHref} locale={locale} variant="featured" archive={archive}
-            eagerImage={i === 0} checklist={article.image ? undefined : getArticle(article.slug)?.sections.map(section => section.heading)}/>
-        </div>;
-      })}
+    <div className="ed-feature-split">
+      <div id="featured-news-track" ref={track} className="editorial-feature-track" data-auto-rail role="region" aria-labelledby="featured-news-heading"
+        tabIndex={reduce ? -1 : 0} onScroll={syncIndex}>
+        {featuredArticles.map((seed, i) => {
+          // Keep the curated slots in their original order when another article is published.
+          const article = published.find(item => item.slug === seed.slug) ?? seed;
+          const cardHref = articleHref(article.slug) + (demoPreview ? '?demoPreview=1' : '');
+          return <div key={article.slug} className="editorial-feature-slide" inert={!reduce && i !== index}>
+            <RoutedEditorialCard article={article} href={cardHref} locale={locale} variant="featured" archive={archive}
+              eagerImage={i === 0} checklist={article.image ? undefined : getArticle(article.slug)?.sections.map(section => section.heading)}/>
+          </div>;
+        })}
+      </div>
+      {secondaryPicks.length > 0 && (
+        <aside className="ed-feature-side-stack" aria-label="Tin tiêu điểm gần đây">
+          {secondaryPicks.map(item => {
+            const localized = item.publishedSeq > 0 ? selectContentLocale(item, locale, 'published') : undefined;
+            const displayTitle = localized ? localized.title : item.title;
+            return (
+              <article key={item.slug} className="ed-feature-side-card">
+                <Link className="ed-feature-side-link" to={articleHref(item.slug) + (demoPreview ? '?demoPreview=1' : '')} state={{archive}}>
+                  {item.image && (
+                    <div className="ed-feature-side-thumb">
+                      <EditorialImage image={item.image} sizes="96px" decorative loading="lazy"/>
+                    </div>
+                  )}
+                  <div className="ed-feature-side-body">
+                    <span className="ed-feature-side-meta">
+                      <span>{item.category}</span>
+                      <ArticleDate date={item.date} locale={locale}/>
+                    </span>
+                    {localized?.lang ? <LocaleProvider value="vi"><h3 lang={localized.lang}>{displayTitle}</h3></LocaleProvider> : <h3>{displayTitle}</h3>}
+                    <span className="ed-feature-side-cta">
+                      <span>Xem chi tiết</span>
+                      <ChevronRight size={14} aria-hidden="true"/>
+                    </span>
+                  </div>
+                </Link>
+              </article>
+            );
+          })}
+        </aside>
+      )}
     </div>
   </div></section>;
 }
@@ -211,27 +254,36 @@ export function NewsPage({entries}: {entries?: readonly ArticleSummary[]} = {}) 
   const resultsHeading = useRef<HTMLHeadingElement>(null);
   const selected = categories.find(([key]) => key === params.get('category')) ?? categories[0];
   const filtered = sourceEntries.filter(article => selected[0] === 'all' || article.category === selected[1]);
-  const totalPages = Math.max(1, Math.ceil(filtered.length / 3));
+  const totalPages = Math.max(1, Math.ceil(filtered.length / ARCHIVE_PAGE_SIZE));
   const requested = Number(params.get('page'));
   const page = Number.isInteger(requested) && requested > 0 ? Math.min(requested, totalPages) : 1;
   function changePage(next: number) {
     update({page: next === 1 ? null : String(next)});
     resultsHeading.current?.focus();
   }
-  return <div className="ed-pages ed-news">{demoPreview && <DemoPreviewBanner cmsSection="articles"/>}<PageMasthead title="Tin tức & cẩm nang"
-    description="Hướng dẫn chuẩn bị hồ sơ, tiếp nhận lao động và lập kế hoạch nhân lực cho nhà máy."
-    image={leadArticle.image?.src} imageAlt={leadArticle.image?.alt}>
-      <Link className="btn" to={url.split('#')[0] + '#news-listings'}>Danh mục bài viết</Link>
-      <Link className="ed-directory-link" to="/events">Hoạt động của Minh Đức Vina</Link>
-    </PageMasthead>
+  return <div className="ed-pages ed-news">{demoPreview && <DemoPreviewBanner cmsSection="articles"/>}
+    <section className="md-page-masthead md-photo-masthead ed-news-hero">
+      <ArchBannerBackdrop variant="hero" />
+      <div className="ed-frame ed-news-hero-shell">
+        <div className="ed-news-hero-copy">
+          <p className="ed-news-hero-eyebrow">TIN TỨC &amp; HOẠT ĐỘNG</p>
+          <h1>MINH ĐỨC VINA</h1>
+          <p className="ed-news-hero-sub">Cập nhật thông tin lao động và các hoạt động của Minh Đức Vina.</p>
+        </div>
+      </div>
+    </section>
+    <div className="ed-category-strip">
+      <div className="ed-frame">
+        <div className="info-tabs ed-filters" role="group" aria-label="Chuyên mục tin tức">{categories.map(([key, label]) =>
+          <button type="button" key={key} aria-pressed={selected[0] === key} onClick={() => update({category: key === 'all' ? null : key, page: null})}>{label}</button>)}</div>
+      </div>
+    </div>
     {page === 1 && featuredArticles.length > 0 && <FeaturedNews published={publishedList} archive={url} locale={locale} paused={featuredPaused} togglePause={()=>setFeaturedPaused(value=>!value)} demoPreview={demoPreview}/>}
     <section className="info-news-listing ed-section" aria-labelledby="news-listings"><div className="ed-frame">
-      <h2 ref={resultsHeading} id="news-listings" tabIndex={-1}>Danh mục bài viết</h2>
-      <div className="info-tabs ed-filters" role="group" aria-label="Chuyên mục tin tức">{categories.map(([key, label]) =>
-        <button type="button" key={key} aria-pressed={selected[0] === key} onClick={() => update({category: key === 'all' ? null : key, page: null})}>{label}</button>)}</div>
+      <h2 ref={resultsHeading} id="news-listings" tabIndex={-1}>BÀI VIẾT MỚI NHẤT</h2>
       <p className="info-result-count ed-result" aria-live="polite">{filtered.length} bài viết · Trang {page}/{totalPages}</p>
-      <div className="info-news-grid ed-archive">{filtered.slice((page - 1) * 3, page * 3).map(article =>
-        <RoutedEditorialCard key={article.slug} article={article} href={articleHref(article.slug) + (demoPreview ? '?demoPreview=1' : '')} locale={locale} variant="archive" archive={url}/>)}</div>
+      <div className="info-news-grid ed-archive">{filtered.slice((page - 1) * ARCHIVE_PAGE_SIZE, page * ARCHIVE_PAGE_SIZE).map(article =>
+        <RoutedEditorialCard key={article.slug} article={article} href={articleHref(article.slug) + (demoPreview ? '?demoPreview=1' : '')} locale={locale} variant="archive" archive={url} eagerImage={page === 1}/>)}</div>
       {filtered.length === 0 && <p>Chưa có bài trong chuyên mục này. <button className="ed-control" onClick={() => update({category:null, page:null})}>Xem tất cả</button></p>}
       {totalPages > 1 && <nav className="info-pagination ed-pagination" aria-label="Phân trang tin tức">
         <button type="button" aria-label="Trang trước" disabled={page === 1} onClick={() => changePage(page - 1)}><ChevronLeft size={18}/></button>
@@ -261,9 +313,12 @@ function ArticleShare({url}: {url: string}) {
 }
 function Contents({article, archive, contentLang}: {article: Article; archive: string; contentLang?: string}) {
   const {pathname, search} = useLocation();
-  return <nav className="info-toc ed-toc" aria-label="Nội dung bài viết">
+  return <nav className="info-toc ed-toc" aria-label="Mục lục bài viết">
     <details>
-      <summary>Nội dung bài viết <ChevronDown size={18} aria-hidden="true"/></summary>
+      <summary>
+        <span className="ed-toc-title"><List size={18} aria-hidden="true"/>Mục lục</span>
+        <ChevronDown className="ed-toc-chevron" size={18} aria-hidden="true"/>
+      </summary>
       <ol id="article-toc">{article.sections.map((section, i) => {
         const label = contentLang
           ? <LocaleProvider value="vi"><span lang={contentLang}>{section.heading}</span></LocaleProvider>
@@ -275,12 +330,148 @@ function Contents({article, archive, contentLang}: {article: Article; archive: s
     </details>
   </nav>;
 }
+
+const READER_CONSULT_SERVICES = [
+  'Giới thiệu & cung ứng nhân lực',
+  'Cho thuê lao động',
+  'Headhunt & lao động tay nghề',
+  'Tuyển sinh cao đẳng & đại học',
+  'Setup tổ chức & phần mềm doanh nghiệp',
+] as const;
+
+function ReaderConsultationCard({articleSlug, defaultService}: {articleSlug: string; defaultService: string}) {
+  const id = useId();
+  const {pathname} = useLocation();
+  const t = useTranslation();
+  const formRef = useRef<HTMLFormElement>(null);
+  const successRef = useRef<HTMLHeadingElement>(null);
+  const attempted = useRef(false);
+  const submitted = useRef(false);
+  const [errors, setErrors] = useState<Partial<Record<'name' | 'phone' | 'location' | 'notes', string>>>({});
+  const [receipt, setReceipt] = useState<{id: string; name: string; service: string} | null>(null);
+
+  useEffect(() => {
+    if (receipt) successRef.current?.focus();
+  }, [receipt]);
+
+  function recheckField(event: FormEvent<HTMLFormElement>) {
+    const {name, value} = event.target as HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
+    if (!attempted.current || !['name', 'phone', 'location', 'notes'].includes(name)) return;
+    const err = f01FieldError(name, value, {requireLocation: true, requireNotes: true}) || undefined;
+    setErrors(prev => prev[name as keyof typeof prev] === err ? prev : {...prev, [name]: err});
+  }
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (submitted.current) return;
+    const form = event.currentTarget;
+    const data = new FormData(form);
+    const val = (key: string) => String(data.get(key) ?? '').trim();
+    const next: Partial<Record<'name' | 'phone' | 'location' | 'notes', string>> = {};
+    attempted.current = true;
+    for (const key of ['name', 'phone', 'location', 'notes'] as const) {
+      const err = f01FieldError(key, String(data.get(key) ?? ''), {requireLocation: true, requireNotes: true});
+      if (err) next[key] = err;
+    }
+    setErrors(next);
+    const firstKey = Object.keys(next)[0];
+    if (firstKey) {
+      requestAnimationFrame(() => formRef.current?.querySelector<HTMLElement>(`[name="${firstKey}"]`)?.focus());
+      return;
+    }
+    submitted.current = true;
+    const pickedService = val('service') || defaultService;
+    const record = createDemoSubmission({
+      type: 'F01',
+      name: val('name'),
+      phone: val('phone'),
+      source: pathname,
+      linkId: articleSlug,
+      detail: val('notes'),
+      fields: {
+        location: val('location'),
+        service: pickedService,
+        notes: val('notes'),
+      },
+    });
+    setErrors({});
+    setReceipt({id: record.id, name: val('name'), service: pickedService});
+  }
+
+  function errProps(key: keyof typeof errors) {
+    const errorId = errors[key] ? `${id}-rc-${key}-error` : undefined;
+    return {'aria-invalid': Boolean(errors[key]), 'aria-describedby': errorId};
+  }
+
+  return (
+    <section className="ed-reader-consult" aria-labelledby="reader-consult-title">
+      <h2 id="reader-consult-title">Để lại thông tin tư vấn</h2>
+      <p className="ed-reader-consult-sub">Đội ngũ Minh Đức Vina phản hồi nhanh trong giờ hành chính (biên nhận demo tại trình duyệt).</p>
+      {receipt ? (
+        <div className="ed-reader-consult-success form-success" role="status">
+          <CheckCircle2 size={22} aria-hidden="true"/>
+          <h3 ref={successRef} tabIndex={-1}><span>Đã ghi nhận yêu cầu tư vấn</span> ({receipt.id})</h3>
+          <p>{t({
+            vi: `Thông tin của ${receipt.name} (${receipt.service}) đã được lưu trong phiên demo.`,
+            en: `Consultation inquiry for ${receipt.name} (${receipt.service}) recorded in session.`,
+            zh: `已在当前会话中记录 ${receipt.name} 的咨询请求。`,
+            ko: `${receipt.name}님의 상담 요청이 데모 세션에 기록되었습니다.`,
+            ja: `${receipt.name}様のご相談をデモセッションに記録しました。`,
+          })}</p>
+          <div className="ed-reader-consult-actions">
+            <Link className="btn" to={`/admin-demo?type=F01&id=${receipt.id}`}>Xem tại ADMIN Demo</Link>
+            <button type="button" className="ed-control" onClick={() => {
+              submitted.current = false;
+              attempted.current = false;
+              setReceipt(null);
+              setErrors({});
+              requestAnimationFrame(() => formRef.current?.querySelector<HTMLInputElement>('[name="name"]')?.focus());
+            }}>Gửi yêu cầu khác</button>
+          </div>
+        </div>
+      ) : (
+        <form ref={formRef} className="ed-reader-consult-form" onInput={recheckField} onChange={recheckField} onSubmit={handleSubmit} noValidate>
+          <label>
+            <span>Họ và tên <span aria-hidden="true">*</span></span>
+            <input name="name" type="text" required autoComplete="name" placeholder="Nhập họ và tên" {...errProps('name')}/>
+            {errors.name && <small id={`${id}-rc-name-error`} className="ed-consult-err" role="alert">{errors.name}</small>}
+          </label>
+          <label>
+            <span>Số điện thoại <span aria-hidden="true">*</span></span>
+            <input name="phone" type="tel" required autoComplete="tel" placeholder="Nhập số điện thoại" {...errProps('phone')}/>
+            {errors.phone && <small id={`${id}-rc-phone-error`} className="ed-consult-err" role="alert">{errors.phone}</small>}
+          </label>
+          <label>
+            <span>Khu vực / Tỉnh thành <span aria-hidden="true">*</span></span>
+            <input name="location" type="text" required placeholder="VD: Bắc Ninh / Hải Phòng / Quảng Ninh" {...errProps('location')}/>
+            {errors.location && <small id={`${id}-rc-location-error`} className="ed-consult-err" role="alert">{errors.location}</small>}
+          </label>
+          <label>
+            <span>Dịch vụ quan tâm</span>
+            <select name="service" defaultValue={defaultService}>
+              {READER_CONSULT_SERVICES.map(item => <option key={item} value={item}>{item}</option>)}
+            </select>
+          </label>
+          <label>
+            <span>Nội dung cần tư vấn <span aria-hidden="true">*</span></span>
+            <textarea name="notes" rows={3} required placeholder="Nhập nhu cầu nhân lực hoặc câu hỏi của bạn" {...errProps('notes')}/>
+            {errors.notes && <small id={`${id}-rc-notes-error`} className="ed-consult-err" role="alert">{errors.notes}</small>}
+          </label>
+          <button type="submit" className="ed-reader-consult-submit">
+            <span>Gửi yêu cầu tư vấn</span>
+            <ArrowRight size={16} aria-hidden="true"/>
+          </button>
+        </form>
+      )}
+    </section>
+  );
+}
 function ArticlePhoto({image, cover = false}: {image: EditorialImageData & {caption?: string}; cover?: boolean}) {
   const portrait = image.orientation === 'portrait';
   return <figure className={cover ? 'ed-story-photo' : 'ed-inline-photo'}>
     <EditorialImage image={image} loading={cover ? 'eager' : 'lazy'}
       className={portrait ? 'ed-cover ed-cover-portrait' : 'ed-cover'}
-      sizes="(max-width: 899px) calc(100vw - 36px), (max-width: 1279px) 63vw, 750px"/>
+      sizes="(max-width: 899px) calc(100vw - 36px), (max-width: 1279px) 63vw, 800px"/>
     {image.caption && <figcaption>{image.caption}</figcaption>}
   </figure>;
 }
@@ -360,27 +551,39 @@ function ArticleReader({article, allPublished, publishedVersion, demoPreview}: {
   </div>;
 
   return <div className="ed-pages ed-reader"><div className="ed-frame">
-    <nav className="ed-crumbs" aria-label="Đường dẫn"><Link to="/">Trang chủ</Link><span aria-hidden="true">/</span><Link to={archive}>Tin tức</Link></nav>
+    <nav className="ed-crumbs-nav" aria-label="Đường dẫn">
+      <span className="ed-crumbs">
+        <Link to="/">Trang chủ</Link>
+        <ChevronRight size={14} aria-hidden="true"/>
+        <Link to={archive}>Tin tức</Link>
+      </span>
+      <ChevronRight size={14} aria-hidden="true"/>
+      <span className="ed-crumb-current">{displayArticle.category}</span>
+    </nav>
     <article className="info-article ed-story">
+      <header className="ed-story-head">
+        {cmsControlled ? <LocaleProvider value="vi">{titleNode}</LocaleProvider> : titleNode}
+        <p className="ed-story-meta ed-meta">
+          {category ? <Link to={`/news?category=${category[0]}${demoPreview ? '&demoPreview=1' : ''}#news-listings`}>{displayArticle.category}</Link> : <span>{displayArticle.category}</span>}
+          <ArticleDate date={displayArticle.date} locale={locale}/>
+        </p>
+        <ArticleShare url={ORIGIN + localizedPath(articleHref(displayArticle.slug), locale)}/>
+        {cmsControlled ? <LocaleProvider value="vi">{leadNode}</LocaleProvider> : leadNode}
+        {showFallback && <p className="ed-cms-fallback-banner" role="note" data-cms-fallback="true">{fallbackNotice}</p>}
+      </header>
       <div className="ed-reader-grid">
         <div className="ed-reading-column">
-          <header className="ed-story-head">
-            {cmsControlled ? <LocaleProvider value="vi">{titleNode}</LocaleProvider> : titleNode}
-            <p className="ed-story-meta ed-meta">
-              {category ? <Link to={`/news?category=${category[0]}${demoPreview ? '&demoPreview=1' : ''}#news-listings`}>{displayArticle.category}</Link> : <span>{displayArticle.category}</span>}
-              <ArticleDate date={displayArticle.date} locale={locale}/>
-            </p>
-            <ArticleShare url={ORIGIN + localizedPath(articleHref(displayArticle.slug), locale)}/>
-            {showFallback && <p className="ed-cms-fallback-banner" role="note" data-cms-fallback="true">{fallbackNotice}</p>}
-            {cmsControlled ? <LocaleProvider value="vi">{leadNode}</LocaleProvider> : leadNode}
-          </header>
           <Contents article={displayArticle} archive={archive} contentLang={cmsControlled ? localized?.lang : undefined}/>
           {photoNode && (cmsControlled ? <LocaleProvider value="vi">{photoNode}</LocaleProvider> : photoNode)}
           {cmsControlled ? <LocaleProvider value="vi">{sectionsNode}</LocaleProvider> : sectionsNode}
           <div className="ed-actions"><Link className="btn" to={employer ? '/#business-contact' : (demoPreview ? '/jobs?demoPreview=1' : '/jobs')}>{employer ? 'Gửi nhu cầu nhân lực' : 'Xem việc làm'}</Link>
             <Link to={archive.includes('#') ? archive : archive + '#news-listings'}>Trở về tất cả bài viết</Link></div>
         </div>
-        {(sameCategory.length > 0 || recommended.length > 0) && <aside className="info-related-news editorial-related-aside ed-related">
+        <aside className="info-related-news editorial-related-aside ed-related">
+          <ReaderConsultationCard
+            articleSlug={displayArticle.slug}
+            defaultService={employer ? READER_CONSULT_SERVICES[0] : READER_CONSULT_SERVICES[3]}
+          />
           {sameCategory.length > 0 && <section className="ed-related-group" aria-labelledby="same-category-title">
             <h2 id="same-category-title">{t({vi:'Cùng chuyên mục',en:'In this category',zh:'同类文章',ko:'같은 카테고리',ja:'同じカテゴリー'})}</h2>
             <ReaderLinks items={sameCategory} locale={locale} archive={archive} demoPreview={demoPreview}/>
@@ -389,7 +592,7 @@ function ArticleReader({article, allPublished, publishedVersion, demoPreview}: {
             <h2 id="recommended-title">Có thể bạn quan tâm</h2>
             <ReaderLinks items={recommended} locale={locale} archive={archive} demoPreview={demoPreview}/>
           </section>}
-        </aside>}
+        </aside>
       </div>
     </article>
     {newest.length > 0 && <section className="ed-reader-latest" aria-labelledby="reader-latest-title">
