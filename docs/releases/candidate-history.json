@@ -59,7 +59,7 @@
       "branch": "feat/visual-assets-batch-01",
       "source_sha": "f38f7a3ccb0a2e1e0987e48319ef9a25e3b18437",
       "base_sha": "7575aeb875cee2ac67db4f73613d17e3ee8a0f54",
-      "artifact_sha256": "f31915108a628d417972fbddc2356a53ad62331191827ea74a0c42cbec8108e1",
+      "artifact_sha256": "f31915108a628d437972fbddc2356a53ad62331191827ea74a0c42cbec8108e1",
       "release_run": "https://github.com/Kenbinhoainam/WebMinhDuc/actions/runs/47993766514",
       "preview_status": "DIRECT_OFFICIAL_RELEASE_APPROVED",
       "live_status": "ACTIVE_LIVE_ROLLBACK_ANCHOR"

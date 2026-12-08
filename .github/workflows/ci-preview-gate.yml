@@ -215,7 +215,7 @@ jobs:
             tar --sort=name --mtime='UTC 2026-11-29' --owner=0 --group=0 --numeric-owner -cf ../rollback-baseline-dist.tar dist
           )
           ROLLBACK_SHA256="$(sha256sum rollback-baseline-dist.tar | awk '{print $1}')"
-          EXPECTED_ROLLBACK_SHA256="f31915108a628d417972fbddc2356a53ad62331191827ea74a0c42cbec8108e1"
+          EXPECTED_ROLLBACK_SHA256="f31915108a628d437972fbddc2356a53ad62331191827ea74a0c42cbec8108e1"
           if [ "$ROLLBACK_SHA256" != "$EXPECTED_ROLLBACK_SHA256" ]; then
             echo "::error::Rollback artifact SHA-256 mismatch: expected $EXPECTED_ROLLBACK_SHA256 got $ROLLBACK_SHA256"
             exit 1

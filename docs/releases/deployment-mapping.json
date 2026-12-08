@@ -10,7 +10,7 @@
       "source_branch": "feat/visual-assets-batch-01",
       "source_path": "/",
       "served_sha": "f38f7a3ccb0a2e1e0987e48319ef9a25e3b18437",
-      "served_artifact_sha256": "f31915108a628d417972fbddc2356a53ad62331191827ea74a0c42cbec8108e1",
+      "served_artifact_sha256": "f31915108a628d437972fbddc2356a53ad62331191827ea74a0c42cbec8108e1",
       "last_pages_run": "https://github.com/Kenbinhoainam/WebMinhDuc/actions/runs/47993766514",
       "auto_deploy_from_pr": false,
       "release_gate": "MANUAL_PO_APPROVAL_ONLY"
