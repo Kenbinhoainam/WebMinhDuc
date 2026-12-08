@@ -256,7 +256,7 @@ export function NewsPage({entries}: {entries?: readonly ArticleSummary[]} = {}) 
   }
   return <div className="ed-pages ed-news">{demoPreview && <DemoPreviewBanner cmsSection="articles"/>}
     <section className="md-page-masthead md-photo-masthead ed-news-hero">
-      <ArchBannerBackdrop variant="hero" />
+      <ArchBannerBackdrop variant="hq-front" />
       <div className="ed-frame ed-news-hero-shell">
         <div className="ed-news-hero-copy">
           <p className="ed-news-hero-eyebrow">TIN TỨC &amp; HOẠT ĐỘNG</p>

@@ -324,7 +324,7 @@ export default function CareersSections({
     <div className="careers-page">
       {/* 1. Architectural Facade Masthead (PO Ref 11) */}
       <section className="md-page-masthead md-photo-masthead career-hero-masthead">
-        <ArchBannerBackdrop variant="hero" />
+        <ArchBannerBackdrop variant="hq-front" />
         <div className="container career-hero-shell">
           <div className="career-hero-copy">
             <h1>Cơ hội việc làm tại Minh Đức Vina</h1>

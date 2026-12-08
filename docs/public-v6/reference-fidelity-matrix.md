@@ -57,3 +57,11 @@
 | **REV-12** | `/about-us#history` ARIA visibility & keyboard (`AboutPage.tsx`) | `#history-panel` never `hidden` at rest (`.is-compact`/`.is-expanded`), Arrow/Home/End/Escape handling, first tabpanel button opens detail modal. | **PASS** |
 | **REV-13** | `/about-us#open-letter` signature & certs (`AboutPage.tsx`) | Reconciled `POST-02` institutional signoff (`Trân trọng,` / `Công ty TNHH Nhân lực Minh Đức Vina`) + `leader-duong-thi-luyen-cutout.webp` + `DEC-V6-02` 3 redacted certs (3 leaders retained in `#leadership`). | **PASS** |
 | **DEC-V6-01 – 05** | Baseline V6 decisions (`MED-01`, `LOW-06`..`09`) | Retained intact (`0` `axe` violations across 14 public targets; `/careers` mobile FAB gap `+37px`; single `/partners` grid; `POST-01` left-anchored 5 stacked isometric discs `BusinessSetupDiagram` with card-anchored dashed connectors). | **PASS** |
+
+---
+
+## 4. Designer Originals Batch 01 Route Separation (`feat/visual-assets-batch-01`)
+
+- Integrated verified designer masters (`D07`, `D01`, `D04`, `D05`) and portrait `AI01` (`MDV-SVC-CARD-RECRUIT-001`, native `1122×1402`) without altering locked `Header`, `CMS V5.1`, `HR2B Motion`, `HomeContact` F02, `<VideoLightboxDialog>`, or control routes (`/services/labor-supply`, `/jobs`, `/contact`).
+- Replaced shared `hero-arch-*` / `about-hero-*` references only on target routes via `home-hero-*`, `about-reception-*`, `hq-front-banner-*`, `edu-facade-banner-*`, `edu-facade-intro-*`, and Homepage `svc-card-recruit-portrait-*`, while updating `scripts/prerender.mjs` preloads and critical CSS to match.
+- Left all unfinished asset IDs in the private `pending.json` open (including a wide `1600×1066+` master for `MDV-SVC-CARD-RECRUIT-001`).

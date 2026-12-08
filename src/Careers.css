@@ -30,17 +30,30 @@
   position: relative;
   overflow: hidden;
   padding-block: clamp(44px, 5vw, 68px) clamp(104px, 10vw, 138px);
-  background: #EAF5FD;
+  background: #F6FAFE;
   border-bottom: 1px solid #DCEAF7;
 }
 
 .career-hero-masthead.md-page-masthead.md-photo-masthead::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(90deg, rgba(234, 245, 253, 0.93) 0%, rgba(234, 245, 253, 0.74) 48%, rgba(234, 245, 253, 0.06) 80%);
-  pointer-events: none;
-  z-index: 1;
+  content: none;
+}
+
+@media (min-width: 1024px) {
+  .career-hero-masthead .cb-arch-backdrop {
+    left: auto;
+    right: 0;
+    width: 72%;
+  }
+
+  .career-hero-masthead .cb-arch-backdrop img {
+    object-position: 52% 44%;
+  }
+
+  .career-hero-masthead .cb-arch-backdrop .cb-arch-scrim {
+    background:
+      linear-gradient(90deg, rgba(246, 250, 254, 1) 0%, rgba(246, 250, 254, 0.90) 18%, rgba(234, 245, 253, 0.42) 40%, rgba(234, 245, 253, 0.04) 72%, rgba(234, 245, 253, 0) 100%),
+      linear-gradient(180deg, rgba(246, 250, 254, 0.35) 0%, rgba(234, 245, 253, 0) 32%, rgba(246, 250, 254, 0.65) 100%);
+  }
 }
 
 .career-hero-shell {

@@ -66,18 +66,34 @@
 .ed-news-hero.md-page-masthead.md-photo-masthead {
   position: relative;
   overflow: hidden;
+  min-height: clamp(240px, 22vw, 310px);
+  display: grid;
+  align-items: center;
   padding-block: clamp(44px, 5vw, 68px);
-  background: #EAF5FD;
+  background: #F6FAFE;
   border-bottom: 1px solid #DFECF9;
 }
 
 .ed-news-hero.md-page-masthead.md-photo-masthead::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(90deg, rgba(234, 245, 253, 0.92) 0%, rgba(234, 245, 253, 0.72) 44%, rgba(234, 245, 253, 0.06) 76%);
-  pointer-events: none;
-  z-index: 1;
+  content: none;
+}
+
+@media (min-width: 1024px) {
+  .ed-news-hero .cb-arch-backdrop {
+    left: auto;
+    right: 0;
+    width: 66%;
+  }
+
+  .ed-news-hero .cb-arch-backdrop img {
+    object-position: 52% 44%;
+  }
+
+  .ed-news-hero .cb-arch-backdrop .cb-arch-scrim {
+    background:
+      linear-gradient(90deg, rgba(246, 250, 254, 1) 0%, rgba(246, 250, 254, 0.88) 18%, rgba(234, 245, 253, 0.36) 42%, rgba(234, 245, 253, 0.04) 72%, rgba(234, 245, 253, 0) 100%),
+      linear-gradient(180deg, rgba(246, 250, 254, 0.32) 0%, rgba(234, 245, 253, 0) 32%, rgba(246, 250, 254, 0.42) 100%);
+  }
 }
 
 .ed-news-hero-shell {

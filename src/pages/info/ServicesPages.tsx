@@ -690,7 +690,7 @@ export function ServicePage() {
     >
       {/* 1. Corporate Blue V6 Split Hero preserving .md-photo-masthead, h1, img[alt], .service-overview-actions */}
       <section className={`md-page-masthead md-photo-masthead cb-svc-hero${education ? ' cb-svc-hero--navy pub-on-dark' : ''}`}>
-        {!education && <ArchBannerBackdrop variant={consulting ? 'about' : 'hero'} />}
+        {!education && <ArchBannerBackdrop variant={consulting ? 'reception' : 'hero'} />}
         <div className="cb-container cb-svc-hero-wrap">
           <nav className="md-masthead-breadcrumb" aria-label="Điều hướng dịch vụ">
             <Link to="/">Trang chủ</Link>

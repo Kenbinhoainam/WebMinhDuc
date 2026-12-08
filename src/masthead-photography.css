@@ -80,8 +80,8 @@
   --masthead-mobile:url('/assets/minhduc-v6/hero-arch-mobile-480.webp');
 }
 .education-pages {
-  --masthead-photo:url('/assets/minhduc-v6/hero-arch-1024.webp');
-  --masthead-mobile:url('/assets/minhduc-v6/hero-arch-mobile-480.webp');
+  --masthead-photo:url('/assets/minhduc-v6/edu-facade-banner-1024.webp');
+  --masthead-mobile:url('/assets/minhduc-v6/edu-facade-banner-640.webp');
 }
 .contact-page-v18 {
   --masthead-photo:url('/assets/minhduc-v6/about-hero-1024.webp');

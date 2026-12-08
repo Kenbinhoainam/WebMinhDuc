@@ -202,16 +202,26 @@ function ProgramDirectory({
           </p>
         </div>
         <div className="education-directory-photo">
-          <img
-            src="/WebMinhDuc/assets/minhduc-v6/hero-arch-1024.webp"
-            srcSet="/WebMinhDuc/assets/minhduc-v6/hero-arch-640.webp 640w, /WebMinhDuc/assets/minhduc-v6/hero-arch-1024.webp 1024w, /WebMinhDuc/assets/minhduc-v6/hero-arch-1920.webp 1920w"
-            sizes="(max-width: 767px) calc(100vw - 40px), 700px"
-            width={1024}
-            height={572}
-            alt="Phối cảnh trụ sở Minh Đức Vina"
-            loading="lazy"
-            decoding="async"
-          />
+          <picture>
+            <source
+              type="image/avif"
+              srcSet="/WebMinhDuc/assets/minhduc-v6/edu-facade-intro-640.avif 640w, /WebMinhDuc/assets/minhduc-v6/edu-facade-intro-1024.avif 1024w"
+              sizes="(max-width: 767px) calc(100vw - 40px), 700px"
+            />
+            <source
+              type="image/webp"
+              srcSet="/WebMinhDuc/assets/minhduc-v6/edu-facade-intro-640.webp 640w, /WebMinhDuc/assets/minhduc-v6/edu-facade-intro-1024.webp 1024w"
+              sizes="(max-width: 767px) calc(100vw - 40px), 700px"
+            />
+            <img
+              src="/WebMinhDuc/assets/minhduc-v6/edu-facade-intro-1024.webp"
+              width={1024}
+              height={640}
+              alt="Phối cảnh trụ sở Minh Đức Vina"
+              loading="lazy"
+              decoding="async"
+            />
+          </picture>
         </div>
       </header>
 
@@ -502,7 +512,7 @@ export function EducationPage() {
   return <div className="education-pages">
     {demoPreview && <DemoPreviewBanner cmsSection="jobs&tab=education"/>}
     <section className="md-page-masthead md-photo-masthead education-arch-banner pub-on-dark">
-      <ArchBannerBackdrop variant="hero" />
+      <ArchBannerBackdrop variant="edu-facade" scrim="clean" />
       <div className="education-banner-strip">
         <div className="container education-banner-strip-row">
           <h1>Tuyển sinh</h1>

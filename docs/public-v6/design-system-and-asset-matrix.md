@@ -113,3 +113,19 @@ To preserve strict repository hygiene (`scan-artifact.mjs`, `check-docs.py`) whi
 - **Private Handoff Package (Stored Outside Public Repo):** Houses a 26-key deterministic `asset-manifest.json` (`24` registered visual assets across P0/P1/P2), `asset-inventory.csv`, unified `art-direction.md`, batch brief (`P0` Unified Corporate HQ -> `P1` Service Card 4:5/16:9 replacements & restoration -> `P2` panoramic banners), `placement-sheet.md`, `provenance-register.md`, `13` per-asset prompt sheets, `before`/`after` visual evidence, and a deterministic `integrate-approved-assets.mjs` header/dimension/containment verifier.
 - **Image Identity & Anti-Slop Safeguards:** Separates conceptual architectural imagery (`REGENERATE_CONCEPTUAL`, prohibited from claiming real Minh Đức premises) from authentic executive studio cutouts and legal certificates (`KEEP` / non-generative `RESTORE`, strictly zero AI face or stamp synthesis).
 - **Rendered Image Defect Remediation Plan:** Live browser telemetry identified landscape-to-portrait card scaling (`420×236` into `383×416` Home Solution cards) and panoramic banner upscaling (`960×780` into `1238×410`); deterministic P0/P1/P2 asset generation specs are queued in the private handoff waiting on PO-approved ChatGPT image outputs.
+
+---
+
+## 7. Designer Originals Integration — Batch 01 (`feat/visual-assets-batch-01`)
+
+Route-scoped assets reconciled from `MinhDucWeb-Visual-Asset-Handoff-01.zip` (EXIF stripped, zero upscaling, preserved shared `hero-arch-*` and `about-hero-*` families):
+
+| Candidate | Native Size | Integrated Derivatives (`public/assets/minhduc-v6/`) | Assigned Consumers | Preserved Controls / Held Status |
+|---|---|---|---|---|
+| **Designer `D07`** | `1672×941` | `home-hero-{640,768,1024,1376,1672}.{avif,webp}` + `home-hero-mobile-{480,640}.{avif,webp}` | Homepage Hero `/` ONLY | Shared `hero-arch-*` preserved on `/services/{labor-supply,labor-leasing,recruitment}` and `/jobs` |
+| **Designer `D01`** | `1915×821` | `about-reception-{640,1024,1376,1915}.{avif,webp}` | `/about-us#profile` (`72%` right-framed desktop) & `/services/hr-consulting` backdrop | Shared `about-hero-*` preserved on `/contact` & `/events` |
+| **Designer `D04`** | `1983×793` | `hq-front-banner-{640,1024,1376,1920}.{avif,webp}` | `/careers`, `/news`, `/jobs/:slug` (`scrim="clean"`, `1080px` edge-masked center banner) | Single unified left fade scrim (duplicate `::after` scrims removed on Careers/News) |
+| **Designer `D05`** | `1983×793` | `edu-facade-banner-{640,1024,1376,1920}.{avif,webp}` & `edu-facade-intro-{640,1024}.{avif,webp}` (`1024×640` 16:10 crop) | `/education` masthead banner & `.education-directory-photo` intro card | `min-height: clamp(340px, 34vw, 480px)`, `object-position: center 34%` |
+| **`AI01` (`MDV-SVC-CARD-RECRUIT-001`)** | `1122×1402` | `svc-card-recruit-portrait-{420,640,1024}.{avif,webp}` | Homepage `.pub-solution-card[data-service-slug="recruitment"]` ONLY (`object-position: center 24%`) | Interpolated `1200×1500` **REJECTED**; `editorial/business-team.webp` untouched for ALL landscape consumers; remains open in `pending.json` for a wide master |
+| **Designer `D03` & `D08`** | `941×1672` | *None (`0` published)* | — | **`CANDIDATE_UNMAPPED_HELD`** (`0` matching vertical slots across 14 Canva pages) |
+| **Designer `D02` & `D06`** | Flattened UI | *None (`0` published)* | — | **`REFERENCE_ONLY`** (contains baked headings/navigation/stats; never publish) |

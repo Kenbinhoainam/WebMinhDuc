@@ -25,7 +25,7 @@ try {
   assert.equal(doc.querySelector('.desktop-nav-group:nth-child(2) .desktop-subnav a').getAttribute('href'),`${base}/about-us#profile`,`${locale}: profile menu opens the profile chapter`);
   assert.equal(doc.querySelectorAll('.desktop-nav-group').length,7);assert.equal(doc.querySelectorAll('.desktop-subnav a').length,14);
   assert.deepEqual([...doc.querySelectorAll('.about-chapters a')].map(a=>a.hash),['#profile','#open-letter','#history','#vision-mission','#core-values','#leadership','#partners','#achievements','#activities']);
-  assert.ok(doc.querySelector(`.about-profile-photo[src^="${sitePath('/assets/minhduc-v6/about-hero')}"]`),'profile hero uses clean Corporate Blue reception architecture photography');
+  assert.ok(doc.querySelector(`.about-profile-photo[src^="${sitePath('/assets/minhduc-v6/about-reception')}"]`),'profile hero uses clean Corporate Blue reception architecture photography');
   assert.ok(doc.querySelector(`.about-profile-actions a[href="${base}/about-us#business-contact"]`),'staffing CTA reaches the form on this page');
   assert.equal(doc.querySelectorAll(`#activities img[src^="${sitePath('/assets/minhduc-')}"]`).length,4);
   assert.ok([...doc.querySelectorAll('#history [role=tab]')].every(tab=>tab.textContent.trim() && !/^\d+$/.test(tab.textContent.trim())),'phases have readable stage labels without unverified years');

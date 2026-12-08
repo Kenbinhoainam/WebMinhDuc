@@ -13,9 +13,9 @@
 
 | Role | Branch / Ref | Commit SHA / Digest |
 |---|---|---|
-| **Deployed Live Baseline & Rollback Anchor (`PR #75`)** | `refine/pub-v6-strict-reference-conformance` (live `github-pages` baseline) | Source SHA `369f9824754dfa2a5410aa462f42ac353e6ab26f` · Actions release run `47948290065` · GitHub Pages tar SHA-256 `6143b6fc2c2837a0f625419b2f8b56313cae5500ecf5beded22adaf660d5d047` |
-| **Prior Integrated V6 Baseline (`PR #75` #1)** | `refine/pub-v6-strict-reference-conformance` | Source SHA `5601570352e180e37442c1677a7c88d6028edda0` · Actions run `47901691752` · GitHub Pages tar SHA-256 `23711f9040ca2a37078efc36649e874afb4fc12af094b32413b15644b1ba475a` |
-| **V6 Unified Review, Image Sizing & Layout Closure** | `refine/pub-v6-strict-reference-conformance` | *(Updated upon verified branch commit & push; bundles `DEF-01`..`DEF-06` image/preload fixes + Homepage/About rail & Contact sticky map refinement + `#open-letter` portrait isolation over `369f9824`)* |
+| **Deployed Live Baseline & Rollback Anchor (`PR #75` #3)** | `refine/pub-v6-strict-reference-conformance` (live `github-pages` baseline) | Source SHA `49e272f17d923cf88b87c7b7513861f5b0fd543f` · Actions release run `47963552627` · GitHub Pages tar SHA-256 `af00c0888d41490ca577a007692791143070a3208c7fd998652328eac369681f` |
+| **Prior Live Baseline (`PR #75` #2)** | `refine/pub-v6-strict-reference-conformance` | Source SHA `369f9824754dfa2a5410aa462f42ac353e6ab26f` · Actions release run `47948290065` · GitHub Pages tar SHA-256 `6143b6fc2c2837a0f625419b2f8b56313cae5500ecf5beded22adaf660d5d047` |
+| **Visual Asset System — Batch 01 (`PR` Draft Candidate)** | `feat/visual-assets-batch-01` (branched from `7575aeb8`) | *(Updated upon commit, push, Draft PR creation & `CI Preview Gate` `pages-dist.tar` verification; integrates designer originals `D07`, `D01`, `D04`, `D05` + native portrait `AI01` `MDV-SVC-CARD-RECRUIT-001` into route-scoped paths over `49e272f1` / `7575aeb8`)* |
 
 - **Unified Candidate Scope:** Combines 14-target visual/sizing audit fixes (`DEF-01`..`DEF-06`) with the container rail & `/contact` sticky-map alignment and `/about-us#open-letter` isolated portrait cutout (`openletter-leader-duong-thi-luyen-cutout.webp`, preserving existing Leadership cards and authentic executive identity; `0` generative AI assets integrated yet). Locked header (`Header.tsx`, `sprint-navigation.css`, `locale-selector.css`), CMS V5.1 Light/Dark/System (`cms-v5/`, `/admin-demo/`), security scripts, and `release-and-rollback.yml` remain unchanged from `369f9824`.
 
@@ -83,7 +83,7 @@ After PO approval and `release-and-rollback.yml` completion:
 ## 5. Rollback Runbook (Verified Prior Live Baseline)
 If any post-release regression occurs, post a 5-line `ACTION: rollback` comment from `Kenbinhoainam` on `Kenbinhoainam/WebMinhDuc` referencing:
 - `action`: `rollback`
-- `source_sha`: `369f9824754dfa2a5410aa462f42ac353e6ab26f`
-- `expected_artifact_sha256`: `6143b6fc2c2837a0f625419b2f8b56313cae5500ecf5beded22adaf660d5d047`
+- `source_sha`: `49e272f17d923cf88b87c7b7513861f5b0fd543f`
+- `expected_artifact_sha256`: `af00c0888d41490ca577a007692791143070a3208c7fd998652328eac369681f`
 - `po_approval_url`: `https://github.com/Kenbinhoainam/WebMinhDuc/pull/75#issuecomment-...` *(new rollback comment URL)*
-- `reason`: `Rollback to verified Corporate Blue V6 Contact + Video baseline (Actions release run 47948290065)`
+- `reason`: `Rollback to verified Corporate Blue V6 + Sticky Map baseline (Actions release run 47963552627)`

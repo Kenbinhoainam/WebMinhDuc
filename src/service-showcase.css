@@ -257,6 +257,10 @@
   transition: transform var(--motion-t-zoom, 500ms) var(--motion-ease-zoom, ease-in-out);
 }
 
+.pub-solutions .pub-solution-card[data-service-slug="recruitment"] .service-card-photo {
+  object-position: center 24%;
+}
+
 .pub-solutions .pub-solution-card > a::after {
   content: "";
   position: absolute;

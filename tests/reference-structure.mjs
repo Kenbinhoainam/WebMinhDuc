@@ -58,7 +58,12 @@ try {
       });
       if (name==='Home') homeServiceCards=serviceCards;
       if (name==='ServicesPage') {
-        assert.deepEqual(serviceCards,homeServiceCards.filter(card=>card.href!==base+path),label+' matches the homepage service cards');
+        const expectedCards = homeServiceCards.filter(card=>card.href!==base+path).map(card => {
+          if (!card.href.endsWith('/services/recruitment')) return card;
+          assert.equal(card.photo, '/WebMinhDuc/assets/minhduc-v6/svc-card-recruit-portrait-1024.webp', `${label}: homepage Headhunt portrait card uses AI01 portrait`);
+          return {...card, photo: '/WebMinhDuc/assets/editorial/business-team.webp'};
+        });
+        assert.deepEqual(serviceCards,expectedCards,label+' matches the homepage service cards');
       }
       if (name === 'Home') {
         const sections = [...doc.querySelector('main').children].filter(node => node.tagName === 'SECTION');

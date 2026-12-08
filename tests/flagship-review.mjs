@@ -81,14 +81,14 @@ try {
  await act(()=>root.render(React.createElement(MemoryRouter,null,React.createElement(Hero))));
  assert.equal(document.querySelectorAll('.home-hero video').length,0,'Corporate Blue V6 Hero renders static architecture imagery without blocking video');
  const heroPhoto=document.querySelector('.pub-hero-photo');assert.ok(heroPhoto,'an architecture backdrop image is present in Hero');
- assert.equal(document.querySelectorAll('.pub-hero-photo').length,1);assert.equal(heroPhoto.getAttribute('src'),sitePath('/assets/minhduc-v6/hero-arch-1376.webp'));
+ assert.equal(document.querySelectorAll('.pub-hero-photo').length,1);assert.equal(heroPhoto.getAttribute('src'),sitePath('/assets/minhduc-v6/home-hero-1376.webp'));
  assert.equal(heroPhoto.getAttribute('alt'),'');assert.equal(heroPhoto.closest('.pub-hero-bg')?.getAttribute('aria-hidden'),'true');
  assert.equal(heroPhoto.getAttribute('fetchpriority'),'high');assert.notEqual(heroPhoto.getAttribute('loading'),'lazy');
  assert.ok(!document.querySelector('.hero-bottom,.hero-caption,.scroll-hint'),'removed hero footer content must not return');
  // Compiled source guards for the reference header, not computed layout assertions.
  const builtHtml=await readFile('dist/index.html','utf8');
  const builtDocument=new window.DOMParser().parseFromString(builtHtml,'text/html');
- const expectedPreloadHref=sitePath('/assets/minhduc-v6/hero-arch-1376.avif');
+ const expectedPreloadHref=sitePath('/assets/minhduc-v6/home-hero-1376.avif');
  assert.ok([...builtDocument.querySelectorAll('link[rel="preload"][as="image"]')].some(link=>link.getAttribute('href')===expectedPreloadHref),'desktop hero uses configured AVIF preload URL');
  const cssPath=builtDocument.querySelector('link[rel="stylesheet"]')?.getAttribute('href');
  assert.ok(cssPath?.startsWith(sitePath('/assets/')),'compiled entry stylesheet exists');

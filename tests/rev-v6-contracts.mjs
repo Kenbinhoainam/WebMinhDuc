@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {build} from 'esbuild';
-import {mkdtemp, rm} from 'node:fs/promises';
+import {existsSync} from 'node:fs';
+import {mkdtemp, readdir, rm} from 'node:fs/promises';
 import {pathToFileURL} from 'node:url';
 import {JSDOM} from 'jsdom';
 
@@ -9,6 +10,8 @@ try {
   await build({
     stdin: {
       contents: `
+        export {default as HomeHero} from './src/HomeHero';
+        export {ServiceDirectory, ServiceCards} from './src/ServiceShowcase';
         export {JobsPage, JobDetailPage, CareersPage, jobs} from './src/JobsPages';
         export {EducationPage} from './src/Education';
         export {ServicePage} from './src/pages/info/ServicesPages';
@@ -244,10 +247,65 @@ try {
   // Withheld legacy photo purge check on NewsPage & editorial dataset
   await renderRoute('/news', '/news', mod.NewsPage);
   assert.equal(document.documentElement.innerHTML.includes('team-flag-salute.webp'), false, 'Withheld legacy photo must not render on /news');
+  assert.ok(q('.cb-arch-backdrop[data-arch-variant="hq-front"] img[src*="hq-front-banner-"]'), '/news uses D04 hq-front banner');
+
+  // Batch 01 route-specific visual asset separation + portrait-only AI01 Headhunt card
+  const assertNoForbiddenAssets = html => {
+    for (const bad of ['team-flag-salute', '1200x1500', 'D02', 'D03', 'D06', 'D08', 'MDV-SVC-CARD-RECRUIT-001', 'leader-hoang-van-truong']) {
+      assert.equal(html.includes(bad), false, `Forbidden asset string "${bad}" must never appear in rendered DOM`);
+    }
+  };
+
+  await renderRoute('/', '/', () => React.createElement(React.Fragment, null, React.createElement(mod.HomeHero), React.createElement(mod.ServiceCards, {variant: 'home'})));
+  assert.ok(q('.pub-hero-photo[src*="home-hero-1376.webp"]'), 'Homepage Hero uses D07 home-hero');
+  assert.equal(document.querySelectorAll('.pub-hero-bg img[src*="hero-arch"]').length, 0, 'Homepage Hero does not fall back to shared hero-arch');
+  assert.ok(q('.pub-solution-card[data-service-slug="recruitment"] img[src*="svc-card-recruit-portrait-1024.webp"]'), 'Homepage recruitment card uses native AI01 portrait');
+  for (const slug of ['labor-supply', 'labor-leasing', 'college-admissions', 'hr-consulting']) {
+    const src = q(`.pub-solution-card[data-service-slug="${slug}"] img`).getAttribute('src') || '';
+    const sources = [...document.querySelectorAll(`.pub-solution-card[data-service-slug="${slug}"] source`)].map(s => s.getAttribute('srcset') || '').join(' ');
+    assert.equal(sources.includes('svc-card-recruit-portrait') || src.includes('svc-card-recruit-portrait'), false, `${slug} card does not use AI01 portrait`);
+  }
+  assertNoForbiddenAssets(document.documentElement.innerHTML);
+
+  await renderRoute('/services', '/services', () => React.createElement(mod.ServiceDirectory, {variant: 'default'}));
+  const defaultImgs = [...document.querySelectorAll('.service-card-photo')].map(img => img.getAttribute('src') || '').join(' ');
+  assert.ok(defaultImgs.includes('editorial/business-team.webp'), 'Default service directory preserves landscape editorial/business-team.webp');
+  assert.equal(defaultImgs.includes('svc-card-recruit-portrait'), false, 'Default service directory does not use homepage portrait');
+
+  await renderRoute('/services/recruitment', '/services/:slug', mod.ServicePage);
+  assert.ok(q('.cb-svc-hero-figure img[src*="minhduc-working-60s"]'), '/services/recruitment preserves authentic hero documentary photography');
+  assert.ok(q('img[src*="editorial/business-team.webp"]'), '/services/recruitment preserves landscape business-team capabilities image');
+  assert.ok(q('.cb-arch-backdrop[data-arch-variant="hero"] img[src*="hero-arch-"]'), '/services/recruitment keeps shared hero-arch backdrop');
+
+  await renderRoute('/services/labor-supply', '/services/:slug', mod.ServicePage);
+  assert.ok(q('.cb-arch-backdrop[data-arch-variant="hero"] img[src*="hero-arch-"]'), '/services/labor-supply keeps shared hero-arch backdrop');
+
+  await renderRoute('/services/hr-consulting', '/services/:slug', mod.ServicePage);
+  assert.ok(q('.cb-arch-backdrop[data-arch-variant="reception"] img[src*="about-reception-"]'), '/services/hr-consulting uses D01 reception backdrop');
+
+  await renderRoute('/careers', '/careers', mod.CareersPage);
+  assert.ok(q('.cb-arch-backdrop[data-arch-variant="hq-front"] img[src*="hq-front-banner-"]'), '/careers uses D04 hq-front banner');
+
+  await renderRoute('/jobs/cong-nhan-lap-rap-bac-ninh', '/jobs/:slug', mod.JobDetailPage);
+  assert.ok(q('.jobs-detail-hero .cb-arch-backdrop[data-arch-variant="hq-front"][data-arch-scrim="clean"] img[src*="hq-front-banner-"]'), '/jobs/:slug uses D04 hq-front with clean scrim');
+
+  await renderRoute('/jobs', '/jobs', mod.JobsPage);
+  assert.equal(document.documentElement.innerHTML.includes('hq-front-banner'), false, '/jobs directory keeps shared hero-arch instead of D04');
+
+  await renderRoute('/education', '/education', mod.EducationPage);
+  assert.ok(q('.education-arch-banner .cb-arch-backdrop[data-arch-variant="edu-facade"][data-arch-scrim="clean"] img[src*="edu-facade-banner-"]'), '/education masthead uses D05 edu-facade banner with clean scrim');
+  assert.ok(q('.education-directory-photo img[src*="edu-facade-intro-1024.webp"]'), '/education intro uses D05 16:10 cropped intro image');
+
+  await renderRoute('/about-us', '/about-us', mod.AboutPage);
+  assert.ok(q('.about-profile-photo[src*="about-reception-1376.webp"]'), '/about-us#profile uses D01 reception backdrop');
+
+  assert.ok(existsSync('public/assets/minhduc-v6/hero-arch-1376.webp') && existsSync('public/assets/minhduc-v6/about-hero-1376.webp'), 'shared hero-arch and about-hero files preserved on disk');
+  const v6Files = await readdir('public/assets/minhduc-v6');
+  assert.equal(v6Files.some(f => /1200x1500|D0[1-8]|MDV-SVC-CARD-RECRUIT/i.test(f)), false, 'no interpolated 1200x1500 or raw private filenames in public/assets/minhduc-v6');
 
   await act(() => root.unmount());
   w.close();
-  console.log('PASS REV-V6-CONTRACTS: REV-01..REV-07, REV-12, REV-13, modal isolation & Canva P14 consultation card verified');
+  console.log('PASS REV-V6-CONTRACTS: REV-01..REV-07, REV-12, REV-13, modal isolation, Canva P14 consultation card & Batch 01 route-asset separation verified');
 } finally {
   await rm(dir, {recursive: true, force: true});
 }

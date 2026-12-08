@@ -1257,9 +1257,26 @@ body:has(.jobs-detail-section) {
   position: relative;
   isolation: isolate;
   z-index: 1;
-  height: clamp(170px, 19vw, 250px);
+  height: clamp(200px, 23vw, 320px);
   overflow: hidden;
+  background: linear-gradient(180deg, #E2F1FD 0%, #EAF5FD 100%);
   border-bottom: 1px solid var(--cb-border, #CFE2F5);
+}
+
+.jobs-detail-hero .cb-arch-backdrop {
+  width: min(100%, 1080px);
+  margin-inline: auto;
+}
+
+.jobs-detail-hero .cb-arch-backdrop img {
+  object-position: center 42%;
+}
+
+@media (min-width: 1081px) {
+  .jobs-detail-hero .cb-arch-backdrop {
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 8%, #000 92%, transparent 100%);
+    mask-image: linear-gradient(90deg, transparent 0%, #000 8%, #000 92%, transparent 100%);
+  }
 }
 
 .jobs-detail-search-strip {

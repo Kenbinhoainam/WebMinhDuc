@@ -1100,7 +1100,7 @@ export function JobDetailPage() {
   return <section ref={detail} className="jobs-detail-section">
     {demoPreview && <DemoPreviewBanner cmsSection="jobs"/>}
     <div className="jobs-detail-hero">
-      <ArchBannerBackdrop variant="hero" />
+      <ArchBannerBackdrop variant="hq-front" scrim="clean" />
     </div>
     <div className="jobs-detail-search-strip">
       <div className="container">

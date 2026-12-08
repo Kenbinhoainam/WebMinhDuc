@@ -25,30 +25,30 @@ export default function HomeHero() {
           <source
             media="(max-width: 767px)"
             type="image/avif"
-            srcSet="/WebMinhDuc/assets/minhduc-v6/hero-arch-mobile-480.avif 480w, /WebMinhDuc/assets/minhduc-v6/hero-arch-mobile-768.avif 768w"
+            srcSet="/WebMinhDuc/assets/minhduc-v6/home-hero-mobile-480.avif 480w, /WebMinhDuc/assets/minhduc-v6/home-hero-mobile-640.avif 640w"
             sizes="100vw"
           />
           <source
             media="(max-width: 767px)"
             type="image/webp"
-            srcSet="/WebMinhDuc/assets/minhduc-v6/hero-arch-mobile-480.webp 480w, /WebMinhDuc/assets/minhduc-v6/hero-arch-mobile-768.webp 768w"
+            srcSet="/WebMinhDuc/assets/minhduc-v6/home-hero-mobile-480.webp 480w, /WebMinhDuc/assets/minhduc-v6/home-hero-mobile-640.webp 640w"
             sizes="100vw"
           />
           <source
             type="image/avif"
-            srcSet="/WebMinhDuc/assets/minhduc-v6/hero-arch-640.avif 640w, /WebMinhDuc/assets/minhduc-v6/hero-arch-768.avif 768w, /WebMinhDuc/assets/minhduc-v6/hero-arch-1024.avif 1024w, /WebMinhDuc/assets/minhduc-v6/hero-arch-1376.avif 1376w, /WebMinhDuc/assets/minhduc-v6/hero-arch-1920.avif 1920w"
+            srcSet="/WebMinhDuc/assets/minhduc-v6/home-hero-640.avif 640w, /WebMinhDuc/assets/minhduc-v6/home-hero-768.avif 768w, /WebMinhDuc/assets/minhduc-v6/home-hero-1024.avif 1024w, /WebMinhDuc/assets/minhduc-v6/home-hero-1376.avif 1376w, /WebMinhDuc/assets/minhduc-v6/home-hero-1672.avif 1672w"
             sizes="100vw"
           />
           <source
             type="image/webp"
-            srcSet="/WebMinhDuc/assets/minhduc-v6/hero-arch-640.webp 640w, /WebMinhDuc/assets/minhduc-v6/hero-arch-768.webp 768w, /WebMinhDuc/assets/minhduc-v6/hero-arch-1024.webp 1024w, /WebMinhDuc/assets/minhduc-v6/hero-arch-1376.webp 1376w, /WebMinhDuc/assets/minhduc-v6/hero-arch-1920.webp 1920w"
+            srcSet="/WebMinhDuc/assets/minhduc-v6/home-hero-640.webp 640w, /WebMinhDuc/assets/minhduc-v6/home-hero-768.webp 768w, /WebMinhDuc/assets/minhduc-v6/home-hero-1024.webp 1024w, /WebMinhDuc/assets/minhduc-v6/home-hero-1376.webp 1376w, /WebMinhDuc/assets/minhduc-v6/home-hero-1672.webp 1672w"
             sizes="100vw"
           />
           <img
             className="pub-hero-photo"
-            src="/WebMinhDuc/assets/minhduc-v6/hero-arch-1376.webp"
+            src="/WebMinhDuc/assets/minhduc-v6/home-hero-1376.webp"
             width={1376}
-            height={768}
+            height={774}
             alt=""
             fetchPriority="high"
             decoding="sync"

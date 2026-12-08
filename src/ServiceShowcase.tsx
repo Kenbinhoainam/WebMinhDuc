@@ -24,10 +24,20 @@ export function serviceSlideDuration(rail: HTMLElement) {
 }
 
 const HOME_SOLUTION_SIZES = '(min-width: 1200px) 860px, (min-width: 768px) 84vw, 135vw';
-const homeSolutionImages: Record<string, {stem: string; widths: readonly [number, number, number]}> = {
+const homeSolutionImages: Record<
+  string,
+  {dir?: string; stem: string; widths: readonly [number, number, number]; fallback?: string; width?: number; height?: number}
+> = {
   'labor-supply': {stem: 'field-team', widths: [420, 640, 1024]},
   'labor-leasing': {stem: 'industrial-campus', widths: [420, 640, 1024]},
-  'recruitment': {stem: 'business-team', widths: [420, 640, 960]},
+  'recruitment': {
+    dir: 'minhduc-v6',
+    stem: 'svc-card-recruit-portrait',
+    widths: [420, 640, 1024],
+    fallback: '/WebMinhDuc/assets/minhduc-v6/svc-card-recruit-portrait-1024.webp',
+    width: 1024,
+    height: 1280,
+  },
   'college-admissions': {stem: 'admissions-seminar', widths: [420, 640, 960]},
   'hr-consulting': {stem: 'learning-space', widths: [420, 640, 1024]},
 };
@@ -73,7 +83,10 @@ function ServiceCard({
   const {icon, photo} = service.card;
   const isHome = variant === 'home';
   const homeMedia = isHome ? homeSolutionImages[service.slug] : undefined;
-  const fallbackSrc = photo?.src ?? service.image;
+  const mediaDir = homeMedia?.dir ?? 'minhduc-pub';
+  const fallbackSrc = homeMedia?.fallback ?? photo?.src ?? service.image;
+  const imgWidth = homeMedia?.width ?? photo?.width;
+  const imgHeight = homeMedia?.height ?? photo?.height;
 
   const copy = <div className="service-card-copy" lang={cmsEdited ? lang : undefined}>
     <h3 className="service-card-title">{service.title}</h3>
@@ -84,8 +97,8 @@ function ServiceCard({
   const photoNode = <img
     className="service-card-photo"
     src={fallbackSrc}
-    width={photo?.width}
-    height={photo?.height}
+    width={imgWidth}
+    height={imgHeight}
     sizes={isHome ? HOME_SOLUTION_SIZES : '(max-width: 639px) calc(100vw - 40px), (max-width: 1023px) 44vw, (max-width: 1500px) 30vw, 430px'}
     alt=""
     loading="lazy"
@@ -103,18 +116,18 @@ function ServiceCard({
   />;
 
   if (isHome) {
-    return <article className="service-gallery-card pub-solution-card">
+    return <article className="service-gallery-card pub-solution-card" data-service-slug={service.slug}>
       <Link to={'/services/' + service.slug} draggable={false}>
         <picture className="service-card-media pub-solution-media" aria-hidden="true">
           {homeMedia && !pictureFallback && <>
             <source
               type="image/avif"
-              srcSet={homeMedia.widths.map(w => `/WebMinhDuc/assets/minhduc-pub/${homeMedia.stem}-${w}.avif ${w}w`).join(', ')}
+              srcSet={homeMedia.widths.map(w => `/WebMinhDuc/assets/${mediaDir}/${homeMedia.stem}-${w}.avif ${w}w`).join(', ')}
               sizes={HOME_SOLUTION_SIZES}
             />
             <source
               type="image/webp"
-              srcSet={homeMedia.widths.map(w => `/WebMinhDuc/assets/minhduc-pub/${homeMedia.stem}-${w}.webp ${w}w`).join(', ')}
+              srcSet={homeMedia.widths.map(w => `/WebMinhDuc/assets/${mediaDir}/${homeMedia.stem}-${w}.webp ${w}w`).join(', ')}
               sizes={HOME_SOLUTION_SIZES}
             />
           </>}

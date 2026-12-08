@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-08T00:40:00Z",
+  "updated_at": "2026-12-08T05:00:00Z",
   "candidates": [
     {
       "candidate_id": "CAND-20261129-CMS-H2-BASELINE",
@@ -39,7 +39,27 @@
       "release_run": "https://github.com/Kenbinhoainam/WebMinhDuc/actions/runs/47948290065",
       "preview_status": "DIRECT_OFFICIAL_RELEASE_APPROVED",
       "po_approval_url": "https://github.com/Kenbinhoainam/WebMinhDuc/pull/75#issuecomment-7499721299",
+      "live_status": "SUPERSEDED_BY_49E272F1"
+    },
+    {
+      "candidate_id": "CAND-20261208-V6-LAYOUT-MAP",
+      "wave": "Corporate Blue V6 Layout Precision, Sticky Map & Open Letter Closure",
+      "source_sha": "49e272f17d923cf88b87c7b7513861f5b0fd543f",
+      "integration_head_sha": "7575aeb875cee2ac67db4f73613d17e3ee8a0f54",
+      "artifact_sha256": "af00c0888d41490ca577a007692791143070a3208c7fd998652328eac369681f",
+      "ci_evidence": "https://github.com/Kenbinhoainam/WebMinhDuc/actions/runs/47962592946",
+      "release_run": "https://github.com/Kenbinhoainam/WebMinhDuc/actions/runs/47963552627",
+      "preview_status": "DIRECT_OFFICIAL_RELEASE_APPROVED",
+      "po_approval_url": "https://github.com/Kenbinhoainam/WebMinhDuc/pull/75#issuecomment-7502070493",
       "live_status": "ACTIVE_LIVE_ROLLBACK_ANCHOR"
+    },
+    {
+      "candidate_id": "CAND-20261208-VISUAL-ASSETS-B01",
+      "wave": "Visual Asset System — Designer Originals Integration Batch 01",
+      "branch": "feat/visual-assets-batch-01",
+      "base_sha": "7575aeb875cee2ac67db4f73613d17e3ee8a0f54",
+      "preview_status": "LOCAL_VERIFIED_PENDING_PUSH_CI",
+      "live_status": "PENDING_RELEASE"
     }
   ]
 }

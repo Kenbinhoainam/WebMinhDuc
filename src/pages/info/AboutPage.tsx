@@ -649,19 +649,19 @@ export function AboutPage() {
           <picture>
             <source
               type="image/avif"
-              srcSet="/WebMinhDuc/assets/minhduc-v6/about-hero-640.avif 640w, /WebMinhDuc/assets/minhduc-v6/about-hero-1024.avif 1024w, /WebMinhDuc/assets/minhduc-v6/about-hero-1376.avif 1376w, /WebMinhDuc/assets/minhduc-v6/about-hero-1920.avif 1920w"
-              sizes="100vw"
+              srcSet="/WebMinhDuc/assets/minhduc-v6/about-reception-640.avif 640w, /WebMinhDuc/assets/minhduc-v6/about-reception-1024.avif 1024w, /WebMinhDuc/assets/minhduc-v6/about-reception-1376.avif 1376w, /WebMinhDuc/assets/minhduc-v6/about-reception-1915.avif 1915w"
+              sizes="(min-width: 1024px) 72vw, 100vw"
             />
             <source
               type="image/webp"
-              srcSet="/WebMinhDuc/assets/minhduc-v6/about-hero-640.webp 640w, /WebMinhDuc/assets/minhduc-v6/about-hero-1024.webp 1024w, /WebMinhDuc/assets/minhduc-v6/about-hero-1376.webp 1376w, /WebMinhDuc/assets/minhduc-v6/about-hero-1920.webp 1920w"
-              sizes="100vw"
+              srcSet="/WebMinhDuc/assets/minhduc-v6/about-reception-640.webp 640w, /WebMinhDuc/assets/minhduc-v6/about-reception-1024.webp 1024w, /WebMinhDuc/assets/minhduc-v6/about-reception-1376.webp 1376w, /WebMinhDuc/assets/minhduc-v6/about-reception-1915.webp 1915w"
+              sizes="(min-width: 1024px) 72vw, 100vw"
             />
             <img
               className="about-profile-photo"
-              src="/WebMinhDuc/assets/minhduc-v6/about-hero-1376.webp"
+              src="/WebMinhDuc/assets/minhduc-v6/about-reception-1376.webp"
               width={1376}
-              height={768}
+              height={590}
               alt=""
               loading="eager"
               fetchPriority="high"

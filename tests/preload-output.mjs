@@ -2,9 +2,10 @@ import {siteBase, sitePath} from './pages-paths.mjs';
 import {existsSync} from 'node:fs';
 import {readFile} from 'node:fs/promises';
 import assert from 'node:assert/strict';
-const desktopHeroPreloadUrl=sitePath('/assets/minhduc-v6/hero-arch-1376.avif').replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
-const mobileHeroPreloadUrl=sitePath('/assets/minhduc-v6/hero-arch-mobile-768.avif').replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
-const aboutHeroPreloadUrl=sitePath('/assets/minhduc-v6/about-hero-1024.avif').replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+const desktopHeroPreloadUrl=sitePath('/assets/minhduc-v6/home-hero-1376.avif').replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+const mobileHeroPreloadUrl=sitePath('/assets/minhduc-v6/home-hero-mobile-640.avif').replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+const aboutHeroPreloadUrl=sitePath('/assets/minhduc-v6/about-reception-1024.avif').replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+const eduHeroPreloadUrl=sitePath('/assets/minhduc-v6/edu-facade-banner-1024.avif').replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 const beVietnamHref=sitePath('/assets/fonts/be-vietnam-pro-latin-400.woff2').replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 const montserratHref=sitePath('/assets/fonts/montserrat-latin-700.woff2').replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 const fontPreloadHref=sitePath('/assets/fonts/inter-latin-wght-normal.woff2').replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
@@ -25,7 +26,9 @@ for (const locale of ['', '/en', '/zh', '/ko', '/ja']) {
  }
  for(const n of [1,2,3,4])assert.doesNotMatch(html,new RegExp(`<link\\b(?=[^>]*\\brel="preload")(?=[^>]*\\bhref="[^"]*edge-${n}(?:-no-noise)?\\.png")[^>]*>`,'i'),`${locale||'/'}: decorative edge ${n} not preloaded`);
  const aboutHead=(await readFile(`dist${locale}/about-us/index.html`,'utf8')).split('</head>')[0];
- assert.ok(new RegExp(`<link\\b(?=[^>]*\\brel="preload")(?=[^>]*\\bas="image")(?=[^>]*\\bhref="${aboutHeroPreloadUrl}")[^>]*>`,'i').test(aboutHead),`${locale}/about-us: preloads about-hero AVIF`);
+ assert.ok(new RegExp(`<link\\b(?=[^>]*\\brel="preload")(?=[^>]*\\bas="image")(?=[^>]*\\bhref="${aboutHeroPreloadUrl}")[^>]*>`,'i').test(aboutHead),`${locale}/about-us: preloads about-reception AVIF`);
+ const eduHead=(await readFile(`dist${locale}/education/index.html`,'utf8')).split('</head>')[0];
+ assert.ok(new RegExp(`<link\\b(?=[^>]*\\brel="preload")(?=[^>]*\\bas="image")(?=[^>]*\\bhref="${eduHeroPreloadUrl}")[^>]*>`,'i').test(eduHead),`${locale}/education: preloads edu-facade-banner AVIF`);
 }
 console.log('PASS homepage preload output');
 const manifestPath=existsSync('dist/.vite/manifest.json')?'dist/.vite/manifest.json':'node_modules/.cache/vite-client-manifest.json';

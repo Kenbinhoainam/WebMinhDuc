@@ -41,6 +41,18 @@
   object-position: 78% 42%;
 }
 
+.cb-arch-backdrop[data-arch-variant="reception"] img {
+  object-position: 60% 48%;
+}
+
+.cb-arch-backdrop[data-arch-variant="hq-front"] img {
+  object-position: 54% 44%;
+}
+
+.cb-arch-backdrop[data-arch-variant="edu-facade"] img {
+  object-position: center 34%;
+}
+
 .cb-arch-scrim {
   position: absolute;
   inset: 0;
@@ -49,15 +61,31 @@
     linear-gradient(180deg, rgba(246, 250, 254, 0.55) 0%, rgba(234, 245, 253, 0.1) 50%, rgba(246, 250, 254, 0.88) 100%);
 }
 
+.cb-arch-backdrop[data-arch-scrim="clean"] .cb-arch-scrim {
+  background:
+    linear-gradient(180deg, rgba(246, 250, 254, 0.22) 0%, rgba(234, 245, 253, 0) 28%, rgba(246, 250, 254, 0.18) 100%);
+}
+
 @media (max-width: 767px) {
   .cb-arch-backdrop img {
     opacity: 0.34;
     object-position: 62% 52%;
   }
 
+  .cb-arch-backdrop[data-arch-variant="reception"] img,
+  .cb-arch-backdrop[data-arch-variant="hq-front"] img {
+    opacity: 0.30;
+    object-position: 56% 46%;
+  }
+
   .cb-arch-backdrop[data-arch-variant="hero"] img {
     opacity: 0.85;
     object-position: 82% 46%;
+  }
+
+  .cb-arch-backdrop[data-arch-variant="edu-facade"] img {
+    opacity: 0.96;
+    object-position: center 36%;
   }
 
   .cb-arch-scrim {
@@ -66,6 +94,14 @@
 
   .cb-arch-backdrop[data-arch-variant="hero"] .cb-arch-scrim {
     background: linear-gradient(180deg, rgba(246, 250, 254, 0.88) 0%, rgba(234, 245, 253, 0.56) 56%, rgba(234, 245, 253, 0.32) 100%);
+  }
+
+  .cb-arch-backdrop[data-arch-scrim="clean"] img {
+    opacity: 0.96;
+  }
+
+  .cb-arch-backdrop[data-arch-scrim="clean"] .cb-arch-scrim {
+    background: linear-gradient(180deg, rgba(246, 250, 254, 0.34) 0%, rgba(234, 245, 253, 0.08) 56%, rgba(246, 250, 254, 0.24) 100%);
   }
 }
 

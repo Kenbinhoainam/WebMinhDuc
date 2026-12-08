@@ -24,7 +24,7 @@ try {
   assert.equal(doc.querySelectorAll('.hero-actions').length,1);
   assert.ok(doc.querySelector('.pub-hero-lockup .pub-hero-logo'));
   assert.ok(doc.querySelector('.pub-hero-curve svg'),'curved red/blue bottom divider present');
-  assert.equal(heroPhoto.getAttribute('src'),'/WebMinhDuc/assets/minhduc-v6/hero-arch-1376.webp');
+  assert.equal(heroPhoto.getAttribute('src'),'/WebMinhDuc/assets/minhduc-v6/home-hero-1376.webp');
   assert.equal(heroPhoto.getAttribute('fetchpriority'),'high');assert.equal(heroPhoto.getAttribute('alt'),'');
   assert.ok(doc.querySelector('.pub-hero-bg source[media="(max-width: 767px)"][type="image/avif"]'),'mobile cropped AVIF Hero art direction present');
   const copy=[heading.textContent,doc.querySelector('.pub-hero-subtitle').textContent,...[...doc.querySelectorAll('.hero-actions a')].map(a=>a.textContent)];

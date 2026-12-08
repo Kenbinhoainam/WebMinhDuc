@@ -176,33 +176,47 @@ export function CoreValueIcon({kind, ...props}: {kind: CoreValueIconKind} & SVGP
   );
 }
 
+type ArchBannerVariant = 'hero' | 'about' | 'reception' | 'hq-front' | 'edu-facade';
+
+const ARCH_BANNER_CONFIG: Record<
+  ArchBannerVariant,
+  { stem: string; widths: readonly number[]; width: number; height: number }
+> = {
+  hero: { stem: '/WebMinhDuc/assets/minhduc-v6/hero-arch', widths: [640, 768, 1024, 1376, 1920], width: 1376, height: 768 },
+  about: { stem: '/WebMinhDuc/assets/minhduc-v6/about-hero', widths: [640, 1024, 1376, 1920], width: 1376, height: 768 },
+  reception: { stem: '/WebMinhDuc/assets/minhduc-v6/about-reception', widths: [640, 1024, 1376, 1915], width: 1376, height: 590 },
+  'hq-front': { stem: '/WebMinhDuc/assets/minhduc-v6/hq-front-banner', widths: [640, 1024, 1376, 1920], width: 1376, height: 550 },
+  'edu-facade': { stem: '/WebMinhDuc/assets/minhduc-v6/edu-facade-banner', widths: [640, 1024, 1376, 1920], width: 1376, height: 550 },
+};
+
 /** Decorative daylight architectural backdrop for inner-page Corporate Blue V6 mastheads. */
 export function ArchBannerBackdrop({
   variant = 'about',
+  scrim = 'left-fade',
   className,
 }: {
-  variant?: 'hero' | 'about';
+  variant?: ArchBannerVariant;
+  scrim?: 'left-fade' | 'clean';
   className?: string;
 }) {
-  const isHero = variant === 'hero';
-  const stem = isHero ? '/WebMinhDuc/assets/minhduc-v6/hero-arch' : '/WebMinhDuc/assets/minhduc-v6/about-hero';
-  const avifSet = isHero
-    ? `${stem}-640.avif 640w, ${stem}-768.avif 768w, ${stem}-1024.avif 1024w, ${stem}-1376.avif 1376w, ${stem}-1920.avif 1920w`
-    : `${stem}-640.avif 640w, ${stem}-1024.avif 1024w, ${stem}-1376.avif 1376w, ${stem}-1920.avif 1920w`;
-  const webpSet = isHero
-    ? `${stem}-640.webp 640w, ${stem}-768.webp 768w, ${stem}-1024.webp 1024w, ${stem}-1376.webp 1376w, ${stem}-1920.webp 1920w`
-    : `${stem}-640.webp 640w, ${stem}-1024.webp 1024w, ${stem}-1376.webp 1376w, ${stem}-1920.webp 1920w`;
+  const { stem, widths, width, height } = ARCH_BANNER_CONFIG[variant];
+  const formatSrcSet = (ext: 'avif' | 'webp') => widths.map((w) => `${stem}-${w}.${ext} ${w}w`).join(', ');
 
   return (
-    <div className={`cb-arch-backdrop${className ? ' ' + className : ''}`} data-arch-variant={variant} aria-hidden="true">
+    <div
+      className={`cb-arch-backdrop${className ? ' ' + className : ''}`}
+      data-arch-variant={variant}
+      data-arch-scrim={scrim}
+      aria-hidden="true"
+    >
       <picture>
-        <source type="image/avif" srcSet={avifSet} sizes="100vw" />
-        <source type="image/webp" srcSet={webpSet} sizes="100vw" />
+        <source type="image/avif" srcSet={formatSrcSet('avif')} sizes="100vw" />
+        <source type="image/webp" srcSet={formatSrcSet('webp')} sizes="100vw" />
         <img
           src={`${stem}-1024.webp`}
           alt=""
-          width={1376}
-          height={768}
+          width={width}
+          height={height}
           loading="eager"
           decoding="async"
           fetchPriority="low"
