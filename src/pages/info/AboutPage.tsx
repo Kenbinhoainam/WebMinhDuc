@@ -450,14 +450,26 @@ function VisionMissionSection({preview}: {preview?: BridgeAboutCorporateData | n
             </article>
 
             <div className="about-vm-photo about-vm-photo--vision hr2b-zoom-media">
-              <img
-                src="/WebMinhDuc/assets/editorial/business-team.webp"
-                alt="Đội ngũ tư vấn Minh Đức Vina trao đổi phương án nhân sự cùng doanh nghiệp"
-                width={960}
-                height={600}
-                loading="lazy"
-                decoding="async"
-              />
+              <picture>
+                <source
+                  type="image/avif"
+                  srcSet="/WebMinhDuc/assets/minhduc-v6/svc-recruit-wide-480.avif 480w, /WebMinhDuc/assets/minhduc-v6/svc-recruit-wide-720.avif 720w, /WebMinhDuc/assets/minhduc-v6/svc-recruit-wide-1200.avif 1200w, /WebMinhDuc/assets/minhduc-v6/svc-recruit-wide-1448.avif 1448w"
+                  sizes="(max-width: 767px) calc(100vw - 78px), (max-width: 820px) calc(94.4vw - 58px), (max-width: 1023px) calc(47.2vw - 39px), (max-width: 1362px) calc(44.2vw - 11px), 589px"
+                />
+                <source
+                  type="image/webp"
+                  srcSet="/WebMinhDuc/assets/minhduc-v6/svc-recruit-wide-480.webp 480w, /WebMinhDuc/assets/minhduc-v6/svc-recruit-wide-720.webp 720w, /WebMinhDuc/assets/minhduc-v6/svc-recruit-wide-1200.webp 1200w, /WebMinhDuc/assets/minhduc-v6/svc-recruit-wide-1448.webp 1448w"
+                  sizes="(max-width: 767px) calc(100vw - 78px), (max-width: 820px) calc(94.4vw - 58px), (max-width: 1023px) calc(47.2vw - 39px), (max-width: 1362px) calc(44.2vw - 11px), 589px"
+                />
+                <img
+                  src="/WebMinhDuc/assets/minhduc-v6/svc-recruit-wide-1200.webp"
+                  alt="Đội ngũ tư vấn Minh Đức Vina trao đổi phương án nhân sự cùng doanh nghiệp"
+                  width={1200}
+                  height={900}
+                  loading="lazy"
+                  decoding="async"
+                />
+              </picture>
             </div>
 
             <div className="about-vm-photo about-vm-photo--mission hr2b-zoom-media">

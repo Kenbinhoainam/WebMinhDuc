@@ -27,10 +27,10 @@
   position: absolute;
   inset: auto auto 0 0;
   width: min(62%, 720px);
-  height: 62%;
+  aspect-ratio: 16 / 9;
   z-index: -2;
   pointer-events: none;
-  opacity: 0.30;
+  opacity: 0.22;
   mask-image: linear-gradient(25deg, rgba(0, 0, 0, 1) 18%, rgba(0, 0, 0, 0) 88%);
   -webkit-mask-image: linear-gradient(25deg, rgba(0, 0, 0, 1) 18%, rgba(0, 0, 0, 0) 88%);
 }
@@ -41,7 +41,7 @@
   height: 100%;
   max-width: none;
   object-fit: cover;
-  object-position: 60% 50%;
+  object-position: 18% 72%;
 }
 
 .pub-contact-panel::after {
@@ -50,7 +50,9 @@
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background: radial-gradient(circle at 82% 20%, rgba(185, 221, 245, 0.16) 0%, transparent 56%);
+  background:
+    linear-gradient(108deg, rgba(9, 35, 79, 0.56) 0%, rgba(9, 35, 79, 0.24) 46%, transparent 72%),
+    radial-gradient(circle at 82% 20%, rgba(185, 221, 245, 0.16) 0%, transparent 56%);
 }
 
 .pub-contact-info {
@@ -528,8 +530,12 @@ html:is([lang="zh-Hans"], [lang="ko"], [lang="ja"]) .pub-contact-card-eyebrow {
   .pub-contact-panel::after {
     background: linear-gradient(180deg, rgba(13, 40, 98, .96), rgba(20, 58, 123, .92));
   }
+  .pub-contact-media {
+    width: min(100%, 720px);
+    aspect-ratio: 16 / 9;
+  }
   .pub-contact-backdrop {
-    object-position: 60% 35%;
+    object-position: 22% 65%;
   }
   .pub-contact-info {
     padding: 24px 20px 16px;

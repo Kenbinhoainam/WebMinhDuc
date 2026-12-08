@@ -601,22 +601,31 @@ function AdmissionsCoopBand() {
 
 function ServiceDecision({service}: {service: Service}) {
   if (service.slug !== 'college-admissions') return null;
-  const heroPic = responsiveImage('/WebMinhDuc/assets/minhduc-v18/learning-space.webp', '(max-width: 767px) calc(100vw - 40px), 1240px');
   return (
     <section className="section container service-decision md-ref-service-highlights service-study cb-admissions-frame" data-service-layout="college-admissions">
       <div className="cb-admissions-frame-card">
         <div className="cb-admissions-frame-media">
-          <img
-            src="/WebMinhDuc/assets/minhduc-v18/learning-space.webp"
-            srcSet={heroPic?.srcSet}
-            sizes={heroPic?.sizes}
-            className="hr2b-zoom-media"
-            width={1600}
-            height={900}
-            alt="Phối cảnh minh họa không gian học tập"
-            loading="lazy"
-            decoding="async"
-          />
+          <picture>
+            <source
+              type="image/avif"
+              srcSet="/WebMinhDuc/assets/minhduc-v6/admissions-wide-480.avif 480w, /WebMinhDuc/assets/minhduc-v6/admissions-wide-768.avif 768w, /WebMinhDuc/assets/minhduc-v6/admissions-wide-1024.avif 1024w, /WebMinhDuc/assets/minhduc-v6/admissions-wide-1600.avif 1600w, /WebMinhDuc/assets/minhduc-v6/admissions-wide-1916.avif 1916w"
+              sizes="(max-width: 575px) calc(100vw - 32px), (max-width: 800px) calc(100vw - 32px), (max-width: 1199px) calc(100vw - 32px), (max-width: 1279px) calc(100vw - 42px), 1238px"
+            />
+            <source
+              type="image/webp"
+              srcSet="/WebMinhDuc/assets/minhduc-v6/admissions-wide-480.webp 480w, /WebMinhDuc/assets/minhduc-v6/admissions-wide-768.webp 768w, /WebMinhDuc/assets/minhduc-v6/admissions-wide-1024.webp 1024w, /WebMinhDuc/assets/minhduc-v6/admissions-wide-1600.webp 1600w, /WebMinhDuc/assets/minhduc-v6/admissions-wide-1916.webp 1916w"
+              sizes="(max-width: 575px) calc(100vw - 32px), (max-width: 800px) calc(100vw - 32px), (max-width: 1199px) calc(100vw - 32px), (max-width: 1279px) calc(100vw - 42px), 1238px"
+            />
+            <img
+              src="/WebMinhDuc/assets/minhduc-v6/admissions-wide-1600.webp"
+              className="hr2b-zoom-media"
+              width={1600}
+              height={686}
+              alt="Cố vấn và người học đang trao đổi thông tin chương trình học minh họa"
+              loading="lazy"
+              decoding="async"
+            />
+          </picture>
         </div>
         <div className="cb-admissions-frame-body">
           <h2>Đối tác nhà trường &amp; định hướng chương trình</h2>
@@ -1106,17 +1115,41 @@ export function ServicePage() {
                   </ul>
                 </div>
                 <div className="cb-capabilities-media">
-                  <img
-                    src={capPhotoResponsive?.src ?? bp.capabilitiesPhoto}
-                    srcSet={capPhotoResponsive?.srcSet}
-                    sizes={capPhotoResponsive?.sizes}
-                    className="hr2b-zoom-media"
-                    width={capPhotoResponsive?.width ?? 1280}
-                    height={capPhotoResponsive?.height ?? 720}
-                    alt={bp.capabilitiesPhotoAlt}
-                    loading="lazy"
-                    decoding="async"
-                  />
+                  {recruitment ? (
+                    <picture>
+                      <source
+                        type="image/avif"
+                        srcSet="/WebMinhDuc/assets/minhduc-v6/svc-recruit-wide-480.avif 480w, /WebMinhDuc/assets/minhduc-v6/svc-recruit-wide-720.avif 720w, /WebMinhDuc/assets/minhduc-v6/svc-recruit-wide-1200.avif 1200w, /WebMinhDuc/assets/minhduc-v6/svc-recruit-wide-1448.avif 1448w"
+                        sizes="(max-width: 630px) calc(100vw - 42px), (max-width: 1023px) 589px, (max-width: 1244px) calc(42vw - 30px), (max-width: 1343px) calc(44vw - 55px), 537px"
+                      />
+                      <source
+                        type="image/webp"
+                        srcSet="/WebMinhDuc/assets/minhduc-v6/svc-recruit-wide-480.webp 480w, /WebMinhDuc/assets/minhduc-v6/svc-recruit-wide-720.webp 720w, /WebMinhDuc/assets/minhduc-v6/svc-recruit-wide-1200.webp 1200w, /WebMinhDuc/assets/minhduc-v6/svc-recruit-wide-1448.webp 1448w"
+                        sizes="(max-width: 630px) calc(100vw - 42px), (max-width: 1023px) 589px, (max-width: 1244px) calc(42vw - 30px), (max-width: 1343px) calc(44vw - 55px), 537px"
+                      />
+                      <img
+                        src="/WebMinhDuc/assets/minhduc-v6/svc-recruit-wide-1200.webp"
+                        className="hr2b-zoom-media"
+                        width={1200}
+                        height={900}
+                        alt={bp.capabilitiesPhotoAlt}
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    </picture>
+                  ) : (
+                    <img
+                      src={capPhotoResponsive?.src ?? bp.capabilitiesPhoto}
+                      srcSet={capPhotoResponsive?.srcSet}
+                      sizes={capPhotoResponsive?.sizes}
+                      className="hr2b-zoom-media"
+                      width={capPhotoResponsive?.width ?? 1280}
+                      height={capPhotoResponsive?.height ?? 720}
+                      alt={bp.capabilitiesPhotoAlt}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  )}
                   <ul className="cb-capabilities-overlay">
                     {bp.capabilityChecklist.map(line => (
                       <li key={line}>

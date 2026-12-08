@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-08T06:00:00Z",
+  "updated_at": "2026-12-08T19:35:00Z",
   "candidates": [
     {
       "candidate_id": "CAND-20261129-CMS-H2-BASELINE",
@@ -101,14 +101,27 @@
       "release_run": "https://github.com/Kenbinhoainam/WebMinhDuc/actions/runs/48020303994",
       "po_approval_url": "https://github.com/Kenbinhoainam/WebMinhDuc/pull/77#issuecomment-7510993926",
       "preview_status": "DIRECT_OFFICIAL_RELEASE_APPROVED",
-      "live_status": "ACTIVE_LIVE_ROLLBACK_ANCHOR"
+      "live_status": "SUPERSEDED_BY_5EBAACFA"
     },
     {
       "candidate_id": "CAND-20261208-ADD-01-02-POLISH",
       "wave": "Wave E — ADD-01 Homepage Heading & ADD-02 F02 Contact Form Visual Polish",
       "branch": "feat/cms-v2-public-hotfix",
+      "source_sha": "5ebaacfa0437a7c35a0ac785fc67d27f4d7d462a",
       "base_sha": "4e99d260eab5545563d63fd463386f9be6d9fa8c",
-      "preview_status": "LOCAL_IMPLEMENTATION_COMPLETE",
+      "artifact_sha256": "0f65832999f5b590621c239bbc664beb8463568ca6ea00d8d4cdd1013d96649c",
+      "ci_evidence": "https://github.com/Kenbinhoainam/WebMinhDuc/actions/runs/48033100135",
+      "release_run": "https://github.com/Kenbinhoainam/WebMinhDuc/actions/runs/48031961328",
+      "po_approval_url": "https://github.com/Kenbinhoainam/WebMinhDuc/pull/77#issuecomment-7512835384",
+      "preview_status": "DIRECT_OFFICIAL_RELEASE_APPROVED",
+      "live_status": "ACTIVE_LIVE_ROLLBACK_ANCHOR"
+    },
+    {
+      "candidate_id": "CAND-20261208-VISUAL-ASSETS-B02",
+      "wave": "Visual Asset System — Batch 02 Integration",
+      "branch": "feat/visual-assets-batch-02",
+      "base_sha": "5ebaacfa0437a7c35a0ac785fc67d27f4d7d462a",
+      "preview_status": "INTEGRATED_READY_FOR_CI",
       "live_status": "PENDING_RELEASE"
     }
   ]

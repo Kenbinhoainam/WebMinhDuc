@@ -89,10 +89,10 @@ try {
       assert.equal(picture?.getAttribute('aria-hidden'), 'true');
       const img = picture?.querySelector('img.pub-contact-backdrop');
       assert.equal(img?.getAttribute('alt'), '');
-      assert.match(img?.getAttribute('src') ?? '', /^\/WebMinhDuc\/assets\/minhduc-pub\/industrial-campus-/);
+      assert.match(img?.getAttribute('src') ?? '', /^\/WebMinhDuc\/assets\/minhduc-v6\/home-contact-bg-/);
       for (const source of picture?.querySelectorAll('source') ?? []) {
         for (const candidate of (source.getAttribute('srcset') || '').split(',')) {
-          assert.match(candidate.trim().split(/\s+/)[0], /^\/WebMinhDuc\/assets\/minhduc-pub\/industrial-campus-/);
+          assert.match(candidate.trim().split(/\s+/)[0], /^\/WebMinhDuc\/assets\/minhduc-v6\/home-contact-bg-/);
         }
       }
 

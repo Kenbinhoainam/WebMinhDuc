@@ -58,10 +58,18 @@ try {
       });
       if (name==='Home') homeServiceCards=serviceCards;
       if (name==='ServicesPage') {
+        const homeFallbackBySlug = {
+          'labor-supply': ['/WebMinhDuc/assets/minhduc-v6/svc-card-supply-portrait-1024.webp', '/WebMinhDuc/assets/minhduc-v18/field-team.webp'],
+          'recruitment': ['/WebMinhDuc/assets/minhduc-v6/svc-card-recruit-portrait-1024.webp', '/WebMinhDuc/assets/editorial/business-team.webp'],
+          'college-admissions': ['/WebMinhDuc/assets/minhduc-v6/svc-card-edu-portrait-1024.webp', '/WebMinhDuc/assets/editorial/admissions-seminar.webp'],
+          'hr-consulting': ['/WebMinhDuc/assets/minhduc-v6/svc-card-hrconsult-portrait-1024.webp', '/WebMinhDuc/assets/minhduc-v18/learning-space.webp'],
+        };
         const expectedCards = homeServiceCards.filter(card=>card.href!==base+path).map(card => {
-          if (!card.href.endsWith('/services/recruitment')) return card;
-          assert.equal(card.photo, '/WebMinhDuc/assets/minhduc-v6/svc-card-recruit-portrait-1024.webp', `${label}: homepage Headhunt portrait card uses AI01 portrait`);
-          return {...card, photo: '/WebMinhDuc/assets/editorial/business-team.webp'};
+          const slug = Object.keys(homeFallbackBySlug).find(key => card.href.endsWith('/services/' + key));
+          if (!slug) return card;
+          const [expectedHomePhoto, expectedDirectoryPhoto] = homeFallbackBySlug[slug];
+          assert.equal(card.photo, expectedHomePhoto, `${label}: homepage ${slug} portrait card uses dedicated portrait asset`);
+          return {...card, photo: expectedDirectoryPhoto};
         });
         assert.deepEqual(serviceCards,expectedCards,label+' matches the homepage service cards');
       }

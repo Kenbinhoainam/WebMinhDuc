@@ -24,22 +24,48 @@ export function serviceSlideDuration(rail: HTMLElement) {
 }
 
 const HOME_SOLUTION_SIZES = '(min-width: 1200px) 860px, (min-width: 768px) 84vw, 135vw';
+const HOME_SOLUTION_PORTRAIT_SIZES = '(max-width: 767px) calc((100vw - 51px) / 1.3), (max-width: 1023px) calc((100vw - 86px) / 2.3), (max-width: 1199px) calc((91vw - 30px) * 0.354), (max-width: 1318px) calc((91vw - 48px) / 3), 384px';
 const homeSolutionImages: Record<
   string,
-  {dir?: string; stem: string; widths: readonly [number, number, number]; fallback?: string; width?: number; height?: number}
+  {dir?: string; stem: string; widths: readonly number[]; sizes?: string; fallback?: string; width?: number; height?: number}
 > = {
-  'labor-supply': {stem: 'field-team', widths: [420, 640, 1024]},
-  'labor-leasing': {stem: 'industrial-campus', widths: [420, 640, 1024]},
+  'labor-supply': {
+    dir: 'minhduc-v6',
+    stem: 'svc-card-supply-portrait',
+    widths: [480, 640, 1024, 1122],
+    sizes: HOME_SOLUTION_PORTRAIT_SIZES,
+    fallback: '/WebMinhDuc/assets/minhduc-v6/svc-card-supply-portrait-1024.webp',
+    width: 1024,
+    height: 1280,
+  },
+  'labor-leasing': {stem: 'industrial-campus', widths: [420, 640, 1024], sizes: HOME_SOLUTION_SIZES},
   'recruitment': {
     dir: 'minhduc-v6',
     stem: 'svc-card-recruit-portrait',
     widths: [420, 640, 1024],
+    sizes: HOME_SOLUTION_PORTRAIT_SIZES,
     fallback: '/WebMinhDuc/assets/minhduc-v6/svc-card-recruit-portrait-1024.webp',
     width: 1024,
     height: 1280,
   },
-  'college-admissions': {stem: 'admissions-seminar', widths: [420, 640, 960]},
-  'hr-consulting': {stem: 'learning-space', widths: [420, 640, 1024]},
+  'college-admissions': {
+    dir: 'minhduc-v6',
+    stem: 'svc-card-edu-portrait',
+    widths: [480, 640, 1024, 1122],
+    sizes: HOME_SOLUTION_PORTRAIT_SIZES,
+    fallback: '/WebMinhDuc/assets/minhduc-v6/svc-card-edu-portrait-1024.webp',
+    width: 1024,
+    height: 1280,
+  },
+  'hr-consulting': {
+    dir: 'minhduc-v6',
+    stem: 'svc-card-hrconsult-portrait',
+    widths: [480, 640, 1024, 1122],
+    sizes: HOME_SOLUTION_PORTRAIT_SIZES,
+    fallback: '/WebMinhDuc/assets/minhduc-v6/svc-card-hrconsult-portrait-1024.webp',
+    width: 1024,
+    height: 1280,
+  },
 };
 
 function ServiceIcon({icon}: {icon: Service['card']['icon']}) {
@@ -84,6 +110,7 @@ function ServiceCard({
   const isHome = variant === 'home';
   const homeMedia = isHome ? homeSolutionImages[service.slug] : undefined;
   const mediaDir = homeMedia?.dir ?? 'minhduc-pub';
+  const homeSizes = homeMedia?.sizes ?? HOME_SOLUTION_SIZES;
   const fallbackSrc = homeMedia?.fallback ?? photo?.src ?? service.image;
   const imgWidth = homeMedia?.width ?? photo?.width;
   const imgHeight = homeMedia?.height ?? photo?.height;
@@ -99,7 +126,7 @@ function ServiceCard({
     src={fallbackSrc}
     width={imgWidth}
     height={imgHeight}
-    sizes={isHome ? HOME_SOLUTION_SIZES : '(max-width: 639px) calc(100vw - 40px), (max-width: 1023px) 44vw, (max-width: 1500px) 30vw, 430px'}
+    sizes={isHome ? homeSizes : '(max-width: 639px) calc(100vw - 40px), (max-width: 1023px) 44vw, (max-width: 1500px) 30vw, 430px'}
     alt=""
     loading="lazy"
     decoding="async"
@@ -123,12 +150,12 @@ function ServiceCard({
             <source
               type="image/avif"
               srcSet={homeMedia.widths.map(w => `/WebMinhDuc/assets/${mediaDir}/${homeMedia.stem}-${w}.avif ${w}w`).join(', ')}
-              sizes={HOME_SOLUTION_SIZES}
+              sizes={homeSizes}
             />
             <source
               type="image/webp"
               srcSet={homeMedia.widths.map(w => `/WebMinhDuc/assets/${mediaDir}/${homeMedia.stem}-${w}.webp ${w}w`).join(', ')}
-              sizes={HOME_SOLUTION_SIZES}
+              sizes={homeSizes}
             />
           </>}
           {photoNode}

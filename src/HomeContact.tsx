@@ -55,17 +55,17 @@ export function HomeContact() {
           <picture className="pub-contact-media" aria-hidden="true">
             <source
               type="image/avif"
-              srcSet="/WebMinhDuc/assets/minhduc-pub/industrial-campus-640.avif 640w, /WebMinhDuc/assets/minhduc-pub/industrial-campus-1024.avif 1024w"
-              sizes="(max-width: 639px) calc(100vw - 40px), (max-width: 1023px) calc(100vw - 64px), min(1320px, calc(100vw - 144px))"
+              srcSet="/WebMinhDuc/assets/minhduc-v6/home-contact-bg-640.avif 640w, /WebMinhDuc/assets/minhduc-v6/home-contact-bg-1024.avif 1024w, /WebMinhDuc/assets/minhduc-v6/home-contact-bg-1600.avif 1600w"
+              sizes="(max-width: 1023px) min(720px, calc(100vw - 28px)), (max-width: 1235px) 58.3vw, 720px"
             />
             <source
               type="image/webp"
-              srcSet="/WebMinhDuc/assets/minhduc-pub/industrial-campus-640.webp 640w, /WebMinhDuc/assets/minhduc-pub/industrial-campus-1024.webp 1024w"
-              sizes="(max-width: 639px) calc(100vw - 40px), (max-width: 1023px) calc(100vw - 64px), min(1320px, calc(100vw - 144px))"
+              srcSet="/WebMinhDuc/assets/minhduc-v6/home-contact-bg-640.webp 640w, /WebMinhDuc/assets/minhduc-v6/home-contact-bg-1024.webp 1024w, /WebMinhDuc/assets/minhduc-v6/home-contact-bg-1600.webp 1600w"
+              sizes="(max-width: 1023px) min(720px, calc(100vw - 28px)), (max-width: 1235px) 58.3vw, 720px"
             />
             <img
               className="pub-contact-backdrop"
-              src="/WebMinhDuc/assets/minhduc-pub/industrial-campus-1024.webp"
+              src="/WebMinhDuc/assets/minhduc-v6/home-contact-bg-1024.webp"
               alt=""
               width={1024}
               height={576}

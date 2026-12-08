@@ -726,6 +726,10 @@
   box-shadow: var(--pub-shadow-panel, 0 14px 36px rgba(9, 35, 79, 0.14));
 }
 
+.cb-capabilities-media picture {
+  display: contents;
+}
+
 .cb-capabilities-media img {
   display: block;
   width: 100%;
@@ -819,12 +823,21 @@
   box-shadow: var(--pub-shadow-panel, 0 16px 40px rgba(9, 35, 79, 0.1));
 }
 
+.cb-admissions-frame-media {
+  overflow: hidden;
+}
+
+.cb-admissions-frame-media picture {
+  display: contents;
+}
+
 .cb-admissions-frame-media img {
   display: block;
   width: 100%;
   aspect-ratio: 16 / 7;
   max-height: 410px;
   object-fit: cover;
+  object-position: center 28%;
 }
 
 .cb-admissions-frame-body {
@@ -1927,12 +1940,25 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  .cb-capabilities-grid,
   .cb-setup-target-grid,
   .cb-setup-proof-grid,
   .cb-setup-contact-grid,
   .cb-admissions-coop-grid,
   .cb-svc--hr-consulting .info-contact-section .container {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cb-capabilities-media {
+    max-width: 589px;
+    width: 100%;
+  }
+
+  .cb-capabilities-overlay {
+    position: static;
+    padding: 18px 20px 20px;
+    background: linear-gradient(180deg, #0b295c 0%, #071c42 100%);
+    backdrop-filter: none;
   }
 
   .cb-svc--hr-consulting .cb-svc-roadmap-grid li {

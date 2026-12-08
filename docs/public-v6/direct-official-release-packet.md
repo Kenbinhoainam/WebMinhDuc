@@ -13,9 +13,11 @@
 
 | Role | Branch / Ref | Commit SHA / Digest |
 |---|---|---|
-| **Deployed Live Baseline & Rollback Anchor (`PR #75` #3)** | `refine/pub-v6-strict-reference-conformance` (live `github-pages` baseline) | Source SHA `49e272f17d923cf88b87c7b7513861f5b0fd543f` · Actions release run `47963552627` · GitHub Pages tar SHA-256 `af00c0888d41490ca577a007692791143070a3208c7fd998652328eac369681f` |
+| **Deployed Live Baseline & Rollback Anchor (`PR #77` Wave E)** | `feat/cms-v2-public-hotfix` (live `github-pages` baseline) | Source SHA `5ebaacfa0437a7c35a0ac785fc67d27f4d7d462a` · Actions release run `48031961328` · GitHub Pages tar SHA-256 `0f65832999f5b590621c239bbc664beb8463568ca6ea00d8d4cdd1013d96649c` |
+| **Prior Live Baseline (`PR #75` #3)** | `refine/pub-v6-strict-reference-conformance` | Source SHA `49e272f17d923cf88b87c7b7513861f5b0fd543f` · Actions release run `47963552627` · GitHub Pages tar SHA-256 `af00c0888d41490ca577a007692791143070a3208c7fd998652328eac369681f` |
 | **Prior Live Baseline (`PR #75` #2)** | `refine/pub-v6-strict-reference-conformance` | Source SHA `369f9824754dfa2a5410aa462f42ac353e6ab26f` · Actions release run `47948290065` · GitHub Pages tar SHA-256 `6143b6fc2c2837a0f625419b2f8b56313cae5500ecf5beded22adaf660d5d047` |
-| **Visual Asset System — Batch 01 (`PR` Draft Candidate)** | `feat/visual-assets-batch-01` (branched from `7575aeb8`) | *(Updated upon commit, push, Draft PR creation & `CI Preview Gate` `pages-dist.tar` verification; integrates designer originals `D07`, `D01`, `D04`, `D05` + native portrait `AI01` `MDV-SVC-CARD-RECRUIT-001` into route-scoped paths over `49e272f1` / `7575aeb8`)* |
+| **Visual Asset System — Batch 01 (`PR #76` — integrated)** | `feat/visual-assets-batch-01` (merged ancestor `f38f7a3c`) | Source SHA `f38f7a3ccb0a2e1e0987e48319ef9a25e3b18437` |
+| **Visual Asset System — Batch 02 (`PR` Draft Candidate)** | `feat/visual-assets-batch-02` (branched from `5ebaacfa`) | *(Updated upon commit, push, Draft PR creation & `CI Preview Gate` `pages-dist.tar` verification; integrates 6 vetted Batch 02 assets into route-scoped slots over live Wave E `5ebaacfa`)* |
 
 - **Unified Candidate Scope:** Combines 14-target visual/sizing audit fixes (`DEF-01`..`DEF-06`) with the container rail & `/contact` sticky-map alignment and `/about-us#open-letter` isolated portrait cutout (`openletter-leader-duong-thi-luyen-cutout.webp`, preserving existing Leadership cards and authentic executive identity; `0` generative AI assets integrated yet). Locked header (`Header.tsx`, `sprint-navigation.css`, `locale-selector.css`), CMS V5.1 Light/Dark/System (`cms-v5/`, `/admin-demo/`), security scripts, and `release-and-rollback.yml` remain unchanged from `369f9824`.
 

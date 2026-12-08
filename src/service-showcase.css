@@ -257,7 +257,13 @@
   transition: transform var(--motion-t-zoom, 500ms) var(--motion-ease-zoom, ease-in-out);
 }
 
-.pub-solutions .pub-solution-card[data-service-slug="recruitment"] .service-card-photo {
+.pub-solutions .pub-solution-card[data-service-slug="labor-supply"] .service-card-photo {
+  object-position: center 18%;
+}
+
+.pub-solutions .pub-solution-card[data-service-slug="recruitment"] .service-card-photo,
+.pub-solutions .pub-solution-card[data-service-slug="college-admissions"] .service-card-photo,
+.pub-solutions .pub-solution-card[data-service-slug="hr-consulting"] .service-card-photo {
   object-position: center 24%;
 }
 
