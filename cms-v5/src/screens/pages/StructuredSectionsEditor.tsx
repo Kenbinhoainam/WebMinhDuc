@@ -228,9 +228,11 @@ export function StructuredSectionsEditor({ sectionKey }: { sectionKey: SectionEd
                             <div className="rounded-xl bg-[var(--mdv-surface-subtle)] p-4 ring-1 ring-secondary ring-inset">
                                 <h3 className="mb-3 text-[14px] font-semibold text-primary">Khối Giới thiệu Trang chủ &amp; Chỉ số</h3>
                                 <div className="flex flex-col gap-3">
-                                    <Input
+                                    <TextArea
                                         label={`Tiêu đề khối Giới thiệu (${locTag})`}
+                                        hint="Tối đa 2 dòng — mỗi dòng hiển thị thành 1 hàng trên trang chủ."
                                         size="sm"
+                                        rows={2}
                                         value={homeDraft.about.heading[activeLocale]}
                                         placeholder={activeLocale !== "vi" ? homeDraft.about.heading.vi : ""}
                                         onChange={(v) => {

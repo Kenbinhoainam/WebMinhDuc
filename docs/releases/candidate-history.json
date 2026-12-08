@@ -88,13 +88,26 @@
       "release_run": "https://github.com/Kenbinhoainam/WebMinhDuc/actions/runs/48011412632",
       "po_approval_url": "https://github.com/Kenbinhoainam/WebMinhDuc/pull/77#issuecomment-7509620974",
       "preview_status": "DIRECT_OFFICIAL_RELEASE_APPROVED",
-      "live_status": "ACTIVE_LIVE_ROLLBACK_ANCHOR"
+      "live_status": "SUPERSEDED_BY_4E99D260"
     },
     {
       "candidate_id": "CAND-20261208-WAVE-C-CONTENT-V2",
       "wave": "Wave C — CMS Structured Content Management V2 (CMS-CONTENT-V2)",
       "branch": "feat/cms-v2-public-hotfix",
+      "source_sha": "4e99d260eab5545563d63fd463386f9be6d9fa8c",
       "base_sha": "e87a0d6f8d27647ade4e4cfbfa0ec791f2225847",
+      "artifact_sha256": "45be834dc0c13db9aa5f4e60d62fdcc958948c90e1416d0a19ec1bc70507451f",
+      "ci_evidence": "https://github.com/Kenbinhoainam/WebMinhDuc/actions/runs/48019299357",
+      "release_run": "https://github.com/Kenbinhoainam/WebMinhDuc/actions/runs/48020303994",
+      "po_approval_url": "https://github.com/Kenbinhoainam/WebMinhDuc/pull/77#issuecomment-7510993926",
+      "preview_status": "DIRECT_OFFICIAL_RELEASE_APPROVED",
+      "live_status": "ACTIVE_LIVE_ROLLBACK_ANCHOR"
+    },
+    {
+      "candidate_id": "CAND-20261208-ADD-01-02-POLISH",
+      "wave": "Wave E — ADD-01 Homepage Heading & ADD-02 F02 Contact Form Visual Polish",
+      "branch": "feat/cms-v2-public-hotfix",
+      "base_sha": "4e99d260eab5545563d63fd463386f9be6d9fa8c",
       "preview_status": "LOCAL_IMPLEMENTATION_COMPLETE",
       "live_status": "PENDING_RELEASE"
     }

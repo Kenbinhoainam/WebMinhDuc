@@ -32,29 +32,33 @@
 
 @media (min-width: 1024px) {
   .pub-about .pub-about-copy-col {
-    padding-bottom: 22px;
+    padding-bottom: 8px;
   }
 }
 
 .pub-about .pub-about-heading {
   margin: 0;
   font-family: var(--pub-font-heading);
-  font-size: clamp(24px, calc(1vw + 18px), 33px);
+  font-size: clamp(26px, calc(1.3vw + 18px), 36px);
   font-weight: 800;
-  line-height: 1.24;
+  line-height: 1.2;
   letter-spacing: -0.015em;
   color: var(--cb-navy, #09234F);
-  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+
+.pub-about .pub-about-heading-line {
+  display: block;
 }
 
 html:is([lang="zh-Hans"], [lang="ko"], [lang="ja"]) .pub-about .pub-about-heading {
   letter-spacing: 0;
-  line-height: 1.3;
+  line-height: 1.28;
 }
 
 .pub-about .pub-about-lead {
   max-width: 52ch;
-  margin: 16px 0 0;
+  margin: 14px 0 0;
   font-size: 15px;
   line-height: 1.65;
   color: var(--cb-ink-body, #334E68);

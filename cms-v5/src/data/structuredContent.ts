@@ -240,6 +240,45 @@ export function sanitizePublicCopy(raw: unknown, maxLen = 600, fallback = ""): s
     return cleaned || fallback;
 }
 
+const LEGACY_HOME_ABOUT_HEADING_VI = "một doanh nghiệp làm thật, hiểu bài toán của doanh nghiệp";
+const LEGACY_HOME_ABOUT_HEADINGS_EN = new Set([
+    "a practical partner that understands factory operations",
+    "a hands-on partner that understands factory workforce challenges",
+]);
+
+function normalizeHeadingCompare(value: unknown): string {
+    return typeof value === "string" ? value.replace(/\s+/g, " ").trim().toLowerCase() : "";
+}
+
+function sanitizeMultilinePublicCopy(raw: unknown, maxLen = 200, fallback = "", maxLines = 2): string {
+    if (typeof raw !== "string") return fallback;
+    const stripped = raw.replace(/<[^>]*>/g, "");
+    const lines = stripped
+        .split(/\r?\n/)
+        .map((line) => redactFreeTextPii(line).replace(/\s+/g, " ").trim())
+        .filter(Boolean)
+        .slice(0, maxLines);
+    const joined = lines.join("\n").slice(0, maxLen).trim();
+    return joined || fallback;
+}
+
+function sanitizeMultilineLocalizedText(
+    raw: unknown,
+    fallback: LocalizedText,
+    maxLen = 200,
+    maxLines = 2,
+): LocalizedText {
+    if (!raw || typeof raw !== "object") return { ...fallback };
+    const rec = raw as Partial<Record<PublicLocaleKey, unknown>>;
+    return {
+        vi: sanitizeMultilinePublicCopy(rec.vi, maxLen, fallback.vi, maxLines),
+        en: typeof rec.en === "string" ? sanitizeMultilinePublicCopy(rec.en, maxLen, "", maxLines) : fallback.en,
+        zh: typeof rec.zh === "string" ? sanitizeMultilinePublicCopy(rec.zh, maxLen, "", maxLines) : fallback.zh,
+        ko: typeof rec.ko === "string" ? sanitizeMultilinePublicCopy(rec.ko, maxLen, "", maxLines) : fallback.ko,
+        ja: typeof rec.ja === "string" ? sanitizeMultilinePublicCopy(rec.ja, maxLen, "", maxLines) : fallback.ja,
+    };
+}
+
 export function sanitizeStructuredAssetPath(raw: unknown, fallback = DEFAULT_SAFE_HISTORY_IMAGE): string {
     if (typeof raw !== "string") return fallback;
     const trimmed = raw.replace(/[\u0000-\u001F\u007F]/g, "").trim();
@@ -593,8 +632,11 @@ export function createDefaultHomePageData(): HomePageData {
         },
         about: {
             eyebrow: makeLocalizedText("Minh Đức Vina", { en: "Minh Duc Vina" }),
-            heading: makeLocalizedText("MỘT DOANH NGHIỆP LÀM THẬT, HIỂU BÀI TOÁN CỦA DOANH NGHIỆP", {
-                en: "A PRACTICAL PARTNER THAT UNDERSTANDS FACTORY OPERATIONS",
+            heading: makeLocalizedText("KẾT NỐI NHÂN LỰC\nKIẾN TẠO TƯƠNG LAI", {
+                en: "CONNECTING WORKFORCE\nSHAPING THE FUTURE",
+                zh: "连接优质人力\n共创美好未来",
+                ko: "인재를 연결하고\n미래를 창조합니다",
+                ja: "人材をつなぎ\n未来を創造する",
             }),
             lead: makeLocalizedText(
                 "Minh Đức Vina hoạt động trong lĩnh vực cung ứng nhân lực, tư vấn và giới thiệu việc làm, đồng hành cùng các nhà máy và doanh nghiệp FDI tại miền Bắc.",
@@ -843,6 +885,16 @@ function sanitizeAboutCorporateData(raw: unknown, fallback: AboutCorporateData):
 function sanitizeHomePageData(raw: unknown, fallback: HomePageData): HomePageData {
     if (!raw || typeof raw !== "object") return structuredClone(fallback);
     const data = raw as Partial<HomePageData>;
+    const baseAboutHeading = sanitizeMultilineLocalizedText(data.about?.heading, fallback.about.heading, 200, 2);
+    const isLegacyVi = normalizeHeadingCompare(data.about?.heading?.vi) === LEGACY_HOME_ABOUT_HEADING_VI;
+    const isLegacyEn = LEGACY_HOME_ABOUT_HEADINGS_EN.has(normalizeHeadingCompare(data.about?.heading?.en));
+    const resolvedAboutHeading: LocalizedText = {
+        vi: isLegacyVi ? fallback.about.heading.vi : baseAboutHeading.vi,
+        en: isLegacyEn || (isLegacyVi && !baseAboutHeading.en) ? fallback.about.heading.en : baseAboutHeading.en,
+        zh: isLegacyVi && !baseAboutHeading.zh ? fallback.about.heading.zh : baseAboutHeading.zh,
+        ko: isLegacyVi && !baseAboutHeading.ko ? fallback.about.heading.ko : baseAboutHeading.ko,
+        ja: isLegacyVi && !baseAboutHeading.ja ? fallback.about.heading.ja : baseAboutHeading.ja,
+    };
     return {
         hero: {
             title: sanitizeLocalizedText(data.hero?.title, fallback.hero.title, 180),
@@ -852,7 +904,7 @@ function sanitizeHomePageData(raw: unknown, fallback: HomePageData): HomePageDat
         },
         about: {
             eyebrow: sanitizeLocalizedText(data.about?.eyebrow, fallback.about.eyebrow, 80),
-            heading: sanitizeLocalizedText(data.about?.heading, fallback.about.heading, 200),
+            heading: resolvedAboutHeading,
             lead: sanitizeLocalizedText(data.about?.lead, fallback.about.lead, 400),
             detail: sanitizeLocalizedText(data.about?.detail, fallback.about.detail, 400),
             primaryCtaLabel: sanitizeLocalizedText(data.about?.primaryCtaLabel, fallback.about.primaryCtaLabel, 80),

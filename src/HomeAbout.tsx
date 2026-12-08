@@ -42,7 +42,18 @@ export const homeStats: readonly HomeStat[] = [
   {id: 'partners', value: 10000, suffix: '+', label: 'Đối tác & Khách hàng', to: '/partners', claimStatus: 'po_confirmed', image: 'team-yearend'},
 ];
 
-const DEFAULT_HEADING = 'MỘT DOANH NGHIỆP LÀM THẬT, HIỂU BÀI TOÁN CỦA DOANH NGHIỆP';
+const DEFAULT_HEADING_LINE_1 = 'KẾT NỐI NHÂN LỰC';
+const DEFAULT_HEADING_LINE_2 = 'KIẾN TẠO TƯƠNG LAI';
+const DEFAULT_HEADING = `${DEFAULT_HEADING_LINE_1}\n${DEFAULT_HEADING_LINE_2}`;
+const LEGACY_ABOUT_HEADINGS = new Set([
+  'một doanh nghiệp làm thật, hiểu bài toán của doanh nghiệp',
+  'a practical partner that understands factory operations',
+  'a hands-on partner that understands factory workforce challenges',
+]);
+
+function isLegacyAboutHeading(value: string): boolean {
+  return LEGACY_ABOUT_HEADINGS.has(value.replace(/\s+/g, ' ').trim().toLowerCase());
+}
 const DEFAULT_LEAD = 'Minh Đức Vina hoạt động trong lĩnh vực cung ứng nhân lực, tư vấn và giới thiệu việc làm, đồng hành cùng các nhà máy và doanh nghiệp FDI tại miền Bắc.';
 const DEFAULT_DETAIL = 'Với triết lý "Nhân lực là tài sản", chúng tôi luôn nghiên cứu, trách nhiệm cùng doanh nghiệp để đề xuất phương án phù hợp.';
 
@@ -99,12 +110,13 @@ export function HomeAbout() {
   const previewAbout = demoPreview ? homePage?.about : null;
 
   const eyebrow = previewAbout ? pickBridgeLocalized(previewAbout.eyebrow, locale, 'Minh Đức Vina') : 'Minh Đức Vina';
+  const rawPreviewHeading = previewAbout ? pickBridgeLocalized(previewAbout.heading, locale, '') : '';
+  const customPreviewHeading =
+    rawPreviewHeading && !isLegacyAboutHeading(rawPreviewHeading) ? rawPreviewHeading : null;
   const heading =
     isEdited && localized
       ? localized.title
-      : previewAbout
-        ? pickBridgeLocalized(previewAbout.heading, locale, DEFAULT_HEADING)
-        : DEFAULT_HEADING;
+      : customPreviewHeading ?? DEFAULT_HEADING;
   const lead =
     isEdited && localized
       ? localized.excerpt
@@ -140,10 +152,32 @@ export function HomeAbout() {
     lightboxRef.current?.openModal(target, trigger, {openPlaylist});
   }
 
+  const useDefaultHeadingLines = !(isEdited && localized) && !customPreviewHeading;
+  const parsedHeadingLines = heading
+    .split(/\r?\n/)
+    .map(line => line.trim())
+    .filter(Boolean);
+
   const copyBlock = (
     <div className="pub-about-copy-inner">
       <p className="pub-eyebrow">{eyebrow}</p>
-      <h2 id="home-about-title" className="pub-about-heading">{heading}</h2>
+      <h2 id="home-about-title" className="pub-about-heading">
+        {useDefaultHeadingLines ? (
+          <>
+            <span className="pub-about-heading-line">{translate(DEFAULT_HEADING_LINE_1, locale)}</span>{' '}
+            <span className="pub-about-heading-line">{translate(DEFAULT_HEADING_LINE_2, locale)}</span>
+          </>
+        ) : parsedHeadingLines.length >= 2 ? (
+          parsedHeadingLines.map((line, index) => (
+            <span key={index} className="pub-about-heading-line">
+              {index > 0 ? ' ' : ''}
+              {line}
+            </span>
+          ))
+        ) : (
+          heading
+        )}
+      </h2>
       <p className="pub-about-lead">{lead}</p>
       {detail && <p className="pub-about-body">{detail}</p>}
       <div className="pub-about-actions">

@@ -1,11 +1,12 @@
 import {useEffect, useId, useRef, useState, useSyncExternalStore, type FormEvent, type RefObject} from 'react';
 import {Link, useLocation} from 'react-router-dom';
-import {Briefcase, Building2, CheckCircle2, Mail, MessageSquare, Phone, Send, User} from 'lucide-react';
+import {Briefcase, Building2, CheckCircle2, ChevronDown, Mail, MessageSquare, Phone, Send, User} from 'lucide-react';
 import {createDemoSubmission} from './demo-submissions';
 import {canSubmitForm, getCmsServerSnapshot, getCmsSnapshot, subscribeCms} from './cms-demo-store';
 import {useLocale} from './i18n';
 import {translate} from './i18n-runtime/catalog';
 import {identityFieldError} from './sharedformvalidation';
+import './general-contact-form.css';
 
 export interface GeneralServiceOption {
   id: string;
@@ -214,27 +215,33 @@ export function GeneralContactForm({source, variant, initialService, focusTarget
   return (
     <form
       ref={formRef}
-      className={variant === 'home' ? 'contact-form pub-home-contact-form' : 'contact-form contact-general-form'}
+      className={
+        variant === 'home'
+          ? 'contact-form mdv-general-form pub-home-contact-form'
+          : 'contact-form mdv-general-form contact-general-form'
+      }
       aria-describedby={`${formId}-requirements`}
       noValidate
       onInput={recheckField}
       onChange={recheckField}
       onSubmit={handleSubmit}
     >
-      <p className="form-disclaimer">
-        Dữ liệu mẫu chỉ giữ trong bộ nhớ phiên trang; không gửi ra ngoài. Không dùng thông tin thật.
-      </p>
-      <p id={`${formId}-requirements`} className="form-requirements">
-        Các trường có dấu * là bắt buộc.
-      </p>
+      <div className="mdv-form-meta">
+        <p className="form-disclaimer">
+          Dữ liệu mẫu chỉ giữ trong bộ nhớ phiên trang; không gửi ra ngoài. Không dùng thông tin thật.
+        </p>
+        <p id={`${formId}-requirements`} className="form-requirements">
+          Các trường có dấu * là bắt buộc.
+        </p>
+      </div>
 
       <div className="form-grid">
         <label>
-          <span>
-            Họ và tên <span aria-hidden="true">*</span>
+          <span className="mdv-field-label">
+            Họ và tên <span className="mdv-required-star" aria-hidden="true">*</span>
           </span>
           <span className="pub-input-wrap">
-            <User className="pub-input-icon" size={17} aria-hidden="true" />
+            <User className="pub-input-icon" size={16} strokeWidth={1.75} aria-hidden="true" />
             <input
               name="name"
               type="text"
@@ -253,11 +260,11 @@ export function GeneralContactForm({source, variant, initialService, focusTarget
         </label>
 
         <label>
-          <span>
-            Số điện thoại <span aria-hidden="true">*</span>
+          <span className="mdv-field-label">
+            Số điện thoại <span className="mdv-required-star" aria-hidden="true">*</span>
           </span>
           <span className="pub-input-wrap">
-            <Phone className="pub-input-icon" size={17} aria-hidden="true" />
+            <Phone className="pub-input-icon" size={16} strokeWidth={1.75} aria-hidden="true" />
             <input
               name="phone"
               type="tel"
@@ -276,11 +283,9 @@ export function GeneralContactForm({source, variant, initialService, focusTarget
         </label>
 
         <label>
-          <span>
-            Email <span className="form-optional">(không bắt buộc)</span>
-          </span>
+          <span className="mdv-field-label">Email</span>
           <span className="pub-input-wrap">
-            <Mail className="pub-input-icon" size={17} aria-hidden="true" />
+            <Mail className="pub-input-icon" size={16} strokeWidth={1.75} aria-hidden="true" />
             <input
               name="email"
               type="email"
@@ -298,11 +303,9 @@ export function GeneralContactForm({source, variant, initialService, focusTarget
         </label>
 
         <label>
-          <span>
-            Tên công ty <span className="form-optional">(không bắt buộc)</span>
-          </span>
+          <span className="mdv-field-label">Tên công ty</span>
           <span className="pub-input-wrap">
-            <Building2 className="pub-input-icon" size={17} aria-hidden="true" />
+            <Building2 className="pub-input-icon" size={16} strokeWidth={1.75} aria-hidden="true" />
             <input
               name="company"
               type="text"
@@ -313,15 +316,16 @@ export function GeneralContactForm({source, variant, initialService, focusTarget
         </label>
 
         <label className="full-field">
-          <span>
-            Chọn dịch vụ quan tâm <span aria-hidden="true">*</span>
+          <span className="mdv-field-label">
+            Chọn dịch vụ quan tâm <span className="mdv-required-star" aria-hidden="true">*</span>
           </span>
           <span className="pub-input-wrap">
-            <Briefcase className="pub-input-icon" size={17} aria-hidden="true" />
+            <Briefcase className="pub-input-icon" size={16} strokeWidth={1.75} aria-hidden="true" />
             <select
               name="service"
               required
               value={selectedService}
+              data-empty={!selectedService ? 'true' : undefined}
               onChange={event => setSelectedService(event.target.value)}
               aria-invalid={!!errors.service}
               aria-describedby={fieldErrorId('service')}
@@ -333,6 +337,7 @@ export function GeneralContactForm({source, variant, initialService, focusTarget
                 </option>
               ))}
             </select>
+            <ChevronDown className="pub-select-chevron" size={16} strokeWidth={1.75} aria-hidden="true" />
           </span>
           {errors.service && (
             <span id={fieldErrorId('service')} className="field-error" role="alert">
@@ -342,11 +347,9 @@ export function GeneralContactForm({source, variant, initialService, focusTarget
         </label>
 
         <label className="full-field">
-          <span>
-            Ghi chú <span className="form-optional">(không bắt buộc)</span>
-          </span>
+          <span className="mdv-field-label">Ghi chú</span>
           <span className="pub-input-wrap pub-input-wrap--textarea">
-            <MessageSquare className="pub-input-icon" size={17} aria-hidden="true" />
+            <MessageSquare className="pub-input-icon" size={16} strokeWidth={1.75} aria-hidden="true" />
             <textarea
               name="notes"
               rows={variant === 'home' ? 2 : 3}
@@ -363,7 +366,7 @@ export function GeneralContactForm({source, variant, initialService, focusTarget
       )}
 
       <button className="btn" type="submit" disabled={!formEnabled}>
-        <Send size={16} aria-hidden="true" />
+        <Send size={16} strokeWidth={1.85} aria-hidden="true" />
         <span>Gửi yêu cầu tư vấn</span>
       </button>
     </form>
