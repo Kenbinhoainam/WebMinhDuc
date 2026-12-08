@@ -1,12 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { createOffsetSyntheticClock } from "./clock";
 import {
+    CMS_DEMO_SCHEMA_VERSION,
     CMS_STATE_STORAGE_KEY,
     DEMO_BRIDGE_STORAGE_KEY,
     computePhoneFingerprint,
     createDefaultPersistedCmsState,
     ingestBridgeSubmissions,
     loadPersistedCmsState,
+    parsePersistedCmsState,
     persistCmsState,
     readBridgePayload,
     resetAllDemoStorage,
@@ -85,6 +87,11 @@ describe("demoAdapter", () => {
         const outdated = loadPersistedCmsState();
         expect(outdated.recoveredFromError).toBe(true);
         expect(globalThis.window.localStorage.getItem(CMS_STATE_STORAGE_KEY)).toBeNull();
+
+        const baselineV1 = { ...createDefaultPersistedCmsState(), version: 1 };
+        const migrated = parsePersistedCmsState(JSON.stringify(baselineV1));
+        expect(migrated.recoveredFromError).toBe(false);
+        expect(migrated.state.version).toBe(CMS_DEMO_SCHEMA_VERSION);
     });
 
     it("reports storage errors cleanly and never persists sessionOnly blob media", () => {

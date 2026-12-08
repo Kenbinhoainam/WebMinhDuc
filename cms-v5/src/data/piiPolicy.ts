@@ -110,16 +110,20 @@ export function formatPhoneLocalPreserveZero(raw: string): string {
     return `0${digits}`;
 }
 
+export function redactFreeTextPii(raw: string): string {
+    return String(raw || "")
+        .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, " ")
+        .replace(RAW_PHONE_IN_TEXT_RE, "[PHONE-REDACTED]")
+        .replace(RAW_EMAIL_IN_TEXT_RE, (match) => (MASKED_EMAIL_RE.test(match) ? match : "[EMAIL-REDACTED]"))
+        .replace(/\b\d{9,12}\b/g, "[ID-REDACTED]");
+}
+
 /**
  * Ensures structured PII audit log entries never leak raw phone numbers, email addresses,
  * or 9-12 digit personal IDs.
  */
 export function stripPiiFromAuditDetail(raw: string): string {
-    return String(raw || "")
-        .replace(/[\u0000-\u001F\u007F]/g, " ")
-        .replace(RAW_PHONE_IN_TEXT_RE, "[PHONE-REDACTED]")
-        .replace(RAW_EMAIL_IN_TEXT_RE, "[EMAIL-REDACTED]")
-        .replace(/\b\d{9,12}\b/g, "[ID-REDACTED]")
+    return redactFreeTextPii(raw)
         .replace(/\s+/g, " ")
         .trim()
         .slice(0, 220);

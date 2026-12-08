@@ -571,7 +571,7 @@
 .about-timeline-track {
   position: relative;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--timeline-count, 4), minmax(0, 1fr));
   gap: 18px;
   max-width: 1120px;
   margin-inline: auto;

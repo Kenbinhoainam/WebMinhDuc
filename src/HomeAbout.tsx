@@ -3,6 +3,7 @@ import {Link} from 'react-router-dom';
 import {ArrowRight, ArrowUpRight, Film, Play} from 'lucide-react';
 import {IndustrialSkyline} from './CorporateLayers';
 import {getCmsServerSnapshot, getCmsSnapshot, selectContentLocale, subscribeCms} from './cms-demo-store';
+import {pickBridgeLocalized, useStructuredPreviewContent} from './cms-structured-content';
 import {AnimatedNumber, AnimatedNumberGroup, RevealFrame} from './motion';
 import {LocaleProvider, useLocale, useTranslation, type Translation} from './i18n';
 import {translate} from './i18n-runtime/catalog';
@@ -94,10 +95,34 @@ export function HomeAbout() {
   const isCmsBlock = block?.kind === 'block';
   const isEdited = isCmsBlock && block.publishedSeq > 0;
   const localized = isCmsBlock ? selectContentLocale(block, locale, 'published') : null;
+  const {demoPreview, homePage} = useStructuredPreviewContent();
+  const previewAbout = demoPreview ? homePage?.about : null;
 
-  const heading = isEdited && localized ? localized.title : DEFAULT_HEADING;
-  const lead = isEdited && localized ? localized.excerpt : DEFAULT_LEAD;
-  const detail = isEdited && localized ? (localized.sections[0]?.paragraphs[0] ?? block.detail) : DEFAULT_DETAIL;
+  const eyebrow = previewAbout ? pickBridgeLocalized(previewAbout.eyebrow, locale, 'Minh Đức Vina') : 'Minh Đức Vina';
+  const heading =
+    isEdited && localized
+      ? localized.title
+      : previewAbout
+        ? pickBridgeLocalized(previewAbout.heading, locale, DEFAULT_HEADING)
+        : DEFAULT_HEADING;
+  const lead =
+    isEdited && localized
+      ? localized.excerpt
+      : previewAbout
+        ? pickBridgeLocalized(previewAbout.lead, locale, DEFAULT_LEAD)
+        : DEFAULT_LEAD;
+  const detail =
+    isEdited && localized
+      ? (localized.sections[0]?.paragraphs[0] ?? block.detail)
+      : previewAbout
+        ? pickBridgeLocalized(previewAbout.detail, locale, DEFAULT_DETAIL)
+        : DEFAULT_DETAIL;
+  const primaryCtaLabel = previewAbout
+    ? pickBridgeLocalized(previewAbout.primaryCtaLabel, locale, 'Xem hồ sơ năng lực')
+    : 'Xem hồ sơ năng lực';
+  const secondaryCtaLabel = previewAbout
+    ? pickBridgeLocalized(previewAbout.secondaryCtaLabel, locale, 'Dịch vụ của chúng tôi')
+    : 'Dịch vụ của chúng tôi';
 
   // Click-to-load corporate video & 5-video library modal
   const [hydrated, setHydrated] = useState(false);
@@ -117,17 +142,17 @@ export function HomeAbout() {
 
   const copyBlock = (
     <div className="pub-about-copy-inner">
-      <p className="pub-eyebrow">Minh Đức Vina</p>
+      <p className="pub-eyebrow">{eyebrow}</p>
       <h2 id="home-about-title" className="pub-about-heading">{heading}</h2>
       <p className="pub-about-lead">{lead}</p>
       {detail && <p className="pub-about-body">{detail}</p>}
       <div className="pub-about-actions">
         <Link className="home-about-action" to="/about-us#profile">
-          <span>Xem hồ sơ năng lực</span>
+          <span>{primaryCtaLabel}</span>
           <ArrowRight size={17} aria-hidden="true" />
         </Link>
         <Link className="pub-text-link" to="/services">
-          <span>Dịch vụ của chúng tôi</span>
+          <span>{secondaryCtaLabel}</span>
           <ArrowRight size={17} aria-hidden="true" />
         </Link>
       </div>
@@ -215,19 +240,30 @@ export function HomeAbout() {
             trigger="bottom"
             aria-label={translate('Các chỉ số Minh Đức Vina', locale)}
           >
-            {homeStats.map(stat => (
-              <Link
-                key={stat.id}
-                to={stat.to}
-                className="home-figure pub-stat"
-                data-claim={stat.claimStatus}
-              >
-                <strong className="pub-stat-num">
-                  <AnimatedNumber value={stat.value} suffix={stat.suffix} pad={stat.pad} superscriptSuffix />
-                </strong>
-                <span className="pub-stat-label">{typeof stat.label === 'string' ? stat.label : t(stat.label)}</span>
-              </Link>
-            ))}
+            {homeStats.map(stat => {
+              const previewMetric = demoPreview
+                ? homePage?.metrics?.find(item => item.id === stat.id)
+                : undefined;
+              const metricValue =
+                previewMetric && typeof previewMetric.value === 'number' ? previewMetric.value : stat.value;
+              const metricSuffix = previewMetric?.suffix !== undefined ? previewMetric.suffix : stat.suffix;
+              const metricPad = previewMetric?.pad !== undefined ? previewMetric.pad : stat.pad;
+              const defaultLabel = typeof stat.label === 'string' ? stat.label : t(stat.label);
+              const metricLabel = previewMetric ? pickBridgeLocalized(previewMetric.label, locale, defaultLabel) : defaultLabel;
+              return (
+                <Link
+                  key={stat.id}
+                  to={stat.to}
+                  className="home-figure pub-stat"
+                  data-claim={stat.claimStatus}
+                >
+                  <strong className="pub-stat-num">
+                    <AnimatedNumber value={metricValue} suffix={metricSuffix} pad={metricPad} superscriptSuffix />
+                  </strong>
+                  <span className="pub-stat-label">{metricLabel}</span>
+                </Link>
+              );
+            })}
           </AnimatedNumberGroup>
         </RevealFrame>
       </div>

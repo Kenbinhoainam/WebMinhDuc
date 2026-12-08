@@ -22,6 +22,8 @@ import { PageHeader } from "@/shell";
 import { cx } from "@/utils/cx";
 import { publicPreviewUrl } from "@/utils/publicUrls";
 import { MediaPickerModal } from "../editorial/MediaPickerModal";
+import { HistoryTimelineEditor } from "./HistoryTimelineEditor";
+import { StructuredSectionsEditor } from "./StructuredSectionsEditor";
 
 interface SectionDraft {
     headline: string;
@@ -111,7 +113,13 @@ export function PagesScreen() {
                 actions={
                     <div className="flex flex-wrap items-center gap-2">
                         <a
-                            href={publicPreviewUrl(selectedPage.key === "about-profile" ? "/about-us" : selectedPage.path === "/about-us#profile" ? "/about-us" : selectedPage.path, selectedPage.key === "about-profile" ? { hash: "profile" } : undefined)}
+                            href={publicPreviewUrl(
+                                selectedPage.key === "about-milestones"
+                                    ? "/about-us#history"
+                                    : selectedPage.key === "about-profile"
+                                      ? "/about-us#profile"
+                                      : selectedPage.path,
+                            )}
                             className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[var(--mdv-surface-bg)] px-3 text-[13px] font-semibold text-secondary ring-1 ring-secondary transition hover:bg-primary_hover hover:text-primary"
                         >
                             <Globe02 className="size-4" aria-hidden="true" />
@@ -139,8 +147,40 @@ export function PagesScreen() {
                 <div className="flex flex-col gap-5">
                     <InlineAlert
                         variant="info"
-                        title="Trình chỉnh sửa theo lược đồ cố định (Không dùng kéo thả bố cục)"
-                        description="Mỗi trang công khai sử dụng danh sách khối cố định (headline, body, ctaLabel) và hỗ trợ xem trước trực tiếp bên trong CMS. Trên Website công khai (?demoPreview=1), cầu nối đồng bộ trực tiếp Hồ sơ năng lực (/about-us?demoPreview=1#profile), Việc làm (/jobs?demoPreview=1), Tin tức (/news?demoPreview=1) và Tuyển sinh (/education?demoPreview=1) nhằm giữ nguyên vẹn cấu trúc Public."
+                        title="Quản trị cấu trúc cố định & Xem trước trực tiếp (CMS-CONTENT-V2)"
+                        description="Chỉnh sửa nội dung có cấu trúc theo lược đồ cố định với 5 ngôn ngữ, bản nháp/xuất bản tách biệt và lịch sử khôi phục. Trên Website công khai (?demoPreview=1), cầu nối đồng bộ trực tiếp Lịch sử hình thành, Hồ sơ năng lực (/about-us), Trang chủ (/), Việc làm (/jobs), Tin tức (/news) và Tuyển sinh (/education)."
+                        actions={
+                            <div className="flex flex-wrap gap-1.5">
+                                <Button
+                                    color={selectedPage.key === "about-milestones" ? "primary" : "secondary"}
+                                    size="sm"
+                                    onClick={() => navigate("/pages/about-milestones")}
+                                >
+                                    P0 Lịch sử hình thành
+                                </Button>
+                                <Button
+                                    color={selectedPage.key === "about-overview" || selectedPage.key === "about-profile" ? "primary" : "secondary"}
+                                    size="sm"
+                                    onClick={() => navigate("/pages/about-overview")}
+                                >
+                                    P1 Giới thiệu &amp; Hồ sơ
+                                </Button>
+                                <Button
+                                    color={selectedPage.key === "home" ? "primary" : "secondary"}
+                                    size="sm"
+                                    onClick={() => navigate("/pages/home")}
+                                >
+                                    P2 Trang chủ
+                                </Button>
+                                <Button
+                                    color={selectedPage.key === "contact-general" || selectedPage.key === "contact-b2b" ? "primary" : "secondary"}
+                                    size="sm"
+                                    onClick={() => navigate("/pages/contact-general")}
+                                >
+                                    P3 Liên hệ
+                                </Button>
+                            </div>
+                        }
                     />
 
                     {/* Mobile page selector (<lg) */}
@@ -212,8 +252,8 @@ export function PagesScreen() {
                         </Card>
 
                         {/* Right structured detail editor */}
-                        <div className="flex flex-col gap-6">
-                            <Card>
+                        <div className="flex min-w-0 flex-col gap-6">
+                            <Card className="min-w-0">
                                 <CardHeader
                                     title={selectedPage.title}
                                     subtitle={
@@ -237,6 +277,15 @@ export function PagesScreen() {
                                     </CardBody>
                                 ) : null}
                             </Card>
+
+                            {selectedPage.key === "about-milestones" ? <HistoryTimelineEditor key="about-milestones" /> : null}
+                            {selectedPage.key === "home" ? <StructuredSectionsEditor key="homePage" sectionKey="homePage" /> : null}
+                            {selectedPage.key === "about-overview" || selectedPage.key === "about-profile" ? (
+                                <StructuredSectionsEditor key="aboutCorporate" sectionKey="aboutCorporate" />
+                            ) : null}
+                            {selectedPage.key === "contact-b2b" || selectedPage.key === "contact-general" ? (
+                                <StructuredSectionsEditor key="contactPage" sectionKey="contactPage" />
+                            ) : null}
 
                             {selectedPage.sections.map((sec) => {
                                 const draft = drafts[sec.key] ?? {

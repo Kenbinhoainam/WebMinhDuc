@@ -40,10 +40,17 @@ import {
     stripPiiFromAuditDetail,
     type SimulatedRole,
 } from "./piiPolicy";
+import {
+    createDefaultStructuredContentState,
+    sanitizeStructuredContentState,
+    toBridgeStructuredContentPayload,
+    type BridgeStructuredContentPayload,
+    type StructuredContentState,
+} from "./structuredContent";
 import { hasLivePublishedSnapshot } from "@/screens/editorial/editorialWorkflow";
 import { cmsAsset } from "@/utils/asset";
 
-export const CMS_DEMO_SCHEMA_VERSION = 1;
+export const CMS_DEMO_SCHEMA_VERSION = 2;
 export const CMS_STATE_STORAGE_KEY = "mdv.cms.demo.state.v1";
 export const DEMO_BRIDGE_STORAGE_KEY = "mdv.demo.bridge.v1";
 export const AUTH_SESSION_STORAGE_KEY = "mdv.cms.auth.session.v1";
@@ -211,6 +218,7 @@ export interface DemoBridgePayload {
     publishedPages: BridgePublishedPageSummary[];
     corporateProfile: CorporateProfileState | null;
     admissions: AdmissionsProgram[];
+    structuredContent?: BridgeStructuredContentPayload | null;
 }
 
 export type SessionMediaAsset = MediaAsset & { sessionOnly?: boolean };
@@ -233,6 +241,7 @@ export interface PersistedCmsDemoState {
     auditEvents: AuditEvent[];
     exportRuns: ExportRunRecord[];
     publicPages: PublicPageItem[];
+    structuredContent: StructuredContentState;
     services: ServicePillar[];
     admissions: AdmissionsProgram[];
     admins: AdminUser[];
@@ -347,6 +356,7 @@ export function createDefaultPersistedCmsState(
         auditEvents: INITIAL_AUDIT_EVENTS.map((a) => ({ ...a })),
         exportRuns: INITIAL_EXPORT_RUNS.map((e) => ({ ...e })),
         publicPages: INITIAL_PUBLIC_PAGES.map((p) => structuredClone(p)),
+        structuredContent: createDefaultStructuredContentState(DEFAULT_CORPORATE_PROFILE),
         services: INITIAL_SERVICES.map((s) => structuredClone(s)),
         admissions: INITIAL_ADMISSIONS.map((a) => ({ ...a })),
         admins: ADMIN_USERS.map((a) => ({ ...a })),
@@ -746,6 +756,7 @@ function sanitizeStateForStorage(state: PersistedCmsDemoState): PersistedCmsDemo
         admissions: safeAdmissions,
         services: safeServices,
         publicPages: safePublicPages,
+        structuredContent: sanitizeStructuredContentState(state.structuredContent, state.corporateProfile),
         translations: safeTranslations,
         admins: state.admins.map((a) => ({
             ...a,
@@ -831,13 +842,17 @@ export interface PersistedMetaInfo {
     resetNonce: number;
 }
 
+type LegacyCompatiblePersistedState = Partial<Omit<PersistedCmsDemoState, "version">> & {
+    version?: number;
+};
+
 export function readStoredStateMeta(): PersistedMetaInfo | null {
     if (typeof window === "undefined") return null;
     try {
         const raw = window.localStorage.getItem(CMS_STATE_STORAGE_KEY);
         if (!raw) return null;
-        const parsed = JSON.parse(raw) as Partial<PersistedCmsDemoState> | null;
-        if (!parsed || parsed.version !== CMS_DEMO_SCHEMA_VERSION) return null;
+        const parsed = JSON.parse(raw) as LegacyCompatiblePersistedState | null;
+        if (!parsed || (parsed.version !== 1 && parsed.version !== CMS_DEMO_SCHEMA_VERSION)) return null;
         return {
             version: CMS_DEMO_SCHEMA_VERSION,
             resetEpoch:
@@ -863,10 +878,10 @@ export function parsePersistedCmsState(raw: string): {
     warning: string | null;
     recoveredFromError: boolean;
 } {
-    const parsed = JSON.parse(raw) as Partial<PersistedCmsDemoState> | null;
+    const parsed = JSON.parse(raw) as LegacyCompatiblePersistedState | null;
     if (
         !parsed ||
-        parsed.version !== CMS_DEMO_SCHEMA_VERSION ||
+        (parsed.version !== 1 && parsed.version !== CMS_DEMO_SCHEMA_VERSION) ||
         !Array.isArray(parsed.leads) ||
         !Array.isArray(parsed.jobs) ||
         !Array.isArray(parsed.articles)
@@ -895,6 +910,9 @@ export function parsePersistedCmsState(raw: string): {
             ? Math.max(-365, Math.min(365, Math.trunc(parsed.clockOffsetDays)))
             : 0;
 
+    const migratedProfile = parsed.corporateProfile
+        ? { ...DEFAULT_CORPORATE_PROFILE, ...parsed.corporateProfile }
+        : DEFAULT_CORPORATE_PROFILE;
     const fallback = createDefaultPersistedCmsState(safeNonce, safeEpoch);
     const hydrated = resolveAssetsOnLoad(
         sanitizeStateForStorage({
@@ -914,6 +932,10 @@ export function parsePersistedCmsState(raw: string): {
             auditEvents: Array.isArray(parsed.auditEvents) ? parsed.auditEvents : fallback.auditEvents,
             exportRuns: Array.isArray(parsed.exportRuns) ? parsed.exportRuns : fallback.exportRuns,
             publicPages: Array.isArray(parsed.publicPages) ? parsed.publicPages : fallback.publicPages,
+            structuredContent:
+                parsed.version === 1 || !parsed.structuredContent
+                    ? createDefaultStructuredContentState(migratedProfile)
+                    : parsed.structuredContent,
             services: Array.isArray(parsed.services) ? parsed.services : fallback.services,
             admissions: Array.isArray(parsed.admissions) ? parsed.admissions : fallback.admissions,
             admins: Array.isArray(parsed.admins) ? parsed.admins : fallback.admins,
@@ -1126,6 +1148,10 @@ export function readBridgePayload(): DemoBridgePayload {
             publishedPages: Array.isArray(parsed.publishedPages) ? parsed.publishedPages : [],
             corporateProfile: parsed.corporateProfile ?? null,
             admissions: Array.isArray(parsed.admissions) ? parsed.admissions : [],
+            structuredContent:
+                parsed.structuredContent && typeof parsed.structuredContent === "object"
+                    ? parsed.structuredContent
+                    : null,
         };
     } catch {
         return {
@@ -1307,6 +1333,9 @@ export function syncBridgePublications(state: PersistedCmsDemoState): boolean {
                     location: sanitizeText(a.location, 120),
                     intakeWindow: sanitizeText(a.intakeWindow, 100),
                 })),
+            structuredContent: toBridgeStructuredContentPayload(
+                sanitizeStructuredContentState(state.structuredContent, state.corporateProfile),
+            ),
         };
         window.localStorage.setItem(DEMO_BRIDGE_STORAGE_KEY, JSON.stringify(nextBridge));
         return true;

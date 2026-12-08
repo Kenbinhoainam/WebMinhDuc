@@ -1,18 +1,39 @@
 import {ButtonLink} from './shared';
 import {HeroCurveDivider} from './CorporateLayers';
-import {useTranslation} from './i18n';
+import {pickBridgeLocalized, useStructuredPreviewContent} from './cms-structured-content';
+import {useLocale, useTranslation} from './i18n';
 import './hero-media.css';
 
 export default function HomeHero() {
+  const locale = useLocale();
   const t = useTranslation();
-  const jobLabel = t({vi: 'Tìm việc', en: 'Find a job', zh: '找工作', ko: '일자리 찾기', ja: '仕事を探す'});
-  const contactLabel = t({
+  const {homePage} = useStructuredPreviewContent();
+
+  const defaultJobLabel = t({vi: 'Tìm việc', en: 'Find a job', zh: '找工作', ko: '일자리 찾기', ja: '仕事を探す'});
+  const defaultContactLabel = t({
     vi: 'Gửi nhu cầu nhân lực',
     en: 'Request workforce support',
     zh: '提交用工需求',
     ko: '인력 지원 요청',
     ja: '人材の相談を送る',
   });
+
+  const heroTitle = homePage?.hero
+    ? pickBridgeLocalized(homePage.hero.title, locale, 'Kết nối việc làm – kiến tạo tương lai')
+    : 'Kết nối việc làm – kiến tạo tương lai';
+  const heroSubtitle = homePage?.hero
+    ? pickBridgeLocalized(
+        homePage.hero.subtitle,
+        locale,
+        'Nhân lực là tài sản · Đồng hành cùng nhà máy và doanh nghiệp FDI miền Bắc.',
+      )
+    : 'Nhân lực là tài sản · Đồng hành cùng nhà máy và doanh nghiệp FDI miền Bắc.';
+  const contactLabel = homePage?.hero
+    ? pickBridgeLocalized(homePage.hero.primaryCtaLabel, locale, defaultContactLabel)
+    : defaultContactLabel;
+  const jobLabel = homePage?.hero
+    ? pickBridgeLocalized(homePage.hero.secondaryCtaLabel, locale, defaultJobLabel)
+    : defaultJobLabel;
 
   return (
     <section
@@ -69,8 +90,8 @@ export default function HomeHero() {
               decoding="async"
             />
           </div>
-          <h1 className="pub-hero-title">Kết nối việc làm – kiến tạo tương lai</h1>
-          <p className="pub-hero-subtitle">Nhân lực là tài sản · Đồng hành cùng nhà máy và doanh nghiệp FDI miền Bắc.</p>
+          <h1 className="pub-hero-title">{heroTitle}</h1>
+          <p className="pub-hero-subtitle">{heroSubtitle}</p>
           <div className="hero-actions">
             <ButtonLink to="/#business-contact">{contactLabel}</ButtonLink>
             <ButtonLink to="/jobs" secondary>

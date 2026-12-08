@@ -27,6 +27,7 @@ export interface CardHeaderProps {
     actions?: ReactNode;
     noDivider?: boolean;
     compact?: boolean;
+    stackActions?: boolean;
     className?: string;
 }
 
@@ -37,12 +38,15 @@ export function CardHeader({
     actions,
     noDivider = false,
     compact = false,
+    stackActions = false,
     className,
 }: CardHeaderProps) {
     return (
         <div
             className={cx(
-                "flex flex-col gap-2.5 md:flex-row md:items-center md:justify-between",
+                stackActions
+                    ? "flex flex-col gap-3"
+                    : "flex flex-col gap-2.5 md:flex-row md:flex-wrap md:items-center md:justify-between",
                 compact ? "px-4 py-3 md:px-5 md:py-3.5" : "px-4 py-3.5 md:px-6 md:py-4.5",
                 !noDivider && "border-b border-secondary",
                 className,
@@ -57,7 +61,7 @@ export function CardHeader({
                 </div>
                 {subtitle ? <p className="mt-0.5 text-[13px] leading-[19px] font-normal text-tertiary md:text-[14px] md:leading-[20px]">{subtitle}</p> : null}
             </div>
-            {actions ? <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div> : null}
+            {actions ? <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2">{actions}</div> : null}
         </div>
     );
 }

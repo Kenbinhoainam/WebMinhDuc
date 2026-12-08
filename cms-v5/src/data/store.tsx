@@ -47,7 +47,15 @@ import {
     type ExportPiiMode,
 } from "./exportPipeline";
 import {
+    createDefaultStructuredContentState,
+    sanitizeStructuredContentState,
+    STRUCTURED_SECTION_LABELS,
+    type StructuredContentState,
+    type StructuredSectionKey,
+} from "./structuredContent";
+import {
     AUTH_SESSION_STORAGE_KEY,
+    CMS_DEMO_SCHEMA_VERSION,
     CMS_STATE_STORAGE_KEY,
     DEMO_BRIDGE_STORAGE_KEY,
     ingestBridgeSubmissions,
@@ -234,6 +242,19 @@ interface CmsStoreValue {
     ) => void;
     updatePublicPageSection: (pageKey: string, sectionKey: string, patch: Partial<PublicPageItem["sections"][number]>) => void;
     publishPublicPage: (pageKey: string) => void;
+    structuredContent: StructuredContentState;
+    saveStructuredDraft: <K extends StructuredSectionKey>(
+        sectionKey: K,
+        nextDraft: StructuredContentState[K]["draft"],
+        summary?: string,
+    ) => void;
+    publishStructuredSection: <K extends StructuredSectionKey>(
+        sectionKey: K,
+        summary?: string,
+        overrideDraft?: StructuredContentState[K]["draft"],
+    ) => void;
+    restoreStructuredRevision: <K extends StructuredSectionKey>(sectionKey: K, revisionId: string) => void;
+    resetStructuredSection: <K extends StructuredSectionKey>(sectionKey: K) => void;
     saveServicePillar: (service: ServicePillar) => void;
     addTaxonomy: (tax: Omit<ContentTaxonomy, "id">) => void;
     addExportRun: (run: Omit<ExportRunRecord, "id" | "at">) => void;
@@ -367,10 +388,17 @@ export function CmsStoreProvider({
     const [auditEvents, setAuditEvents] = useState<AuditEvent[]>(initialBoot.state.auditEvents);
     const [exportRuns, setExportRuns] = useState<ExportRunRecord[]>(initialBoot.state.exportRuns);
     const [publicPages, setPublicPages] = useState<PublicPageItem[]>(initialBoot.state.publicPages);
+    const [structuredContent, setStructuredContent] = useState<StructuredContentState>(
+        initialBoot.state.structuredContent,
+    );
+    const structuredContentRef = useRef<StructuredContentState>(structuredContent);
+    structuredContentRef.current = structuredContent;
     const [services, setServices] = useState<ServicePillar[]>(initialBoot.state.services);
     const [admissions, setAdmissions] = useState<AdmissionsProgram[]>(initialBoot.state.admissions);
     const [admins, setAdmins] = useState<AdminUser[]>(initialBoot.state.admins);
     const [corporateProfile, setCorporateProfile] = useState<CorporateProfileState>(initialBoot.state.corporateProfile);
+    const corporateProfileRef = useRef<CorporateProfileState>(corporateProfile);
+    corporateProfileRef.current = corporateProfile;
     const [seoConfig, setSeoConfig] = useState<SeoConfigState>(initialBoot.state.seoConfig);
     const [systemSettings, setSystemSettings] = useState<SystemSettingsState>(initialBoot.state.systemSettings);
     const [sessions, setSessions] = useState<ActiveSessionRow[]>(initialBoot.state.sessions);
@@ -397,7 +425,7 @@ export function CmsStoreProvider({
 
     const currentSnapshot: PersistedCmsDemoState = useMemo(
         () => ({
-            version: 1,
+            version: CMS_DEMO_SCHEMA_VERSION,
             resetEpoch,
             stateRevision: lastCommittedMetaRef.current.stateRevision,
             resetNonce,
@@ -414,6 +442,7 @@ export function CmsStoreProvider({
             auditEvents,
             exportRuns,
             publicPages,
+            structuredContent,
             services,
             admissions,
             admins,
@@ -445,6 +474,7 @@ export function CmsStoreProvider({
             auditEvents,
             exportRuns,
             publicPages,
+            structuredContent,
             services,
             admissions,
             admins,
@@ -487,6 +517,7 @@ export function CmsStoreProvider({
         setAuditEvents(next.auditEvents);
         setExportRuns(next.exportRuns);
         setPublicPages(next.publicPages);
+        setStructuredContent(next.structuredContent);
         setServices(next.services);
         setAdmissions(next.admissions);
         setAdmins(next.admins);
@@ -1470,6 +1501,177 @@ export function CmsStoreProvider({
         [addAuditEvent],
     );
 
+    const saveStructuredDraft = useCallback(
+        <K extends StructuredSectionKey>(
+            sectionKey: K,
+            nextDraft: StructuredContentState[K]["draft"],
+            summary = "Lưu bản nháp nội dung có cấu trúc",
+        ) => {
+            const stamp = nowDisplay();
+            const currentProfile = corporateProfileRef.current;
+            setStructuredContent((prev) =>
+                sanitizeStructuredContentState(
+                    {
+                        ...prev,
+                        [sectionKey]: {
+                            ...prev[sectionKey],
+                            status: "DRAFT",
+                            hasUnpublishedChanges: true,
+                            updatedAt: stamp,
+                            draft: nextDraft,
+                        },
+                    },
+                    currentProfile,
+                ),
+            );
+            addAuditEvent("CONTENT_DRAFT_SAVED", sectionKey, `${STRUCTURED_SECTION_LABELS[sectionKey]}: ${summary}`);
+        },
+        [addAuditEvent, nowDisplay],
+    );
+
+    const publishStructuredSection = useCallback(
+        <K extends StructuredSectionKey>(
+            sectionKey: K,
+            summary = "Xuất bản xem trước nội dung có cấu trúc",
+            overrideDraft?: StructuredContentState[K]["draft"],
+        ) => {
+            const stamp = nowDisplay();
+            const revId = `rev-${sectionKey}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+            const actor = admins.find((a) => a.id === authSession.adminId) ?? CURRENT_ADMIN;
+            const currentProfile = corporateProfileRef.current;
+            const currentStructured = structuredContentRef.current;
+            const candidateDraft = (overrideDraft ?? currentStructured[sectionKey].draft) as StructuredContentState[K]["draft"];
+            const sanitizedPreview = sanitizeStructuredContentState(
+                {
+                    ...currentStructured,
+                    [sectionKey]: {
+                        ...currentStructured[sectionKey],
+                        draft: structuredClone(candidateDraft),
+                        published: structuredClone(candidateDraft),
+                    },
+                },
+                currentProfile,
+            );
+            setStructuredContent((prev) => {
+                const sec = prev[sectionKey];
+                const nextVersion = sec.version + 1;
+                const nextSnap = structuredClone(overrideDraft ?? sec.draft);
+                const nextRevs = [
+                    {
+                        id: revId,
+                        version: nextVersion,
+                        createdAt: stamp,
+                        author: actor.name,
+                        summary,
+                        triggerKind: "PUBLISH" as const,
+                        snapshot: structuredClone(nextSnap),
+                    },
+                    ...sec.revisions,
+                ].slice(0, 12);
+                return sanitizeStructuredContentState(
+                    {
+                        ...prev,
+                        [sectionKey]: {
+                            status: "PUBLISHED",
+                            version: nextVersion,
+                            hasUnpublishedChanges: false,
+                            updatedAt: stamp,
+                            publishedAt: stamp,
+                            draft: structuredClone(nextSnap),
+                            published: nextSnap,
+                            revisions: nextRevs,
+                        },
+                    },
+                    currentProfile,
+                );
+            });
+            if (sectionKey === "aboutCorporate") {
+                const prof = sanitizedPreview.aboutCorporate.published.corporateProfile;
+                setCorporateProfile({
+                    heading: prof.heading,
+                    summary: prof.summary,
+                    brochureFile: prof.brochureFile,
+                    ctaLabel: prof.ctaLabel,
+                    updatedAt: stamp,
+                });
+            }
+            addAuditEvent("CONTENT_PUBLISHED", sectionKey, `${STRUCTURED_SECTION_LABELS[sectionKey]}: ${summary}`);
+        },
+        [addAuditEvent, admins, authSession.adminId, nowDisplay],
+    );
+
+    const restoreStructuredRevision = useCallback(
+        <K extends StructuredSectionKey>(sectionKey: K, revisionId: string) => {
+            const currentStructured = structuredContentRef.current;
+            const target = currentStructured[sectionKey].revisions.find((r) => r.id === revisionId);
+            if (!target) return;
+            const stamp = nowDisplay();
+            const preRevId = `rev-${sectionKey}-${Date.now().toString(36)}-pre-${Math.random().toString(36).slice(2, 6)}`;
+            const actor = admins.find((a) => a.id === authSession.adminId) ?? CURRENT_ADMIN;
+            const currentProfile = corporateProfileRef.current;
+            setStructuredContent((prev) => {
+                const sec = prev[sectionKey];
+                const rev = sec.revisions.find((r) => r.id === revisionId) ?? target;
+                const checkpointVersion = sec.version + 1;
+                const nextRevs = [
+                    {
+                        id: preRevId,
+                        version: checkpointVersion,
+                        createdAt: stamp,
+                        author: actor.name,
+                        summary: `Lưu điểm khôi phục trước khi nạp lại v${rev.version}`,
+                        triggerKind: "PRE_RESTORE" as const,
+                        snapshot: structuredClone(sec.draft),
+                    },
+                    ...sec.revisions,
+                ].slice(0, 12);
+                return sanitizeStructuredContentState(
+                    {
+                        ...prev,
+                        [sectionKey]: {
+                            ...sec,
+                            status: "DRAFT",
+                            version: checkpointVersion,
+                            hasUnpublishedChanges: true,
+                            updatedAt: stamp,
+                            draft: structuredClone(rev.snapshot),
+                            revisions: nextRevs,
+                        },
+                    },
+                    currentProfile,
+                );
+            });
+            addAuditEvent(
+                "CONTENT_REVISION_RESTORED",
+                sectionKey,
+                `${STRUCTURED_SECTION_LABELS[sectionKey]}: Khôi phục v${target.version} vào bản nháp`,
+            );
+        },
+        [addAuditEvent, admins, authSession.adminId, nowDisplay],
+    );
+
+    const resetStructuredSection = useCallback(
+        <K extends StructuredSectionKey>(sectionKey: K) => {
+            const stamp = nowDisplay();
+            const defaults = createDefaultStructuredContentState(corporateProfileRef.current);
+            setStructuredContent((prev) => ({
+                ...prev,
+                [sectionKey]: {
+                    ...defaults[sectionKey],
+                    updatedAt: stamp,
+                    publishedAt: prev[sectionKey].publishedAt,
+                    version: prev[sectionKey].version + 1,
+                    hasUnpublishedChanges: true,
+                    status: "DRAFT",
+                    published: prev[sectionKey].published,
+                    revisions: prev[sectionKey].revisions,
+                },
+            }));
+            addAuditEvent("CONTENT_SECTION_RESET", sectionKey, `Đặt lại bản nháp mặc định cho ${STRUCTURED_SECTION_LABELS[sectionKey]}`);
+        },
+        [addAuditEvent, nowDisplay],
+    );
+
     const saveServicePillar = useCallback(
         (service: ServicePillar) => {
             setServices((prev) => prev.map((s) => (s.id === service.id ? service : s)));
@@ -1665,6 +1867,39 @@ export function CmsStoreProvider({
         (next: Omit<CorporateProfileState, "updatedAt">) => {
             const stamp = nowDisplay();
             setCorporateProfile({ ...next, updatedAt: stamp });
+            setStructuredContent((prev) =>
+                sanitizeStructuredContentState(
+                    {
+                        ...prev,
+                        aboutCorporate: {
+                            ...prev.aboutCorporate,
+                            updatedAt: stamp,
+                            publishedAt: stamp,
+                            draft: {
+                                ...prev.aboutCorporate.draft,
+                                corporateProfile: {
+                                    ...prev.aboutCorporate.draft.corporateProfile,
+                                    heading: next.heading,
+                                    summary: next.summary,
+                                    brochureFile: next.brochureFile,
+                                    ctaLabel: next.ctaLabel,
+                                },
+                            },
+                            published: {
+                                ...prev.aboutCorporate.published,
+                                corporateProfile: {
+                                    ...prev.aboutCorporate.published.corporateProfile,
+                                    heading: next.heading,
+                                    summary: next.summary,
+                                    brochureFile: next.brochureFile,
+                                    ctaLabel: next.ctaLabel,
+                                },
+                            },
+                        },
+                    },
+                    { ...next, updatedAt: stamp },
+                ),
+            );
             addAuditEvent("PROFILE_UPDATED", "ABOUT_PROFILE", `Cập nhật Hồ sơ năng lực (${next.brochureFile})`);
         },
         [addAuditEvent, nowDisplay],
@@ -1899,6 +2134,11 @@ export function CmsStoreProvider({
             upsertArticleTranslation,
             updatePublicPageSection,
             publishPublicPage,
+            structuredContent,
+            saveStructuredDraft,
+            publishStructuredSection,
+            restoreStructuredRevision,
+            resetStructuredSection,
             saveServicePillar,
             addTaxonomy,
             addExportRun,
@@ -1987,6 +2227,11 @@ export function CmsStoreProvider({
             upsertArticleTranslation,
             updatePublicPageSection,
             publishPublicPage,
+            structuredContent,
+            saveStructuredDraft,
+            publishStructuredSection,
+            restoreStructuredRevision,
+            resetStructuredSection,
             saveServicePillar,
             addTaxonomy,
             addExportRun,

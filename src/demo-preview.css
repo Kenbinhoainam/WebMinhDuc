@@ -1,4 +1,7 @@
 .demo-preview-banner {
+  position: relative;
+  z-index: 15;
+  margin-top: 80px;
   background: #eff6ff;
   border-bottom: 1px solid #bfdbfe;
   color: #1e3a8a;
@@ -60,6 +63,22 @@
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
+}
+
+.demo-preview-banner[data-preview-mode="draft"] {
+  background: #fffbeb;
+  border-bottom-color: #fde68a;
+  color: #92400e;
+}
+
+.demo-preview-banner[data-preview-mode="draft"] .demo-preview-badge {
+  background: #b45309;
+}
+
+.demo-preview-banner[data-preview-mode="draft"] a.demo-preview-cms-link,
+.demo-preview-banner[data-preview-mode="draft"] .demo-preview-exit {
+  color: #92400e;
+  border-color: #fcd34d;
 }
 
 .demo-preview-exit:hover {

@@ -75,14 +75,27 @@
       "release_run": "https://github.com/Kenbinhoainam/WebMinhDuc/actions/runs/48004269105",
       "po_approval_url": "https://github.com/Kenbinhoainam/WebMinhDuc/pull/77#issuecomment-7508437946",
       "preview_status": "DIRECT_OFFICIAL_RELEASE_APPROVED",
-      "live_status": "ACTIVE_LIVE_ROLLBACK_ANCHOR"
+      "live_status": "SUPERSEDED_BY_E87A0D6F"
     },
     {
       "candidate_id": "CAND-20261208-WAVE-B-PII-V2",
       "wave": "Wave B — CMS PII Protection V2 (CMS-PII-V2)",
       "branch": "feat/cms-v2-public-hotfix",
+      "source_sha": "e87a0d6f8d27647ade4e4cfbfa0ec791f2225847",
       "base_sha": "76990358c9782d8e5f69404ae80d5cf664d2dcae",
-      "preview_status": "LOCAL_IMPLEMENTATION_IN_PROGRESS",
+      "artifact_sha256": "3e0e6314915ef1b2dd417a22624fdcb6940a27c9b695f163ad340668ed9ed79f",
+      "ci_evidence": "https://github.com/Kenbinhoainam/WebMinhDuc/actions/runs/48010398022",
+      "release_run": "https://github.com/Kenbinhoainam/WebMinhDuc/actions/runs/48011412632",
+      "po_approval_url": "https://github.com/Kenbinhoainam/WebMinhDuc/pull/77#issuecomment-7509620974",
+      "preview_status": "DIRECT_OFFICIAL_RELEASE_APPROVED",
+      "live_status": "ACTIVE_LIVE_ROLLBACK_ANCHOR"
+    },
+    {
+      "candidate_id": "CAND-20261208-WAVE-C-CONTENT-V2",
+      "wave": "Wave C — CMS Structured Content Management V2 (CMS-CONTENT-V2)",
+      "branch": "feat/cms-v2-public-hotfix",
+      "base_sha": "e87a0d6f8d27647ade4e4cfbfa0ec791f2225847",
+      "preview_status": "LOCAL_IMPLEMENTATION_COMPLETE",
       "live_status": "PENDING_RELEASE"
     }
   ]

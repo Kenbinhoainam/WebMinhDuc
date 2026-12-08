@@ -1,9 +1,15 @@
-import {useEffect, useRef, useState, type KeyboardEvent} from 'react';
+import {useEffect, useRef, useState, type CSSProperties, type KeyboardEvent} from 'react';
 import {Link, useLocation, useNavigationType} from 'react-router-dom';
 import {ArrowRight, ChevronLeft, ChevronRight, MapPin, Pause, Play} from 'lucide-react';
 import {CoreValueIcon, IndustrialSkyline, WorldMapDots, type CoreValueIconKind} from '../../CorporateLayers';
 import {homeStats} from '../../HomeAbout';
 import {PartnersShowcase} from '../../PartnersShowcase';
+import {
+  resolveBridgeStructuredAssetSrc,
+  type BridgeAboutCorporateData,
+  type BridgeHistoryTimelineData,
+} from '../../cms-demo-bridge';
+import {pickBridgeLocalized, useStructuredPreviewContent} from '../../cms-structured-content';
 import {DemoPreviewBanner, useClientDemoBridge} from '../../DemoPreviewBanner';
 import {useLocale, useTranslation} from '../../i18n';
 import {AnimatedNumber, AnimatedNumberGroup, RevealFrame} from '../../motion';
@@ -154,7 +160,25 @@ const credentials: readonly LegalCredential[] = [
   },
 ];
 
-function OpenLetterSection() {
+const DEFAULT_VISION_BODY =
+  'Trở thành đối tác chiến lược tin cậy của doanh nghiệp trên cả nước, được người lao động tin tưởng và xã hội ghi nhận; dẫn đầu thị trường cung ứng lao động chất lượng cao, tạo giá trị bền vững cho doanh nghiệp và xã hội.';
+const DEFAULT_SPOTLIGHT_NOTE =
+  'Các mốc năm chi tiết được đối chiếu theo hồ sơ doanh nghiệp chính thức.';
+
+function OpenLetterSection({preview}: {preview?: BridgeAboutCorporateData['openLetter'] | null}) {
+  const locale = useLocale();
+  const heading = preview ? pickBridgeLocalized(preview.heading, locale, 'THƯ NGỎ') : 'THƯ NGỎ';
+  const salutation = preview
+    ? pickBridgeLocalized(preview.salutation, locale, 'Kính gửi Quý Khách hàng và Quý Đối tác,')
+    : 'Kính gửi Quý Khách hàng và Quý Đối tác,';
+  const paragraphs = preview
+    ? preview.paragraphs.map(item => pickBridgeLocalized(item, locale, '')).filter(Boolean)
+    : [];
+  const signoff = preview ? pickBridgeLocalized(preview.signoff, locale, 'Trân trọng,') : 'Trân trọng,';
+  const signature = preview
+    ? pickBridgeLocalized(preview.signature, locale, 'Công ty TNHH Nhân lực Minh Đức Vina')
+    : 'Công ty TNHH Nhân lực Minh Đức Vina';
+
   return (
     <section id="open-letter" className="section about-openletter" aria-labelledby="open-letter-heading">
       <WorldMapDots className="about-openletter-watermark" />
@@ -162,24 +186,30 @@ function OpenLetterSection() {
         <RevealFrame effect="left" delayMs={300} className="about-openletter-copy">
           <div className="about-heading-bar-row">
             <span className="about-accent-bar" aria-hidden="true" />
-            <h2 id="open-letter-heading">THƯ NGỎ</h2>
+            <h2 id="open-letter-heading">{heading}</h2>
           </div>
-          <p className="about-letter-salutation">Kính gửi Quý Khách hàng và Quý Đối tác,</p>
-          <p>
-            Lời đầu tiên, thay mặt Công ty TNHH Nhân lực Minh Đức Vina, chúng tôi xin gửi tới Quý Khách hàng và Quý Đối tác lời chào trân trọng cùng lời chúc sức khỏe, an khang và thịnh vượng.
-          </p>
-          <p>
-            Với vai trò là cầu nối tin cậy giữa doanh nghiệp sản xuất, doanh nghiệp FDI và người lao động tại Bắc Ninh, Hải Phòng, Quảng Ninh cùng các khu công nghiệp phía Bắc, Minh Đức Vina luôn lắng nghe bài toán vận hành thực tế của từng nhà máy để đề xuất phương án nhân sự phù hợp.
-          </p>
-          <p>
-            Thấu hiểu rằng nhân sự là nguồn lực cốt lõi quyết định sự ổn định của dây chuyền sản xuất, chúng tôi kiên định với triết lý <strong>“Nhân lực là tài sản”</strong> — giữ vững sự minh bạch, tận tâm trong hỗ trợ và trách nhiệm trong từng kết nối.
-          </p>
-          <p>
-            Rất hân hạnh được đồng hành và kiến tạo những giá trị thịnh vượng cùng Quý Khách hàng và Quý Đối tác.
-          </p>
-          <p className="about-letter-signoff">Trân trọng,</p>
+          <p className="about-letter-salutation">{salutation}</p>
+          {paragraphs.length > 0 ? (
+            paragraphs.map((paragraph, idx) => <p key={idx}>{paragraph}</p>)
+          ) : (
+            <>
+              <p>
+                Lời đầu tiên, thay mặt Công ty TNHH Nhân lực Minh Đức Vina, chúng tôi xin gửi tới Quý Khách hàng và Quý Đối tác lời chào trân trọng cùng lời chúc sức khỏe, an khang và thịnh vượng.
+              </p>
+              <p>
+                Với vai trò là cầu nối tin cậy giữa doanh nghiệp sản xuất, doanh nghiệp FDI và người lao động tại Bắc Ninh, Hải Phòng, Quảng Ninh cùng các khu công nghiệp phía Bắc, Minh Đức Vina luôn lắng nghe bài toán vận hành thực tế của từng nhà máy để đề xuất phương án nhân sự phù hợp.
+              </p>
+              <p>
+                Thấu hiểu rằng nhân sự là nguồn lực cốt lõi quyết định sự ổn định của dây chuyền sản xuất, chúng tôi kiên định với triết lý <strong>“Nhân lực là tài sản”</strong> — giữ vững sự minh bạch, tận tâm trong hỗ trợ và trách nhiệm trong từng kết nối.
+              </p>
+              <p>
+                Rất hân hạnh được đồng hành và kiến tạo những giá trị thịnh vượng cùng Quý Khách hàng và Quý Đối tác.
+              </p>
+            </>
+          )}
+          <p className="about-letter-signoff">{signoff}</p>
           <div className="about-letter-signature">
-            <strong>Công ty TNHH Nhân lực Minh Đức Vina</strong>
+            <strong>{signature}</strong>
           </div>
         </RevealFrame>
 
@@ -200,10 +230,66 @@ function OpenLetterSection() {
   );
 }
 
-function HistorySection() {
+type RenderedHistoryPhase = {
+  key: string;
+  stage: string;
+  label: string;
+  title: string;
+  text: string;
+  detail: string;
+  image: string;
+  alt: string;
+  featured: boolean;
+};
+
+function HistorySection({preview}: {preview?: BridgeHistoryTimelineData | null}) {
+  const locale = useLocale();
   const [phase, setPhase] = useState(0);
   const [spotlightOpen, setSpotlightOpen] = useState(false);
   const [detail, setDetail] = useState(false);
+
+  const activePhases: RenderedHistoryPhase[] = (() => {
+    if (preview?.items?.length) {
+      const visible = [...preview.items]
+        .filter(item => item.visible !== false)
+        .sort((a, b) => a.order - b.order);
+      if (visible.length > 0) {
+        return visible.map((item, idx) => {
+          const fallback = phases[idx] ?? phases[phases.length - 1];
+          return {
+            key: item.id,
+            stage: item.yearOrStage || fallback.stage,
+            label: pickBridgeLocalized(item.badge, locale, item.yearOrStage || fallback.label),
+            title: pickBridgeLocalized(item.title, locale, fallback.title),
+            text: pickBridgeLocalized(item.summary, locale, fallback.text),
+            detail: pickBridgeLocalized(item.detail, locale, pickBridgeLocalized(item.summary, locale, fallback.detail)),
+            image: resolveBridgeStructuredAssetSrc(item.image, fallback.image),
+            alt: pickBridgeLocalized(item.imageAlt, locale, fallback.alt),
+            featured: Boolean(item.featured),
+          };
+        });
+      }
+    }
+    return phases.map((item, idx) => ({
+      key: item.stage,
+      stage: item.stage,
+      label: item.label,
+      title: item.title,
+      text: item.text,
+      detail: item.detail,
+      image: item.image,
+      alt: item.alt,
+      featured: idx === phases.length - 1,
+    }));
+  })();
+
+  const safePhase = Math.max(0, Math.min(phase, activePhases.length - 1));
+  const sectionHeading = preview
+    ? pickBridgeLocalized(preview.sectionHeading, locale, 'LỊCH SỬ HÌNH THÀNH')
+    : 'LỊCH SỬ HÌNH THÀNH';
+  const spotlightNote = preview
+    ? pickBridgeLocalized(preview.spotlightNote, locale, DEFAULT_SPOTLIGHT_NOTE)
+    : DEFAULT_SPOTLIGHT_NOTE;
 
   const keyboard = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
     if (event.key === 'Enter' || event.key === ' ') {
@@ -213,10 +299,10 @@ function HistorySection() {
       return;
     }
     const targets: Record<string, number> = {
-      ArrowRight: (index + 1) % phases.length,
-      ArrowLeft: (index + phases.length - 1) % phases.length,
+      ArrowRight: (index + 1) % activePhases.length,
+      ArrowLeft: (index + activePhases.length - 1) % activePhases.length,
       Home: 0,
-      End: phases.length - 1,
+      End: activePhases.length - 1,
     };
     const next = targets[event.key];
     if (next === undefined) return;
@@ -226,7 +312,7 @@ function HistorySection() {
     document.getElementById('history-tab-' + next)?.focus();
   };
 
-  const activePhase = phases[phase];
+  const activePhase = activePhases[safePhase];
 
   return (
     <section
@@ -236,7 +322,7 @@ function HistorySection() {
       onKeyDown={event => {
         if (event.key === 'Escape' && spotlightOpen && !detail) {
           setSpotlightOpen(false);
-          document.getElementById('history-tab-' + phase)?.focus();
+          document.getElementById('history-tab-' + safePhase)?.focus();
         }
       }}
     >
@@ -244,17 +330,26 @@ function HistorySection() {
       <div className="container about-history-inner">
         <RevealFrame effect="zoom" delayMs={300}>
           <div className="pub-section-head pub-section-head--center about-history-head">
-            <h2 id="history-heading">LỊCH SỬ HÌNH THÀNH</h2>
+            <h2 id="history-heading">{sectionHeading}</h2>
           </div>
         </RevealFrame>
 
         <RevealFrame effect="up" delayMs={300}>
-          <div className="about-timeline-track" role="tablist" aria-label="Các giai đoạn phát triển">
-            {phases.map((item, index) => {
-              const selected = phase === index;
+          <div
+            className="about-timeline-track"
+            role="tablist"
+            aria-label="Các giai đoạn phát triển"
+            style={
+              activePhases.length !== 4
+                ? ({'--timeline-count': Math.min(6, activePhases.length)} as CSSProperties)
+                : undefined
+            }
+          >
+            {activePhases.map((item, index) => {
+              const selected = safePhase === index;
               return (
                 <button
-                  key={item.stage}
+                  key={item.key}
                   type="button"
                   role="tab"
                   id={'history-tab-' + index}
@@ -283,12 +378,13 @@ function HistorySection() {
         <article
           id="history-panel"
           role="tabpanel"
-          aria-labelledby={'history-tab-' + phase}
+          aria-labelledby={'history-tab-' + safePhase}
           className={`about-history-spotlight${spotlightOpen ? ' is-expanded' : ' is-compact'}`}
         >
           <div className="about-history-spotlight-copy">
             <div className="about-history-spotlight-header">
               <span className="about-history-stage-badge">{activePhase.stage}</span>
+              {preview && activePhase.featured && <span className="demo-preview-badge">Dấu mốc nổi bật</span>}
               <h3>{activePhase.title}</h3>
             </div>
             <p>{activePhase.detail}</p>
@@ -310,11 +406,7 @@ function HistorySection() {
               >
                 {spotlightOpen ? 'Thu gọn' : 'Mở rộng'}
               </button>
-              {spotlightOpen && (
-                <span className="about-history-note">
-                  Các mốc năm chi tiết được đối chiếu theo hồ sơ doanh nghiệp chính thức.
-                </span>
-              )}
+              {spotlightOpen && <span className="about-history-note">{spotlightNote}</span>}
             </div>
           </div>
         </article>
@@ -331,7 +423,19 @@ function HistorySection() {
   );
 }
 
-function VisionMissionSection() {
+function VisionMissionSection({preview}: {preview?: BridgeAboutCorporateData | null}) {
+  const locale = useLocale();
+  const visionHeading = preview ? pickBridgeLocalized(preview.vision.heading, locale, 'TẦM NHÌN') : 'TẦM NHÌN';
+  const visionBody = preview ? pickBridgeLocalized(preview.vision.body, locale, DEFAULT_VISION_BODY) : DEFAULT_VISION_BODY;
+  const missionHeading = preview ? pickBridgeLocalized(preview.mission.heading, locale, 'SỨ MỆNH') : 'SỨ MỆNH';
+  const pillars = preview?.mission.pillars?.length
+    ? preview.mission.pillars.map((item, idx) => ({
+        id: item.id,
+        title: pickBridgeLocalized(item.title, locale, missionPillars[idx]?.title ?? ''),
+        text: pickBridgeLocalized(item.text, locale, missionPillars[idx]?.text ?? ''),
+      }))
+    : missionPillars.map((item, idx) => ({id: `pillar-${idx}`, title: item.title, text: item.text}));
+
   return (
     <section id="vision-mission" className="section about-vm" aria-labelledby="vision-mission-heading">
       <div className="container">
@@ -340,10 +444,8 @@ function VisionMissionSection() {
             <article className="about-vm-card about-vm-card--vision">
               <span className="about-vm-bar" aria-hidden="true" />
               <div className="about-vm-card-content">
-                <h2 id="vision-mission-heading">TẦM NHÌN</h2>
-                <p>
-                  Trở thành đối tác chiến lược tin cậy của doanh nghiệp trên cả nước, được người lao động tin tưởng và xã hội ghi nhận; dẫn đầu thị trường cung ứng lao động chất lượng cao, tạo giá trị bền vững cho doanh nghiệp và xã hội.
-                </p>
+                <h2 id="vision-mission-heading">{visionHeading}</h2>
+                <p>{visionBody}</p>
               </div>
             </article>
 
@@ -372,10 +474,10 @@ function VisionMissionSection() {
             <article className="about-vm-card about-vm-card--mission">
               <span className="about-vm-bar" aria-hidden="true" />
               <div className="about-vm-card-content">
-                <h3>SỨ MỆNH</h3>
+                <h3>{missionHeading}</h3>
                 <ul className="about-mission-list">
-                  {missionPillars.map(item => (
-                    <li key={item.title}>
+                  {pillars.map(item => (
+                    <li key={item.id}>
                       <strong>{item.title} — </strong>
                       <span>{item.text}</span>
                     </li>
@@ -390,8 +492,20 @@ function VisionMissionSection() {
   );
 }
 
-function CoreValuesSection() {
+function CoreValuesSection({preview}: {preview?: BridgeAboutCorporateData['coreValues'] | null}) {
   const locale = useLocale();
+  const heading = preview ? pickBridgeLocalized(preview.heading, locale, 'GIÁ TRỊ CỐT LÕI') : 'GIÁ TRỊ CỐT LÕI';
+  const values = coreValues.map(value => {
+    const override = preview?.items?.find(item => item.kind === value.kind);
+    if (!override) return value;
+    return {
+      kind: value.kind,
+      vi: override.vi.trim() || value.vi,
+      en: override.en.trim() || value.en,
+      text: pickBridgeLocalized(override.text, locale, value.text),
+    };
+  });
+
   return (
     <section id="core-values" className="section about-values-band" aria-labelledby="core-values-heading">
       <div className="container">
@@ -399,12 +513,12 @@ function CoreValuesSection() {
           <IndustrialSkyline />
           <RevealFrame effect="zoom" delayMs={300}>
             <div className="pub-section-head pub-section-head--center about-values-head">
-              <h2 id="core-values-heading">GIÁ TRỊ CỐT LÕI</h2>
+              <h2 id="core-values-heading">{heading}</h2>
               <span className="about-red-rule" aria-hidden="true" />
             </div>
           </RevealFrame>
           <div className="about-values-row">
-            {coreValues.map((value, index) => (
+            {values.map((value, index) => (
               <RevealFrame key={value.kind} effect="up" delayMs={Math.min(300, index * 70)} className="about-value-item">
                 <article className="about-value-card">
                   <div className="about-value-sphere">
@@ -425,19 +539,34 @@ function CoreValuesSection() {
   );
 }
 
-function AboutLeadership() {
+function AboutLeadership({preview}: {preview?: BridgeAboutCorporateData['leadership'] | null}) {
+  const locale = useLocale();
   const [activeLeader, setActiveLeader] = useState<LeaderProfile | null>(null);
+  const heading = preview ? pickBridgeLocalized(preview.heading, locale, 'ĐỘI NGŨ LÃNH ĐẠO') : 'ĐỘI NGŨ LÃNH ĐẠO';
+  const members: LeaderProfile[] = leadership.map((leader, idx) => {
+    const match = preview?.members?.find(member => member.name === leader.name) ?? preview?.members?.[idx];
+    if (!match) return leader;
+    return {
+      name: leader.name,
+      image: leader.image,
+      role: pickBridgeLocalized(match.role, locale, leader.role),
+      branch: pickBridgeLocalized(match.branch, locale, leader.branch),
+      alt: pickBridgeLocalized(match.alt, locale, leader.alt),
+      bio: pickBridgeLocalized(match.bio, locale, leader.bio),
+    };
+  });
+
   return (
     <section id="leadership" className="section about-leadership" aria-labelledby="about-leadership-heading">
       <div className="container">
         <RevealFrame effect="zoom" delayMs={300}>
           <div className="pub-section-head pub-section-head--center about-leadership-head">
-            <h2 id="about-leadership-heading">ĐỘI NGŨ LÃNH ĐẠO</h2>
+            <h2 id="about-leadership-heading">{heading}</h2>
             <span className="about-red-rule" aria-hidden="true" />
           </div>
         </RevealFrame>
         <div className="about-leadership-grid">
-          {leadership.map((leader, index) => (
+          {members.map((leader, index) => (
             <RevealFrame key={leader.name} effect="up" delayMs={index * 120}>
               <button
                 type="button"
@@ -624,8 +753,11 @@ function AboutCertifications() {
 
 export function AboutPage() {
   const t = useTranslation();
+  const locale = useLocale();
   const {hash, key} = useLocation();
   const {demoPreview, bridge} = useClientDemoBridge();
+  const {historyTimeline, aboutCorporate} = useStructuredPreviewContent();
+  const previewProfile = demoPreview ? (aboutCorporate?.corporateProfile ?? bridge?.corporateProfile ?? null) : null;
   const navType = useNavigationType();
   const previousKey = useRef<string | null>(null);
 
@@ -673,16 +805,26 @@ export function AboutPage() {
 
         <div className="container about-profile-inner">
           <div className="about-profile-copy">
-            <h1 id="about-profile-heading">Hồ sơ năng lực</h1>
+            <h1 id="about-profile-heading">
+              {demoPreview && aboutCorporate
+                ? pickBridgeLocalized(aboutCorporate.corporateProfile.eyebrow, locale, 'Hồ sơ năng lực')
+                : 'Hồ sơ năng lực'}
+            </h1>
             <h2 id="about-profile-title" className="about-profile-kicker">
-              Đồng hành cùng doanh nghiệp trong tuyển dụng, cung ứng và quản lý nguồn nhân lực — nhanh chóng, chuyên nghiệp và bền vững.
+              {demoPreview && aboutCorporate
+                ? pickBridgeLocalized(
+                    aboutCorporate.corporateProfile.kicker,
+                    locale,
+                    'Đồng hành cùng doanh nghiệp trong tuyển dụng, cung ứng và quản lý nguồn nhân lực — nhanh chóng, chuyên nghiệp và bền vững.',
+                  )
+                : 'Đồng hành cùng doanh nghiệp trong tuyển dụng, cung ứng và quản lý nguồn nhân lực — nhanh chóng, chuyên nghiệp và bền vững.'}
             </h2>
 
-            {demoPreview && bridge?.corporateProfile && (
+            {previewProfile && (
               <div className="about-profile-demo-card" data-testid="demo-corporate-profile-preview">
                 <span className="demo-preview-badge">Hồ sơ năng lực đã cập nhật từ CMS</span>
-                <h3>{bridge.corporateProfile.heading}</h3>
-                <p>{bridge.corporateProfile.summary}</p>
+                <h3>{previewProfile.heading || bridge?.corporateProfile?.heading}</h3>
+                <p>{previewProfile.summary || bridge?.corporateProfile?.summary}</p>
               </div>
             )}
 
@@ -715,11 +857,11 @@ export function AboutPage() {
         </div>
       </section>
 
-      <OpenLetterSection />
-      <HistorySection />
-      <VisionMissionSection />
-      <CoreValuesSection />
-      <AboutLeadership />
+      <OpenLetterSection preview={aboutCorporate?.openLetter} />
+      <HistorySection preview={historyTimeline} />
+      <VisionMissionSection preview={aboutCorporate} />
+      <CoreValuesSection preview={aboutCorporate?.coreValues} />
+      <AboutLeadership preview={aboutCorporate?.leadership} />
 
       <PartnersShowcase
         id="partners"

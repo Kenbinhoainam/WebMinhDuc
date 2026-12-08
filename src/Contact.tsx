@@ -2,6 +2,8 @@ import {useRef, useState} from 'react';
 import {Link, useSearchParams} from 'react-router-dom';
 import {CalendarDays, Mail, MapPin, MessageCircle, Phone} from 'lucide-react';
 import {company} from './company';
+import {pickBridgeLocalized, useStructuredPreviewContent} from './cms-structured-content';
+import {DemoPreviewBanner} from './DemoPreviewBanner';
 import {translate} from './i18n-runtime/catalog';
 import {useLocale, useTranslation} from './i18n';
 import {PageMasthead} from './PageMasthead';
@@ -18,12 +20,19 @@ const officeMapIds = ['10667900336702973064', '16104762975771422561', '120308316
 
 export function ContactPage() {
   const t = useTranslation(), locale = useLocale();
+  const {demoPreview, contactPage: previewContact} = useStructuredPreviewContent();
   const [params] = useSearchParams();
   const mode: Mode = params.get('form') === 'F01' ? 'F01' : 'F02';
   const initialService = params.get('service') ?? undefined;
   const [officeIndex, setOfficeIndex] = useState(0);
   const formTitle = useRef<HTMLHeadingElement>(null);
-  const office = company.offices[officeIndex];
+  const resolvedOffices = company.offices.map((item, idx) => {
+    const ov = previewContact?.offices[idx];
+    return ov
+      ? { ...item, name: ov.name || item.name, address: pickBridgeLocalized(ov.address, locale, item.address) }
+      : item;
+  });
+  const office = resolvedOffices[officeIndex];
   const officeName = translate(office.name, locale);
   const mapTitle = t({
     vi: `Bản đồ ${officeName}`, en: `Map of ${officeName}`, zh: `${officeName}地图`,
@@ -34,13 +43,17 @@ export function ContactPage() {
   function selectOffice(index: number) {setOfficeIndex(index);}
 
   return <div className="contact-page-v18 contact-page-reference">
-    <PageMasthead title="Liên hệ Minh Đức" description="Chúng tôi luôn sẵn sàng lắng nghe và kết nối cùng bạn."/>
+    {demoPreview && <DemoPreviewBanner cmsSection="pages" />}
+    <PageMasthead
+      title={previewContact ? pickBridgeLocalized(previewContact.mastheadTitle, locale, 'Liên hệ Minh Đức') : 'Liên hệ Minh Đức'}
+      description={previewContact ? pickBridgeLocalized(previewContact.mastheadDescription, locale, 'Chúng tôi luôn sẵn sàng lắng nghe và kết nối cùng bạn.') : 'Chúng tôi luôn sẵn sàng lắng nghe và kết nối cùng bạn.'}
+    />
     <div className="contact-reference-surface"><div className="container contact-reference-layout">
       <section id="contact-offices" tabIndex={-1} className="contact-reference-info" aria-labelledby="contact-offices-heading">
         <p className="contact-company-kicker">CÔNG TY TNHH NHÂN LỰC</p>
         <h2 id="contact-offices-heading" className="contact-company-name">MINH ĐỨC <span>VINA</span></h2>
         <p className="contact-company-tax">Mã số thuế (MST): <strong>{company.taxId}</strong></p>
-        <div className="contact-office-list">{company.offices.map((item, index) => <article className="contact-office" key={item.name}>
+        <div className="contact-office-list">{resolvedOffices.map((item, index) => <article className="contact-office" key={item.name}>
           <MapPin size={20} aria-hidden="true"/>
           <div><h3>{item.name}</h3><p>{item.address}</p>
             <div className="contact-office-actions">
@@ -61,8 +74,16 @@ export function ContactPage() {
         <a className="contact-map-jump" href="#contact-map"><MapPin size={18} aria-hidden="true"/>Tìm điểm liên hệ</a>
       </section>
       <section id="consultation" tabIndex={-1} className="contact-reference-form" aria-labelledby="contact-form-heading">
-        <h2 id="contact-form-heading" ref={formTitle} tabIndex={-1}>{mode === 'F01' ? 'Nhu cầu nhân lực' : 'Gửi lời nhắn đến Minh Đức'}</h2>
-        <p className="contact-form-lead">Để lại thông tin và nội dung bạn quan tâm để bắt đầu cuộc trao đổi.</p>
+        <h2 id="contact-form-heading" ref={formTitle} tabIndex={-1}>
+          {mode === 'F01'
+            ? (previewContact ? pickBridgeLocalized(previewContact.f01FormHeading, locale, 'Nhu cầu nhân lực') : 'Nhu cầu nhân lực')
+            : (previewContact ? pickBridgeLocalized(previewContact.generalFormHeading, locale, 'Gửi lời nhắn đến Minh Đức') : 'Gửi lời nhắn đến Minh Đức')}
+        </h2>
+        <p className="contact-form-lead">
+          {previewContact
+            ? pickBridgeLocalized(previewContact.formLead, locale, 'Để lại thông tin và nội dung bạn quan tâm để bắt đầu cuộc trao đổi.')
+            : 'Để lại thông tin và nội dung bạn quan tâm để bắt đầu cuộc trao đổi.'}
+        </p>
         {mode === 'F01' ? (
           <ContactForm mode="F01" lockMode source="/contact?form=F01" initialService={initialService}/>
         ) : (
@@ -80,7 +101,7 @@ export function ContactPage() {
       <section id="contact-map" tabIndex={-1} className="contact-map" aria-labelledby="contact-map-heading">
         <div className="contact-map-heading"><h2 id="contact-map-heading">Tìm điểm liên hệ</h2>
           <div className="contact-map-tabs" role="group" aria-label={t({vi:'Chọn điểm liên hệ',en:'Choose an office',zh:'选择联系地点',ko:'연락처 선택',ja:'窓口を選ぶ'})}>
-            {company.offices.map((item,index) => <button key={item.name} type="button" aria-pressed={officeIndex === index} onClick={() => selectOffice(index)}>{item.name}</button>)}
+            {resolvedOffices.map((item,index) => <button key={item.name} type="button" aria-pressed={officeIndex === index} onClick={() => selectOffice(index)}>{item.name}</button>)}
           </div>
         </div>
         <div className="contact-map-canvas">

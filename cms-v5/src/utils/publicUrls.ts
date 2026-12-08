@@ -40,7 +40,9 @@ export function buildPublicUrl(
     const basePrefix = getPublicBasePrefix();
     const locale = normalizePublicLocale(options?.locale);
     const localePrefix = locale === "vi" ? "" : `/${locale}`;
-    const normalizedRoute = routePath.startsWith("/") ? routePath : `/${routePath}`;
+    const [rawPath, embeddedHash] = routePath.split("#");
+    const cleanPath = rawPath || "/";
+    const normalizedRoute = cleanPath.startsWith("/") ? cleanPath : `/${cleanPath}`;
     const combinedPath =
         normalizedRoute === "/"
             ? `${basePrefix}${localePrefix}/`
@@ -58,7 +60,8 @@ export function buildPublicUrl(
         }
     }
     const qs = params.toString();
-    const cleanHash = options?.hash ? (options.hash.startsWith("#") ? options.hash : `#${options.hash}`) : "";
+    const resolvedHash = options?.hash ?? embeddedHash ?? "";
+    const cleanHash = resolvedHash ? (resolvedHash.startsWith("#") ? resolvedHash : `#${resolvedHash}`) : "";
     return `${combinedPath}${qs ? `?${qs}` : ""}${cleanHash}`;
 }
 

@@ -887,7 +887,101 @@ async function runDemoWorkflows(browser, baseUrl, label, saveScreenshots) {
     }
     console.log(`PASS [${label}] DEMO-10 (CMS-PII-V2) Zero-PII storage, RBAC reveal/remask, fail-closed public message, mixed export & PII audit`);
 
-    guards.assertClean(`${label} DEMO-01..10`);
+    // --- DEMO-11 (CMS-CONTENT-V2): History Timeline P0 & HomePage P2 Draft/Published Isolation + Restore ---
+    await page.goto(`${cmsRoot}pages/about-milestones`, { waitUntil: 'networkidle' });
+    await page.locator('[data-testid="history-timeline-editor"]').waitFor({ timeout: 10000 });
+    await page.locator('button', { hasText: 'Thêm mốc lịch sử' }).click();
+    const addedCard = page.locator('[data-testid="milestone-card-4"]');
+    await addedCard.waitFor({ timeout: 10000 });
+    await addedCard.getByLabel('Năm / Nhãn đĩa tròn').fill('2027');
+    await addedCard.getByLabel('Nhãn giai đoạn (VI)').fill('Hệ sinh thái số 2027');
+    await addedCard.locator('button', { hasText: 'Lên' }).click();
+    await page.locator('[data-testid="milestone-card-3"]', { hasText: 'Hệ sinh thái số 2027' }).waitFor({ timeout: 10000 });
+    await page.locator('[data-testid="history-timeline-editor"] button', { hasText: 'Lưu nháp' }).first().click();
+    await page.locator('text=Đã lưu bản nháp Lịch sử hình thành').first().waitFor({ timeout: 10000 });
+    if (saveScreenshots) {
+        await page.screenshot({ path: join(EVIDENCE_DIR, 'wave-c-cms-history-editor.png'), fullPage: false });
+    }
+
+    // Default public /about-us must NOT expose draft/published CMS preview overrides
+    await page.goto(`${baseUrl}about-us#history`, { waitUntil: 'networkidle' });
+    assert.equal(await page.locator('.demo-preview-banner').count(), 0, 'Default /about-us must not show demo banner');
+    assert.equal(
+        await page.locator('button[role="tab"]', { hasText: 'Hệ sinh thái số 2027' }).count(),
+        0,
+        'Default /about-us must stay isolated from CMS draft edits',
+    );
+
+    // Draft preview (?demoPreview=1&previewDraft=1) MUST show unpublished draft milestone
+    await page.goto(`${baseUrl}about-us?demoPreview=1&previewDraft=1#history`, { waitUntil: 'networkidle' });
+    await page.locator('.demo-preview-banner').waitFor({ timeout: 10000 });
+    await page.locator('button[role="tab"]', { hasText: 'Hệ sinh thái số 2027' }).waitFor({ timeout: 10000 });
+    if (saveScreenshots) {
+        await page.screenshot({ path: join(EVIDENCE_DIR, 'wave-c-draft-preview-history.png'), fullPage: false });
+    }
+
+    // Published preview (?demoPreview=1 without previewDraft=1) MUST NOT show unpublished draft milestone
+    await page.goto(`${baseUrl}about-us?demoPreview=1#history`, { waitUntil: 'networkidle' });
+    await page.locator('.demo-preview-banner').waitFor({ timeout: 10000 });
+    assert.equal(
+        await page.locator('button[role="tab"]', { hasText: 'Hệ sinh thái số 2027' }).count(),
+        0,
+        'Unpublished History draft must NOT leak into published preview',
+    );
+
+    // Publish in CMS and verify on published preview + reorder position
+    await page.goto(`${cmsRoot}pages/about-milestones`, { waitUntil: 'networkidle' });
+    await page.locator('[data-testid="history-timeline-editor"] button', { hasText: 'Xuất bản xem trước' }).first().click();
+    await page.locator('text=Đã xuất bản Lịch sử hình thành').first().waitFor({ timeout: 10000 });
+    await page.goto(`${baseUrl}about-us?demoPreview=1#history`, { waitUntil: 'networkidle' });
+    await page.locator('.demo-preview-banner').waitFor({ timeout: 10000 });
+    const publishedTabBtn = page.locator('button[role="tab"]', { hasText: 'Hệ sinh thái số 2027' });
+    await publishedTabBtn.waitFor({ timeout: 10000 });
+    await publishedTabBtn.click();
+    const tabLabels = await page.locator('#history button[role="tab"]').allTextContents();
+    const addedIdx = tabLabels.findIndex((txt) => txt.includes('Hệ sinh thái số 2027'));
+    const lastDefaultIdx = tabLabels.findIndex((txt) => txt.includes('Hệ sinh thái nhân lực'));
+    assert.ok(addedIdx >= 0 && lastDefaultIdx > addedIdx, 'Reordered milestone must appear before Hiện tại node');
+    if (saveScreenshots) {
+        await page.screenshot({ path: join(EVIDENCE_DIR, 'wave-c-published-history.png'), fullPage: false });
+    }
+
+    // Restore v1 baseline revision into draft and publish restore
+    await page.goto(`${cmsRoot}pages/about-milestones`, { waitUntil: 'networkidle' });
+    await page.locator('[data-testid="history-timeline-editor"] button', { hasText: 'Khôi phục vào nháp' }).last().click();
+    await page.locator('text=/Đã khôi phục v1 vào bản nháp/').first().waitFor({ timeout: 10000 });
+    await page.locator('[data-testid="history-timeline-editor"] button', { hasText: 'Xuất bản xem trước' }).first().click();
+    await page.locator('text=Đã xuất bản Lịch sử hình thành').first().waitFor({ timeout: 10000 });
+    await page.goto(`${baseUrl}about-us?demoPreview=1#history`, { waitUntil: 'networkidle' });
+    await page.locator('.demo-preview-banner').waitFor({ timeout: 10000 });
+    assert.equal(
+        await page.locator('button[role="tab"]', { hasText: 'Hệ sinh thái số 2027' }).count(),
+        0,
+        'Restoring v1 revision and publishing must remove added milestone from preview',
+    );
+
+    // HomePage P2 Hero edit -> published ?demoPreview=1 vs clean default home
+    await page.goto(`${cmsRoot}pages/home`, { waitUntil: 'networkidle' });
+    await page.locator('[data-testid="structured-editor-homePage"]').waitFor({ timeout: 10000 });
+    await page.getByLabel('Tiêu đề chính Hero (VI)').fill('Minh Đức Vina — Đối tác nhân lực chuẩn hóa 2027');
+    await page.locator('[data-testid="structured-editor-homePage"] button', { hasText: 'Xuất bản xem trước' }).first().click();
+    await page.locator('text=Đã xuất bản xem trước: Trang chủ').first().waitFor({ timeout: 10000 });
+    await page.goto(`${baseUrl}?demoPreview=1`, { waitUntil: 'networkidle' });
+    await page.locator('.demo-preview-banner').waitFor({ timeout: 10000 });
+    await page.locator('h1.pub-hero-title', { hasText: 'Minh Đức Vina — Đối tác nhân lực chuẩn hóa 2027' }).waitFor({ timeout: 10000 });
+    if (saveScreenshots) {
+        await page.screenshot({ path: join(EVIDENCE_DIR, 'wave-c-home-preview.png'), fullPage: false });
+    }
+    await page.goto(baseUrl, { waitUntil: 'networkidle' });
+    assert.equal(await page.locator('.demo-preview-banner').count(), 0, 'Default Home must not show demo banner');
+    assert.equal(
+        await page.locator('h1.pub-hero-title', { hasText: 'Đối tác nhân lực chuẩn hóa 2027' }).count(),
+        0,
+        'Default Home must stay clean from structured CMS preview overrides',
+    );
+    console.log(`PASS [${label}] DEMO-11 (CMS-CONTENT-V2) History Timeline & HomePage structured editing, draft/published isolation & restore`);
+
+    guards.assertClean(`${label} DEMO-01..11`);
     await context.close();
 }
 

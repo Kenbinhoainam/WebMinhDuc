@@ -2,12 +2,16 @@ import {useEffect, useRef, useState} from 'react';
 import {Link, useLocation} from 'react-router-dom';
 import {FileText, Mail, MapPin, Phone} from 'lucide-react';
 import {company} from './company';
+import {pickBridgeLocalized, useStructuredPreviewContent} from './cms-structured-content';
 import {GeneralContactForm} from './GeneralContactForm';
+import {useLocale} from './i18n';
 import {RevealFrame} from './motion';
 import './contact-home.css';
 
 export function HomeContact() {
   const location = useLocation();
+  const locale = useLocale();
+  const {homePage} = useStructuredPreviewContent();
   const sectionRef = useRef<HTMLElement>(null);
   const [focusRequest, setFocusRequest] = useState(0);
   const [emailUser, emailDomain] = company.email.split('@');
@@ -72,13 +76,31 @@ export function HomeContact() {
           </picture>
 
           <RevealFrame effect="up" className="pub-contact-info pub-on-dark">
-            <span className="pub-eyebrow pub-contact-eyebrow">Liên hệ với chúng tôi</span>
+            <span className="pub-eyebrow pub-contact-eyebrow">
+              {homePage?.contactCta
+                ? pickBridgeLocalized(homePage.contactCta.eyebrow, locale, 'Liên hệ với chúng tôi')
+                : 'Liên hệ với chúng tôi'}
+            </span>
             <h2 id="business-heading" className="pub-contact-heading">
-              <span>Chuyển đổi vấn đề nhân sự thành</span>{' '}
-              <span className="pub-contact-highlight">giải pháp</span>
+              <span>
+                {homePage?.contactCta
+                  ? pickBridgeLocalized(homePage.contactCta.heading, locale, 'Chuyển đổi vấn đề nhân sự thành')
+                  : 'Chuyển đổi vấn đề nhân sự thành'}
+              </span>{' '}
+              <span className="pub-contact-highlight">
+                {homePage?.contactCta
+                  ? pickBridgeLocalized(homePage.contactCta.highlight, locale, 'giải pháp')
+                  : 'giải pháp'}
+              </span>
             </h2>
             <p className="pub-contact-lead">
-              Dù bạn đang tìm việc làm phù hợp hay cần tư vấn cung ứng nhân lực cho nhà máy, hãy để lại thông tin để Minh Đức Vina đồng hành và trao đổi phương án phù hợp.
+              {homePage?.contactCta
+                ? pickBridgeLocalized(
+                    homePage.contactCta.lead,
+                    locale,
+                    'Dù bạn đang tìm việc làm phù hợp hay cần tư vấn cung ứng nhân lực cho nhà máy, hãy để lại thông tin để Minh Đức Vina đồng hành và trao đổi phương án phù hợp.',
+                  )
+                : 'Dù bạn đang tìm việc làm phù hợp hay cần tư vấn cung ứng nhân lực cho nhà máy, hãy để lại thông tin để Minh Đức Vina đồng hành và trao đổi phương án phù hợp.'}
             </p>
           </RevealFrame>
 

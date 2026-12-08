@@ -1,17 +1,17 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-08T13:55:00Z",
+  "updated_at": "2026-12-08T14:40:00Z",
   "policy": "MANDATORY_PREVIEW_FIRST_DEVELOPMENT",
   "environments": {
     "live": {
-      "status": "ACTIVE_WAVE_A_HOTFIX",
+      "status": "ACTIVE_WAVE_B_PII_V2",
       "platform": "github-pages-official",
       "url": "https://kenbinhoainam.github.io/WebMinhDuc/",
       "source_branch": "feat/cms-v2-public-hotfix",
       "source_path": "/",
-      "served_sha": "76990358c9782d8e5f69404ae80d5cf664d2dcae",
-      "served_artifact_sha256": "471000ab3cb51f16aff69748c02a7b8773d46291b55c5644e249bd4f5d5f6bc7",
-      "last_pages_run": "https://github.com/Kenbinhoainam/WebMinhDuc/actions/runs/48004269105",
+      "served_sha": "e87a0d6f8d27647ade4e4cfbfa0ec791f2225847",
+      "served_artifact_sha256": "3e0e6314915ef1b2dd417a22624fdcb6940a27c9b695f163ad340668ed9ed79f",
+      "last_pages_run": "https://github.com/Kenbinhoainam/WebMinhDuc/actions/runs/48011412632",
       "auto_deploy_from_pr": false,
       "release_gate": "MANUAL_PO_APPROVAL_ONLY"
     },
