@@ -1,7 +1,6 @@
 import {useEffect, useId, useRef, useState, useSyncExternalStore, type FormEvent} from 'react';
 import {Link, useLocation, useParams} from 'react-router-dom';
 import {
-  AlertTriangle,
   ArrowLeft,
   ArrowRight,
   BriefcaseBusiness,
@@ -9,15 +8,22 @@ import {
   CalendarClock,
   CheckCircle2,
   ClipboardCheck,
+  ClipboardList,
+  FileText,
+  Filter,
   GraduationCap,
   Layers,
+  LayoutGrid,
   Mail,
   MapPin,
   Phone,
+  Search,
   ShieldCheck,
   SlidersHorizontal,
   TrendingUp,
+  UserPlus,
   Users,
+  Wallet,
   XCircle,
 } from 'lucide-react';
 import {canSubmitForm, getCmsServerSnapshot, getCmsSnapshot, subscribeCms} from '../../cms-demo-store';
@@ -51,6 +57,12 @@ export {ServiceCards};
 import {FAQ} from './components';
 import './services-reference.css';
 
+const defaultPainIcons = [UserPlus, Search, TrendingUp, ClipboardList] as const;
+const painIconsBySlug: Record<string, readonly (typeof UserPlus)[]> = {
+  'labor-supply': [UserPlus, Search, TrendingUp, ClipboardList],
+  'labor-leasing': [Users, FileText, CalendarClock, Wallet],
+  'recruitment': [Search, Filter, CalendarClock, Building2],
+};
 const benefitIcons = [CalendarClock, ClipboardCheck, Users, TrendingUp, SlidersHorizontal] as const;
 const capabilityIcons = [Building2, CheckCircle2, MapPin, BriefcaseBusiness, ShieldCheck] as const;
 const proofIcons = [ShieldCheck, Layers, SlidersHorizontal] as const;
@@ -100,7 +112,7 @@ export function ServicesPage() {
           <div className="service-index-actions">
             <button className="cb-btn-blue" type="button" onClick={() => openContact(services[0].title)}>
               <span>Gửi nhu cầu nhân lực</span>
-              <ArrowRight size={17} aria-hidden="true" />
+              <ArrowRight size={17} strokeWidth={1.75} aria-hidden="true" />
             </button>
             <Link className="service-inline-link" to="/jobs">Tôi đang tìm việc</Link>
           </div>
@@ -137,7 +149,7 @@ export function ServicesPage() {
         <div className="service-comparison-actions">
           <button className="cb-btn-blue" type="button" onClick={() => openContact(services[0].title)}>
             <span>Nhận tư vấn chọn mô hình phù hợp</span>
-            <ArrowRight size={17} aria-hidden="true" />
+            <ArrowRight size={17} strokeWidth={1.75} aria-hidden="true" />
           </button>
           <Link className="service-inline-link" to="/services/labor-supply">Chi tiết Cung ứng nhân lực</Link>
           <Link className="service-inline-link" to="/services/labor-leasing">Chi tiết Cho thuê lao động</Link>
@@ -153,7 +165,7 @@ export function ServicesPage() {
               ['03', 'Chi nhánh'],
               [tenThousandPlus, 'Đối tác & Khách hàng'],
             ].map(([value, label], i) => (
-              <RevealFrame key={label} delay={(i % 4) as 0 | 1 | 2 | 3}>
+              <RevealFrame key={label} delayMs={300 + (i % 3) * 100}>
                 <article data-claim="po_confirmed">
                   <strong>{value}</strong>
                   <span>{label}</span>
@@ -303,11 +315,11 @@ function CompactSetupContact({service}: {service: string}) {
           </p>
           <ul className="cb-setup-contact-meta">
             <li>
-              <Phone size={18} aria-hidden="true" />
+              <Phone size={18} strokeWidth={1.75} aria-hidden="true" />
               <a href={`tel:${company.tel}`}>{company.phone}</a>
             </li>
             <li>
-              <Mail size={18} aria-hidden="true" />
+              <Mail size={18} strokeWidth={1.75} aria-hidden="true" />
               <a href={`mailto:${company.email}`}>{company.email}</a>
             </li>
           </ul>
@@ -315,7 +327,7 @@ function CompactSetupContact({service}: {service: string}) {
         <div className="cb-setup-contact-card">
           {sent ? (
             <div className="cb-setup-form-success form-success" role="status">
-              <CheckCircle2 size={24} aria-hidden="true" />
+              <CheckCircle2 size={24} strokeWidth={1.75} aria-hidden="true" />
               <h3 ref={successRef} tabIndex={-1}><span>Đã ghi nhận yêu cầu khảo sát mẫu</span> ({sent.id})</h3>
               <p>
                 {t({
@@ -388,7 +400,7 @@ function CompactSetupContact({service}: {service: string}) {
               </label>
               <button type="submit" className="cb-btn-blue cb-setup-submit">
                 <span>Gửi yêu cầu khảo sát</span>
-                <ArrowRight size={17} aria-hidden="true" />
+                <ArrowRight size={17} strokeWidth={1.75} aria-hidden="true" />
               </button>
             </form>
           )}
@@ -500,99 +512,108 @@ function AdmissionsCoopBand() {
   }
 
   return (
-    <section className="service-education-action cb-admissions-coop-band pub-on-dark">
-      <div className="cb-container cb-admissions-coop-grid">
-        <div className="cb-admissions-coop-copy pub-on-dark">
-          <p className="cb-coop-eyebrow">ĐĂNG KÝ HỢP TÁC</p>
-          <h2>Tuyển sinh cao đẳng &amp; đại học</h2>
-          <p>
-            Đồng hành tư vấn minh bạch theo thông báo của nhà trường và hỗ trợ chuẩn bị hồ sơ thuận tiện cho người học lẫn doanh nghiệp liên kết.
-          </p>
-          <div className="cb-edu-action-links">
-            <Link className="cb-btn-white-blue" to="/education?form=F05#dang-ky">Tư vấn tuyển sinh (F05)</Link>
-            <Link className="cb-svc-navy-link" to="/education?form=F06#dang-ky">Hồ sơ đăng ký (F06)</Link>
-          </div>
-        </div>
-        <div className="cb-admissions-coop-card">
-          {sent ? (
-            <div className="cb-setup-form-success form-success" role="status">
-              <CheckCircle2 size={24} aria-hidden="true" />
-              <h3 ref={successRef} tabIndex={-1}><span>Đã tiếp nhận yêu cầu mẫu</span> ({sent.id})</h3>
+    <section className="service-education-action cb-admissions-coop-band">
+      <div className="cb-container">
+        <div className="cb-admissions-coop-panel pub-on-dark">
+          <div className="cb-admissions-coop-grid">
+            <div className="cb-admissions-coop-copy pub-on-dark">
+              <p className="cb-coop-eyebrow">ĐĂNG KÝ HỢP TÁC</p>
+              <h2>Tuyển sinh cao đẳng &amp; đại học</h2>
               <p>
-                {t({
-                  vi: `Thông tin của ${sent.name} đã được ghi nhận trong phiên demo (${sent.type}).`,
-                  en: `Demo request from ${sent.name} has been recorded for this session (${sent.type}).`,
-                  zh: `已在当前演示会话中记录 ${sent.name} 的申请（${sent.type}）。`,
-                  ko: `${sent.name}님의 요청이 데모 세션에 기록되었습니다 (${sent.type}).`,
-                  ja: `${sent.name}様のリクエストをデモセッションに記録しました (${sent.type})。`,
-                })}
+                Đồng hành tư vấn minh bạch theo thông báo của nhà trường và hỗ trợ chuẩn bị hồ sơ thuận tiện cho người học lẫn doanh nghiệp liên kết.
               </p>
-              <Link className="cb-btn-blue" to={`/admin-demo?type=${sent.type}&id=${sent.id}`}><span>Xem hồ sơ mẫu</span> {sent.type}</Link>
-              <button
-                type="button"
-                className="cb-edu-outline-btn"
-                onClick={() => {
-                  submitted.current = false;
-                  attempted.current = false;
-                  setSent(null);
-                  setErrors({});
-                  requestAnimationFrame(() => formRef.current?.querySelector<HTMLInputElement>('[name="name"]')?.focus());
-                }}
-              >
-                Đăng ký tư vấn lại
-              </button>
-            </div>
-          ) : (
-            <form ref={formRef} className="cb-admissions-coop-form" onInput={recheckField} onChange={recheckField} onSubmit={submitCoop} noValidate>
-              <h3>{isPartnership ? 'Đăng ký hợp tác & liên kết (F01)' : 'Đăng ký tư vấn tuyển sinh (F05)'}</h3>
-              <div className="cb-compact-row">
-                <label className="cb-compact-field">
-                  <span>Họ và tên <span aria-hidden="true">*</span></span>
-                  <input name="name" type="text" required autoComplete="name" {...errProps('name')} />
-                  {errors.name && <small id={`${id}-coop-name-error`} className="cb-field-err" role="alert">{errors.name}</small>}
-                </label>
-                <label className="cb-compact-field">
-                  <span>Số điện thoại <span aria-hidden="true">*</span></span>
-                  <input name="phone" type="tel" required autoComplete="tel" {...errProps('phone')} />
-                  {errors.phone && <small id={`${id}-coop-phone-error`} className="cb-field-err" role="alert">{errors.phone}</small>}
-                </label>
+              <div className="cb-edu-action-links">
+                <Link className="cb-btn-white-blue" to="/education?form=F05#dang-ky">Tư vấn tuyển sinh (F05)</Link>
+                <Link className="cb-svc-navy-link" to="/education?form=F06#dang-ky">Hồ sơ đăng ký (F06)</Link>
               </div>
-              <label className="cb-compact-field">
-                <span>Nhóm nhu cầu / Hệ đào tạo</span>
-                <select
-                  name="track"
-                  value={track}
-                  {...errProps('track')}
-                  onChange={e => {
-                    setTrack(e.currentTarget.value);
-                    setErrors({});
-                  }}
-                >
-                  <option value="Hệ Đào tạo từ xa">Hệ Đào tạo từ xa</option>
-                  <option value="Cao đẳng & Đại học chính quy">Cao đẳng &amp; Đại học chính quy</option>
-                  <option value="Liên kết tuyển sinh doanh nghiệp">Liên kết tuyển sinh doanh nghiệp</option>
-                  <option value="Hợp tác nhà trường (ĐH / CĐ / Trung cấp nghề)">Hợp tác nhà trường (ĐH / CĐ / Trung cấp nghề)</option>
-                </select>
-                {errors.track && <small id={`${id}-coop-track-error`} className="cb-field-err" role="alert">{errors.track}</small>}
-              </label>
-              {isPartnership && (
-                <label className="cb-compact-field">
-                  <span>Đơn vị / Tỉnh thành <span aria-hidden="true">*</span></span>
-                  <input name="location" type="text" required placeholder="Bắc Ninh / Trường đối tác / Doanh nghiệp" {...errProps('location')} />
-                  {errors.location && <small id={`${id}-coop-location-error`} className="cb-field-err" role="alert">{errors.location}</small>}
-                </label>
+            </div>
+            <div className="cb-admissions-coop-card">
+              {sent ? (
+                <div className="cb-setup-form-success form-success" role="status">
+                  <CheckCircle2 size={24} strokeWidth={1.75} aria-hidden="true" />
+                  <h3 ref={successRef} tabIndex={-1}><span>Đã tiếp nhận yêu cầu mẫu</span> ({sent.id})</h3>
+                  <p>
+                    {t({
+                      vi: `Thông tin của ${sent.name} đã được ghi nhận trong phiên demo (${sent.type}).`,
+                      en: `Demo request from ${sent.name} has been recorded for this session (${sent.type}).`,
+                      zh: `已在当前演示会话中记录 ${sent.name} 的申请（${sent.type}）。`,
+                      ko: `${sent.name}님의 요청이 데모 세션에 기록되었습니다 (${sent.type}).`,
+                      ja: `${sent.name}様のリクエストをデモセッションに記録しました (${sent.type})。`,
+                    })}
+                  </p>
+                  <Link className="cb-btn-blue" to={`/admin-demo?type=${sent.type}&id=${sent.id}`}><span>Xem hồ sơ mẫu</span> {sent.type}</Link>
+                  <button
+                    type="button"
+                    className="cb-edu-outline-btn"
+                    onClick={() => {
+                      submitted.current = false;
+                      attempted.current = false;
+                      setSent(null);
+                      setErrors({});
+                      requestAnimationFrame(() => formRef.current?.querySelector<HTMLInputElement>('[name="name"]')?.focus());
+                    }}
+                  >
+                    Đăng ký tư vấn lại
+                  </button>
+                </div>
+              ) : (
+                <form ref={formRef} className="cb-admissions-coop-form" onInput={recheckField} onChange={recheckField} onSubmit={submitCoop} noValidate>
+                  <div className="cb-coop-form-head">
+                    <span className="cb-coop-form-icon" aria-hidden="true">
+                      <GraduationCap size={18} strokeWidth={1.75} />
+                    </span>
+                    <h3>{isPartnership ? 'Đăng ký hợp tác & liên kết (F01)' : 'Đăng ký tư vấn tuyển sinh (F05)'}</h3>
+                  </div>
+                  <div className="cb-compact-row">
+                    <label className="cb-compact-field">
+                      <span>Họ và tên <span aria-hidden="true">*</span></span>
+                      <input name="name" type="text" required autoComplete="name" {...errProps('name')} />
+                      {errors.name && <small id={`${id}-coop-name-error`} className="cb-field-err" role="alert">{errors.name}</small>}
+                    </label>
+                    <label className="cb-compact-field">
+                      <span>Số điện thoại <span aria-hidden="true">*</span></span>
+                      <input name="phone" type="tel" required autoComplete="tel" {...errProps('phone')} />
+                      {errors.phone && <small id={`${id}-coop-phone-error`} className="cb-field-err" role="alert">{errors.phone}</small>}
+                    </label>
+                  </div>
+                  <label className="cb-compact-field">
+                    <span>Nhóm nhu cầu / Hệ đào tạo</span>
+                    <select
+                      name="track"
+                      value={track}
+                      {...errProps('track')}
+                      onChange={e => {
+                        setTrack(e.currentTarget.value);
+                        setErrors({});
+                      }}
+                    >
+                      <option value="Hệ Đào tạo từ xa">Hệ Đào tạo từ xa</option>
+                      <option value="Cao đẳng & Đại học chính quy">Cao đẳng &amp; Đại học chính quy</option>
+                      <option value="Liên kết tuyển sinh doanh nghiệp">Liên kết tuyển sinh doanh nghiệp</option>
+                      <option value="Hợp tác nhà trường (ĐH / CĐ / Trung cấp nghề)">Hợp tác nhà trường (ĐH / CĐ / Trung cấp nghề)</option>
+                    </select>
+                    {errors.track && <small id={`${id}-coop-track-error`} className="cb-field-err" role="alert">{errors.track}</small>}
+                  </label>
+                  {isPartnership && (
+                    <label className="cb-compact-field">
+                      <span>Đơn vị / Tỉnh thành <span aria-hidden="true">*</span></span>
+                      <input name="location" type="text" required placeholder="Bắc Ninh / Trường đối tác / Doanh nghiệp" {...errProps('location')} />
+                      {errors.location && <small id={`${id}-coop-location-error`} className="cb-field-err" role="alert">{errors.location}</small>}
+                    </label>
+                  )}
+                  <label className="cb-compact-field">
+                    <span>{isPartnership ? <>Nội dung hợp tác <span aria-hidden="true">*</span></> : 'Nội dung cần tư vấn'}</span>
+                    <textarea name="notes" rows={2} required={isPartnership} {...errProps('notes')} />
+                    {errors.notes && <small id={`${id}-coop-notes-error`} className="cb-field-err" role="alert">{errors.notes}</small>}
+                  </label>
+                  <button type="submit" className="cb-btn-blue cb-setup-submit" data-coop-type={resolvedType}>
+                    <span>{isPartnership ? 'Gửi đề xuất hợp tác' : 'Gửi đăng ký tư vấn'}</span>
+                    <ArrowRight size={17} strokeWidth={1.75} aria-hidden="true" />
+                  </button>
+                </form>
               )}
-              <label className="cb-compact-field">
-                <span>{isPartnership ? <>Nội dung hợp tác <span aria-hidden="true">*</span></> : 'Nội dung cần tư vấn'}</span>
-                <textarea name="notes" rows={2} required={isPartnership} {...errProps('notes')} />
-                {errors.notes && <small id={`${id}-coop-notes-error`} className="cb-field-err" role="alert">{errors.notes}</small>}
-              </label>
-              <button type="submit" className="cb-btn-blue cb-setup-submit" data-coop-type={resolvedType}>
-                <span>{isPartnership ? 'Gửi đề xuất hợp tác' : 'Gửi đăng ký tư vấn'}</span>
-                <ArrowRight size={17} aria-hidden="true" />
-              </button>
-            </form>
-          )}
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -624,12 +645,12 @@ function ServiceDecision({service}: {service: Service}) {
           <p className="cb-admissions-lead">Đồng hành giúp người lao động và học viên so sánh rõ hình thức học tập, điều kiện tham gia và hồ sơ cần đối chiếu trực tiếp với nhà trường.</p>
           <div className="service-study-modes">
             <article>
-              <span className="cb-study-badge"><GraduationCap size={16} aria-hidden="true" /> Từ xa</span>
+              <span className="cb-study-badge"><GraduationCap size={16} strokeWidth={1.75} aria-hidden="true" /> Từ xa</span>
               <h3>Đào tạo từ xa</h3>
               <p>{service.card.detail}</p>
             </article>
             <article>
-              <span className="cb-study-badge"><Layers size={16} aria-hidden="true" /> Chính quy</span>
+              <span className="cb-study-badge"><Layers size={16} strokeWidth={1.75} aria-hidden="true" /> Chính quy</span>
               <h3>Hệ Chính quy</h3>
               <p>Hỏi trường về lịch học tại lớp, yêu cầu có mặt và điều kiện thực hành.</p>
             </article>
@@ -644,7 +665,7 @@ function ServiceDecision({service}: {service: Service}) {
           </div>
           <Link className="cb-admissions-inline-cta" to="/education">
             <span>Khám phá chương trình tuyển sinh</span>
-            <ArrowRight size={17} aria-hidden="true" />
+            <ArrowRight size={17} strokeWidth={1.75} aria-hidden="true" />
           </Link>
         </div>
       </div>
@@ -680,8 +701,12 @@ export function ServicePage() {
   const heroResponsive = responsiveImage(service.image, '(max-width: 767px) calc(100vw - 40px), 540px');
   const capPhotoResponsive = responsiveImage(bp.capabilitiesPhoto, '(max-width: 767px) calc(100vw - 40px), 520px');
 
-  const prevService = services[(currentIndex - 1 + services.length) % services.length];
-  const nextService = services[(currentIndex + 1) % services.length];
+  const prevIndex = (currentIndex - 1 + services.length) % services.length;
+  const nextIndex = (currentIndex + 1) % services.length;
+  const prevService = services[prevIndex];
+  const nextService = services[nextIndex];
+  const prevNum = String(prevIndex + 1).padStart(2, '0');
+  const nextNum = String(nextIndex + 1).padStart(2, '0');
 
   return (
     <div
@@ -703,11 +728,9 @@ export function ServicePage() {
           <div className="cb-svc-hero-grid">
             <div className="cb-svc-hero-copy">
               <div className="cb-pill cb-svc-num-pill">
-                <span className="cb-pill-num">{bp.badgeNum}</span>
-                <span>Giải pháp Minh Đức Vina</span>
+                <span className="cb-pill-num" aria-hidden="true">{bp.badgeNum}</span>
+                <h1>{titleNode}</h1>
               </div>
-
-              <h1>{titleNode}</h1>
 
               <p className="cb-svc-hero-tagline">
                 {bp.heroTitleStart}{' '}
@@ -728,7 +751,7 @@ export function ServicePage() {
                   <>
                     <Link className="cb-btn-white-blue" to="/education?form=F05#dang-ky">
                       <span>Tư vấn tuyển sinh</span>
-                      <ArrowRight size={17} aria-hidden="true" />
+                      <ArrowRight size={17} strokeWidth={1.75} aria-hidden="true" />
                     </Link>
                     <Link className="cb-svc-navy-link" to="/education?form=F06#dang-ky">
                       Nộp hồ sơ tuyển sinh
@@ -738,7 +761,7 @@ export function ServicePage() {
                   <>
                     <button className="cb-btn-blue" type="button" onClick={() => openContact(baseService.title)}>
                       <span>Gửi nhu cầu nhân lực</span>
-                      <ArrowRight size={17} aria-hidden="true" />
+                      <ArrowRight size={17} strokeWidth={1.75} aria-hidden="true" />
                     </button>
                     <a className="cb-btn-outline" href="#service-process">
                       Khám phá quy trình triển khai
@@ -776,7 +799,9 @@ export function ServicePage() {
                 <ul>
                   {bp.painPoints.slice(0, 5).map(point => (
                     <li key={point.title}>
-                      <XCircle size={18} aria-hidden="true" />
+                      <span className="cb-setup-pain-icon" aria-hidden="true">
+                        <XCircle size={18} strokeWidth={1.75} />
+                      </span>
                       <div>
                         <strong>{point.title}</strong>
                         <span>{point.text}</span>
@@ -802,7 +827,9 @@ export function ServicePage() {
                 </figure>
                 {!education && (
                   <div className="cb-svc-float-badge">
-                    <CheckCircle2 size={18} aria-hidden="true" />
+                    <span className="cb-float-badge-icon" aria-hidden="true">
+                      <CheckCircle2 size={18} strokeWidth={1.75} />
+                    </span>
                     <span>{bp.heroBadge}</span>
                   </div>
                 )}
@@ -857,7 +884,7 @@ export function ServicePage() {
               <ol className="cb-svc-roadmap-grid">
                 {bp.processSteps.slice(0, 5).map((item, idx) => (
                   <li key={item.step}>
-                    <RevealFrame delay={(idx % 3) as 0 | 1 | 2}>
+                    <RevealFrame delayMs={300 + (idx % 3) * 100}>
                       <span className="cb-roadmap-num">{String(idx + 1).padStart(2, '0')}</span>
                       <h3>{item.title}</h3>
                       <p>{item.description}</p>
@@ -959,7 +986,7 @@ export function ServicePage() {
                   return (
                     <article key={proof.title} className="cb-setup-proof-card pub-on-dark">
                       <span className="cb-setup-proof-avatar" aria-hidden="true">
-                        <Icon size={24} strokeWidth={1.9} />
+                        <Icon size={24} strokeWidth={1.75} />
                       </span>
                       <h3>{proof.title}</h3>
                       <p className="cb-setup-proof-sub">{proof.subtitle}</p>
@@ -979,7 +1006,7 @@ export function ServicePage() {
 
           <section id="service-process" className="section cb-svc-roadmap-band">
             <div className="cb-container">
-              <div className="cb-svc-band-head cb-svc-band-head--center">
+              <div className="cb-svc-band-head">
                 <p className="pub-eyebrow">QUY TRÌNH TÌM HIỂU</p>
                 <h2>
                   {bp.processHeading}{' '}
@@ -998,7 +1025,7 @@ export function ServicePage() {
               <div className="cb-edu-process-cta">
                 <Link className="cb-edu-outline-btn" to="/education">
                   <span>Xem các chương trình tuyển sinh</span>
-                  <ArrowRight size={17} aria-hidden="true" />
+                  <ArrowRight size={17} strokeWidth={1.75} aria-hidden="true" />
                 </Link>
               </div>
             </div>
@@ -1018,19 +1045,23 @@ export function ServicePage() {
                 </h2>
               </div>
               <div className="cb-svc-pain-grid">
-                {bp.painPoints.map((point, index) => (
-                  <RevealFrame key={point.title} delay={(index % 2) as 0 | 1}>
-                    <article className="cb-pain-card">
-                      <span className="cb-pain-icon" aria-hidden="true">
-                        <AlertTriangle size={20} strokeWidth={1.9} />
-                      </span>
-                      <div>
-                        <h3>{point.title}</h3>
-                        <p>{point.text}</p>
-                      </div>
-                    </article>
-                  </RevealFrame>
-                ))}
+                {bp.painPoints.map((point, index) => {
+                  const icons = painIconsBySlug[baseService.slug] ?? defaultPainIcons;
+                  const PainIcon = icons[index % icons.length];
+                  return (
+                    <RevealFrame key={point.title} delayMs={300 + (index % 3) * 100}>
+                      <article className="cb-pain-card">
+                        <span className="cb-pain-icon" aria-hidden="true">
+                          <PainIcon size={20} strokeWidth={1.75} />
+                        </span>
+                        <div>
+                          <h3>{point.title}</h3>
+                          <p>{point.text}</p>
+                        </div>
+                      </article>
+                    </RevealFrame>
+                  );
+                })}
               </div>
             </div>
           </section>
@@ -1055,11 +1086,11 @@ export function ServicePage() {
                 {bp.benefits.map((item, idx) => {
                   const Icon = benefitIcons[idx % benefitIcons.length];
                   return (
-                    <RevealFrame key={item.title} delay={(idx % 3) as 0 | 1 | 2}>
+                    <RevealFrame key={item.title} delayMs={300 + (idx % 3) * 100}>
                       <article className="cb-benefit-card">
                         <div className="cb-benefit-head">
                           <span className="cb-benefit-icon" aria-hidden="true">
-                            <Icon size={20} strokeWidth={1.9} />
+                            <Icon size={20} strokeWidth={1.75} />
                           </span>
                           <span className="cb-benefit-num" aria-hidden="true">
                             <svg viewBox="0 0 42 28" width="42" height="28" focusable="false" aria-hidden="true">
@@ -1094,7 +1125,7 @@ export function ServicePage() {
                       return (
                         <li key={cap.title} className="cb-cap-row">
                           <span className="cb-cap-icon" aria-hidden="true">
-                            <Icon size={20} strokeWidth={1.85} />
+                            <Icon size={20} strokeWidth={1.75} />
                           </span>
                           <div>
                             <strong>{cap.title}</strong>
@@ -1120,7 +1151,7 @@ export function ServicePage() {
                   <ul className="cb-capabilities-overlay">
                     {bp.capabilityChecklist.map(line => (
                       <li key={line}>
-                        <CheckCircle2 size={16} aria-hidden="true" />
+                        <CheckCircle2 size={17} strokeWidth={1.75} aria-hidden="true" />
                         <span>{line}</span>
                       </li>
                     ))}
@@ -1163,7 +1194,7 @@ export function ServicePage() {
               <p className="pub-eyebrow">CÂU HỎI THƯỜNG GẶP</p>
               <h2>Những điều doanh nghiệp thường hỏi trước khi hợp tác</h2>
             </div>
-            <FAQ questions={service.questions} />
+            <FAQ questions={service.questions} columns={recruitment ? 1 : 2} />
           </section>
 
           <section className="cb-service-cta-band pub-on-dark">
@@ -1175,7 +1206,7 @@ export function ServicePage() {
               <div className="cb-service-cta-actions">
                 <button className="cb-btn-white-blue" type="button" onClick={() => openContact(baseService.title)}>
                   <span>{bp.ctaButton}</span>
-                  <ArrowRight size={17} aria-hidden="true" />
+                  <ArrowRight size={17} strokeWidth={1.75} aria-hidden="true" />
                 </button>
               </div>
             </div>
@@ -1186,19 +1217,28 @@ export function ServicePage() {
       <nav className="cb-service-pager" aria-label="Điều hướng giữa các dịch vụ">
         <div className="cb-container cb-service-pager-grid">
           <Link className="cb-pager-link" to={`/services/${prevService.slug}`}>
-            <ArrowLeft size={18} aria-hidden="true" />
+            <ArrowLeft size={18} strokeWidth={1.75} aria-hidden="true" />
             <span>
               <small>DỊCH VỤ TRƯỚC</small>
-              <strong>{prevService.title}</strong>
+              <strong>
+                <span className="cb-pager-num" aria-hidden="true">{prevNum} · </span>
+                {prevService.title}
+              </strong>
             </span>
           </Link>
-          <Link className="cb-pager-all" to="/services">Tất cả dịch vụ</Link>
+          <Link className="cb-pager-all" to="/services">
+            <LayoutGrid size={16} strokeWidth={1.75} aria-hidden="true" />
+            <span>Tất cả dịch vụ</span>
+          </Link>
           <Link className="cb-pager-link cb-pager-link--next" to={`/services/${nextService.slug}`}>
             <span>
               <small>XEM TIẾP DỊCH VỤ</small>
-              <strong>{nextService.title}</strong>
+              <strong>
+                <span className="cb-pager-num" aria-hidden="true">{nextNum} · </span>
+                {nextService.title}
+              </strong>
             </span>
-            <ArrowRight size={18} aria-hidden="true" />
+            <ArrowRight size={18} strokeWidth={1.75} aria-hidden="true" />
           </Link>
         </div>
       </nav>

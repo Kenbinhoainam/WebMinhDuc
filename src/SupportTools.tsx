@@ -3,6 +3,7 @@ import {ChevronUp, MessageCircle, Phone, X} from 'lucide-react';
 import {useLocation} from 'react-router-dom';
 import {useTranslation} from './i18n';
 import {company} from './company';
+import {FacebookIcon, ZaloIcon} from './CorporateLayers';
 import './SupportTools.css';
 
 function ScrollToTop({label, routeKey}: {label:string; routeKey:string}) {
@@ -44,7 +45,7 @@ function ScrollToTop({label, routeKey}: {label:string; routeKey:string}) {
       <circle className="scroll-ring-track" cx="24" cy="24" r="20.5"/>
       <circle className="scroll-ring-value" cx="24" cy="24" r="20.5" pathLength="100"/>
     </svg>
-    <ChevronUp size={22} strokeWidth={2.5} aria-hidden="true"/>
+    <ChevronUp size={22} strokeWidth={2} aria-hidden="true"/>
   </button>;
 }
 
@@ -91,11 +92,11 @@ export function SupportTools({onConsultation}: {onConsultation: () => void}) {
     {open && <div className="support-panel" id="support-panel" aria-label={label.open}>
       <a href={`tel:${company.tel}`}><Phone size={19} aria-hidden="true"/><span>{label.phone}</span></a>
       <a href={company.zalo} target="_blank" rel="noreferrer">
-        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="15" rx="4"/><path d="M8.5 9.5h7l-7 5h7"/></svg>
+        <ZaloIcon size={19}/>
         <span>{label.zalo}</span>
       </a>
       <a href={company.facebook} target="_blank" rel="noreferrer">
-        <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.6-1.5h1.6V4.4c-.3 0-1.3-.1-2.4-.1-2.4 0-4 1.4-4 4.1v2.1H8v3h2.3V21h3.2Z"/></svg>
+        <FacebookIcon size={19}/>
         <span>{label.facebook}</span>
       </a>
       <button type="button" onClick={() => {setOpen(false); launcher.current?.focus(); onConsultation();}}><MessageCircle size={19} aria-hidden="true"/><span>{label.consultation}</span></button>

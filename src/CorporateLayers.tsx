@@ -13,40 +13,47 @@ import {
   Wallet,
 } from 'lucide-react';
 
+export function ZaloIcon({size = 18}: {size?: number}) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect x="3" y="4" width="18" height="15" rx="4" />
+      <path d="M8.5 9.5h7l-7 5h7" />
+    </svg>
+  );
+}
+
+export function FacebookIcon({size = 18}: {size?: number}) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M13.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.6-1.5h1.6V4.4c-.3 0-1.3-.1-2.4-.1-2.4 0-4 1.4-4 4.1v2.1H8v3h2.3V21h3.2Z" />
+    </svg>
+  );
+}
+
 export function HeroCurveDivider() {
   const uid = useId().replace(/:/g, '');
-  const blueId = `cb-curve-blue-${uid}`;
-  const redId = `cb-curve-red-${uid}`;
+  const strokeId = `cb-curve-grad-${uid}`;
   return (
     <div className="pub-hero-curve" aria-hidden="true">
       <svg viewBox="0 0 1440 120" preserveAspectRatio="none" focusable="false">
         <defs>
-          <linearGradient id={blueId} x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="#1764C7" stopOpacity="0.24" />
-            <stop offset="55%" stopColor="#1764C7" stopOpacity="0.65" />
-            <stop offset="100%" stopColor="#09234F" stopOpacity="0.88" />
-          </linearGradient>
-          <linearGradient id={redId} x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="#D51F35" stopOpacity="0.22" />
-            <stop offset="50%" stopColor="#D51F35" stopOpacity="0.92" />
-            <stop offset="100%" stopColor="#D51F35" stopOpacity="0.35" />
+          <linearGradient id={strokeId} x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="#D51F35" stopOpacity="0.96" />
+            <stop offset="36%" stopColor="#D51F35" stopOpacity="0.96" />
+            <stop offset="44%" stopColor="#1764C7" stopOpacity="0.95" />
+            <stop offset="100%" stopColor="#103E8D" stopOpacity="0.98" />
           </linearGradient>
         </defs>
         <path
-          d="M0,78 C360,118 760,34 1440,12 L1440,120 L0,120 Z"
+          d="M0,18 Q720,116 1440,18 L1440,120 L0,120 Z"
           fill="var(--cb-canvas, #F6FAFE)"
         />
         <path
-          d="M0,76 C360,116 760,32 1440,10"
+          d="M0,18 Q720,116 1440,18"
           fill="none"
-          stroke={`url(#${blueId})`}
-          strokeWidth="4.5"
-        />
-        <path
-          d="M0,84 C390,114 820,44 1440,22"
-          fill="none"
-          stroke={`url(#${redId})`}
-          strokeWidth="3.5"
+          stroke={`url(#${strokeId})`}
+          strokeWidth="6"
+          strokeLinecap="round"
         />
       </svg>
     </div>
@@ -54,26 +61,27 @@ export function HeroCurveDivider() {
 }
 
 export function IndustrialSkyline() {
+  const uid = useId().replace(/:/g, '');
+  const fadeId = `cb-sky-fade-${uid}`;
   return (
     <div className="pub-skyline" aria-hidden="true">
       <svg viewBox="0 0 1440 128" preserveAspectRatio="none" focusable="false">
-        <g fill="currentColor" opacity="0.28">
-          <path d="M0,128 L0,96 L36,96 L36,78 L72,64 L72,96 L94,96 L94,54 L134,54 L134,96 L158,96 L158,82 L212,82 L212,68 L254,54 L254,82 L288,82 L288,42 L334,42 L334,88 L372,88 L372,72 L438,72 L438,94 L490,94 L490,62 L548,48 L548,94 L592,94 L592,76 L640,76 L640,98 L704,98 L704,68 L758,68 L758,88 L814,88 L814,50 L862,50 L862,84 L916,84 L916,66 L972,52 L972,88 L1024,88 L1024,72 L1096,72 L1096,92 L1144,92 L1144,44 L1196,44 L1196,82 L1248,82 L1248,64 L1306,48 L1306,88 L1358,88 L1358,74 L1412,74 L1412,92 L1440,92 L1440,128 Z" />
+        <defs>
+          <linearGradient id={fadeId} x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stopColor="currentColor" stopOpacity="0.26" />
+            <stop offset="65%" stopColor="currentColor" stopOpacity="0.16" />
+            <stop offset="100%" stopColor="currentColor" stopOpacity="0.03" />
+          </linearGradient>
+        </defs>
+        <g fill="currentColor" opacity="0.12">
+          <path d="M0,128 L0,88 L64,88 L64,60 L120,48 L120,88 L190,88 L190,42 L240,42 L240,80 L340,80 L340,36 L410,36 L410,82 L510,82 L510,56 L584,42 L584,84 L690,84 L690,52 L750,52 L750,86 L860,86 L860,38 L924,38 L924,80 L1030,80 L1030,50 L1106,36 L1106,84 L1210,84 L1210,46 L1284,46 L1284,82 L1370,82 L1370,62 L1440,62 L1440,128 Z" />
         </g>
-        <g fill="none" stroke="currentColor" strokeWidth="1.4" opacity="0.48">
-          <path d="M180,82 L180,22 L214,22 M180,34 L204,22 M214,22 L214,40" />
-          <path d="M1110,92 L1110,20 L1148,20 M1110,32 L1136,20 M1148,20 L1148,38" />
-          <path d="M620,98 L620,60 L646,60 M632,60 L632,98" />
+        <g fill={`url(#${fadeId})`}>
+          <path d="M0,128 L0,102 L48,102 L48,82 L88,70 L128,82 L128,100 L172,100 L172,62 L216,62 L216,96 L284,96 L284,74 L334,60 L384,74 L384,96 L440,96 L440,56 L494,56 L494,94 L558,94 L558,76 L626,64 L680,76 L680,98 L754,98 L754,68 L814,68 L814,92 L876,92 L876,54 L936,54 L936,92 L1004,92 L1004,72 L1068,58 L1124,72 L1124,96 L1196,96 L1196,60 L1260,60 L1260,90 L1328,90 L1328,74 L1388,64 L1440,76 L1440,128 Z" />
         </g>
-        <g fill="currentColor" opacity="0.16">
-          <rect x="104" y="64" width="6" height="8" rx="1" />
-          <rect x="116" y="64" width="6" height="8" rx="1" />
-          <rect x="298" y="54" width="7" height="9" rx="1" />
-          <rect x="312" y="54" width="7" height="9" rx="1" />
-          <rect x="826" y="60" width="7" height="9" rx="1" />
-          <rect x="840" y="60" width="7" height="9" rx="1" />
-          <rect x="1156" y="54" width="8" height="9" rx="1" />
-          <rect x="1172" y="54" width="8" height="9" rx="1" />
+        <g fill="none" stroke="currentColor" strokeWidth="1.2" opacity="0.28">
+          <path d="M196,62 L196,26 L224,26 M196,35 L216,26 M224,26 L224,42" />
+          <path d="M1226,60 L1226,24 L1258,24 M1226,34 L1248,24 M1258,24 L1258,40" />
         </g>
       </svg>
     </div>
@@ -92,18 +100,18 @@ export function WorldMapDots({className}: {className?: string}) {
       focusable="false"
     >
       <defs>
-        <pattern id={dotId} x="0" y="0" width="14" height="14" patternUnits="userSpaceOnUse">
-          <circle cx="3" cy="3" r="1.7" fill="currentColor" />
+        <pattern id={dotId} x="0" y="0" width="8.5" height="8.5" patternUnits="userSpaceOnUse">
+          <circle cx="2.5" cy="2.5" r="1.3" fill="currentColor" />
         </pattern>
         <mask id={maskId}>
           <rect width="800" height="380" fill="black" />
           <path
             fill="white"
-            d="M84,96 Q135,62 194,82 Q230,98 214,148 Q190,192 146,184 Q102,162 84,96 Z
-               M176,198 Q224,208 240,256 Q224,322 184,334 Q158,314 166,250 Z
-               M336,72 Q418,52 496,68 Q568,72 642,88 Q696,112 686,162 Q646,196 588,202 Q536,226 488,208 Q448,186 410,192 Q358,192 340,148 Q322,110 336,72 Z
-               M384,186 Q442,190 468,236 Q456,304 416,322 Q378,308 372,248 Z
-               M626,246 Q676,240 698,274 Q690,316 646,318 Q616,300 626,246 Z"
+            d="M72,92 C110,64 176,56 226,76 C248,88 232,126 206,144 C186,158 188,176 168,186 C140,180 108,158 72,92 Z
+               M170,198 C206,198 242,228 248,262 C252,292 222,332 192,344 C170,336 168,290 162,248 C158,224 162,204 170,198 Z
+               M318,74 C368,54 440,48 524,58 C606,68 688,82 720,118 C726,142 692,166 654,174 C638,182 630,206 606,210 C578,204 568,186 544,198 C518,214 486,204 468,186 C446,174 422,188 394,186 C356,184 328,158 318,124 C312,102 310,84 318,74 Z
+               M372,190 C424,184 466,206 476,246 C480,282 444,328 412,334 C388,330 376,294 370,256 C364,228 364,200 372,190 Z
+               M624,244 C664,236 704,254 712,286 C714,312 684,330 652,324 C628,314 614,274 624,244 Z"
           />
         </mask>
       </defs>
@@ -160,9 +168,10 @@ export function CoreValueIcon({kind, ...props}: {kind: CoreValueIconKind} & SVGP
   if (kind === 'companion') {
     return (
       <svg {...shared}>
-        <path d="M5.5 16.5l5.2-4.2a3.5 3.5 0 0 1 4.4.1l2.9 2.4 2.9-2.4a3.5 3.5 0 0 1 4.4-.1l5.2 4.2" />
-        <path d="M8.5 20.5l5.2 4.6a2.5 2.5 0 0 0 3.4-.1l.9-.9.9.9a2.5 2.5 0 0 0 3.4.1l5.2-4.6" />
-        <circle cx="18" cy="9" r="2.2" stroke="var(--cb-red, #D51F35)" />
+        <path d="M5.5 15.5l4.5-4.2a3.2 3.2 0 0 1 4.1-.2l3.9 3.1" />
+        <path d="M30.5 15.5l-4.5-4.2a3.2 3.2 0 0 0-4.1-.2l-4.8 3.8a2.2 2.2 0 0 0 .3 3.5c1.1.7 2.5.4 3.4-.5l1.6-1.4" />
+        <path d="M7.5 19.8l5.6 5.4a2.4 2.4 0 0 0 3.3 0l.8-.8M13.5 22.8l3.5 3.4a2.2 2.2 0 0 0 3.1 0l4.6-4.4a2.2 2.2 0 0 0 0-3.1" />
+        <path d="M18 9.2c-.8-1.3-2.7-1.4-3.5-.2-.7 1.1-.3 2.7 3.5 5 3.8-2.3 4.2-3.9 3.5-5-.8-1.2-2.7-1.1-3.5.2Z" stroke="var(--cb-red, #D51F35)" />
       </svg>
     );
   }
@@ -179,9 +188,13 @@ export function CoreValueIcon({kind, ...props}: {kind: CoreValueIconKind} & SVGP
 /** Decorative daylight architectural backdrop for inner-page Corporate Blue V6 mastheads. */
 export function ArchBannerBackdrop({
   variant = 'about',
+  scrim = 'left-fade',
+  fetchPriority = 'high',
   className,
 }: {
   variant?: 'hero' | 'about';
+  scrim?: 'left-fade' | 'clean';
+  fetchPriority?: 'high' | 'low' | 'auto';
   className?: string;
 }) {
   const isHero = variant === 'hero';
@@ -194,8 +207,29 @@ export function ArchBannerBackdrop({
     : `${stem}-640.webp 640w, ${stem}-1024.webp 1024w, ${stem}-1376.webp 1376w, ${stem}-1920.webp 1920w`;
 
   return (
-    <div className={`cb-arch-backdrop${className ? ' ' + className : ''}`} data-arch-variant={variant} aria-hidden="true">
+    <div
+      className={`cb-arch-backdrop${className ? ' ' + className : ''}`}
+      data-arch-variant={variant}
+      data-arch-scrim={scrim}
+      aria-hidden="true"
+    >
       <picture>
+        {isHero && (
+          <>
+            <source
+              media="(max-width: 767px)"
+              type="image/avif"
+              srcSet={`${stem}-mobile-480.avif 480w, ${stem}-mobile-768.avif 768w`}
+              sizes="100vw"
+            />
+            <source
+              media="(max-width: 767px)"
+              type="image/webp"
+              srcSet={`${stem}-mobile-480.webp 480w, ${stem}-mobile-768.webp 768w`}
+              sizes="100vw"
+            />
+          </>
+        )}
         <source type="image/avif" srcSet={avifSet} sizes="100vw" />
         <source type="image/webp" srcSet={webpSet} sizes="100vw" />
         <img
@@ -205,7 +239,7 @@ export function ArchBannerBackdrop({
           height={768}
           loading="eager"
           decoding="async"
-          fetchPriority="low"
+          fetchPriority={fetchPriority}
         />
       </picture>
       <div className="cb-arch-scrim" />

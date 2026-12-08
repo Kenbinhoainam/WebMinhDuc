@@ -1,6 +1,6 @@
 import {useEffect, useRef, useState, type KeyboardEvent} from 'react';
 import {Link, useLocation, useNavigationType} from 'react-router-dom';
-import {ArrowRight, ChevronLeft, ChevronRight, MapPin, Pause, Play} from 'lucide-react';
+import {ArrowRight, Building2, ChevronLeft, ChevronRight, Factory, Layers, MapPin, Network, Pause, Play} from 'lucide-react';
 import {CoreValueIcon, IndustrialSkyline, WorldMapDots, type CoreValueIconKind} from '../../CorporateLayers';
 import {homeStats} from '../../HomeAbout';
 import {PartnersShowcase} from '../../PartnersShowcase';
@@ -9,7 +9,6 @@ import {useLocale, useTranslation} from '../../i18n';
 import {AnimatedNumber, AnimatedNumberGroup, RevealFrame} from '../../motion';
 import {Modal} from '../../shared';
 import {advanceHomeRail, useHomeCarousel} from '../../useHomeCarousel';
-import './info-v16.css';
 import './about-reference.css';
 
 type LeaderProfile = {
@@ -204,6 +203,7 @@ function HistorySection() {
   const [phase, setPhase] = useState(0);
   const [spotlightOpen, setSpotlightOpen] = useState(false);
   const [detail, setDetail] = useState(false);
+  const phaseIcons = [Factory, Building2, Network, Layers] as const;
 
   const keyboard = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
     if (event.key === 'Enter' || event.key === ' ') {
@@ -252,6 +252,7 @@ function HistorySection() {
           <div className="about-timeline-track" role="tablist" aria-label="Các giai đoạn phát triển">
             {phases.map((item, index) => {
               const selected = phase === index;
+              const MilestoneIcon = phaseIcons[index];
               return (
                 <button
                   key={item.stage}
@@ -274,6 +275,9 @@ function HistorySection() {
                   <span className="about-timeline-stem" aria-hidden="true" />
                   <span className="about-timeline-title">{item.label}</span>
                   <span className="about-timeline-desc">{item.text}</span>
+                  <span className="about-timeline-icon" aria-hidden="true">
+                    <MilestoneIcon size={24} strokeWidth={1.75} />
+                  </span>
                 </button>
               );
             })}
@@ -300,7 +304,7 @@ function HistorySection() {
                 onClick={() => setDetail(true)}
               >
                 <span>Xem chi tiết giai đoạn</span>
-                <ArrowRight size={17} aria-hidden="true" />
+                <ArrowRight size={17} strokeWidth={1.75} aria-hidden="true" />
               </button>
               <button
                 type="button"
@@ -335,7 +339,7 @@ function VisionMissionSection() {
   return (
     <section id="vision-mission" className="section about-vm" aria-labelledby="vision-mission-heading">
       <div className="container">
-        <RevealFrame effect="up" delayMs={300}>
+        <RevealFrame effect="up">
           <div className="about-vm-panel">
             <article className="about-vm-card about-vm-card--vision">
               <span className="about-vm-bar" aria-hidden="true" />
@@ -395,31 +399,31 @@ function CoreValuesSection() {
   return (
     <section id="core-values" className="section about-values-band" aria-labelledby="core-values-heading">
       <div className="container">
-        <div className="about-values-panel">
-          <IndustrialSkyline />
-          <RevealFrame effect="zoom" delayMs={300}>
+        <RevealFrame effect="up">
+          <div className="about-values-panel">
+            <IndustrialSkyline />
             <div className="pub-section-head pub-section-head--center about-values-head">
               <h2 id="core-values-heading">GIÁ TRỊ CỐT LÕI</h2>
               <span className="about-red-rule" aria-hidden="true" />
             </div>
-          </RevealFrame>
-          <div className="about-values-row">
-            {coreValues.map((value, index) => (
-              <RevealFrame key={value.kind} effect="up" delayMs={Math.min(300, index * 70)} className="about-value-item">
-                <article className="about-value-card">
-                  <div className="about-value-sphere">
-                    <div className="about-value-icon" aria-hidden="true">
-                      <CoreValueIcon kind={value.kind} />
+            <div className="about-values-row">
+              {coreValues.map((value) => (
+                <div key={value.kind} className="about-value-item">
+                  <article className="about-value-card">
+                    <div className="about-value-sphere">
+                      <div className="about-value-icon" aria-hidden="true">
+                        <CoreValueIcon kind={value.kind} />
+                      </div>
+                      <h3>{value.vi}</h3>
+                      {locale !== 'en' && <span className="about-value-en">({value.en})</span>}
+                      <span className="motion-sr-only">{value.text}</span>
                     </div>
-                    <h3>{value.vi}</h3>
-                    {locale !== 'en' && <span className="about-value-en">({value.en})</span>}
-                    <span className="motion-sr-only">{value.text}</span>
-                  </div>
-                </article>
-              </RevealFrame>
-            ))}
+                  </article>
+                </div>
+              ))}
+            </div>
           </div>
-        </div>
+        </RevealFrame>
       </div>
     </section>
   );
@@ -430,46 +434,48 @@ function AboutLeadership() {
   return (
     <section id="leadership" className="section about-leadership" aria-labelledby="about-leadership-heading">
       <div className="container">
-        <RevealFrame effect="zoom" delayMs={300}>
-          <div className="pub-section-head pub-section-head--center about-leadership-head">
-            <h2 id="about-leadership-heading">ĐỘI NGŨ LÃNH ĐẠO</h2>
-            <span className="about-red-rule" aria-hidden="true" />
+        <RevealFrame effect="up">
+          <div className="about-leadership-panel">
+            <div className="pub-section-head pub-section-head--center about-leadership-head">
+              <h2 id="about-leadership-heading">ĐỘI NGŨ LÃNH ĐẠO</h2>
+              <span className="about-red-rule" aria-hidden="true" />
+            </div>
+            <div className="about-leadership-grid">
+              {leadership.map((leader) => (
+                <div key={leader.name}>
+                  <button
+                    type="button"
+                    className="leader-card info-team-card"
+                    aria-haspopup="dialog"
+                    onClick={() => setActiveLeader(leader)}
+                  >
+                  <div className="leader-card-media hr2b-zoom-media">
+                    <img
+                      src={leader.image}
+                      width={480}
+                      height={600}
+                      alt={leader.alt}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </div>
+                  <div className="leader-card-scrim" aria-hidden="true" />
+                  <div className="leader-card-body">
+                    <h3>{leader.name}</h3>
+                    <p className="leader-card-role">{leader.role}</p>
+                  </div>
+                </button>
+              </div>
+            ))}
           </div>
-        </RevealFrame>
-        <div className="about-leadership-grid">
-          {leadership.map((leader, index) => (
-            <RevealFrame key={leader.name} effect="up" delayMs={index * 120}>
-              <button
-                type="button"
-                className="leader-card info-team-card"
-                aria-haspopup="dialog"
-                onClick={() => setActiveLeader(leader)}
-              >
-                <div className="leader-card-media hr2b-zoom-media">
-                  <img
-                    src={leader.image}
-                    width={480}
-                    height={600}
-                    alt={leader.alt}
-                    loading="lazy"
-                    decoding="async"
-                  />
-                </div>
-                <div className="leader-card-scrim" aria-hidden="true" />
-                <div className="leader-card-body">
-                  <h3>{leader.name}</h3>
-                  <p className="leader-card-role">{leader.role}</p>
-                </div>
-              </button>
-            </RevealFrame>
-          ))}
         </div>
+      </RevealFrame>
       </div>
       {activeLeader && (
         <Modal title={activeLeader.name} onClose={() => setActiveLeader(null)}>
           <p className="about-history-stage-badge">{activeLeader.role}</p>
           <p className="about-leader-modal-branch">
-            <MapPin size={16} aria-hidden="true" />
+            <MapPin size={16} strokeWidth={1.75} aria-hidden="true" />
             <span>{activeLeader.branch}</span>
           </p>
           <p>{activeLeader.bio}</p>
@@ -521,7 +527,7 @@ function AboutCertifications() {
   return (
     <section id="achievements" ref={area} className="section info-documentation about-achievements" aria-labelledby="achievements-heading">
       <div className="container">
-        <RevealFrame effect="zoom" delayMs={300}>
+        <RevealFrame effect="zoom">
           <div className="pub-section-head pub-section-head--center about-achievements-head">
             <p className="pub-eyebrow">ĐỐI TÁC TIN CẬY CỦA DOANH NGHIỆP</p>
             <h2 id="achievements-heading">
@@ -543,7 +549,7 @@ function AboutCertifications() {
                 aria-label="Chứng nhận trước"
                 onClick={() => stepBy(-1)}
               >
-                <ChevronLeft size={19} aria-hidden="true" />
+                <ChevronLeft size={19} strokeWidth={1.75} aria-hidden="true" />
               </button>
               <button
                 type="button"
@@ -551,7 +557,7 @@ function AboutCertifications() {
                 aria-label="Chứng nhận tiếp theo"
                 onClick={() => stepBy(1)}
               >
-                <ChevronRight size={19} aria-hidden="true" />
+                <ChevronRight size={19} strokeWidth={1.75} aria-hidden="true" />
               </button>
               <button
                 className="about-rail-pause"
@@ -559,7 +565,7 @@ function AboutCertifications() {
                 aria-controls="about-cert-track"
                 onClick={() => setPaused(value => !value)}
               >
-                {paused ? <Play size={16} aria-hidden="true" /> : <Pause size={16} aria-hidden="true" />}
+                {paused ? <Play size={16} strokeWidth={1.75} aria-hidden="true" /> : <Pause size={16} strokeWidth={1.75} aria-hidden="true" />}
                 <span>{paused ? playLabel : pauseLabel}</span>
               </button>
             </div>
@@ -595,7 +601,7 @@ function AboutCertifications() {
                     onClick={() => setActiveCert(cert)}
                   >
                     <span>Xem tài liệu</span>
-                    <ArrowRight size={15} aria-hidden="true" />
+                    <ArrowRight size={15} strokeWidth={1.75} aria-hidden="true" />
                   </button>
                 </article>
               ))}
@@ -708,7 +714,7 @@ export function AboutPage() {
             <div className="about-profile-actions">
               <Link className="about-text-action" to="/services">
                 <span>Xem các dịch vụ</span>
-                <ArrowRight size={17} aria-hidden="true" />
+                <ArrowRight size={17} strokeWidth={1.75} aria-hidden="true" />
               </Link>
             </div>
           </div>

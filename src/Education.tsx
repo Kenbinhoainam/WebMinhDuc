@@ -160,8 +160,8 @@ const companionTracks: readonly CompanionTrack[] = [
     slug: 'tu-xa-thuong-mai-dien-tu',
     mode: 'Từ xa',
     title: 'Thương mại điện tử',
-    image: '/WebMinhDuc/assets/minhduc-v16/recruitment-event.webp',
-    alt: 'Ứng dụng công nghệ thông tin trong kinh doanh trực tuyến',
+    image: '/WebMinhDuc/assets/editorial/business-team.webp',
+    alt: 'Đội ngũ làm việc trực tuyến và thương mại điện tử minh họa',
   },
   {
     slug: 'tu-xa-logistics',
@@ -202,16 +202,21 @@ function ProgramDirectory({
           </p>
         </div>
         <div className="education-directory-photo">
-          <img
-            src="/WebMinhDuc/assets/minhduc-v6/hero-arch-1024.webp"
-            srcSet="/WebMinhDuc/assets/minhduc-v6/hero-arch-640.webp 640w, /WebMinhDuc/assets/minhduc-v6/hero-arch-1024.webp 1024w, /WebMinhDuc/assets/minhduc-v6/hero-arch-1920.webp 1920w"
-            sizes="(max-width: 767px) calc(100vw - 40px), 700px"
-            width={1024}
-            height={572}
-            alt="Phối cảnh trụ sở Minh Đức Vina"
-            loading="lazy"
-            decoding="async"
-          />
+          {(() => {
+            const pic = responsiveImage('/WebMinhDuc/assets/minhduc-working-60s.webp', '(max-width: 767px) calc(100vw - 40px), 700px');
+            return (
+              <img
+                src={pic?.src ?? '/WebMinhDuc/assets/minhduc-working-60s.webp'}
+                srcSet={pic?.srcSet}
+                sizes={pic?.sizes}
+                width={pic?.width ?? 1024}
+                height={pic?.height ?? 576}
+                alt="Cán bộ tư vấn Minh Đức trao đổi thông tin hồ sơ tuyển sinh"
+                loading="lazy"
+                decoding="async"
+              />
+            );
+          })()}
         </div>
       </header>
 
@@ -348,7 +353,11 @@ function EducationForm({program, noteHint, selectionSeq = 0, programs}: {
       <div className="education-intake-visual">
         <div className="education-emblem" aria-hidden="true">
           <img
-            src="/WebMinhDuc/assets/minh-duc-logo-transparent.webp"
+            src="/WebMinhDuc/assets/minhduc-v6/hero-arch-640.webp"
+            srcSet="/WebMinhDuc/assets/minhduc-v6/hero-arch-640.webp 640w, /WebMinhDuc/assets/minhduc-v6/hero-arch-1024.webp 1024w"
+            sizes="132px"
+            width={640}
+            height={357}
             alt=""
             loading="lazy"
             decoding="async"
@@ -361,9 +370,9 @@ function EducationForm({program, noteHint, selectionSeq = 0, programs}: {
             ['03', 'Hồ sơ'],
             ['04', 'Tư vấn'],
           ].map(([step, label]) => (
-            <div key={step} className="education-amber-badge">
-              <strong>{step}</strong>
-              <span>{label}</span>
+            <div key={step} className="education-amber-step">
+              <span className="education-amber-circle">{step}</span>
+              <span className="education-amber-label">{label}</span>
             </div>
           ))}
         </div>
@@ -476,14 +485,14 @@ function EducationFields({type, draft, source, programs}: {
   return <form ref={formRef} onSubmit={submit} onInput={remember} onChange={remember} noValidate>
     <h3>{type === 'F05' ? 'Đăng ký tư vấn tuyển sinh' : 'Hồ sơ đăng ký tuyển sinh'}</h3>
     {type === 'F05' && <p className="education-form-subcopy">Nhận thông tin chi tiết về học phí &amp; lộ trình học</p>}
-    <label>Họ và tên <span aria-hidden="true">*</span><input name="name" defaultValue={draft.fields.name} required autoComplete="name" {...invalid('name')}/>{fieldError('name')}</label>
-    <label>Số điện thoại <span aria-hidden="true">*</span><input name="phone" defaultValue={draft.fields.phone} required type="tel" inputMode="tel" autoComplete="tel" {...invalid('phone')}/>{fieldError('phone')}</label>
-    {type === 'F06' && <label>Email (không bắt buộc)<input name="email" defaultValue={draft.fields.email} type="email" autoComplete="email" {...invalid('email')}/>{fieldError('email')}</label>}
+    <label>Họ và tên <span aria-hidden="true">*</span><input name="name" defaultValue={draft.fields.name} required autoComplete="name" placeholder="Nhập họ và tên" {...invalid('name')}/>{fieldError('name')}</label>
+    <label>Số điện thoại <span aria-hidden="true">*</span><input name="phone" defaultValue={draft.fields.phone} required type="tel" inputMode="tel" autoComplete="tel" placeholder="Nhập số điện thoại" {...invalid('phone')}/>{fieldError('phone')}</label>
+    {type === 'F06' && <label>Email (không bắt buộc)<input name="email" defaultValue={draft.fields.email} type="email" autoComplete="email" placeholder="email@example.com" {...invalid('email')}/>{fieldError('email')}</label>}
     <label>Chương trình quan tâm <select name="program" defaultValue={draft.fields.program} {...invalid('program')}>
       <option value="">Chưa chọn</option><option value="other">Khác / Chưa rõ</option>
       {programs.map(item => <ProgramOption key={item.slug} program={item}/>)}
     </select>{fieldError('program')}</label>
-    {type === 'F05' ? <label>Nội dung cần tư vấn<textarea name="question" rows={3} defaultValue={draft.fields.question}/></label> : <>
+    {type === 'F05' ? <label>Nội dung cần tư vấn<textarea name="question" rows={3} defaultValue={draft.fields.question} placeholder="Nhập nhu cầu nhân lực hoặc câu hỏi của bạn"/></label> : <>
       <AttachmentPicker id="education-document" name="document" label="Tệp hồ sơ minh họa (không bắt buộc)"
         helpId="education-file-help" errorId={errors.document ? 'education-document-error' : undefined}
         files={files} onChange={updateFiles}/>
@@ -502,10 +511,11 @@ export function EducationPage() {
   return <div className="education-pages">
     {demoPreview && <DemoPreviewBanner cmsSection="jobs&tab=education"/>}
     <section className="md-page-masthead md-photo-masthead education-arch-banner pub-on-dark">
-      <ArchBannerBackdrop variant="hero" />
+      <ArchBannerBackdrop variant="hero" scrim="clean" />
       <div className="education-banner-strip">
         <div className="container education-banner-strip-row">
           <h1>Tuyển sinh</h1>
+          <span className="education-banner-rule" aria-hidden="true" />
           <div className="md-masthead-actions">
             <Link to={demoPreview ? '?demoPreview=1&form=F05#dang-ky' : '?form=F05#dang-ky'} className="cb-btn-outline education-banner-cta">
               <span>Tư vấn tuyển sinh</span>

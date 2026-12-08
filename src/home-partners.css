@@ -4,9 +4,11 @@
   position: relative;
   overflow: hidden;
   isolation: isolate;
-  background: linear-gradient(180deg, #E2F1FC 0%, #EAF5FD 72%, #F6FAFE 100%);
+  background:
+    radial-gradient(ellipse 84% 56% at 50% 22%, rgba(255, 255, 255, 0.56) 0%, transparent 72%),
+    linear-gradient(180deg, #E2F1FC 0%, #EAF5FD 66%, #F6FAFE 100%);
   border-top: 1px solid rgba(167, 203, 239, 0.45);
-  padding-block: var(--pub-section-y-refined, clamp(48px, 4.4vw, 68px)) clamp(64px, 6vw, 92px);
+  padding-block: clamp(44px, 3.8vw, 60px) clamp(70px, 6.4vw, 98px);
   text-align: center;
 }
 
@@ -168,17 +170,20 @@
 }
 
 .pub-partners-actions {
+  position: relative;
+  z-index: 3;
   display: flex;
   justify-content: center;
-  margin-top: 18px;
+  margin-top: 22px;
 }
 
 .pub-skyline {
   position: absolute;
   inset: auto 0 0 0;
   z-index: 1;
-  height: clamp(54px, 6.4vw, 96px);
-  color: #6BA9DC;
+  height: clamp(68px, 7.6vw, 122px);
+  color: #7BB4E2;
+  opacity: 0.92;
   pointer-events: none;
 }
 
@@ -286,16 +291,23 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .pub-partners-head-frame[data-reveal-frame] > .motion-content {
-    transition:
-      opacity var(--pub-dur-reveal) var(--pub-ease-out),
-      transform var(--pub-dur-reveal) var(--pub-ease-out);
+    transition-property: opacity, transform;
+    transition-duration: var(--motion-t3, 1000ms);
+    transition-timing-function: var(--motion-ease, ease);
   }
 
   .pub-partners-head-frame[data-reveal-frame].motion-pending > .motion-content {
     opacity: 0;
-    transform: translateY(var(--pub-shift-reveal));
-    transition-duration: var(--motion-t2, 180ms);
+    transform: translateY(var(--pub-shift-reveal, 100px));
+    transition-duration: var(--motion-t2, 300ms);
     transition-delay: 0ms;
+  }
+
+  .pub-partners-head-frame[data-reveal-frame]:focus-within > .motion-content,
+  .pub-partners-head-frame[data-reveal-frame].motion-released > .motion-content {
+    opacity: 1;
+    transform: none;
+    transition: none;
   }
 
   .pub-partners-grid-frame[data-reveal-frame] > .motion-content,
@@ -309,32 +321,31 @@
     opacity: 1;
     transform: none;
     transition:
-      opacity 480ms var(--pub-ease-out),
-      transform 240ms var(--pub-ease-std),
+      opacity var(--motion-t3, 1000ms) var(--motion-ease, ease),
+      transform var(--motion-t3, 1000ms) var(--motion-ease, ease),
       border-color 240ms var(--pub-ease-std),
       box-shadow 240ms var(--pub-ease-std);
   }
 
-  .pub-partners-grid-frame[data-reveal-frame].motion-visible .pub-partner-tile {
-    transition:
-      opacity 480ms var(--pub-ease-out),
-      transform 480ms var(--pub-ease-out),
-      border-color 240ms var(--pub-ease-std),
-      box-shadow 240ms var(--pub-ease-std);
+  .pub-partners-grid-frame[data-reveal-frame].motion-visible .pub-partner-tile[data-row="0"] {
+    transition-delay: 300ms, 300ms, 0ms, 0ms;
   }
 
   .pub-partners-grid-frame[data-reveal-frame].motion-visible .pub-partner-tile[data-row="1"] {
-    transition-delay: var(--pub-stagger), var(--pub-stagger), 0ms, 0ms;
+    transition-delay: 500ms, 500ms, 0ms, 0ms;
   }
 
   .pub-partners-grid-frame[data-reveal-frame].motion-pending .pub-partner-tile {
     opacity: 0;
-    transform: translateY(16px);
-    transition-duration: var(--motion-t2, 180ms);
+    transform: translateY(var(--pub-shift-reveal, 100px));
+    transition-duration: var(--motion-t2, 300ms);
     transition-delay: 0ms;
   }
 
+  .pub-partners-grid-frame[data-reveal-frame]:focus-within .pub-partner-tile,
   .pub-partners-grid-frame[data-reveal-frame].motion-released .pub-partner-tile {
+    opacity: 1;
+    transform: none;
     transition: none;
   }
 }
@@ -344,6 +355,10 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
+  .pub-partner-logo {
+    filter: grayscale(100%) contrast(1.04) opacity(0.84);
+    transition: filter 240ms var(--pub-ease-std), transform 240ms var(--pub-ease-std);
+  }
   .pub-partner-tile:hover {
     border-color: var(--cb-blue-primary, #1764C7);
     box-shadow: var(--pub-shadow-tile-hover);
@@ -352,6 +367,15 @@
       box-shadow 240ms var(--pub-ease-std),
       transform 240ms var(--pub-ease-std);
     transition-delay: 0ms;
+  }
+  .pub-partner-tile:is(:hover, :focus-within) .pub-partner-logo {
+    filter: grayscale(0%) contrast(1) opacity(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pub-partner-logo {
+    transition: none;
   }
 }
 

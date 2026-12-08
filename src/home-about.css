@@ -149,13 +149,14 @@ html:is([lang="zh-Hans"], [lang="ko"], [lang="ja"]) .pub-about :is(.pub-about-le
 
 .pub-intro-video-trigger img {
   object-fit: cover;
+  object-position: 82% 45%;
   transition: transform var(--pub-dur-image-hover, 500ms) var(--pub-ease-zoom, ease-in-out);
 }
 
 .pub-intro-video-scrim {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(9, 35, 79, 0.08) 0%, rgba(9, 35, 79, 0.18) 55%, rgba(9, 35, 79, 0.68) 100%);
+  background: linear-gradient(180deg, rgba(9, 35, 79, 0.04) 0%, rgba(9, 35, 79, 0.14) 58%, rgba(9, 35, 79, 0.56) 100%);
   pointer-events: none;
 }
 
@@ -298,26 +299,25 @@ html:is([lang="zh-Hans"], [lang="ko"], [lang="ja"]) .pub-about :is(.pub-about-le
 
 .pub-about .home-figures.pub-stats {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr) minmax(0, 0.72fr) minmax(0, 1.18fr);
   gap: clamp(14px, 1.6vw, 20px);
   margin: 0;
   padding: 0;
   border-top: 0;
 }
 
-.pub-about .home-figures.pub-stats > .home-figure.pub-stat,
-.pub-about .home-figures.pub-stats > .home-figure.pub-stat + .home-figure.pub-stat {
+:where(.pub-about .home-figures.pub-stats > .home-figure.pub-stat) {
   position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-height: 124px;
-  padding: 20px 14px;
-  border: 1.5px solid #96B7E6;
+  min-height: 120px;
+  padding: 20px 12px;
+  border: 1.5px solid #B7D3F2;
   border-radius: 14px;
-  background: rgba(255, 255, 255, 0.96);
+  background: #FFFFFF;
   box-shadow: 0 8px 24px rgba(16, 62, 141, 0.08);
   text-align: center;
   text-decoration: none;
@@ -350,10 +350,16 @@ html:is([lang="zh-Hans"], [lang="ko"], [lang="ja"]) .pub-about :is(.pub-about-le
 .pub-about .pub-stat-label {
   font-family: var(--pub-font-text);
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1.38;
-  color: var(--cb-ink-body, #334E68);
+  color: var(--cb-navy, #09234F);
   text-wrap: balance;
+}
+
+@media (min-width: 1200px) {
+  .pub-about .pub-stat-label {
+    white-space: nowrap;
+  }
 }
 
 @media (hover: hover) and (pointer: fine) {

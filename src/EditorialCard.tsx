@@ -1,5 +1,5 @@
 import type {ReactNode} from 'react';
-import {ArrowRight} from 'lucide-react';
+import {ArrowRight, ChevronRight} from 'lucide-react';
 import {LocaleProvider, useTranslation, type Locale} from './i18n';
 import type {ArticleSummary, EditorialImageData} from './editorial-data';
 import {ArticleDate} from './EditorialDate';
@@ -127,7 +127,13 @@ export function EditorialCard({article, href, locale, variant, showImage = true,
   else if (variant === 'archive') children = <>
     {photo && renderArchivePhoto(photo)}
     <div className={layouts.archive.metaClass}>{date}<span>{article.category}</span></div>
-    <div className={layouts.archive.copyClass}>{title}{excerpt}</div>
+    <div className={layouts.archive.copyClass}>
+      {title}{excerpt}
+      <span className="ed-archive-cta">
+        <span>Xem chi tiết</span>
+        <ChevronRight size={15} aria-hidden="true"/>
+      </span>
+    </div>
   </>;
   else {
     const {copyClass, metaClass} = layouts[variant];
@@ -143,8 +149,8 @@ export function EditorialCard({article, href, locale, variant, showImage = true,
         {title}{excerpt}
         {variant === 'featured' && (
           <span className="ed-feature-cta">
-            {t({vi:'Đọc bài viết', en:'Read the article', zh:'阅读文章', ko:'글 읽기', ja:'記事を読む'})}
-            <ArrowRight size={15} aria-hidden="true"/>
+            <span>Xem chi tiết</span>
+            <ChevronRight size={15} aria-hidden="true"/>
           </span>
         )}
       </div>

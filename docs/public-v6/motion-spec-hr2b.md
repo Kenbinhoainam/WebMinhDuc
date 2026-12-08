@@ -1,33 +1,38 @@
-# Motion Research & Specification Matrix — Live `hr2b.com` vs Corporate Blue V6 (`REV-09`)
+# Motion Research & Specification Matrix — Live `hr2b.com` vs Corporate Blue V6 (`REV-09` + Stage F Calibration)
 
-## 1. Fresh Empirical Live Inspection of `https://www.hr2b.com/` (`MOT-01`..`MOT-14`)
+## 1. Empirical Live Baseline on `https://www.hr2b.com/` (`MOT-01`..`MOT-14`)
 
-Direct browser inspection (`1440×900` desktop + `390×844` mobile) across `https://www.hr2b.com/` pages and served CSS/JS (`core.min.css`, `main.min.css`, `core.min.js`, `main.min.js`) measured:
-
-- **Motion Stack on `hr2b.com`:**
-  - `AOS` (`Ai.default.init({ offset: 100 })`, defaults `once: false`, `mirror: false`, `easing: "ease"`, `data-aos-duration="1000"`, `100px` directional reveal travel, `zoom-in-up` `scale(.6)`).
-  - Empirical timing parity identical on both `1440×900` desktop and `390×844` mobile viewports (`1000ms`, `ease`, `offset: 100`, `100px` travel, `scale(.6)`).
-  - `CountUp.js v2.9.0`: `{ duration: 4, separator: ".", decimal: ".", enableScrollSpy: true, scrollSpyDelay: 200, scrollSpyOnce: false, easeOutExpo }` (`4000ms` sweep, resets offscreen & replays on reverse scroll).
-  - Interactive timings: `.btn` `300ms`, primary action `150ms`, anchor `a` `200ms linear`, `.zoom-img` `500ms ease-in-out scale(1.05)`, play pulse rings `scale(1) -> scale(1.4)` (`< 768px`) / `scale(1.6)` (`>= 768px`) at `2s ease-out infinite`.
-  - **Zero** GSAP, WOW.js, Animate.css, Slick, Owl, or Splide.
-- **Accessibility Gaps on Live HR2B Explicitly Fixed in Corporate Blue V6:**
-  - Live HR2B lacks global `@media (prefers-reduced-motion: reduce)` guards on AOS/CountUp/pulse rules; V6 disables motion displacement/pulses and immediately renders final content under reduced motion.
-  - Live HR2B hides mobile solution overlays until hover; V6 keeps card titles/actions readable on touch viewports.
-  - Live HR2B carousel lacks hover/focus pause; V6 preserves PO-approved carousel controls and `>= 44px` Play/Pause button.
+Direct browser inspection (`1440×900` desktop + `390×844` mobile) across live `https://www.hr2b.com/` established the motion contract:
+- **Scroll Reveals (`AOS` `offset: 100`):** `1000ms` duration, `ease` easing, `100px` translation travel (`fade-up`/`left`/`right`), `scale(.6)` zoom (`zoom-in-up`), bidirectional offscreen reset (`once: false`, re-arms below bottom fold), and Home KPI card stagger **`300ms` / `500ms` / `700ms` / `900ms`**.
+- **KPI Counter (`CountUp.js v2.9.0`):** `duration: 4` (`4000ms`), `.` thousands separator, `scrollSpyDelay: 200`, `easeOutExpo`, resets offscreen and replays on reverse scroll.
+- **Interactive Hover & UI:** `.btn` `300ms`, primary UI `150ms cubic-bezier(.4, 0, .2, 1)`, anchor links `200ms linear`, `.zoom-img` `500ms ease-in-out scale(1.05)`, play-button pulse rings (`1.4x` mobile / `1.6x` desktop, `2s ease-out infinite`).
+- **Accessibility Safeguards Over HR2B:** Added full `@media (prefers-reduced-motion: reduce)` zero-displacement/instant-value rules, touch-visible Solution card CTAs, and `>= 44px` carousel Play/Pause controls.
 
 ---
 
-## 2. Empirical HR2B Motion Calibration in Corporate Blue V6 (`REV-09`)
+## 2. Stage F Motion Bug Fixes & Specificity Reconciliation
 
-| ID | Element / Interaction | Empirical Live HR2B Baseline | Verified Corporate Blue V6 Implementation & Measured Telemetry (`motion_metrics.json`) | Accessibility & Performance Safeguard |
-|---|---|---|---|---|
-| `MOT-01` | Header & UI Transitions | `transition: all .15s cubic-bezier(.4, 0, .2, 1)` (primary/tabs), `.3s` `.btn`, `200ms linear` `<a>` | Locked `Header.tsx` + `sprint-navigation.css` untouched; tokens `--motion-t1: .15s`, `--motion-t2: .3s`, `--motion-ease-ui: cubic-bezier(.4,0,.2,1)`, editorial links `200ms linear` | Transparent over bright hero -> frosted light bar on scroll |
-| `MOT-02` | Hero Entrance & Play Pulse | Text `300ms`, `:hover scale(1.05)`, `@keyframes pulse-border 2s ease-out infinite` (`1.4x` mobile / `1.6x` desktop, `:after` `1s` delay) | Above-the-fold architectural Hero paints immediately (`0` LCP delay); `#about` `.pub-intro-play-btn` uses `hr2b-pulse-border` (`1.4x` `<768px`) & `hr2b-pulse-border-lg` (`1.6x` `>=768px`) | Disabled under `@media (prefers-reduced-motion: reduce)`; video modal loads only on click (`videoCountBeforePlayClick: 0`) |
-| `MOT-03` | Scroll Reveal Physics & Stagger | `fade-up/left/right` `100px`, `zoom-in-up` `scale(.6)`, `1000ms`, `ease`, `offset: 100`, stat delays `300 / 500 / 700 / 900ms` | Tokens `--motion-t3: 1s`, `--motion-travel: 100px`, `--motion-travel-x: 100px` identically on `1440×900` desktop & `390×844` mobile; zoom pending measured `matrix(0.6, 0, 0, 0.6, 0, 100)`; staggered delays `<= 300ms` active / `450ms` rule fallback; `offsetPx: 100` | Stable outer `[data-reveal-frame]`, `:focus-within` lock, dynamic `MutationObserver`, SSR `opacity: 1` |
-| `MOT-04` | Bidirectional Reverse Scroll | `once: false` re-arms below bottom fold & replays cleanly on second pass | Dual-IntersectionObserver hysteresis (`entrance` at `height - 100px`, exit below fold w/ hysteresis buffer), `300ms` delay-free exit reset; verified desktop `pendingFramesNow: 11` and mobile `pendingBackTop: 12` after scrolling back to `top: 0` | Zero threshold flicker; top/horizontal exits never hide content; focused inputs stay pinned |
-| `MOT-05` | Metric CountUp (`10+`, `500+`, `03`, `10.000+`) | `CountUp v2.9.0`: `4000ms`, `easeOutExpo`, `scrollSpyDelay: 200ms`, replays offscreen | `HomeAbout.tsx`: `AnimatedNumberGroup duration={4000} delayMs={200} staggerMs={600} easing="expo-out" trigger="bottom"` (`totalRun = 4800ms`). Desktop sample: `["0+","0+","00","0+"]` (80ms) -> `["9+","445+","02","7.835+"]` (1680ms) -> `["10+","500+","02","9.984+"]` (4480ms, settling `["10+","500+","03","10.000+"]` at `4800ms`), resets cleanly on scroll back to top (`statReplayStart: ["0+","0+","00","0+"]`) | `.motion-sr-only` final localized value for screen readers; SSR displays final numbers *(Note: mobile `statT80` automated probe reached viewport threshold immediately on scroll-jump while `pendingBackTop: 12` confirms offscreen reset)* |
-| `MOT-06` | Home Solutions Carousel | HR2B Swiper (`3500ms`) vs PO decision | Preserves PO-approved `intervalMs = 3000ms` & `--pub-rail-slide: 450ms`; measured `solScrollStart: 6 -> solScrollAfter3s: 440 -> pausedAfterClick: "true"` | Automatic pause on hover/focus/drag/tab-hidden + visible `>=44px` Pause/Play button |
-| `MOT-07` | Partners Logo Showcase | Static grid (`300-600ms` AOS stagger) + `.zoom-img` | Static 6×2 `PartnersShowcase` grid (`300ms`/`500ms` reveal) with subtle border/lift hover | Zero marquee/rAF loops; clean focus rings |
-| `MOT-08` | Card & Image Hover Zoom | `.zoom-img`: `500ms ease-in-out` `scale(1.05)`; `.item-solution`: `.3s ease` scrim; `.item-news`: `200ms linear` | Measured `transition: "transform 0.5s ease-in-out"` and hover transform `matrix(1.05, 0, 0, 1.05, 0, 0)` across service cards, Home `.pub-news-overlay-card`, and `/news` archive links | Desktop `@media (hover: hover)` only; mobile keeps card copy & CTAs visible |
-| `MOT-09..12` | Interactive Tabs / Accordion / Forms / Modals | `.slideToggle(300)` + `180deg` `.3s`; `300ms` modal/drawer; `.15s` buttons; `.3s` focus rings | FAQ CSS `grid-template-rows 300ms`, `#history-panel` `.is-compact`/`.is-expanded` strip (`REV-12`), `#article-toc` collapsible summary w/ `List` icon (`P14`), modal `300ms`, inputs `150ms–300ms` | Full keyboard (`ArrowLeft/Right`, `Home/End`, `Escape`), focus restoration, ARIA states |
-| `MOT-13..14` | Mobile (`390×844`) & Reduced Motion | AOS enabled on mobile (`1000ms` / `100px`); `0` reduced-motion guards | Mobile retains `1s` / `100px` / `scale(.6)` reveal parity while reducing play pulse amplitude to `1.4x`; verified `@media (prefers-reduced-motion: reduce)` produces `hiddenFrames: 0` and immediate final stats `["10+","500+","03","10.000+"]` | `0ms` / `0px` displacement under reduced motion; SSR never paints hidden text |
+Independent Motion QA (`AG-Q02`) uncovered five runtime CSS/DOM defects that masked HR2B behavior in early V6 integration — all fixed and verified live in Stage F:
+
+| Component / File | Stage E Root Cause | Stage F Fix Applied |
+|---|---|---|
+| `src/home-about.css` | Base rule `.pub-about .home-figures.pub-stats > .home-figure + .home-figure.pub-stat` carried `(0,7,0)` specificity, overriding `--motion-t3` / `--stat-delay` (`300/500/700/900ms`) | Wrapped base sibling rule in `:where(...)` so `(0,5,0)` `.motion-pending` / `.motion-visible` rules control all 4 stat cards uniformly (`0.3s`, `0.5s`, `0.7s`, `0.9s` delays, `1s ease`, `.motion-released` clean after settle) |
+| `src/motion.css` | `[data-reveal-frame] { overflow: clip; }` vertically clipped bottom padding of frosted Value orbs, Leadership cards, Vision/Mission panel, and Contact copy during/near reveal transition | Changed pending frames to `overflow-x: clip; overflow-y: visible;` and `.motion-visible` to `overflow: visible;`, restricting full clip strictly to `[data-reveal="media"]` |
+| `src/contact-home.css`, `src/home-partners.css`, `src/service-showcase.css` | Overrides dropped `1000ms ease`, `delayMs`, `.motion-released`, `:focus-within`, or used `scale(.92)` instead of `scale(.6)` on Home Solutions | Restored longhand `opacity 1s ease`, `transform 1s ease`, `delayMs`, `.motion-released`, `:focus-within` lock, and exact `scale(.6)` pending zoom |
+| `src/pages/info/AboutPage.tsx`, `ServicesPages.tsx`, `CareersSections.tsx`, `JobsPages.tsx` | Inner `<RevealFrame>` wrappers left empty `#EAF4FE` outer card shells pending; Services grid cards staggered `0/150/300ms` instead of HR2B cadence | Moved `<RevealFrame>` outside panel/card wrappers (`VisionMission`, `CoreValues`, `Leadership`, `career-process-grid`, `job-description-block`), removed per-benefit delays, and normalized Services cards to `300 + (i % 3) * 100` (`300/400/500ms`) |
+| `scratch/capture_unified_gallery.mjs` + `build_review_galleries.py` | Full-page Playwright screenshots at `y = 0` triggered bidirectional `exit` reset (`opacity: 0`) on below-fold sections | Implemented progressive viewport-slice capture (`_slices/`, hiding fixed header/FAB on slices `> 0`) stitched into true settled full-page renders via `stitchManifest` (`30` canvases) |
+
+---
+
+## 3. Verified Live Stage F Telemetry (`motion_metrics.json`)
+
+Measured against compiled production bundle (`dist/`) in headless Chromium (`1440×900` & `390×844` + `reducedMotion: 'reduce'`):
+
+| Motion Surface | Measured Result in `motion_metrics.json` | Status |
+|---|---|---|
+| **Home Stat Cards Stagger** | Cards `1..4` computed `transitionDuration: "1s, 1s, 0.3s, 0.3s"`, `transitionTimingFunction: "ease, ease, ease, ease"`, **`transitionDelay: "0.3s"`, `"0.5s"`, `"0.7s"`, `"0.9s"`** (`framePending: false` once entered) | **VERIFIED** |
+| **KPI `expo-out` CountUp** | `200ms`: `["10+2+", "500+0+", "0300", "10.000+0+"]` (raw sr+visual DOM span concat) -> `700ms`: `["10+7+", "500+333+", "0301", "10.000+3.324+"]` -> `1400ms`: `["10+9+", "500+486+", "0302", "10.000+9.443+"]` -> `2200ms`: `["10+10+", "500+500+", "0303", "10.000+9.988+"]` -> settled `10+ / 500+ / 03 / 10.000+` | **VERIFIED** |
+| **Solutions Carousel** | `scrollBefore: 12` -> `3300ms` auto-advance -> **`scrollAfterAuto: 408` (`advanced: true`)**; `.pub-solution-card` hover -> **`transitionDuration: "0.5s"`**, **`transform: "matrix(1.05, 0, 0, 1.05, 0, 0)"`**, `solutionCtaBottomGap: 16px` | **VERIFIED** |
+| **Services 2-Column FAQ Independence** | Toggling Left Col #1 item left Right Col Y-coordinates identically unchanged: `beforeRightY: [365, 366, 445, 446, 545, 546]` === `afterRightY: [365, 366, 445, 446, 545, 546]` (**`unchanged: true`**) | **VERIFIED** |
+| **`prefers-reduced-motion: reduce`** | Computed `revealTransitionDuration: "0s"`, stats rendered immediately (`"10+10+"`, `"500+500+"`, `"0303"`, `"10.000+10.000+"`), scroll-driven recordings confirm zero bounce/displacement | **VERIFIED** |
+| **Recorded `.webm` Evidence** | `motion/01_home_motion.webm`, `02_about_motion.webm`, `03_services_motion.webm`, `04_home_reduced_motion.webm` generated cleanly in external review gallery | **VERIFIED** |

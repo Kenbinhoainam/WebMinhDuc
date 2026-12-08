@@ -31,7 +31,9 @@
     transform: none;
     transition: none;
   }
-  [data-reveal-frame].motion-pending, [data-reveal-frame].motion-visible { overflow: clip; }
+  [data-reveal-frame][data-reveal="media"] { overflow: clip; }
+  [data-reveal-frame].motion-pending { overflow-x: clip; overflow-y: visible; }
+  [data-reveal-frame].motion-visible { overflow: visible; }
   [data-reveal-frame]:focus-within { overflow: visible; }
   [data-reveal-frame] > .motion-content {
     opacity: 1;

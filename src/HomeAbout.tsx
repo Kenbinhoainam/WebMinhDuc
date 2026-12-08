@@ -9,9 +9,6 @@ import {translate} from './i18n-runtime/catalog';
 import {VideoLightboxDialog, type VideoChapter, type VideoLightboxHandle} from './VideoLightboxDialog';
 import {videoLibrary, type LibraryVideo} from './video-library';
 import './home-about.css';
-import './home-video-gallery.css';
-
-type StatPhoto = 'meeting-10s' | 'field-team' | 'about-team' | 'team-yearend';
 
 export type HomeStat = {
   id: string;
@@ -21,14 +18,13 @@ export type HomeStat = {
   label: string | Translation;
   to: string;
   claimStatus: 'po_confirmed';
-  image: StatPhoto;
   mediaClass?: string;
 };
 
 // Corporate statistics confirmed by PO (#62#issuecomment-7433944772).
 export const homeStats: readonly HomeStat[] = [
-  {id: 'experience', value: 10, suffix: '+', label: 'Năm kinh nghiệm', to: '/about-us', claimStatus: 'po_confirmed', image: 'meeting-10s'},
-  {id: 'clients', value: 500, suffix: '+', label: 'Doanh nghiệp đồng hành', to: '/partners', claimStatus: 'po_confirmed', image: 'field-team'},
+  {id: 'experience', value: 10, suffix: '+', label: 'Năm kinh nghiệm', to: '/about-us', claimStatus: 'po_confirmed'},
+  {id: 'clients', value: 500, suffix: '+', label: 'Doanh nghiệp đồng hành', to: '/partners', claimStatus: 'po_confirmed'},
   {
     id: 'branches',
     value: 3,
@@ -36,9 +32,8 @@ export const homeStats: readonly HomeStat[] = [
     label: {vi: 'Chi nhánh', en: 'Branches', zh: '分支机构', ko: '지사', ja: '拠点'},
     to: '/contact',
     claimStatus: 'po_confirmed',
-    image: 'about-team',
   },
-  {id: 'partners', value: 10000, suffix: '+', label: 'Đối tác & Khách hàng', to: '/partners', claimStatus: 'po_confirmed', image: 'team-yearend'},
+  {id: 'partners', value: 10000, suffix: '+', label: 'Đối tác & Khách hàng', to: '/partners', claimStatus: 'po_confirmed'},
 ];
 
 const DEFAULT_HEADING = 'MỘT DOANH NGHIỆP LÀM THẬT, HIỂU BÀI TOÁN CỦA DOANH NGHIỆP';
@@ -58,25 +53,25 @@ function durationLabel(seconds: number) {
 }
 
 function IntroPosterPicture() {
-  const base = '/WebMinhDuc/assets/minhduc-pub/hero-poster';
+  const base = '/WebMinhDuc/assets/minhduc-v6/hero-arch';
   const sizes = '(max-width: 767px) calc(100vw - 40px), (max-width: 1199px) 56vw, 800px';
   return (
     <picture>
       <source
         type="image/avif"
-        srcSet={`${base}-640.avif 640w, ${base}-768.avif 768w, ${base}-1024.avif 1024w`}
+        srcSet={`${base}-640.avif 640w, ${base}-1024.avif 1024w, ${base}-1376.avif 1376w`}
         sizes={sizes}
       />
       <source
         type="image/webp"
-        srcSet={`${base}-640.webp 640w, ${base}-768.webp 768w, ${base}-1024.webp 1024w`}
+        srcSet={`${base}-640.webp 640w, ${base}-1024.webp 1024w, ${base}-1376.webp 1376w`}
         sizes={sizes}
       />
       <img
         src={`${base}-1024.webp`}
         alt=""
-        width={1024}
-        height={576}
+        width={1376}
+        height={768}
         loading="lazy"
         decoding="async"
         fetchPriority="low"
@@ -124,11 +119,11 @@ export function HomeAbout() {
       <div className="pub-about-actions">
         <Link className="home-about-action" to="/about-us#profile">
           <span>Xem hồ sơ năng lực</span>
-          <ArrowRight size={17} aria-hidden="true" />
+          <ArrowRight size={17} strokeWidth={1.75} aria-hidden="true" />
         </Link>
         <Link className="pub-text-link" to="/services">
           <span>Dịch vụ của chúng tôi</span>
-          <ArrowRight size={17} aria-hidden="true" />
+          <ArrowRight size={17} strokeWidth={1.75} aria-hidden="true" />
         </Link>
       </div>
     </div>
@@ -158,10 +153,10 @@ export function HomeAbout() {
                   <IntroPosterPicture />
                   <span className="pub-intro-video-scrim" aria-hidden="true" />
                   <span className="pub-intro-play-btn" aria-hidden="true">
-                    <Play size={24} fill="currentColor" strokeWidth={1.6} />
+                    <Play size={24} fill="currentColor" strokeWidth={1.75} />
                   </span>
                   <span className="pub-intro-video-badge">
-                    <Film size={15} aria-hidden="true" />
+                    <Film size={15} strokeWidth={1.75} aria-hidden="true" />
                     <span>{leadFilm.title[locale]}</span>{' '}
                     <time dateTime={`PT${Math.floor(leadFilm.duration)}S`}>{durationLabel(leadFilm.duration)}</time>
                   </span>
@@ -175,10 +170,10 @@ export function HomeAbout() {
                   <IntroPosterPicture />
                   <span className="pub-intro-video-scrim" aria-hidden="true" />
                   <span className="pub-intro-play-btn" aria-hidden="true">
-                    <Play size={24} fill="currentColor" strokeWidth={1.6} />
+                    <Play size={24} fill="currentColor" strokeWidth={1.75} />
                   </span>
                   <span className="pub-intro-video-badge">
-                    <Film size={15} aria-hidden="true" />
+                    <Film size={15} strokeWidth={1.75} aria-hidden="true" />
                     <span>{leadFilm.title[locale]}</span>{' '}
                     <time dateTime={`PT${Math.floor(leadFilm.duration)}S`}>{durationLabel(leadFilm.duration)}</time>
                   </span>
@@ -191,13 +186,13 @@ export function HomeAbout() {
                     className="pub-intro-playlist-link"
                     onClick={event => openModal(videoLibrary.find(v => v.id === selectedId) ?? leadFilm, event.currentTarget, true)}
                   >
-                    <Film size={15} aria-hidden="true" />
+                    <Film size={15} strokeWidth={1.75} aria-hidden="true" />
                     <span>Danh sách phát</span>
                     <span>({videoLibrary.length})</span>
                   </button>
                   <a className="pub-intro-file-link" href={leadFilm.src}>
                     <span>Mở tệp video</span>
-                    <ArrowUpRight size={15} aria-hidden="true" />
+                    <ArrowUpRight size={15} strokeWidth={1.75} aria-hidden="true" />
                   </a>
                 </div>
               )}

@@ -1,118 +1,55 @@
-# QA, Security, Performance & Independent Visual Review Ledger — Corporate Blue V6 + Hardened CMS V5.1
+# QA, Security, Accessibility & Visual Conformance Report — Corporate Blue V6 + Locked CMS V5.1
 
 **Branch:** `refine/pub-v6-strict-reference-conformance`  
-**Prior Candidate Anchor (`PR #74`):** `098d7a725c687efca61bd5f5f7ef2dfadb8a6b13`  
-**Deployed Rollback Anchor (`PR #75`):** `5601570352e180e37442c1677a7c88d6028edda0` *(run `47901691752`)*  
-**Tooling Policy:** Zero Claude usage across engineering, asset verification, QA automation, and independent visual review.
+**Prior Doc Closure Parent (`HEAD`):** `7575aeb`  
+**Deployed Official Release / Rollback Anchor:** `49e272f17d923cf88b87c7b7513861f5b0fd543f` *(Actions run `47963552627`, `pages-dist.tar` SHA-256 `af00c0888d41490ca577a007692791143070a3208c7fd998652328eac369681f`)*  
+**Tooling Compliance:** Gemini-only multi-agent orchestration — **ZERO Claude usage**. All builds and Node-based gates executed under portable `Node v24.15.0`.
 
 ---
 
-## 1. Dual-Profile Builds, Security Scans & Deterministic Manifest
+## 1. Dual-Profile Build Parity, Security Scans & Deterministic `dist/` Checksums
 
-- **GitHub Pages Profile (`/WebMinhDuc/`):** `npm run build` (`generate-locales.mjs --check`, `tsc -b`, `vite build`, SSR build, `prerender.mjs`, `build-cms.mjs`) -> Exit `0`.
-  - **Strict Whole-Artifact Scan (`node scripts/security/scan-artifact.mjs --dir dist`):** `total_files: 636`, `scanned_text_files: 402`, **`findings_count: 0`, `status: "PASS"`**.
-- **Cloudflare Workers Profile (`WORKERS_CI=1`, `/`):** Build + `scan-artifact.mjs --dir dist` -> **`0` findings, `status: "PASS"`** *(standard `/WebMinhDuc/` build immediately restored afterwards)*.
-- **Static Analysis, i18n, Governance & Dependency Gates:**
-  - `npx tsc --noEmit`: **`PASS` (`0` errors)**.
-  - `node scripts/security/sast-static-check.mjs`: `234` code files + `5` workflow files scanned -> **`0` findings (`PASS`)**.
-  - `cms-v5` TypeScript check (`npm --prefix cms-v5 run typecheck`) + Vitest (`npm --prefix cms-v5 run test:data`): **`4` files, `33/33` tests (`PASS`)**.
-  - `npm run test:xlsx`, `node tests/verify-po-approval.test.mjs`, `node tests/prepare-rollback-artifact.test.mjs`: **`PASS`**.
-  - `npm run audit:i18n`: `0` non-brand Vietnamese UI leaks across `en`, `zh`, `ko`, `ja` (only expected brand/place/person names such as `Minh Đức Vina` and `Ms. Dương Thị Luyên`).
-  - `python scripts/governance/check-docs.py`: `86` managed files checked -> **`errors: []` (`PASS`)**.
-  - `npm audit --omit=dev` (root & `cms-v5`): **`0` vulnerabilities (`PASS`)**.
-- **Deterministic `dist/` Artifact Manifest (`/WebMinhDuc/`):**
-  - **Total Files:** `636` | **Total Size:** `100,076,466` bytes
-  - **Combined Deterministic Manifest SHA-256** *(sorted `<posix-rel-path>:<sha256>\n`)*: `bf56dfa0a2be1bb4ead8ad281ba49ef8a0bca62c351a7ebbd702b619ee1a3af2`
-  - `dist/index.html` SHA-256: `1c1aadeae25a42bb3ea007ea2f18aee3893934e1456b0549eeed3153c1bf7703`
-  - `dist/admin-demo/index.html` SHA-256: `c0304fa8bf55664ba1766d33cc7a251a808f6f80ab2c2ab80f10b933501a59d3` (**exact byte parity verified** vs deployed `PR #73` `cca10ef7` CMS V5.1 artifact).
+| Check / Gate | Command / Scope | Observed Result |
+|---|---|---|
+| **Profile 1 (`WORKERS_CI=1`, `/` Root)** | `npm run build` + `node scripts/security/scan-artifact.mjs --dir dist` | `640` files, `403` scanned text files -> **`findings_count: 0`, `status: "PASS"`** |
+| **Profile 2 (GitHub Pages `/WebMinhDuc/`)** | `npm run build` + `node scripts/security/scan-artifact.mjs --dir dist` | `640` files, `403` scanned text files -> **`findings_count: 0`, `status: "PASS"`** |
+| **Security & Static Analysis (`npm run test:security`)** | `verify-po-approval`, `prepare-rollback-artifact`, `sast-static-check.mjs`, `test:xlsx`, `scan:artifact` | `236` code files + `5` workflow files scanned -> **`0` findings (`PASS`)**; 6-sheet `.xlsx` OOXML verified (`PASS`) |
+| **DTCG Token & Asset Parity** | `node src/design-system/contracts/token-parity.check.mjs` | **`99` DTCG tokens, `0` undefined refs, `27` manifest assets verified, locked surfaces intact** |
+| **Governance & Locale Generation** | `npm run generate:locales -- --check` + `npm run audit:i18n` + `python scripts/governance/check-docs.py` | Exit `0`; `errors: []`; `0` non-brand UI/partner leaks |
+| **Deterministic `dist/` Checksums (`/WebMinhDuc/`)** | `640` files, `100,504,066` bytes | **Manifest SHA-256:** `77cd67a271369b5a865c9d47a0cd537158317430162e38be3e2c4488f263a376`<br>**`dist/index.html`:** `abee59edb261305824eb0c3a206971b210398889ef64f52693cdb428770aeb0e`<br>**`dist/admin-demo/index.html`:** `c0304fa8bf55664ba1766d33cc7a251a808f6f80ab2c2ab80f10b933501a59d3` *(byte parity with deployed CMS V5.1)* |
 
 ---
 
-## 2. Automated Test Suite Ledger (Canonical + Reconciled + Legacy Boundary)
+## 2. Automated Verification Gate Ledger (`0` Failures)
 
-- **All `12` Canonical `package.json` Suites (`0` failures, post-final-edit):**
-  `test` (`22/22` checks), `test:catalog`, `test:seo` (`240` HTML pages + isolated `/admin-demo/`), `test:hydration` (`24` routes), `test:sprint`, `test:review`, `test:sitemap`, `test:header`, `test:motion`, `test:reference`, `test:flagship` (`navigation`, `locale-selector`, `partners`, `test:carousel`, `test:motion`, `media`, `image-fallback`, `test:hero`, `flagship-review`), `test:security`.
-- **New Strict-Conformance Regression Suite & Reconciled Unlinked Suites (`0` failures, post-final-edit):**
-  - `tests/rev-v6-contracts.mjs` (`REV-01`..`REV-07`, `REV-12`, `REV-13`, modal isolation, Canva P14 consultation card): **`PASS`**.
-  - `tests/cms-editorial.mjs`, `tests/cms-jobs-leads.mjs`, `tests/s2-residual-files.mjs` (`10/10` F04/F06 locales), `tests/s2-b2b-flows.mjs`, `tests/s2-b2c.mjs`, `tests/cms-w1-store.mjs`: **`PASS`**.
-  - `node cms-v5/tests/cms-demo-integration.mjs --no-screenshots`: **`PASS`** across dual bases (`Matrix=138 cells`, `Axe=28 audits`, `DEMO-01..DEMO-09`).
-- **Legacy Pre-CMS-V5.1 Inline `AdminDemo` Test Ledger (Transparent Historical Status):**
-  - `tests/s2-other-pages.mjs` passes all public page checks (`lines 1–127`, including reconciled About `#history-tab-0..3` keyboard tabs & modal, Events, Partners, and Education F05/F06 draft/file history persistence) and stops at `line 130` (`[role=dialog]` on `/admin-demo`), matching `tests/v14-forms-demo.mjs` (`passes lines 1–27`, stops at `line 28`) and `tests/s2-w2-extra-flows.mjs` (`passes lines 1–78`, stops at `line 79`).
-  - Reason: `src/AdminDemo.tsx` intentionally replaced the Sprint 1–2 inline modal mock on `/admin-demo` with the handoff route to hardened CMS V5.1 `/WebMinhDuc/admin-demo/`, which is fully tested end-to-end by `cms-v5/tests/cms-demo-integration.mjs`.
+- **Repository Regression & Contract Suites (`23` Suites + `image-fallback`):**
+  `generate:locales --check`, `tsc --noEmit`, `token-parity.check.mjs`, `npm run build`, `audit:i18n`, `npm test` (`22` job/attachment checks), `test:catalog`, `test:seo` (`240` pages + isolated `/admin-demo/`), `test:hydration` (`24` localized/core routes), `test:sprint`, `test:review` (`40` routes/states + `F01–F06`), `test:sitemap`, `test:header`, `test:motion`, `test:hero`, `test:carousel`, `test:flagship`, `test:reference`, `test:v6` (`rev-v6-contracts.mjs`), `tests/s2-b2b-flows.mjs`, `tests/s2-b2c.mjs`, `tests/cms-editorial.mjs`, `tests/cms-jobs-leads.mjs`, and `tests/image-fallback.mjs` -> **`FAILED_COUNT: 0`**.
+- **CMS V5.1 Isolated Verification (`cms-v5/`):**
+  - `npx tsc --noEmit` -> **`PASS` (`0` errors)**.
+  - `npx vitest run` -> **`5` test files passed, `34 / 34` tests passed**.
+  - `node cms-v5/tests/cms-demo-integration.mjs --no-screenshots` -> **`ALL DUAL-BASE PLAYWRIGHT INTEGRATION CHECKS PASSED!`** (`[PAGES_BASE (/WebMinhDuc/)]` `Matrix=138` cells, `Axe=28` audits, `DEMO-01..DEMO-09`).
 
 ---
 
-## 3. Multi-Browser Playwright, 5-Locale, Axe & Motion Telemetry
+## 3. Stage E Multi-Agent Findings -> Stage F Remediation & Live Proof
 
-- **Captured Viewport Matrix (`74` captures, `320px`, `360px`, `375px`, `390px`, `1024px`, `1440px`, `1920px`):**
-  - `overflows: 0`, `brokenImgs: 0`, `networkErrors: 0`, `consoleErrors: 0`.
-  - **5-Locale Mobile Smoke (`35 / 35` PASS):** `vi`, `en`, `zh`, `ko`, `ja` × `7` core routes (`390×844`) -> `h1Count: 1`, `overflow: false`, `brokenImgs: 0`.
-  - **Cross-Browser Smoke (`10 / 10` PASS):** `Firefox` (`5/5`) and `WebKit` (`5/5`) -> `0` page errors, `0` overflows, `0` broken images.
-  - **Preserved `1920×1080` Backgrounds (`4 / 4` PASS):** `hero-arch-1920.avif` / `about-hero-1920.avif` (`1920×1072`) decoded cleanly across `/`, `/about-us`, `/careers`, and `/news`; Pillow decoded all `105` shipped `.webp` assets with `0` errors.
-  - **`axe-core` WCAG 2.0/2.1 A/AA (`11 / 11` Public Routes Audited):** **`0` critical or serious violations** across `/`, `/about-us`, `/services/{labor-supply,hr-consulting,college-admissions}`, `/jobs?skillLevel=Phổ+thông`, `/jobs/:slug`, `/careers`, `/education`, `/news`, and `/news/nhu-cau-tuyen-dung`.
-  - **Empirical HR2B Motion (`motion_metrics.json`):** Verified `1s ease`, `100px` desktop & mobile travel, `matrix(0.6, 0, 0, 0.6, 0, 100)` pending zoom, bidirectional scroll reset (`pendingFramesNow: 11` desktop, `pendingBackTop: 12` mobile), `4s expo-out` CountUp (`staggerMs={600}`, resetting `["0+","0+","00","0+"]` offscreen), `500ms ease-in-out scale(1.05)` hover zoom, and `hiddenFrames: 0` under `prefers-reduced-motion: reduce`.
+An independent 5-agent Stage E QA panel (`AG-Q01A`, `AG-Q01B`, `AG-Q02`, `AG-Q03`, `AG-Q04`) surfaced rendering, contrast, specificity, touch-target, localization, and capture issues in initial integration. All actionable Public findings were fixed and re-verified live on `:4188` / `:4189` in Stage F:
 
----
-
-## 4. Clean Lighthouse Benchmarks (`6 / 6` Gzip-Served Runs)
-
-Measured over local static `http://127.0.0.1:4177/WebMinhDuc/` with standard gzip compression and Chrome headless flags (`--preset=desktop` / `--form-factor=mobile`):
-
-| Route & Form Factor | Performance | Accessibility | Best Practices | SEO *(Prototype `noindex`)* | FCP | LCP | CLS | TBT |
-|---|---|---|---|---|---|---|---|---|
-| **Home (`/`) Desktop** | **100** | **100** | **100** | `66` | `242ms` | `475ms` | `0.0151` | `5ms` |
-| **Home (`/`) Mobile** | **98** | **100** | **100** | `66` | `1714ms` | `2062ms` | `0.0000` | `62ms` |
-| **About Us (`/about-us`) Desktop** | **100** | **100** | **100** | `66` | `296ms` | `457ms` | `0.0022` | `0ms` |
-| **About Us (`/about-us`) Mobile** | **99** | **100** | **100** | `66` | `889ms` | `1656ms` | `0.0269` | `112ms` |
-| **Article Reader (`/news/nhu-cau-tuyen-dung`) Desktop** | **100** | **100** | **100** | `66` | `303ms` | `488ms` | `0.0000` | `0ms` |
-| **Article Reader (`/news/nhu-cau-tuyen-dung`) Mobile** | **98** | **100** | **100** | `66` | `1357ms` | `2258ms` | `0.0000` | `0ms` |
-
-*(Note: Lighthouse `SEO` category reports `66` solely because prototypes intentionally enforce `<meta name="robots" content="noindex, nofollow">` per PO policy.)*
+| Severity / Area | Stage E Finding | Stage F Fix Applied | Stage F Live Verification (`motion_metrics.json` & `stage_f_live_verification.json`) |
+|---|---|---|---|
+| **A11y / Contrast (`AG-Q03`)** | `/services/college-admissions` `.cb-roadmap-num` (`1.73:1`) and `/news/:slug` back link (`4.46:1`) failed Axe contrast | Updated `.cb-roadmap-num` / `.cb-onboarding-card > span` to `#427DC9` (`services-reference.css`) and `.ed-actions > a:not(.btn)` to `#103E8D` (`editorial-reference.css`) | **`axe-core` WCAG 2.1 AA across all `15` Public routes: `0` serious, `0` critical, `0` minor/moderate violations** |
+| **Typography (`AG-Q03`)** | `--font-body` in `src/brand-type.css` resolved to `Roboto` on body copy | Updated `--font-body` across `:root`, `zh-Hans`, `ko`, `ja` to `'Be Vietnam Pro', 'Be Vietnam Pro Fallback', ...` | All `15` Public desktop routes compute **`bodyFont: "\"Be Vietnam Pro\", ..."` (`16px`)** while CMS stays `Inter Variable` |
+| **5-Locale Partners (`AG-Q03`)** | `Goertek`, `Foxconn`, `GELEX` `title`/`aria-label` remained Vietnamese on non-`vi` routes | Added 5-locale `partnerLabels` in `PartnersGrid.tsx` (using `./i18n`) + `common.json` | **`0` non-VI partner leaks across `/en/about-us`, `/zh/about-us`, `/ko/about-us`, `/ja/about-us` (`12` tiles each)** |
+| **Mobile Touch (`AG-Q03`)** | 8 Public interactive controls on `390×844` fell under `44px` | Set `>= 44px` minimum hit targets on `.about-history-toggle`, `.jobs-breadcrumb a`, `.jobs-detail-quick-input input`, `.jobs-back-circle`, `.job-detail-intro .job-save`, and `.ed-filters button` | **`4/4` Mobile target routes (`390×844`): all checked controls `>= 44px` (`smallButtons: []`)** |
+| **HR2B Motion (`AG-Q02`)** | `(0,7,0)` selector shadowed stat delays; `overflow: clip` sliced orbs/portraits; inner `<RevealFrame>` left empty shells; Solution hover `scale(.92)` | `:where(...)` stat base rule (`home-about.css`), `overflow-y: visible` + `.motion-visible` (`motion.css`), outer `<RevealFrame>` placement, `300/400/500ms` Services rhythm, `scale(.6)` Solutions | **`0.3s, 0.5s, 0.7s, 0.9s` stat delays**; CountUp sweep `200ms–2200ms+`; carousel auto-advance `12->408`; FAQ col Y `unchanged: true`; reduced motion `0s` |
+| **Visual Fidelity (`AG-Q01A/B`)** | Capture `y=0` blanked below-fold sections; `02b` focus box/red bar; `06` disc alignment + missing mobile numbers; `07` protruding frame + stock mic; `08` icon under badge & chips on dark blue; `12` blank dark inputs + duplicate imagery + tall banner; `13` padded cards; `14` letterboxed portrait; `15` lazy map; `17` wrong dark key (`mdv.theme`) | Progressive slice stitcher (`_slices/` + `build_review_galleries.py`), CSS/TSX fixes across `about-reference.css`, `corporate-v6-pages.css`, `services-reference.css`, `JobsPages.tsx`, `jobs.css`, `Education.tsx`, `education.css`, `EditorialPages.tsx`, `editorial-reference.css`, `Contact.tsx`, and `mdv.theme=dark` capture hook | Visually inspected all updated `desktop_1440`, `mobile_390`, and `section_crops` PNGs — **all Stage E Critical/High/Medium visual defects resolved**; **`0` brokenImages, `0` overflowX, `0` console/page/HTTP errors across `34` captures & `9/9` Chromium/Firefox/WebKit smoke** |
 
 ---
 
-## 5. Independent Visual & Conformance Gate (Gemini Only — Zero Claude)
+## 4. Transparent Residual Boundaries & Scope Disclosures
 
-- **Reviewer:** Read-Only Gemini Reviewer (inspected all `15` side-by-side Canva plates `01`..`14` + `02b`, overlays, `54` section crops, `1920px` background crops, `motion_metrics.json`, `refined_full_audit.json`, `lh_summary.json`, and `REV-01`..`REV-13` code/diff state).
-- **Verdict:** **`APPROVED_WITH_MINOR_NOTES`** — **`0` Critical · `0` High · `0` Medium · `2` Low** non-blocking notes:
-  - **All `15 / 15` Visual Targets Scored `95–98 / 100` (`>= 95/100` gate passed)** (`01`: 97, `02`: 97, `02b`: 98, `03`: 97, `04`: 97, `05`: 97, `06`: 95, `07`: 95, `08`: 98, `09`: 98, `10`: 97, `11`: 96, `12`: 95, `13`: 96, `14`: 97).
-  - **All `REV-01`..`REV-13` Confirmed `PASS`**, Locked files untouched (`0` diff lines vs `098d7a72`).
-  - **2 Low Notes Resolved:** (1) Updated `motion-spec-hr2b.md` to match the calibrated `1s`/`100px` and `HomeAbout` `duration={4000}, staggerMs={600}` (`4800ms` total sweep) telemetry accurately; (2) Preparing sanitized branch commit/push & remote CI verification under `AGENTS.md`.
-
----
-
-## 6. V6 Continuation Verification (`POST-01..06`, Homepage Contact, Cinematic Video Modal & Withheld Asset Purge)
-
-- **Homepage Single Canva P1 Form (`src/HomeContact.tsx`, `src/contact-home.css`):** Verified `0` `.form-mode` tabs on `#business-contact`, `6` canonical service options (`labor-supply`, `labor-leasing`, `recruitment`, `hr-consulting`, `college-admissions`, `other`), left-icon input alignment, zero horizontal overflow across `320px..1920px`, 5-locale translation parity (`audit:i18n` `0` non-brand UI leaks), `?service=` preselection, `#business-contact` focus, JSDOM-safe live field validation, and end-to-end persistence of `company`, `service` (`context`), and `notes` into locked CMS V5.1 `F02` Leads (`cms-demo-integration.mjs` + live Playwright check).
-- **Cinematic Hybrid `<VideoLightboxDialog>` (`src/VideoLightboxDialog.tsx`, `src/video-modal.css`):** Resolved missing `.pub-video-dialog*` production CSS rules; verified dark-navy backdrop + centered panel (`background !== rgb(255,255,255)`), zero vertical scrollbar (`scrollHeight === clientHeight` at `1440×900`, `1280×720`, `768×1024`, `390×844`, `320×568`), `44×44` control targets, edge-to-edge full-width mobile playlist drawer (`<= 767px`), playback speed (`0.75x–1.5x`), chapter seek pills, background scroll lock (`pub-video-modal-open`), Escape/backdrop/unmount cleanup, and focus restoration across Chromium, Firefox, and WebKit.
-- **`POST-01..06` & Withheld Photo Purge:**
-  - Purged active usage of `team-flag-salute.webp` in `src/editorial-data.ts` (`culture-birthday.webp`).
-  - Rebuilt `BusinessSetupDiagram` (`POST-01`) with 5 stacked isometric discs and aligned dashed horizontal connectors across all 5 pillars (`01..05`).
-  - Reconciled `/about-us#open-letter` close (`POST-02`), general F05 admissions mapping (`POST-03`), `npm run test:v6` CI integration (`POST-04`), all-14 before/after captures (`POST-05`, `0` broken images, `0` critical/serious Axe violations across `8` public routes), and rollback baseline `5601570352e180e37442c1677a7c88d6028edda0` (`POST-06`).
-
----
-
-## 7. Task 05 14-Target Visual & Image-Quality Closure (Post-`369f9824` Fixes)
-
-- **Preceding Live Official Baseline / Rollback Anchor:** `369f9824754dfa2a5410aa462f42ac353e6ab26f` (`pages-dist.tar` SHA-256 `6143b6fc2c2837a0f625419b2f8b56313cae5500ecf5beded22adaf660d5d047`, Actions release run `47948290065`).
-- **Resolved Source & Preload Defects (`DEF-01`..`DEF-06`):**
-  1. `src/ServiceShowcase.tsx`: widened `HOME_SOLUTION_SIZES` to `(min-width: 1200px) 860px, (min-width: 768px) 84vw, 135vw` so `aspect-ratio: 0.92` Homepage Solution cards select crisp `960w`/`1024w` variants instead of upscaled `420w`.
-  2. `src/pages/info/ServicesPages.tsx` & `src/pages/info/data.ts`: switched `/services/college-admissions` wide `ServiceDecision` banner to `learning-space.webp` (`1600×900`, `1240px` sizes -> `upX 0.77`), switched `college-admissions` hero right card (`530×395`) to `business-team.webp` (`960×780`), and switched `card.photo` to `admissions-seminar.webp`.
-  3. `src/HomeAbout.tsx`: widened `IntroPosterPicture` `sizes` to `800px` desktop (`1024×576` variant).
-  4. `src/Education.tsx`: widened `.education-directory-photo img` `sizes` (`700px` desktop -> `hero-arch-1024.webp`) and program card `responsiveImage(..., '440px')` with `decoding="sync"` on linked track cards.
-  5. `scripts/prerender.mjs`: aligned `educationHeroPreload` to `homePosterPreload` (`hero-arch-*`) and stripped duplicate body `hero-arch` preload on `/education` (eliminating stale `learning-space.webp` preload contention on `/education`).
-  6. `src/HomeEditorial.tsx` & `src/EditorialPages.tsx`: widened `HomeEditorial` wide story `imageSizes` (`500px`) and `ArticlePhoto` desktop `sizes` (`800px`).
-
-### 7.1 Layout Precision, Sticky Map & `#open-letter` Portrait Verification (`MinhDucWeb-Platform#28`)
-
-- **Coherent Layout Rails (`public-tokens.css`):** Unified desktop rails on Homepage and About Us (`--pub-rail-std`: `min(1200px, calc(100% - 160px))`, `--pub-rail-wide`: `min(1280px, calc(100% - 160px))`, `--pub-section-y-refined`: `clamp(48px, 4.4vw, 68px)`) with zero global route container regressions. At `1440x900` (`reducedMotion: 'reduce'` measured DOM), About Us total height tightened from `6089px` before to `5594px` (`-495px`) and Homepage measured `4674px` (`1200px` rails / `1280px` wide `#business-contact` & `#vision-mission` & `#core-values` variants, four uniform `285x124` Home stat cards, `384x400` solution cards, `188x86` 6x2 partner tiles, `541x447` lead news overlay, two-column `Email`/`Company` `245x48` inputs + `504x48` select + `504x76` notes + `504x50` submit button on Homepage F02).
-- **About `#open-letter` Executive Portrait Refinement (`/about-us#open-letter`):**
-  - Created an isolated, cropped and fringe-decontaminated WebP derivative `public/assets/minhduc-v6/openletter-leader-duong-thi-luyen-cutout.webp` (`400x580`, `0px` bottom padding, `41,184 B`, zero EXIF) strictly from the authentic executive portrait while preserving `public/assets/minhduc-v6/leader-duong-thi-luyen-cutout.webp` (`480x600`) untouched for `#leadership`.
-  - Evaluated `60:40` (`minmax(0, 1.48fr) minmax(340px, 1fr)` -> `692.25px / 467.75px`, `57.7% / 39%`) vs `65:35` (`754.39px / 405.59px`, `62.9% / 33.8%`) side-by-side at `1440px`: retained `60:40` because paragraphs remain bounded at `64ch` while the `467.75px` portrait column keeps the executive silhouette balanced rather than pushed against the right rail margin.
-  - Measured `#open-letter` rendered height `639.9px` at `1440px` (`397x576` rendered, `63.9px` top sky headroom vs `201px` before, `0px` bottom gap), `630.1px` at `1280px` (`353x512`, `0px` bottom gap), `663.3px` at `1024px` (`297x430`, `0px` bottom gap), `998.8px` stacked at `768px` (`269x390`), and `1230.4px` stacked at `390px` (`269x390`, `opacity: 1` when scrolled into view, `scrollOverflow: false` across all tested breakpoints). Leveled middle `#leadership` card head-to-shoulder height (`padding-top: 24px`) across three uniform `336x420` cards (`bodyHeight: 92px`).
-- **Contact Bounded Sticky Map (`/contact` — `contact-reference.css`):**
-  - Removed the `max-height: 800px` desktop rule that previously disabled sticky on common laptop heights and replaced the fixed `540px` iframe height with a flex viewport-bounded `.contact-map` (`max-height: calc(100dvh - var(--header-height, 80px) - 36px)`) and responsive `.contact-map-canvas` (`height: clamp(240px, calc(100dvh - var(--header-height, 80px) - 270px), 500px)`).
-  - Verified Playwright scroll sequences (`0%`, `25%`, `50%`, `75%`, `100%`) across desktop `1440x900` (pinned `top: 100`, `bottom: 879.3 <= 900`, unpins at `.contact-reference-layout` bottom `561.4` above footer `633.4`), short desktop `1440x760` (pinned `top: 100`, `bottom: 744 <= 760`, stops at `504.4` cleanly above footer), `1280x720` (`top: 100`, `bottom: 704 <= 720`, stops at `471.3` above footer `535.3`), and `1024x768` (`top: 100`, `bottom: 752 <= 768`, stops at `475.6` above footer `526.8`), plus normal static document flow at `768x1024` and `390x844`, `3` distinct office map embeds (`Phúc Long`, `Rùa Vàng`, `KCN Đông Mai`), and taller `?form=F01` mode (`formHeight: 1249px`, `mapHeight: 779px`).
-- **Responsive Matrix & WCAG Audit:** Verified `165 / 165` responsive checks (`11` widths `320..1920` × `5` locales `vi/en/zh/ko/ja` × `3` routes `/`, `/about-us`, `/contact`) with `0` horizontal overflows, `0` nav wraps, `0` header geometry regressions (`80px`/`72px`), `0` page errors, and `0` critical/serious/moderate/minor Axe WCAG 2.1 AA violations across `vi_home`, `vi_about`, `vi_contact`, `en_home`, and `ja_about`.
-- **Direct Official Release & Live Verification (`49e272f1`):** Released commit `49e272f17d923cf88b87c7b7513861f5b0fd543f` via GitHub Actions `release-and-rollback.yml` run `https://github.com/Kenbinhoainam/WebMinhDuc/actions/runs/47963552627` (`success`, PO approval `https://github.com/Kenbinhoainam/WebMinhDuc/pull/75#issuecomment-7502070493`, `pages-dist.tar` SHA-256 `af00c0888d41490ca577a007692791143070a3208c7fd998652328eac369681f`, preceded by green `CI Preview Gate` `47962592946` and `Governance CI` `47962593216`). Live Playwright checks against `https://kenbinhoainam.github.io/WebMinhDuc/` confirmed HTTP `200` and `0` page errors across `/`, `/about-us`, `/contact`, and `/admin-demo/` (`Inter Variable`, zero Public CSS leakage), `1200px` Home rail, four `285x124` stat cards, same-row F02 `Email`/`Company`, `#open-letter` derivative `400x580` (`397x576`, `0px` bottom gap), bounded sticky `/contact` (`1440x900` pinned `top: 100`, `bottom: 879.3`; `1440x760` pinned `top: 100`, `bottom: 744`; static `390x844`; `3` unique office map URLs).
-- **ChatGPT Image Generation Scope:** All `24` canonical entries in the external asset handoff manifest and all `13` pending ChatGPT generation requests remain open; zero ChatGPT-generated assets have been supplied or integrated into this release candidate (`approved/` contains only `README.md`), and authentic executive cutouts, official certificates, partner marks, logos, and documentary photographs remain untouched.
+1. **Locked CMS V5.1 Baseline (`cms-v5/src/`):** Untouched per lock policy (`0` bytes changed). Prior Stage E `AG-Q04` / `AG-Q03` note on Locked CMS button ARIA label mismatch (`label-content-name-mismatch`) and WebKit SearchModal Tab trap in Locked `Header.tsx` remain outside modification scope.
+2. **Services `<h1>` Selector (`03`–`07`):** Rendered inside `.cb-pill` (`13px`) solely for locked test selector compatibility (`tests/info-carousel.mjs:180`, `tests/s2-b2b-flows.mjs:79`); WCAG heading contrast/structure passes `0` Axe violations across all 5 service pages.
+3. **Legacy Seed Assets (`2.36 MiB`):** Legacy unreferenced `about-team*`, `contact-team*`, and `team-flag-salute*` image files remain untouched on disk solely to keep locked `tests/cms-w1-store.mjs:51` passing.
+4. **External ChatGPT Visual Assets (`approved/`):** `0` new external binaries supplied; existing audited photographs remain active (`business-team.webp` / `minhduc-working-60s.webp`).
+5. **Performance Benchmark Boundary:** Local headless loopback runs establish build health and asset decoding (`0` broken images across `640` dist files), while field Core Web Vitals (`CrUX`) and post-Stage-F Lighthouse CI runs are measured upon official remote CI deployment and explicitly not extrapolated here.

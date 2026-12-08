@@ -1,11 +1,10 @@
-# Direct Official Prototype Release Packet — Corporate Blue V6 (Strict Canva & HR2B Motion Conformance) + Hardened CMS V5.1
+# Direct Official Prototype Release Packet — Corporate Blue V6 (Unified Flagship Design System) + Hardened CMS V5.1
 
-- **Release Target State:** `PUBLIC_CORPORATE_BLUE_V6_EXACT_CANVA_HR2B_MOTION_PR_READY` *(awaiting remote CI verification & PO authorization)*
-- **Authorized Official Prototype Targets:**
+- **Release Target State:** `PUBLIC_CORPORATE_BLUE_V6_STRICT_REFERENCE_UNIFIED_PR_READY` *(verified Stage F/G build & QA on `refine/pub-v6-strict-reference-conformance`; awaiting GitHub CI artifact & explicit PO authorization before live publish)*
+- **Authorized Official Prototype Targets (No Auto-Publish from Feature Branch):**
   - **Public Website:** `https://kenbinhoainam.github.io/WebMinhDuc/`
   - **CMS V5.1 Demo:** `https://kenbinhoainam.github.io/WebMinhDuc/admin-demo/`
-- **Hosted Preview Policy:** **Direct Official Prototype Release** — no separate Hosted Preview or Cloudflare Preview deployment is required prior to authorized GitHub Pages publication, while Workers (`/`) compatibility remains verified.
-- **Tooling Rule:** **ZERO Claude usage.**
+- **Tooling Rule:** **ZERO Claude usage.** Portable `Node v24.15.0` used locally to match CI Vite 7 / Rolldown Vite 8 compatibility.
 
 ---
 
@@ -13,50 +12,41 @@
 
 | Role | Branch / Ref | Commit SHA / Digest |
 |---|---|---|
-| **Deployed Live Baseline & Rollback Anchor (`PR #75`)** | `refine/pub-v6-strict-reference-conformance` (live `github-pages` baseline) | Source SHA `369f9824754dfa2a5410aa462f42ac353e6ab26f` · Actions release run `47948290065` · GitHub Pages tar SHA-256 `6143b6fc2c2837a0f625419b2f8b56313cae5500ecf5beded22adaf660d5d047` |
-| **Prior Integrated V6 Baseline (`PR #75` #1)** | `refine/pub-v6-strict-reference-conformance` | Source SHA `5601570352e180e37442c1677a7c88d6028edda0` · Actions run `47901691752` · GitHub Pages tar SHA-256 `23711f9040ca2a37078efc36649e874afb4fc12af094b32413b15644b1ba475a` |
-| **V6 Unified Review, Image Sizing & Layout Closure** | `refine/pub-v6-strict-reference-conformance` | *(Updated upon verified branch commit & push; bundles `DEF-01`..`DEF-06` image/preload fixes + Homepage/About rail & Contact sticky map refinement + `#open-letter` portrait isolation over `369f9824`)* |
+| **Deployed Live Official Baseline & Rollback Anchor** | `refine/pub-v6-strict-reference-conformance` (live `github-pages` release) | Source SHA `49e272f17d923cf88b87c7b7513861f5b0fd543f` · Actions run `47963552627` · `pages-dist.tar` SHA-256 `af00c0888d41490ca577a007692791143070a3208c7fd998652328eac369681f` |
+| **Prior Doc Closure Parent Commit** | `refine/pub-v6-strict-reference-conformance` | Source SHA `7575aeb` (`docs(pub-v6): record layout precision, sticky map, open-letter QA and 49e272f release receipt`) |
+| **Unified V6 Flagship Candidate (Stage D–G)** | `refine/pub-v6-strict-reference-conformance` | Committed on `refine/pub-v6-strict-reference-conformance` atop `7575aeb`; verified pushed SHA read back via `git ls-remote` |
 
-- **Unified Candidate Scope:** Combines 14-target visual/sizing audit fixes (`DEF-01`..`DEF-06`) with the container rail & `/contact` sticky-map alignment and `/about-us#open-letter` isolated portrait cutout (`openletter-leader-duong-thi-luyen-cutout.webp`, preserving existing Leadership cards and authentic executive identity; `0` generative AI assets integrated yet). Locked header (`Header.tsx`, `sprint-navigation.css`, `locale-selector.css`), CMS V5.1 Light/Dark/System (`cms-v5/`, `/admin-demo/`), security scripts, and `release-and-rollback.yml` remain unchanged from `369f9824`.
-
-### Verified Continuation Scope Over `5601570352e180e37442c1677a7c88d6028edda0`
-1. **Locked Surfaces Untouched (`0` diff lines):** `src/Header.tsx`, `src/sprint-navigation.css`, `src/locale-selector.css`, `cms-v5/src/**`, `src/admin-demo/**`, `scripts/security/**`, `src/education-data.ts`.
-2. **Homepage Canva Page 1 Consultation Form (`src/HomeContact.tsx`, `src/contact-home.css`):** Replaced Homepage F01/F02 tab switch with one general consultation card matching Canva Page 1 (`Để lại thông tin nhận tư vấn`: Name, Phone, Email optional, Company optional, 6 canonical Services, Notes), persisting `company`, `service` (`context`), and `notes` into CMS V5.1 `F02` Leads without changing `/contact`, `/services/*` `F01`, or CMS UI.
-3. **Cinematic Hybrid Video Modal (`src/VideoLightboxDialog.tsx`, `src/video-modal.css`, `src/HomeAbout.tsx`, `src/HomeVideoGallery.tsx`):** Fixed missing `<dialog.pub-video-dialog>` styling regression across desktop & mobile; unified both sections into one accessible lightbox component featuring dark-navy blurred backdrop, viewport-capped 16:9 stage (`scrollHeight === clientHeight`), speed selector (`0.75x–1.5x`), collapsible 5-video drawer, chapter seek bar, buffering/error/retry/gesture states, scroll lock, and Escape/backdrop/unmount focus cleanup.
-4. **Withheld Legacy Asset Purge & External Asset Handoff System:** Purged active usage of `team-flag-salute.webp` in `src/editorial-data.ts` (replaced with audited `culture-birthday.webp`); built the private offline-only ChatGPT Visual Asset Handoff package (manifest, inventory, art direction, P0–P2 prompts, placement sheet, provenance register, and deterministic image validator/integrator) strictly outside the public repository.
-5. **MASTER `POST-01..06` Closure:**
-   - `POST-01` (`src/CorporateLayers.tsx`, `src/corporate-v6-pages.css`): Rebuilt `BusinessSetupDiagram` into left-anchored 5 stacked isometric Corporate Blue discs with card-anchored dashed horizontal connectors across staggered 2-column pillars.
-   - `POST-02` (`src/pages/info/AboutPage.tsx`): Reconciled `#open-letter` closing to institutional `Trân trọng,` / `Công ty TNHH Nhân lực Minh Đức Vina` (preserving all 3 leaders in `#leadership`).
-   - `POST-03` (`src/pages/info/ServicesPages.tsx`, `src/cms-demo-bridge.ts`): Cleared hardcoded program IDs from general `F05` student admissions inquiries.
-   - `POST-04` (`package.json`, `.github/workflows/ci-preview-gate.yml`): Integrated `npm run test:v6` (`tests/rev-v6-contracts.mjs`) into CI preview gate.
-   - `POST-05`: Captured section/route before/after Playwright evidence across all `14` Canva targets (`0` broken images, `0` overflows, `0` Axe critical/serious violations across `8` routes, Firefox + WebKit smoke pass).
-   - `POST-06` (`.github/workflows/ci-preview-gate.yml`, `docs/releases/*.json`, `docs/public-v6/*.md`): Reconciled rollback baseline from `cca10ef7` to live release `5601570352e180e37442c1677a7c88d6028edda0` (`23711f9040ca2a37078efc36649e874afb4fc12af094b32413b15644b1ba475a`).
+### Locked-File Parity (`0` Modified Bytes vs `7575aeb`)
+- `src/Header.tsx`, `src/sprint-navigation.css`, `src/locale-selector.css`
+- `src/jobs-data.ts`, `src/partners.ts`
+- `cms-v5/src/**`, `src/admin-demo/**` (`dist/admin-demo/index.html` SHA-256 **`c0304fa8bf55664ba1766d33cc7a251a808f6f80ab2c2ab80f10b933501a59d3`**)
+- `scripts/security/**`, `.github/workflows/release-and-rollback.yml`
 
 ---
 
-## 2. Verified Local Pre-Push Gate Summary
+## 2. Verified Pre-Push Gate Summary (Stage G Final Pass)
 
 | Gate Category | Evidence & Scope | Verified Result |
 |---|---|---|
-| **GitHub Pages (`/WebMinhDuc/`) + Strict Scan** | `npm run build` + `scan-artifact.mjs --dir dist` | `636` files, `402` scanned text files -> **`findings_count: 0`, `status: "PASS"`** |
-| **Workers Profile (`/`) + Strict Scan** | `WORKERS_CI=1 npm run build` + `scan-artifact.mjs --dir dist` | **`0` findings, `status: "PASS"`** |
-| **SAST, CMS Unit, XLSX, i18n & Governance** | `sast-static-check.mjs`, `cms-v5` `typecheck` + `test:data`, `test:xlsx`, `audit:i18n`, `verify-po-approval`, `prepare-rollback-artifact`, `check-docs.py`, `npm audit --omit=dev` | `234` code files + `5` workflows = **`0` findings**; `33/33` Vitest; `0` UI i18n leaks; `86/86` managed docs = `errors: []`; **`0` production vulns** |
-| **Deterministic `dist/` Checksums** | Local manifest (`636` files, `100,076,466` B) | Manifest SHA-256 `bf56dfa0a2be1bb4ead8ad281ba49ef8a0bca62c351a7ebbd702b619ee1a3af2`; `index.html` `1c1aadeae25a42bb3ea007ea2f18aee3893934e1456b0549eeed3153c1bf7703`; `admin-demo/index.html` `c0304fa8bf55664ba1766d33cc7a251a808f6f80ab2c2ab80f10b933501a59d3` (**byte parity verified**) |
-| **Canonical, Unlinked & CMS E2E Suites** | `tsc --noEmit`, all `12` canonical npm suites + `rev-v6-contracts.mjs` + `6` reconciled unlinked suites + `cms-demo-integration.mjs --no-screenshots` | **`0` failures** (`Matrix 138 cells`, `Axe 28 audits`, `DEMO-01..DEMO-09`; 3 legacy inline `/admin-demo` Sprint-2 tests cleanly recorded as superseded by CMS V5.1) |
-| **Playwright Multi-Browser, 5-Locale & Axe** | `74` captures (`320–1920px`), `10` Firefox/WebKit checks, `35` mobile locale checks, `11` Axe public routes | **`0` errors, `0` overflows, `0` broken images**; **`0` critical/serious `axe` violations across all `11` Public audits** |
-| **Lighthouse (`6 / 6` Gzip Runs)** | Home, About, Article Reader × Desktop & Mobile | Desktop: **100 / 100 / 100** Perf (`100` A11y / `100` BP); Mobile: **98 / 99 / 98** Perf (`100` A11y / `100` BP, `LCP 1656–2258ms`, `CLS 0–0.0269`) |
-| **Independent Visual & Motion Review (Gemini)** | Read-Only Reviewer | **`APPROVED_WITH_MINOR_NOTES`** (**`15 / 15` targets scored `95–98 / 100`**, `0` Critical/High/Medium, `REV-01`..`REV-13` **PASS**) |
+| **Dual-Profile Builds & Strict Artifact Scans** | `WORKERS_CI=1` (`/`) + GitHub Pages (`/WebMinhDuc/`) -> `scan-artifact.mjs --dir dist` | Both profiles: **`640` files, `403` text files, `findings_count: 0`, `status: "PASS"`** |
+| **Security, SAST & OOXML Export** | `npm run test:security` (`verify-po-approval`, `prepare-rollback-artifact`, `sast-static-check.mjs`, `test:xlsx`, `scan:artifact`) | `236` code files + `5` workflows = **`0` findings (`PASS`)**; 6-sheet `.xlsx` verified (`PASS`) |
+| **W3C DTCG 2025.10 Token & Asset Parity** | `node src/design-system/contracts/token-parity.check.mjs` | **`99` DTCG tokens, `0` undefined refs, `27` manifest assets verified, locked surfaces intact** |
+| **Governance & Locale Generation** | `generate-locales.mjs --check`, `audit:i18n`, `python scripts/governance/check-docs.py` | Exit `0`; `errors: []` (`0` broken local doc links, `0` non-brand UI leaks) |
+| **Deterministic `dist/` Checksums (`/WebMinhDuc/`)** | `640` files, `100,504,066` bytes | **Manifest SHA-256:** `77cd67a271369b5a865c9d47a0cd537158317430162e38be3e2c4488f263a376`<br>**`index.html`:** `abee59edb261305824eb0c3a206971b210398889ef64f52693cdb428770aeb0e`<br>**`admin-demo/index.html`:** `c0304fa8bf55664ba1766d33cc7a251a808f6f80ab2c2ab80f10b933501a59d3` |
+| **All `23` Repo Suites + `image-fallback`** | `tsc --noEmit` + `test` (`22/22`) through `test:v6` (`rev-v6-contracts.mjs`), `s2-b2b-flows`, `s2-b2c`, `cms-editorial`, `cms-jobs-leads`, `image-fallback` | **`FAILED_COUNT: 0`** |
+| **CMS V5.1 Isolated Suite** | `cms-v5` `tsc --noEmit`, `vitest run`, `cms-demo-integration.mjs --no-screenshots` | `0` TS errors; **`5` files / `34/34` Vitest passed**; **Dual-base `Matrix=138, Axe=28, DEMO-01..09` PASS** |
+| **Live Stage F Playwright & Cross-Browser** | `34` stitched captures (`1440×900`, `390×844`, `1920×1080`), `15/15` Public Axe WCAG 2.1 AA, `4/4` Mobile `44px` target routes, `4/4` non-VI locale checks, `9/9` Chromium/Firefox/WebKit smoke, `4` HR2B motion `.webm` | **`0` Public Axe violations, `0` mobile `<44px` buttons/controls, `0` partner leaks, `9/9` browser smoke clean, `0` broken images, `darkModeActive: true`, `0.3/0.5/0.7/0.9s` KPI delays** |
 
 ---
 
-## 3. GitHub CI, Official Pages Workflow Inputs & `github-pages` Deployment Rules
+## 3. GitHub CI, Official Pages Workflow & `github-pages` Governance
 
-### Step A — Draft PR & Authoritative Ubuntu `pages-dist.tar` Digest
-1. Push `refine/pub-v6-strict-reference-conformance` cleanly to `Kenbinhoainam/WebMinhDuc`.
-2. Ensure Draft PR (`refine/pub-v6-strict-reference-conformance -> release/cms-v5-1-official-prototype` or configured target) runs `.github/workflows/ci-preview-gate.yml` on `ubuntu-24.04` and records the authoritative GNU `tar` `pages-dist.tar` SHA-256.
+### Step A — Branch Push & CI Preview Gate (`ubuntu-24.04`)
+1. Push **only** `refine/pub-v6-strict-reference-conformance` (`never` push to `main`, `prototype`, `gh-pages`, and `never` run `pages:prepare`).
+2. Verify remote SHA readback via `git ls-remote` and confirm Draft PR CI (`.github/workflows/ci-preview-gate.yml`) generates the authoritative Ubuntu GNU `tar` `pages-dist.tar` SHA-256.
 
 ### Step B — PO Release Approval Directive (5-Line Structured Format)
-Per `scripts/security/verify-po-approval.mjs`, `ALLOWED_APPROVER` (`Kenbinhoainam`) MUST post a plain-text (non-fenced, non-blockquote) comment on the public `Kenbinhoainam/WebMinhDuc` PR or Issue using:
+Per `scripts/security/verify-po-approval.mjs`, `ALLOWED_APPROVER` (`Kenbinhoainam`) MUST post a plain-text (non-fenced, non-blockquote) approval comment:
 
 ```text
 PO_DECISION: APPROVED
@@ -66,24 +56,19 @@ SOURCE_SHA: <EXACT_40_CHAR_REMOTE_SOURCE_SHA>
 ARTIFACT_SHA256: <EXACT_64_CHAR_PAGES_DIST_TAR_SHA256_FROM_CI_PREVIEW_GATE>
 ```
 
-### Step C — `github-pages` Environment Rule & `Live Release & Rollback` Workflow Inputs
-`.github/workflows/release-and-rollback.yml` deploys via the `github-pages` environment (`actions/deploy-pages`) after PO approval (`po_approval_url`). Never run `pages:prepare` or push directly to `main`, `prototype`, or `gh-pages`.
-
 ---
 
 ## 4. Immediate Post-Release Smoke QA Checklist
-After PO approval and `release-and-rollback.yml` completion:
-1. Verify HTTP `200` on `https://kenbinhoainam.github.io/WebMinhDuc/`, `/about-us`, `/services/hr-consulting`, `/jobs`, `/careers`, `/education`, `/news`, `/news/nhu-cau-tuyen-dung`, `/partners`, and `/admin-demo/`.
-2. Verify canonical phone `0364 562 868` / `tel:+84364562868` across home/footer/contact and exact `80px` desktop Locked Header across routes and 5 locales (`VI`, `EN`, `ZH`, `KO`, `JA`).
-3. Verify `/about-us#open-letter` representative cutout + `POST-02` institutional signoff (`Trân trọng,` / `Công ty TNHH Nhân lực Minh Đức Vina`), `#leadership` 3 cleared portraits, `#achievements` 3 redacted certificates + modal, `/services/hr-consulting` `POST-01` 5-disc stacked diagram, Homepage single Canva P1 consultation form -> CMS `F02` Leads (`company` & `service`), Cinematic `<VideoLightboxDialog>`, and `/news/:slug` `<ReaderConsultationCard />`.
-4. Verify `/jobs` `Công ty` tab, `/careers` `'CAREER-OPEN'`, `/services/college-admissions` `<AdmissionsCoopBand />` (`POST-03`), `/admin-demo/` Light/Dark isolation.
+After PO authorization and `release-and-rollback.yml` completion:
+1. Confirm HTTP `200` across `/`, `/about-us`, `/services/{labor-supply,labor-leasing,recruitment,hr-consulting,college-admissions}`, `/jobs`, `/careers`, `/education`, `/news`, `/news/ho-so-xin-viec`, `/contact`, and `/admin-demo/`.
+2. Verify Locked `80px` desktop Header (`7` nav groups / `14` items / `5` flags) and `"Be Vietnam Pro"` body typography across all 5 locales.
+3. Verify `0.3/0.5/0.7/0.9s` stat entrance delays, click-to-load `<VideoLightboxDialog>`, Open Letter `#open-letter` crimson bar without focus box, `Goertek`/`Foxconn`/`GELEX` localization across `en/zh/ko/ja`, `/jobs` filter chips & `Tuyển gấp` badges, `/education` dark-blue placeholders, `/news` edge-to-edge archive cards, `/contact` eager map iframe, and CMS Light/Dark toggle (`mdv.theme`).
 
 ---
 
 ## 5. Rollback Runbook (Verified Prior Live Baseline)
-If any post-release regression occurs, post a 5-line `ACTION: rollback` comment from `Kenbinhoainam` on `Kenbinhoainam/WebMinhDuc` referencing:
+If any post-release regression occurs, post a 5-line `ACTION: rollback` comment from `Kenbinhoainam` referencing:
 - `action`: `rollback`
-- `source_sha`: `369f9824754dfa2a5410aa462f42ac353e6ab26f`
-- `expected_artifact_sha256`: `6143b6fc2c2837a0f625419b2f8b56313cae5500ecf5beded22adaf660d5d047`
-- `po_approval_url`: `https://github.com/Kenbinhoainam/WebMinhDuc/pull/75#issuecomment-...` *(new rollback comment URL)*
-- `reason`: `Rollback to verified Corporate Blue V6 Contact + Video baseline (Actions release run 47948290065)`
+- `source_sha`: `49e272f17d923cf88b87c7b7513861f5b0fd543f`
+- `expected_artifact_sha256`: `af00c0888d41490ca577a007692791143070a3208c7fd998652328eac369681f`
+- `reason`: `Rollback to verified Corporate Blue V6 layout & sticky map baseline (Actions release run 47963552627)`

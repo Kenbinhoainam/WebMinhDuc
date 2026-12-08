@@ -2,6 +2,7 @@ import {useEffect, useId, useRef, useState, type KeyboardEvent} from 'react';
 import PartnerLogo from './PartnerLogo';
 import {partners} from './partners';
 import {useTranslation} from './i18n';
+import './flagshipvisual.css';
 import './partners-strip-controls.css';
 export {PartnersGrid} from './PartnersGrid';
 

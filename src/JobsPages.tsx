@@ -1,6 +1,7 @@
 import {useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type FormEvent, type KeyboardEvent as ReactKeyboardEvent, type Ref} from 'react';
 import {Link, useLocation, useNavigate, useNavigationType, useParams, useSearchParams} from 'react-router-dom';
 import {
+  ArrowRight,
   ArrowUpRight,
   Banknote,
   Bookmark,
@@ -14,9 +15,11 @@ import {
   FileText,
   Gift,
   MapPin,
+  Phone,
   Search,
   ShieldCheck,
   SlidersHorizontal,
+  User,
   X,
 } from 'lucide-react';
 import {company} from './company';
@@ -188,12 +191,29 @@ function SaveButton({job, labelled, afterRemove}: {job: PublicJob; labelled?: bo
     <Bookmark size={20} fill={saved ? 'currentColor' : 'none'} aria-hidden="true"/>{labelled && <span>Lưu việc làm</span>}
   </button>;
 }
-function JobCard({job, origin, remember, afterRemove, savedIndex, cardRef}: {job:PublicJob; origin?:ListOrigin; remember?:()=>void; afterRemove?:()=>void; savedIndex?:number; cardRef?:Ref<HTMLElement>}) {
+function JobCard({job, origin, remember, afterRemove, savedIndex, cardRef, careerCard}: {job:PublicJob; origin?:ListOrigin; remember?:()=>void; afterRemove?:()=>void; savedIndex?:number; cardRef?:Ref<HTMLElement>; careerCard?:boolean}) {
   const jobStatusLabel = useJobStatusLabel();
   const demoPreview = isDemoPreviewMode(useLocation().search);
   const cardHref = `/jobs/${job.slug}${demoPreview ? '?demoPreview=1' : ''}`;
   const codeParts = job.id.match(/^([A-Z]+)(\d+)$/);
   const urgent = (job.status || 'active') === 'active';
+  if (careerCard) {
+    return <article className="job-card job-card--career" ref={cardRef} data-saved-index={savedIndex}>
+      <div className="job-card-top">
+        <div className="job-card-heading">
+          <h3><Link to={cardHref} state={origin ? {jobOrigin:origin} : undefined} data-job-link={job.id} onClick={event => {if (plainClick(event)) remember?.();}}><span className="job-card-title-text"><JobTitle job={job}/></span></Link></h3>
+        </div>
+        <SaveButton job={job} afterRemove={afterRemove}/>
+      </div>
+      <div className="job-career-meta">
+        <div className="job-row-pay"><Banknote size={15} aria-hidden="true"/><span><span>Thu nhập tham khảo</span>: <span>{job.salary}</span></span></div>
+        <p className="job-locality"><MapPin size={15} aria-hidden="true"/><span>{job.location}</span></p>
+      </div>
+      <Link className="career-card-cta" to={cardHref} state={origin ? {jobOrigin:origin} : undefined} onClick={event => {if (plainClick(event)) remember?.();}}>
+        <span>Ứng tuyển ngay</span><ArrowRight size={15} aria-hidden="true"/>
+      </Link>
+    </article>;
+  }
   return <article className={`job-card${urgent ? ' has-urgent-ribbon' : ''}`} ref={cardRef} data-saved-index={savedIndex}>
     <span className={urgent ? 'job-corner-ribbon' : 'job-corner-ribbon is-closed'}>
       {urgent ? 'Tuyển gấp' : jobStatusLabel('closed')}
@@ -204,10 +224,10 @@ function JobCard({job, origin, remember, afterRemove, savedIndex, cardRef}: {job
         <strong>{codeParts?.[2] ?? job.id.slice(-3)}</strong>
       </div>
       <div className="job-card-heading">
-        <h3><Link to={cardHref} state={origin ? {jobOrigin:origin} : undefined} data-job-link={job.id} onClick={event => {if (plainClick(event)) remember?.();}}><span className="job-card-title-text"><JobTitle job={job}/></span><ArrowUpRight size={17} aria-hidden="true"/></Link></h3>
+        <h3><Link to={cardHref} state={origin ? {jobOrigin:origin} : undefined} data-job-link={job.id} onClick={event => {if (plainClick(event)) remember?.();}}><span className="job-card-title-text"><JobTitle job={job}/></span></Link></h3>
         <p className="job-card-company">{job.internal ? <span>Công ty TNHH Nhân lực Minh Đức Vina</span> : job.industrialPark ? <><span>Doanh nghiệp đối tác</span> · <span>{job.industrialPark}</span></> : <span>Doanh nghiệp đối tác Minh Đức</span>}</p>
         <JobLanguageNotice job={job}/>
-        <p className="job-locality"><MapPin size={15} aria-hidden="true"/><span>{job.location}</span></p>
+        <p className="job-locality"><MapPin size={14} aria-hidden="true"/><span>{job.location}</span></p>
       </div>
       <SaveButton job={job} afterRemove={afterRemove}/>
     </div>
@@ -228,7 +248,7 @@ function SavedJobsLink() {
   return <Link className="jobs-saved-link" to="/saved-jobs"><Bookmark size={18} aria-hidden="true"/>Việc đã lưu <span>{count}</span></Link>;
 }
 
-function JobBrowser({positions, internal = false, savedOnly = false}: {positions: readonly PublicJob[]; internal?:boolean; savedOnly?:boolean}) {
+function useJobBrowserState({positions, internal = false, savedOnly = false}: {positions: readonly PublicJob[]; internal?:boolean; savedOnly?:boolean}) {
   const [params] = useSearchParams();
   const navigate = useNavigate();
   const location = useLocation();
@@ -380,10 +400,15 @@ function JobBrowser({positions, internal = false, savedOnly = false}: {positions
     const available = choices(key,audience);
     const requested = params.get(key) || '';
     const value = available.includes(requested) ? requested : (key === 'status' && !savedOnly ? 'active' : '');
+    const defaultOption = key === 'status'
+      ? 'Mọi trạng thái'
+      : key === 'location'
+        ? (internal ? 'Địa điểm' : 'Tất cả địa điểm')
+        : 'Tất cả';
     return <div className="jobs-filter-field" key={key}>
       <label htmlFor={`jobs-${key}`}>{FIELD_LABELS[key]}</label>
       <select id={`jobs-${key}`} value={value} onChange={event => updateFilter(key,event.currentTarget.value)}>
-        {(key !== 'status' || savedOnly) && <option value="">{key === 'status' ? 'Mọi trạng thái' : key === 'location' ? 'Tất cả địa điểm' : 'Tất cả'}</option>}
+        {(key !== 'status' || savedOnly) && <option value="">{defaultOption}</option>}
         {available.map(option => <option key={option} value={option}>{key === 'status' ? jobStatusLabel(option) : option}</option>)}
       </select>
     </div>;
@@ -410,257 +435,299 @@ function JobBrowser({positions, internal = false, savedOnly = false}: {positions
       </div>
     </div>;
   }
-  const activeSkillParam = params.get('skillLevel') || '';
-  if (savedOnly && !clientReady) return <p className="jobs-storage-note" role="status">Đang đọc danh sách đã lưu…</p>;
-  return <div className={`jobs-browser${internal ? ' is-internal' : ''}`} ref={browserRef}>
-    {(internal || savedOnly) && <div className="jobs-heading-row">
-      <h2>{savedOnly ? 'Danh sách đã lưu' : 'Cơ hội trong đội ngũ Minh Đức'}</h2>
-      {internal && <SavedJobsLink/>}
-    </div>}
-    {savedOnly && <p className="jobs-storage-note">{isTemporary ? 'Trình duyệt chỉ cho lưu tạm. Danh sách sẽ mất khi tải lại trang.' : 'Danh sách được lưu trên trình duyệt này. Bạn có thể bỏ lưu bất kỳ lúc nào.'}{positions.some(job=>job.status==='closed' && savedIds.includes(job.id)) && <>{' '}{translate('Bạn vẫn có thể xem thông tin của vị trí đã đóng.',locale)}</>}</p>}
-    {!isEmptySaved && <form className={`jobs-filters${publicFilters ? ' jobs-filters--blue-band' : ''}`} role="search" aria-label="Tìm việc làm" onSubmit={event => {event.preventDefault(); if (!composing.current && !confirmingComposition.current) showResults();}}>
-      <div className="jobs-filter-main container"><div className="jobs-filter-field jobs-keyword"><label className={publicFilters ? 'sr-only' : undefined} htmlFor="jobs-query">Từ khóa</label><div className="jobs-search-input"><Search size={18} aria-hidden="true"/><input id="jobs-query" type="search" placeholder="Tìm kiếm việc làm, công ty" value={draft ?? query}
-          onKeyDown={event => {
-            confirmingComposition.current = event.key === 'Enter' && (composing.current || event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229);
-          }}
-          onKeyUp={()=>{confirmingComposition.current = false;}}
-          onBlur={()=>{confirmingComposition.current = false;}}
-          onCompositionStart={event => {composing.current = true;setDraft(event.currentTarget.value);}}
-          onCompositionEnd={event => {
-            if (!composing.current) return;
-            composing.current = false;
-            setDraft(null);
-            updateFilter('q',event.currentTarget.value);
-          }}
-          onChange={event => {
-            if (composing.current) setDraft(event.currentTarget.value);
-            else updateFilter('q',event.currentTarget.value);
-          }}/></div></div>
+
+  const selectionChips = (query || activeFields.length > 0) ? (
+    <div className={`jobs-filter-selection${internal ? '' : ' container'}`}>
+      {[...(query ? ['q'] as const : []), ...activeFields].map(key => {
+        const raw = params.get(key) || '';
+        const label = String(translate(key === 'q' ? 'Từ khóa' : FIELD_LABELS[key],locale));
+        const display = key === 'q' ? raw : key === 'status' ? jobStatusLabel(raw) : String(translate(raw,locale));
+        return <button type="button" key={key} className="jobs-filter-chip" aria-label={`${translate('Gỡ bộ lọc',locale)} ${label}: ${display}`} onClick={event => {
+          const chips = [...event.currentTarget.parentElement!.querySelectorAll<HTMLButtonElement>('.jobs-filter-chip')];
+          const index = chips.indexOf(event.currentTarget);
+          const focus = chips[index+1] || chips[index-1] || document.getElementById('jobs-query');
+          updateFilter(key,'');
+          focus?.focus({preventScroll:true});
+        }}>{label} · {display}<X size={14} aria-hidden="true"/></button>;
+      })}
+      <button type="button" className="jobs-reset" onClick={reset}>Xóa bộ lọc</button>
+    </div>
+  ) : null;
+
+  const filtersForm = !isEmptySaved ? (
+    <>
+      <form
+        className={`jobs-filters${publicFilters ? ' jobs-filters--blue-band' : ''}${internal ? ' career-hero-search' : ''}`}
+        role="search"
+        aria-label="Tìm việc làm"
+        onSubmit={event => {event.preventDefault(); if (!composing.current && !confirmingComposition.current) showResults();}}
+      >
+      <div className={`jobs-filter-main${internal ? '' : ' container'}`}>
+        <div className="jobs-filter-field jobs-keyword">
+          <label className={(publicFilters || internal) ? 'sr-only' : undefined} htmlFor="jobs-query">Từ khóa</label>
+          <div className="jobs-search-input">
+            <Search size={18} aria-hidden="true"/>
+            <input
+              id="jobs-query"
+              type="search"
+              placeholder={internal ? 'Tìm kiếm theo vị trí, từ khóa...' : 'Tìm kiếm việc làm, công ty'}
+              value={draft ?? query}
+              onKeyDown={event => {
+                confirmingComposition.current = event.key === 'Enter' && (composing.current || event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229);
+              }}
+              onKeyUp={()=>{confirmingComposition.current = false;}}
+              onBlur={()=>{confirmingComposition.current = false;}}
+              onCompositionStart={event => {composing.current = true;setDraft(event.currentTarget.value);}}
+              onCompositionEnd={event => {
+                if (!composing.current) return;
+                composing.current = false;
+                setDraft(null);
+                updateFilter('q',event.currentTarget.value);
+              }}
+              onChange={event => {
+                if (composing.current) setDraft(event.currentTarget.value);
+                else updateFilter('q',event.currentTarget.value);
+              }}
+            />
+          </div>
+        </div>
         {filterSelect('location')}
-        <button type="button" className="jobs-quiet-button" aria-expanded={advanced} aria-controls="jobs-more-filters" onClick={() => setAdvanced(!advanced)}><SlidersHorizontal size={17} aria-hidden="true"/>Bộ lọc khác {activeCount > 0 && <span>({activeCount})</span>}</button>
-        <button className="btn jobs-search-button" type="submit">Tìm kiếm</button>
+        <button type="button" className="jobs-quiet-button" aria-expanded={advanced} aria-controls="jobs-more-filters" onClick={() => setAdvanced(!advanced)}>
+          <SlidersHorizontal size={17} aria-hidden="true"/>Bộ lọc khác {activeCount > 0 && <span>({activeCount})</span>}
+        </button>
+        <button className="btn jobs-search-button" type="submit">
+          {internal && <Search size={15} aria-hidden="true"/>}Tìm kiếm
+        </button>
       </div>
-      <div id="jobs-more-filters" className="jobs-filter-disclosure container" data-public-filters={publicFilters || undefined}
+      <div id="jobs-more-filters" className={`jobs-filter-disclosure${internal ? '' : ' container'}`} data-public-filters={publicFilters || undefined}
         aria-hidden={!advanced} inert={!advanced} hidden={!publicFilters && !advanced}>
         <div className="jobs-filter-clip"><div className="jobs-filter-more">{fields.map(filterSelect)}</div></div>
       </div>
-      {(query || activeFields.length > 0) && <div className="jobs-filter-selection container">
-        {[...(query ? ['q'] as const : []), ...activeFields].map(key => {
-          const raw = params.get(key) || '';
-          const label = String(translate(key === 'q' ? 'Từ khóa' : FIELD_LABELS[key],locale));
-          const display = key === 'q' ? raw : key === 'status' ? jobStatusLabel(raw) : String(translate(raw,locale));
-          return <button type="button" key={key} className="jobs-filter-chip" aria-label={`${translate('Gỡ bộ lọc',locale)} ${label}: ${display}`} onClick={event => {
-            const chips = [...event.currentTarget.parentElement!.querySelectorAll<HTMLButtonElement>('.jobs-filter-chip')];
-            const index = chips.indexOf(event.currentTarget);
-            const focus = chips[index+1] || chips[index-1] || document.getElementById('jobs-query');
-            updateFilter(key,'');
-            focus?.focus({preventScroll:true});
-          }}>{label} · {display}<X size={14} aria-hidden="true"/></button>;
-        })}
-        <button type="button" className="jobs-reset" onClick={reset}>Xóa bộ lọc</button>
+    </form>
+    {internal && selectionChips}
+    </>
+  ) : null;
+
+  const activeSkillParam = params.get('skillLevel') || '';
+
+  const listingsContent = (
+    <div className={`jobs-browser${internal ? ' is-internal' : ''}`} ref={browserRef}>
+      {savedOnly && <div className="jobs-heading-row">
+        <h2>Danh sách đã lưu</h2>
       </div>}
-    </form>}
-    {publicFilters && (
-      <div className="jobs-subnav-bar">
-        <div className="container jobs-subnav-shell">
-          <nav className="jobs-audience-links" aria-label="Việc làm">
-            {subnavigation['/jobs'].map(([to, label]) => {
-              const isActive =
-                (to.includes('Ph%E1%BB%95') && activeSkillParam === 'Phổ thông') ||
-                (to.includes('Tay') && activeSkillParam === 'Tay nghề');
-              return (
-                <Link key={to} to={to} aria-current={isActive ? 'page' : undefined}>
-                  <span>{label}</span>
-                  <ChevronDown size={15} aria-hidden="true" />
-                </Link>
-              );
-            })}
-          </nav>
-          <div className="md-masthead-actions">
-            <SavedJobsLink />
+      {savedOnly && <p className="jobs-storage-note">{isTemporary ? 'Trình duyệt chỉ cho lưu tạm. Danh sách sẽ mất khi tải lại trang.' : 'Danh sách được lưu trên trình duyệt này. Bạn có thể bỏ lưu bất kỳ lúc nào.'}{positions.some(job=>job.status==='closed' && savedIds.includes(job.id)) && <>{' '}{translate('Bạn vẫn có thể xem thông tin của vị trí đã đóng.',locale)}</>}</p>}
+      {!internal && filtersForm}
+      {!internal && selectionChips}
+      {publicFilters && (
+        <div className="jobs-subnav-bar">
+          <div className="container jobs-subnav-shell">
+            <nav className="jobs-audience-links" aria-label="Việc làm">
+              {subnavigation['/jobs'].map(([to, label]) => {
+                const isActive =
+                  (to.includes('Ph%E1%BB%95') && activeSkillParam === 'Phổ thông') ||
+                  (to.includes('Tay') && activeSkillParam === 'Tay nghề');
+                return (
+                  <Link key={to} to={to} aria-current={isActive ? 'page' : undefined}>
+                    <span>{label}</span>
+                    <ChevronDown size={15} aria-hidden="true" />
+                  </Link>
+                );
+              })}
+            </nav>
+            <div className="md-masthead-actions">
+              <SavedJobsLink />
+            </div>
           </div>
         </div>
-      </div>
-    )}
-    <div className={publicFilters ? 'container jobs-directory-body' : undefined}>
-      {publicFilters && (
-        <nav className="jobs-breadcrumb" aria-label="Đường dẫn">
-          <Link to="/">Trang chủ</Link>
-          <span aria-hidden="true">/</span>
-          <span>Việc làm</span>
-        </nav>
       )}
-      <div className={publicFilters ? 'jobs-directory-split' : undefined}>
-        {publicFilters && !isEmptySaved && (
-          <aside className="jobs-sidebar" aria-label="Tìm việc làm">
-            <div className="jobs-sidebar-card">
-              <div className="jobs-sidebar-tabs" role="tablist" aria-label="Chế độ xem">
-                <button
-                  id="jobs-tab-jobs"
-                  type="button"
-                  role="tab"
-                  aria-controls="jobs-panel"
-                  aria-selected={sidebarTab === 'jobs'}
-                  tabIndex={sidebarTab === 'jobs' ? 0 : -1}
-                  className={sidebarTab === 'jobs' ? 'is-active' : undefined}
-                  onKeyDown={onSidebarTabKeyDown}
-                  onClick={() => setSidebarTab('jobs')}
-                >
-                  Việc làm
-                </button>
-                <button
-                  id="jobs-tab-company"
-                  type="button"
-                  role="tab"
-                  aria-controls="jobs-panel"
-                  aria-selected={sidebarTab === 'company'}
-                  tabIndex={sidebarTab === 'company' ? 0 : -1}
-                  className={sidebarTab === 'company' ? 'is-active' : undefined}
-                  onKeyDown={onSidebarTabKeyDown}
-                  onClick={() => setSidebarTab('company')}
-                >
-                  Công ty
-                </button>
+      <div className={publicFilters ? 'container jobs-directory-body' : undefined}>
+        {publicFilters && (
+          <nav className="jobs-breadcrumb" aria-label="Đường dẫn">
+            <Link to="/">Trang chủ</Link>
+            <span aria-hidden="true">/</span>
+            <span>Việc làm</span>
+          </nav>
+        )}
+        <div className={publicFilters ? 'jobs-directory-split' : undefined}>
+          {publicFilters && !isEmptySaved && (
+            <aside className="jobs-sidebar" aria-label="Tìm việc làm">
+              <div className="jobs-sidebar-card">
+                <div className="jobs-sidebar-tabs" role="tablist" aria-label="Chế độ xem">
+                  <button
+                    id="jobs-tab-jobs"
+                    type="button"
+                    role="tab"
+                    aria-controls="jobs-panel"
+                    aria-selected={sidebarTab === 'jobs'}
+                    tabIndex={sidebarTab === 'jobs' ? 0 : -1}
+                    className={sidebarTab === 'jobs' ? 'is-active' : undefined}
+                    onKeyDown={onSidebarTabKeyDown}
+                    onClick={() => setSidebarTab('jobs')}
+                  >
+                    Việc làm
+                  </button>
+                  <button
+                    id="jobs-tab-company"
+                    type="button"
+                    role="tab"
+                    aria-controls="jobs-panel"
+                    aria-selected={sidebarTab === 'company'}
+                    tabIndex={sidebarTab === 'company' ? 0 : -1}
+                    className={sidebarTab === 'company' ? 'is-active' : undefined}
+                    onKeyDown={onSidebarTabKeyDown}
+                    onClick={() => setSidebarTab('company')}
+                  >
+                    Công ty
+                  </button>
+                </div>
+                <div className="jobs-sidebar-group jobs-sidebar-sort">
+                  <div className="jobs-sidebar-head">
+                    <h2>Sắp xếp theo</h2>
+                    {(query || activeFields.length > 0) && (
+                      <button type="button" className="jobs-sidebar-clear" onClick={reset}>Xóa lọc</button>
+                    )}
+                  </div>
+                  <label className="jobs-sort-radio">
+                    <input type="radio" name="jobs-sort" checked={sortBy === 'newest'} onChange={() => setSortBy('newest')} />
+                    <span>Mới nhất</span>
+                  </label>
+                  <label className="jobs-sort-radio">
+                    <input type="radio" name="jobs-sort" checked={sortBy === 'salary'} onChange={() => setSortBy('salary')} />
+                    <span>Lương cao nhất</span>
+                  </label>
+                </div>
+                <div className="jobs-sidebar-group">
+                  <h2>{FIELD_LABELS.location}</h2>
+                  <div className="jobs-sidebar-pills">
+                    {choices('location', audience).map(loc => {
+                      const active = (params.get('location') || '') === loc;
+                      return (
+                        <button
+                          key={loc}
+                          type="button"
+                          className={`jobs-sidebar-pill${active ? ' is-active' : ''}`}
+                          aria-pressed={active}
+                          onClick={() => updateFilter('location', active ? '' : loc)}
+                        >
+                          {loc}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+                {(['skillLevel', 'shift', 'employmentType'] as const).map(sidebarGroup)}
               </div>
-              <div className="jobs-sidebar-group jobs-sidebar-sort">
-                <div className="jobs-sidebar-head">
-                  <h2>Sắp xếp theo</h2>
-                  {(query || activeFields.length > 0) && (
-                    <button type="button" className="jobs-sidebar-clear" onClick={reset}>Xóa lọc</button>
+            </aside>
+          )}
+          <div
+            className="jobs-main-column"
+            id={publicFilters ? 'jobs-panel' : undefined}
+            role={publicFilters ? 'tabpanel' : undefined}
+            aria-labelledby={publicFilters ? (sidebarTab === 'company' ? 'jobs-tab-company' : 'jobs-tab-jobs') : undefined}
+          >
+            {publicFilters && (
+              <div className="jobs-mobile-view-tabs" role="group" aria-label="Chế độ xem">
+                <button type="button" aria-pressed={sidebarTab === 'jobs'} onClick={() => setSidebarTab('jobs')}>Việc làm</button>
+                <button type="button" aria-pressed={sidebarTab === 'company'} onClick={() => setSidebarTab('company')}>Công ty</button>
+              </div>
+            )}
+            <div className="jobs-result-bar">
+              {!internal && !savedOnly && (
+                <h2 className={sidebarTab === 'jobs' ? 'sr-only' : undefined}>{sidebarTab === 'company' ? 'Đơn vị và khu công nghiệp đang tuyển' : 'Cơ hội việc làm dành cho bạn'}</h2>
+              )}
+              <p tabIndex={-1} ref={resultsRef} role="status" aria-live="polite" className={internal && !query && activeFields.length === 0 ? 'sr-only' : undefined}>
+                {publicFilters && sidebarTab === 'company' ? (
+                  <><strong>{companyGroups.length}</strong> <span>đơn vị đang có</span> <strong>{filtered.length}</strong> <span>vị trí phù hợp</span></>
+                ) : (
+                  <><strong>{filtered.length}</strong> <span>{savedOnly ? 'việc làm đã lưu' : 'việc làm phù hợp'}</span>{query && <> {String(translate('cho',locale))} “{query}”</>}</>
+                )}
+              </p>
+            </div>
+            {publicFilters && sidebarTab === 'company' ? (
+              companyGroups.length ? (
+                <div className="jobs-company-grid">
+                  {companyGroups.map(group => (
+                    <article key={group.key} className="jobs-company-card">
+                      <div className="jobs-company-head">
+                        <span className="jobs-company-badge" aria-hidden="true"><Building2 size={20} /></span>
+                        <div>
+                          <h3>
+                            {group.isInternal ? (
+                              <span>Công ty TNHH Nhân lực Minh Đức Vina</span>
+                            ) : group.park ? (
+                              <><span>Doanh nghiệp đối tác</span> · <span>{group.park}</span></>
+                            ) : (
+                              <><span>Doanh nghiệp đối tác</span> · <span>{group.fallbackLocation}</span></>
+                            )}
+                          </h3>
+                          <p className="jobs-company-meta">
+                            <MapPin size={14} aria-hidden="true" />
+                            <span>{group.locationsList.join(' · ')}</span>
+                            <span>·</span>
+                            <span><strong>{group.activeCount}</strong> <span>vị trí đang tuyển</span></span>
+                          </p>
+                        </div>
+                      </div>
+                      <ul className="jobs-company-roles">
+                        {group.jobs.map(item => (
+                          <li key={item.id}>
+                            <Link to={`/jobs/${item.slug}${currentDemoPreview ? '?demoPreview=1' : ''}`} state={{jobOrigin: origin}}>
+                              <span><JobTitle job={item} /></span>
+                              <small>{item.salary}</small>
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                      <button
+                        type="button"
+                        className="jobs-company-filter-btn"
+                        onClick={() => {
+                          updateFilter('q', group.park || group.locationsList[0] || '');
+                          setSidebarTab('jobs');
+                        }}
+                      >
+                        <span>Xem việc làm của đơn vị</span>
+                        <ArrowUpRight size={15} aria-hidden="true" />
+                      </button>
+                    </article>
+                  ))}
+                </div>
+              ) : (
+                <EmptyJobs saved={false} teamClosed={false} onReset={reset} onClosed={() => updateFilter('status', 'closed')} />
+              )
+            ) : (
+              <>
+                {filtered.length ? <div className="jobs-grid">
+                  {filtered.slice(start,start+PAGE_SIZE).map((job,index) => <JobCard key={job.id} job={job} origin={origin} careerCard={internal} cardRef={savedOnly ? keepRemovedFocus : undefined} savedIndex={savedOnly ? start+index : undefined} remember={() => {lastOpened = {entryKey:location.key, jobId:job.id};}} afterRemove={savedOnly ? () => {nextFocus.current = {id:job.id, index:start+index, control:'save', fromStorage:false};} : undefined}/> )}
+                  {internal && !query && activeFields.length === 0 && (
+                    <article className="career-companion-card">
+                      <div className="career-companion-body">
+                        <h3>Chủ động gửi hồ sơ tiềm năng</h3>
+                        <p className="career-companion-pay"><BriefcaseBusiness size={15} aria-hidden="true"/><span>Phối hợp bộ phận Tuyển dụng · Tư vấn</span></p>
+                        <p className="career-companion-loc"><MapPin size={15} aria-hidden="true"/><span>Bắc Ninh · Hải Phòng · Quảng Ninh</span></p>
+                      </div>
+                      <a className="career-companion-link" href="#career-contact">Ứng tuyển ngay <ArrowRight size={15} aria-hidden="true"/></a>
+                    </article>
                   )}
                 </div>
-                <label className="jobs-sort-radio">
-                  <input type="radio" name="jobs-sort" checked={sortBy === 'newest'} onChange={() => setSortBy('newest')} />
-                  <span>Mới nhất</span>
-                </label>
-                <label className="jobs-sort-radio">
-                  <input type="radio" name="jobs-sort" checked={sortBy === 'salary'} onChange={() => setSortBy('salary')} />
-                  <span>Lương cao nhất</span>
-                </label>
-              </div>
-              <div className="jobs-sidebar-group">
-                <h2>{FIELD_LABELS.location}</h2>
-                <div className="jobs-sidebar-pills">
-                  {choices('location', audience).map(loc => {
-                    const active = (params.get('location') || '') === loc;
-                    return (
-                      <button
-                        key={loc}
-                        type="button"
-                        className={`jobs-sidebar-pill${active ? ' is-active' : ''}`}
-                        aria-pressed={active}
-                        onClick={() => updateFilter('location', active ? '' : loc)}
-                      >
-                        {loc}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-              {(['skillLevel', 'shift', 'employmentType'] as const).map(sidebarGroup)}
-            </div>
-          </aside>
-        )}
-        <div
-          className="jobs-main-column"
-          id={publicFilters ? 'jobs-panel' : undefined}
-          role={publicFilters ? 'tabpanel' : undefined}
-          aria-labelledby={publicFilters ? (sidebarTab === 'company' ? 'jobs-tab-company' : 'jobs-tab-jobs') : undefined}
-        >
-          {publicFilters && (
-            <div className="jobs-mobile-view-tabs" role="group" aria-label="Chế độ xem">
-              <button type="button" aria-pressed={sidebarTab === 'jobs'} onClick={() => setSidebarTab('jobs')}>Việc làm</button>
-              <button type="button" aria-pressed={sidebarTab === 'company'} onClick={() => setSidebarTab('company')}>Công ty</button>
-            </div>
-          )}
-          <div className="jobs-result-bar">
-            {!internal && !savedOnly && (
-              <h2>{sidebarTab === 'company' ? 'Đơn vị và khu công nghiệp đang tuyển' : 'Cơ hội việc làm dành cho bạn'}</h2>
+                  : <EmptyJobs saved={isEmptySaved} teamClosed={internal && !audience.some(job => job.status === 'active') && !query && activeFields.length === 0} onReset={reset} onClosed={() => updateFilter('status','closed')}/>}
+                {totalPages > 1 && <nav className="jobs-pagination" aria-label="Phân trang việc làm"><button type="button" disabled={page === 1} aria-label="Trang trước" onClick={() => goToPage(page-1)}><ChevronLeft size={18}/></button>{Array.from({length:totalPages},(_,i)=>i+1).map(number => <button type="button" key={number} aria-label={`${translate('Trang',locale)} ${number}`} aria-current={number === page ? 'page' : undefined} onClick={() => goToPage(number)}>{number}</button>)}<button type="button" aria-label="Trang sau" disabled={page === totalPages} onClick={() => goToPage(page+1)}><ChevronRight size={18}/></button></nav>}
+              </>
             )}
-            <p tabIndex={-1} ref={resultsRef} role="status" aria-live="polite">
-              {publicFilters && sidebarTab === 'company' ? (
-                <><strong>{companyGroups.length}</strong> <span>đơn vị đang có</span> <strong>{filtered.length}</strong> <span>vị trí phù hợp</span></>
-              ) : (
-                <><strong>{filtered.length}</strong> <span>{savedOnly ? 'việc làm đã lưu' : 'việc làm phù hợp'}</span>{query && <> {String(translate('cho',locale))} “{query}”</>}</>
-              )}
-            </p>
+            {!isEmptySaved && <p className="jobs-data-note">Vị trí và thu nhập minh họa, chưa phải thông báo tuyển dụng.</p>}
           </div>
-          {publicFilters && sidebarTab === 'company' ? (
-            companyGroups.length ? (
-              <div className="jobs-company-grid">
-                {companyGroups.map(group => (
-                  <article key={group.key} className="jobs-company-card">
-                    <div className="jobs-company-head">
-                      <span className="jobs-company-badge" aria-hidden="true"><Building2 size={20} /></span>
-                      <div>
-                        <h3>
-                          {group.isInternal ? (
-                            <span>Công ty TNHH Nhân lực Minh Đức Vina</span>
-                          ) : group.park ? (
-                            <><span>Doanh nghiệp đối tác</span> · <span>{group.park}</span></>
-                          ) : (
-                            <><span>Doanh nghiệp đối tác</span> · <span>{group.fallbackLocation}</span></>
-                          )}
-                        </h3>
-                        <p className="jobs-company-meta">
-                          <MapPin size={14} aria-hidden="true" />
-                          <span>{group.locationsList.join(' · ')}</span>
-                          <span>·</span>
-                          <span><strong>{group.activeCount}</strong> <span>vị trí đang tuyển</span></span>
-                        </p>
-                      </div>
-                    </div>
-                    <ul className="jobs-company-roles">
-                      {group.jobs.map(item => (
-                        <li key={item.id}>
-                          <Link to={`/jobs/${item.slug}${currentDemoPreview ? '?demoPreview=1' : ''}`} state={{jobOrigin: origin}}>
-                            <span><JobTitle job={item} /></span>
-                            <small>{item.salary}</small>
-                          </Link>
-                        </li>
-                      ))}
-                    </ul>
-                    <button
-                      type="button"
-                      className="jobs-company-filter-btn"
-                      onClick={() => {
-                        updateFilter('q', group.park || group.locationsList[0] || '');
-                        setSidebarTab('jobs');
-                      }}
-                    >
-                      <span>Xem việc làm của đơn vị</span>
-                      <ArrowUpRight size={15} aria-hidden="true" />
-                    </button>
-                  </article>
-                ))}
-              </div>
-            ) : (
-              <EmptyJobs saved={false} teamClosed={false} onReset={reset} onClosed={() => updateFilter('status', 'closed')} />
-            )
-          ) : (
-            <>
-              {filtered.length ? <div className="jobs-grid">
-                {filtered.slice(start,start+PAGE_SIZE).map((job,index) => <JobCard key={job.id} job={job} origin={origin} cardRef={savedOnly ? keepRemovedFocus : undefined} savedIndex={savedOnly ? start+index : undefined} remember={() => {lastOpened = {entryKey:location.key, jobId:job.id};}} afterRemove={savedOnly ? () => {nextFocus.current = {id:job.id, index:start+index, control:'save', fromStorage:false};} : undefined}/> )}
-                {internal && !query && activeFields.length === 0 && (
-                  <article className="career-companion-card">
-                    <div className="career-companion-body">
-                      <h3>Chủ động gửi hồ sơ tiềm năng</h3>
-                      <p className="career-companion-pay"><BriefcaseBusiness size={15} aria-hidden="true"/><span>Phối hợp bộ phận Tuyển dụng · Tư vấn</span></p>
-                      <p className="career-companion-loc"><MapPin size={15} aria-hidden="true"/><span>Bắc Ninh · Hải Phòng · Quảng Ninh</span></p>
-                    </div>
-                    <a className="career-companion-link" href="#career-contact">Ứng tuyển ngay <ArrowUpRight size={15} aria-hidden="true"/></a>
-                  </article>
-                )}
-              </div>
-                : <EmptyJobs saved={isEmptySaved} teamClosed={internal && !audience.some(job => job.status === 'active') && !query && activeFields.length === 0} onReset={reset} onClosed={() => updateFilter('status','closed')}/>}
-              {totalPages > 1 && <nav className="jobs-pagination" aria-label="Phân trang việc làm"><button type="button" disabled={page === 1} aria-label="Trang trước" onClick={() => goToPage(page-1)}><ChevronLeft size={18}/></button>{Array.from({length:totalPages},(_,i)=>i+1).map(number => <button type="button" key={number} aria-label={`${translate('Trang',locale)} ${number}`} aria-current={number === page ? 'page' : undefined} onClick={() => goToPage(number)}>{number}</button>)}<button type="button" aria-label="Trang sau" disabled={page === totalPages} onClick={() => goToPage(page+1)}><ChevronRight size={18}/></button></nav>}
-            </>
-          )}
-          {!isEmptySaved && <p className="jobs-data-note">Vị trí và thu nhập minh họa, chưa phải thông báo tuyển dụng.</p>}
         </div>
       </div>
     </div>
-  </div>;
+  );
+
+  return {clientReady, filtersForm, listingsContent};
+}
+
+function JobBrowser({positions, internal = false, savedOnly = false}: {positions: readonly PublicJob[]; internal?:boolean; savedOnly?:boolean}) {
+  const {clientReady, listingsContent} = useJobBrowserState({positions, internal, savedOnly});
+  if (savedOnly && !clientReady) return <p className="jobs-storage-note" role="status">Đang đọc danh sách đã lưu…</p>;
+  return listingsContent;
 }
 
 export function JobsPage() {
@@ -681,7 +748,8 @@ export function SavedJobsPage() {
 }
 export function CareersPage() {
   const {positions, demoPreview} = usePublishedJobs();
-  return <>{demoPreview && <DemoPreviewBanner cmsSection="jobs"/>}<CareersSections positions={positions} openings={<JobBrowser positions={positions} internal/>}/></>;
+  const {filtersForm, listingsContent} = useJobBrowserState({positions, internal: true});
+  return <>{demoPreview && <DemoPreviewBanner cmsSection="jobs"/>}<CareersSections positions={positions} heroSearch={filtersForm} openings={listingsContent}/></>;
 }
 
 type ApplicationErrors = Partial<Record<'name'|'phone'|'email'|'cv',string>>;
@@ -802,20 +870,29 @@ function ApplicationDialog({job,onClose}: {job:PublicJob; onClose:()=>void}) {
 
 function JobDescription({sections}: {sections: JobSection[]}) {
   return sections.map(({heading,paragraphs,headingLang,paragraphsLang},index) => {
+    const isBenefits = index === 2;
     const icon = index === 0
-      ? <FileText size={19} strokeWidth={1.9}/>
+      ? <FileText size={18} strokeWidth={1.9}/>
       : index === 1
-        ? <ShieldCheck size={19} strokeWidth={1.9}/>
-        : <Gift size={19} strokeWidth={1.9}/>;
-    return <section className={`job-description-block${index === 2 ? ' job-description-block--benefits' : ''}`} key={index}>
-      <RevealFrame>
-        <h2 lang={headingLang}>
-          <span className="job-block-icon" aria-hidden="true">{icon}</span>
-          <span>{heading}</span>
-        </h2>
-        <ul lang={paragraphsLang}>{paragraphs.map((item,itemIndex) => <li key={itemIndex}>{item}</li>)}</ul>
-      </RevealFrame>
-    </section>;
+        ? <ShieldCheck size={18} strokeWidth={1.9}/>
+        : <Gift size={18} strokeWidth={1.9}/>;
+    return <RevealFrame key={index}><section className={`job-description-block${isBenefits ? ' job-description-block--benefits' : ''}`}>
+      <h2 lang={headingLang}>
+        <span className="job-block-icon" aria-hidden="true">{icon}</span>
+        <span>{heading}</span>
+      </h2>
+      <ul lang={paragraphsLang}>{paragraphs.map((item,itemIndex) => (
+        <li key={itemIndex}>
+          {isBenefits && (
+            <svg className="job-benefit-check" width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <circle cx="10" cy="10" r="9" fill="#1764C7"/>
+              <path d="M6.2 10.2l2.5 2.5 5.1-5.2" stroke="#FFFFFF" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+            </svg>
+          )}
+          <span>{item}</span>
+        </li>
+      ))}</ul>
+    </section></RevealFrame>;
   });
 }
 
@@ -950,53 +1027,65 @@ function JobInlineApplicationCard({job, positions}: {job: PublicJob; positions: 
           <div className="job-inline-grid">
             <div className="application-field">
               <label htmlFor="inline-apply-name" className="sr-only">Họ và tên</label>
-              <input
-                id="inline-apply-name"
-                name="name"
-                required
-                placeholder="Họ và tên *"
-                autoComplete="name"
-                aria-invalid={!!errors.name}
-                aria-describedby={errors.name ? 'inline-apply-name-error' : undefined}
-              />
+              <div className="job-inline-input-wrap">
+                <User size={16} aria-hidden="true"/>
+                <input
+                  id="inline-apply-name"
+                  name="name"
+                  required
+                  placeholder="Họ và tên *"
+                  autoComplete="name"
+                  aria-invalid={!!errors.name}
+                  aria-describedby={errors.name ? 'inline-apply-name-error' : undefined}
+                />
+              </div>
               {errors.name && <span id="inline-apply-name-error" className="application-error" role="alert">{errors.name}</span>}
             </div>
             <div className="application-field">
               <label htmlFor="inline-apply-phone" className="sr-only">Số điện thoại</label>
-              <input
-                id="inline-apply-phone"
-                name="phone"
-                type="tel"
-                required
-                placeholder="Số điện thoại *"
-                autoComplete="tel"
-                aria-invalid={!!errors.phone}
-                aria-describedby={errors.phone ? 'inline-apply-phone-error' : undefined}
-              />
+              <div className="job-inline-input-wrap">
+                <Phone size={16} aria-hidden="true"/>
+                <input
+                  id="inline-apply-phone"
+                  name="phone"
+                  type="tel"
+                  required
+                  placeholder="Số điện thoại *"
+                  autoComplete="tel"
+                  aria-invalid={!!errors.phone}
+                  aria-describedby={errors.phone ? 'inline-apply-phone-error' : undefined}
+                />
+              </div>
               {errors.phone && <span id="inline-apply-phone-error" className="application-error" role="alert">{errors.phone}</span>}
             </div>
             <div className="application-field job-inline-full">
               <label htmlFor="inline-apply-position" className="sr-only">Vị trí ứng tuyển</label>
-              <select
-                id="inline-apply-position"
-                name="position"
-                value={selectedJob.id}
-                onChange={e => selectPosition(e.currentTarget.value)}
-              >
-                {selectable.map(item => (
-                  <option key={item.id} value={item.id}>{item.localized?.title ?? String(translate(item.title, locale))}</option>
-                ))}
-              </select>
+              <div className="job-inline-input-wrap">
+                <BriefcaseBusiness size={16} aria-hidden="true"/>
+                <select
+                  id="inline-apply-position"
+                  name="position"
+                  value={selectedJob.id}
+                  onChange={e => selectPosition(e.currentTarget.value)}
+                >
+                  {selectable.map(item => (
+                    <option key={item.id} value={item.id}>{item.localized?.title ?? String(translate(item.title, locale))}</option>
+                  ))}
+                </select>
+              </div>
             </div>
             <div className="application-field job-inline-full">
               <label htmlFor="inline-apply-area" className="sr-only">Khu vực làm việc mong muốn</label>
-              <input
-                id="inline-apply-area"
-                name="workArea"
-                value={workArea}
-                onChange={e => {setAreaEdited(true); setWorkArea(e.currentTarget.value);}}
-                placeholder="Khu vực làm việc mong muốn"
-              />
+              <div className="job-inline-input-wrap">
+                <MapPin size={16} aria-hidden="true"/>
+                <input
+                  id="inline-apply-area"
+                  name="workArea"
+                  value={workArea}
+                  onChange={e => {setAreaEdited(true); setWorkArea(e.currentTarget.value);}}
+                  placeholder="Khu vực làm việc mong muốn"
+                />
+              </div>
             </div>
             {selectedJob.internal && (
               <div className="application-field job-inline-full">
@@ -1100,7 +1189,7 @@ export function JobDetailPage() {
   return <section ref={detail} className="jobs-detail-section">
     {demoPreview && <DemoPreviewBanner cmsSection="jobs"/>}
     <div className="jobs-detail-hero">
-      <ArchBannerBackdrop variant="hero" />
+      <ArchBannerBackdrop variant="hero" scrim="clean" />
     </div>
     <div className="jobs-detail-search-strip">
       <div className="container">
@@ -1120,7 +1209,7 @@ export function JobDetailPage() {
             <option value="">Địa chỉ</option>
             {locations.map(loc => <option key={loc} value={loc}>{loc}</option>)}
           </select>
-          <button className="btn jobs-search-button" type="submit">Tìm kiếm</button>
+          <button className="btn jobs-search-button" type="submit"><Search size={16} aria-hidden="true"/>Tìm kiếm</button>
         </form>
       </div>
     </div>

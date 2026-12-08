@@ -10,7 +10,6 @@ import {BrowserRouter} from 'react-router-dom';
 import App from './App';
 import {RouteMetadata} from './seo/RouteMetadata';
 import {LocaleProvider,localeFromPath,localeBase} from './i18n';
-import './flagshipvisual.css';
 import {loadLocale} from './i18n-runtime/catalog';
 const root=document.getElementById('root')!;
 const siteBase='/WebMinhDuc';

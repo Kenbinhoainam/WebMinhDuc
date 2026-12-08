@@ -240,7 +240,7 @@ export function HomeContact() {
             <div className="pub-contact-card-head">
               <p className="pub-contact-card-eyebrow">Tiếp nhận thông tin chung</p>
               <h3 className="pub-contact-card-title">
-                <FileText size={20} aria-hidden="true" />
+                <FileText size={20} strokeWidth={1.75} aria-hidden="true" />
                 <span>Để lại thông tin nhận tư vấn</span>
               </h3>
               <p className="pub-contact-card-intro">
@@ -250,7 +250,7 @@ export function HomeContact() {
 
             {receipt ? (
               <div className="form-success" role="status">
-                <CheckCircle2 size={36} aria-hidden="true" />
+                <CheckCircle2 size={36} strokeWidth={1.75} aria-hidden="true" />
                 <h4 ref={receiptHeadingRef} tabIndex={-1} className="pub-contact-receipt-heading">
                   Đã hoàn tất gửi thử
                 </h4>
@@ -305,7 +305,7 @@ export function HomeContact() {
                       Họ và tên <span aria-hidden="true">*</span>
                     </span>
                     <span className="pub-input-wrap">
-                      <User className="pub-input-icon" size={17} aria-hidden="true" />
+                      <User className="pub-input-icon" size={17} strokeWidth={1.75} aria-hidden="true" />
                       <input
                         name="name"
                         type="text"
@@ -328,7 +328,7 @@ export function HomeContact() {
                       Số điện thoại <span aria-hidden="true">*</span>
                     </span>
                     <span className="pub-input-wrap">
-                      <Phone className="pub-input-icon" size={17} aria-hidden="true" />
+                      <Phone className="pub-input-icon" size={17} strokeWidth={1.75} aria-hidden="true" />
                       <input
                         name="phone"
                         type="tel"
@@ -351,7 +351,7 @@ export function HomeContact() {
                       Email <span className="form-optional">(không bắt buộc)</span>
                     </span>
                     <span className="pub-input-wrap">
-                      <Mail className="pub-input-icon" size={17} aria-hidden="true" />
+                      <Mail className="pub-input-icon" size={17} strokeWidth={1.75} aria-hidden="true" />
                       <input
                         name="email"
                         type="email"
@@ -373,7 +373,7 @@ export function HomeContact() {
                       Tên công ty <span className="form-optional">(không bắt buộc)</span>
                     </span>
                     <span className="pub-input-wrap">
-                      <Building2 className="pub-input-icon" size={17} aria-hidden="true" />
+                      <Building2 className="pub-input-icon" size={17} strokeWidth={1.75} aria-hidden="true" />
                       <input
                         name="company"
                         type="text"
@@ -388,7 +388,7 @@ export function HomeContact() {
                       Chọn dịch vụ quan tâm <span aria-hidden="true">*</span>
                     </span>
                     <span className="pub-input-wrap">
-                      <Briefcase className="pub-input-icon" size={17} aria-hidden="true" />
+                      <Briefcase className="pub-input-icon" size={17} strokeWidth={1.75} aria-hidden="true" />
                       <select
                         name="service"
                         required
@@ -417,7 +417,7 @@ export function HomeContact() {
                       Ghi chú <span className="form-optional">(không bắt buộc)</span>
                     </span>
                     <span className="pub-input-wrap pub-input-wrap--textarea">
-                      <MessageSquare className="pub-input-icon" size={17} aria-hidden="true" />
+                      <MessageSquare className="pub-input-icon" size={17} strokeWidth={1.75} aria-hidden="true" />
                       <textarea
                         name="notes"
                         rows={2}
@@ -434,7 +434,7 @@ export function HomeContact() {
                 )}
 
                 <button className="btn" type="submit" disabled={!formEnabled}>
-                  <Send size={16} aria-hidden="true" />
+                  <Send size={16} strokeWidth={1.75} aria-hidden="true" />
                   <span>Gửi yêu cầu tư vấn</span>
                 </button>
               </form>
@@ -448,7 +448,7 @@ export function HomeContact() {
           <ul className="pub-contact-list pub-on-dark">
             <li>
               <a className="pub-contact-item pub-contact-link" href={`tel:${company.tel}`}>
-                <span className="pub-contact-icon" aria-hidden="true"><Phone size={19} /></span>
+                <span className="pub-contact-icon" aria-hidden="true"><Phone size={19} strokeWidth={1.75} /></span>
                 <span className="pub-contact-item-body">
                   <span className="pub-contact-item-label">Hotline</span>
                   <strong className="pub-contact-item-value pub-contact-num">{company.phone}</strong>
@@ -457,7 +457,7 @@ export function HomeContact() {
             </li>
             <li>
               <a className="pub-contact-item pub-contact-link" href={`mailto:${company.email}`}>
-                <span className="pub-contact-icon" aria-hidden="true"><Mail size={19} /></span>
+                <span className="pub-contact-icon" aria-hidden="true"><Mail size={19} strokeWidth={1.75} /></span>
                 <span className="pub-contact-item-body">
                   <span className="pub-contact-item-label">Email</span>
                   <strong className="pub-contact-item-value pub-contact-email">
@@ -468,7 +468,7 @@ export function HomeContact() {
             </li>
             <li>
               <div className="pub-contact-item">
-                <span className="pub-contact-icon" aria-hidden="true"><MapPin size={19} /></span>
+                <span className="pub-contact-icon" aria-hidden="true"><MapPin size={19} strokeWidth={1.75} /></span>
                 <span className="pub-contact-item-body">
                   <span className="pub-contact-item-label">Văn phòng</span>
                   <strong className="pub-contact-item-value">{company.offices[0].address}</strong>

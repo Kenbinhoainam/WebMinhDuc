@@ -4,6 +4,7 @@ import {ArrowRight, ArrowUpRight, Award, BriefcaseBusiness, ChevronLeft, Chevron
 import {getCmsServerSnapshot, getCmsSnapshot, selectContentLocale, subscribeCms, type CmsSnapshot} from './cms-demo-store';
 import {services, type Service} from './pages/info/data';
 import {LocaleProvider, useLocale, useTranslation, type Locale} from './i18n';
+import {responsiveImage} from './media';
 import {RevealFrame} from './motion';
 import {adjacentRailOffset, advanceHomeRail, slideRailTo, useHomeCarousel} from './useHomeCarousel';
 import './service-showcase.css';
@@ -24,6 +25,7 @@ export function serviceSlideDuration(rail: HTMLElement) {
 }
 
 const HOME_SOLUTION_SIZES = '(min-width: 1200px) 860px, (min-width: 768px) 84vw, 135vw';
+const DEFAULT_SOLUTION_SIZES = '(max-width: 639px) calc(100vw - 40px), (max-width: 1023px) 44vw, (max-width: 1500px) 30vw, 430px';
 const homeSolutionImages: Record<string, {stem: string; widths: readonly [number, number, number]}> = {
   'labor-supply': {stem: 'field-team', widths: [420, 640, 1024]},
   'labor-leasing': {stem: 'industrial-campus', widths: [420, 640, 1024]},
@@ -31,13 +33,20 @@ const homeSolutionImages: Record<string, {stem: string; widths: readonly [number
   'college-admissions': {stem: 'admissions-seminar', widths: [420, 640, 960]},
   'hr-consulting': {stem: 'learning-space', widths: [420, 640, 1024]},
 };
+const serviceObjectPositions: Record<string, string> = {
+  'labor-supply': '50% 28%',
+  'labor-leasing': '76% 45%',
+  'recruitment': '58% 28%',
+  'college-admissions': '54% 44%',
+  'hr-consulting': '68% 50%',
+};
 
 function ServiceIcon({icon}: {icon: Service['card']['icon']}) {
-  if (icon === 'sourcing') return <Users aria-hidden="true"/>;
-  if (icon === 'leasing') return <BriefcaseBusiness aria-hidden="true"/>;
-  if (icon === 'skills') return <Award aria-hidden="true"/>;
-  if (icon === 'admissions') return <GraduationCap aria-hidden="true"/>;
-  return <Network aria-hidden="true"/>;
+  if (icon === 'sourcing') return <Users strokeWidth={1.75} aria-hidden="true"/>;
+  if (icon === 'leasing') return <BriefcaseBusiness strokeWidth={1.75} aria-hidden="true"/>;
+  if (icon === 'skills') return <Award strokeWidth={1.75} aria-hidden="true"/>;
+  if (icon === 'admissions') return <GraduationCap strokeWidth={1.75} aria-hidden="true"/>;
+  return <Network strokeWidth={1.75} aria-hidden="true"/>;
 }
 
 export function resolveCmsService(service: Service, cms: CmsSnapshot, locale: Locale): {service: Service; cmsEdited: boolean; lang?: string} {
@@ -74,6 +83,9 @@ function ServiceCard({
   const isHome = variant === 'home';
   const homeMedia = isHome ? homeSolutionImages[service.slug] : undefined;
   const fallbackSrc = photo?.src ?? service.image;
+  const imgSizes = isHome ? HOME_SOLUTION_SIZES : DEFAULT_SOLUTION_SIZES;
+  const responsive = responsiveImage(fallbackSrc, imgSizes);
+  const objectPosition = serviceObjectPositions[service.slug];
 
   const copy = <div className="service-card-copy" lang={cmsEdited ? lang : undefined}>
     <h3 className="service-card-title">{service.title}</h3>
@@ -83,10 +95,12 @@ function ServiceCard({
 
   const photoNode = <img
     className="service-card-photo"
-    src={fallbackSrc}
-    width={photo?.width}
-    height={photo?.height}
-    sizes={isHome ? HOME_SOLUTION_SIZES : '(max-width: 639px) calc(100vw - 40px), (max-width: 1023px) 44vw, (max-width: 1500px) 30vw, 430px'}
+    {...responsive}
+    src={responsive?.src ?? fallbackSrc}
+    width={responsive?.width ?? photo?.width}
+    height={responsive?.height ?? photo?.height}
+    sizes={imgSizes}
+    style={objectPosition ? {objectPosition} : undefined}
     alt=""
     loading="lazy"
     decoding="async"
@@ -125,7 +139,7 @@ function ServiceCard({
             <ServiceIcon icon={icon}/>
           </span>
           {cmsEdited ? <LocaleProvider value="vi">{copy}</LocaleProvider> : copy}
-          <span className="service-card-cta">Khám phá giải pháp <ArrowRight size={17} aria-hidden="true"/></span>
+          <span className="service-card-cta">Khám phá giải pháp <ArrowRight size={17} strokeWidth={1.75} aria-hidden="true"/></span>
         </div>
         <span className="pub-solution-frame" aria-hidden="true">
           <span className="pub-solution-hairline"/>
@@ -143,7 +157,7 @@ function ServiceCard({
         <ServiceIcon icon={icon}/>
       </span>
       {cmsEdited ? <LocaleProvider value="vi">{copy}</LocaleProvider> : copy}
-      <span className="service-card-cta">Khám phá giải pháp <ArrowUpRight size={18} aria-hidden="true"/></span>
+      <span className="service-card-cta">Khám phá giải pháp <ArrowUpRight size={18} strokeWidth={1.75} aria-hidden="true"/></span>
     </Link>
   </article>;
 }
@@ -285,8 +299,8 @@ export function ServiceCards({exclude, variant = 'default'}: {exclude?: string; 
   </div>;
 
   const controlsNode = <div className="service-gallery-controls">
-    <button type="button" aria-label="Dịch vụ trước" aria-controls={id} onClick={()=>move(true)}><ChevronLeft aria-hidden="true"/></button>
-    <button type="button" aria-label="Dịch vụ tiếp theo" aria-controls={id} onClick={()=>move(false)}><ChevronRight aria-hidden="true"/></button>
+    <button type="button" aria-label="Dịch vụ trước" aria-controls={id} onClick={()=>move(true)}><ChevronLeft strokeWidth={1.75} aria-hidden="true"/></button>
+    <button type="button" aria-label="Dịch vụ tiếp theo" aria-controls={id} onClick={()=>move(false)}><ChevronRight strokeWidth={1.75} aria-hidden="true"/></button>
   </div>;
 
   const rotationButton = <button className="service-gallery-rotation" type="button" aria-controls={id}
@@ -294,7 +308,7 @@ export function ServiceCards({exclude, variant = 'default'}: {exclude?: string; 
       ? t({vi:'Phát chuyển động',en:'Play rotation',zh:'播放轮播',ko:'자동 이동 재생',ja:'自動スライドを再生'})
       : t({vi:'Tạm dừng chuyển động',en:'Pause rotation',zh:'暂停轮播',ko:'자동 이동 일시 정지',ja:'自動スライドを一時停止'})}
     onClick={()=>{interruptSlide();setPaused(value=>!value);}}>
-    {paused?<Play size={17} aria-hidden="true"/>:<Pause size={17} aria-hidden="true"/>}
+    {paused?<Play size={17} strokeWidth={1.75} aria-hidden="true"/>:<Pause size={17} strokeWidth={1.75} aria-hidden="true"/>}
   </button>;
 
   if (isHome) {

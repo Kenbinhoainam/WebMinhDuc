@@ -88,8 +88,8 @@
   --masthead-mobile:url('/assets/minhduc-v6/about-hero-640.webp');
 }
 .ed-events,.ed-event {
-  --masthead-photo:url('/assets/minhduc-v18/event-hall-960.webp');
-  --masthead-mobile:url('/assets/minhduc-v18/event-hall-480.webp');
+  --masthead-photo:url('/assets/minhduc-v6/about-hero-1024.webp');
+  --masthead-mobile:url('/assets/minhduc-v6/about-hero-640.webp');
 }
 :is(.jobs-directory,.jobs-saved-directory,.education-pages,.contact-page-v18,.ed-events,.ed-event)
 .md-page-masthead:not(.md-page-masthead--image,.md-photo-masthead)::after {

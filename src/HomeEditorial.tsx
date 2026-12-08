@@ -76,7 +76,7 @@ export function HomeNews() {
             <h3 id="home-news-employers" className="pub-news-colhead">
               <Link to="/news?category=employers#news-listings">
                 <span>Tin hoạt động</span>
-                <ArrowUpRight size={15} aria-hidden="true" />
+                <ArrowUpRight size={15} strokeWidth={1.75} aria-hidden="true" />
               </Link>
             </h3>
             <div className="pub-news-enterprise-stack">
@@ -88,7 +88,7 @@ export function HomeNews() {
                   locale={locale}
                   variant="homeCompact"
                   showImage={Boolean(story.image)}
-                  imageSizes={idx === 0 ? '(max-width:639px) calc(100vw - 40px), (max-width:1023px) 40vw, 500px' : '84px'}
+                  imageSizes={idx === 0 ? '(max-width:639px) calc(100vw - 40px), (max-width:1023px) 40vw, 310px' : '(max-width:639px) 92px, 78px'}
                 />
               ))}
             </div>
@@ -103,7 +103,7 @@ export function HomeNews() {
               href={articleHref(lead.slug)}
               locale={locale}
               variant="homeOverlay"
-              imageSizes="(max-width:639px) calc(100vw - 40px), (max-width:1023px) 58vw, 636px"
+              imageSizes="(max-width:639px) calc(100vw - 40px), (max-width:1023px) 58vw, 560px"
             />
           </RevealFrame>
 
@@ -111,7 +111,7 @@ export function HomeNews() {
             <h3 id="home-news-workers" className="pub-news-colhead">
               <Link to="/news?category=workers#news-listings">
                 <span>Tin tức chuyên ngành</span>
-                <ArrowUpRight size={15} aria-hidden="true" />
+                <ArrowUpRight size={15} strokeWidth={1.75} aria-hidden="true" />
               </Link>
             </h3>
             <div className="pub-news-workers-box" aria-labelledby="home-news-workers">
@@ -124,7 +124,7 @@ export function HomeNews() {
                       locale={locale}
                       variant="homeCompact"
                       showImage={Boolean(story.image)}
-                      imageSizes="84px"
+                      imageSizes="(max-width:639px) 70px, 74px"
                     />
                   </li>
                 ))}
@@ -136,11 +136,11 @@ export function HomeNews() {
         <div className="home-editorial-footer">
           <Link className="pub-text-link home-editorial-all" to="/news">
             <span>Xem tất cả bài viết</span>
-            <ArrowRight size={17} aria-hidden="true" />
+            <ArrowRight size={17} strokeWidth={1.75} aria-hidden="true" />
           </Link>
           <Link className="pub-text-link home-editorial-activities" to="/events">
             <span>Hoạt động của Minh Đức Vina</span>
-            <ArrowRight size={17} aria-hidden="true" />
+            <ArrowRight size={17} strokeWidth={1.75} aria-hidden="true" />
           </Link>
         </div>
       </div>
