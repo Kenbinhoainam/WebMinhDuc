@@ -38,24 +38,23 @@ import {useHomeCarousel, advanceHomeRail} from '../../useHomeCarousel';
 import {subnavigation} from '../../navigation';
 import PartnersStrip from '../../PartnersStrip';
 import {
-  campusAlt,
-  industrialCampus,
   serviceBlueprints,
   services,
   setupCapabilityProofs,
   setupPackages,
   type Service,
 } from './data';
-import {resolveCmsService, ServiceCards, ServiceDirectory, serviceSlideDuration} from '../../ServiceShowcase';
+import {resolveCmsService, ServiceCards, serviceSlideDuration} from '../../ServiceShowcase';
 export {ServiceCards};
 import {FAQ} from './components';
 import './services-reference.css';
+import {ServicesDirectoryPage} from './ServicesDirectoryPage';
 
 const benefitIcons = [CalendarClock, ClipboardCheck, Users, TrendingUp, SlidersHorizontal] as const;
 const capabilityIcons = [Building2, CheckCircle2, MapPin, BriefcaseBusiness, ShieldCheck] as const;
 const proofIcons = [ShieldCheck, Layers, SlidersHorizontal] as const;
 
-const modelComparison = [
+export const modelComparison = [
   {
     criterion: 'Tình huống phù hợp',
     supply: 'Bổ sung nhân sự ổn định, mở rộng dây chuyền hoặc tuyển số lượng lớn theo đợt mà doanh nghiệp trực tiếp quản lý.',
@@ -79,92 +78,7 @@ const modelComparison = [
 ] as const;
 
 export function ServicesPage() {
-  const openContact = useContact();
-  const locale = useLocale();
-  const tenThousandPlus = `${new Intl.NumberFormat(locale === 'zh' ? 'zh-Hans' : locale).format(10000)}+`;
-  return (
-    <div className="cb-services-index">
-      <PageMasthead
-        variant="photo"
-        eyebrow="HỆ SINH THÁI DỊCH VỤ MINH ĐỨC VINA"
-        title="Giải pháp nhân sự"
-        description="Hệ thống 5 dịch vụ chuyên biệt từ cung ứng lao động phổ thông, cho thuê lại, headhunt tay nghề đến tuyển sinh và chuẩn hóa tổ chức doanh nghiệp."
-        image={industrialCampus}
-        imageAlt={campusAlt}
-      />
-      <section className="section container service-directory" aria-labelledby="service-directory-heading">
-        <RevealFrame effect="left">
-          <p className="pub-eyebrow">DANH MỤC GIẢI PHÁP</p>
-          <h2 id="service-directory-heading">Giải pháp nhân lực cho nhà máy và doanh nghiệp</h2>
-          <p>Từ tuyển người theo ca đến tổ chức lại quy trình, chọn dịch vụ theo công việc bạn đang cần giải quyết.</p>
-          <div className="service-index-actions">
-            <button className="cb-btn-blue" type="button" onClick={() => openContact(services[0].title)}>
-              <span>Gửi nhu cầu nhân lực</span>
-              <ArrowRight size={17} aria-hidden="true" />
-            </button>
-            <Link className="service-inline-link" to="/jobs">Tôi đang tìm việc</Link>
-          </div>
-        </RevealFrame>
-        <ServiceDirectory />
-      </section>
-      <section className="section container service-comparison" aria-labelledby="service-comparison-heading">
-        <div className="service-comparison-head">
-          <p className="pub-eyebrow">SO SÁNH MÔ HÌNH</p>
-          <h2 id="service-comparison-heading">Phân biệt Giới thiệu &amp; cung ứng nhân lực và Cho thuê lao động</h2>
-          <p>Bảng tóm tắt nhanh giúp bộ phận nhân sự chọn đúng mô hình theo nhịp sản xuất và mức độ linh hoạt mong muốn.</p>
-        </div>
-        <div className="service-table-scroll" tabIndex={0} role="region" aria-label="So sánh hai mô hình nhân lực chính">
-          <table className="service-comparison-table">
-            <caption>So sánh trọng tâm giữa hai mô hình nhân lực phổ biến tại nhà máy</caption>
-            <thead>
-              <tr>
-                <th scope="col">Tiêu chí</th>
-                <th scope="col">Giới thiệu &amp; cung ứng nhân lực</th>
-                <th scope="col">Cho thuê lao động</th>
-              </tr>
-            </thead>
-            <tbody>
-              {modelComparison.map(row => (
-                <tr key={row.criterion}>
-                  <th scope="row">{row.criterion}</th>
-                  <td>{row.supply}</td>
-                  <td>{row.leasing}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        <div className="service-comparison-actions">
-          <button className="cb-btn-blue" type="button" onClick={() => openContact(services[0].title)}>
-            <span>Nhận tư vấn chọn mô hình phù hợp</span>
-            <ArrowRight size={17} aria-hidden="true" />
-          </button>
-          <Link className="service-inline-link" to="/services/labor-supply">Chi tiết Cung ứng nhân lực</Link>
-          <Link className="service-inline-link" to="/services/labor-leasing">Chi tiết Cho thuê lao động</Link>
-        </div>
-      </section>
-      <section className="md-ref-service-metrics">
-        <div className="container">
-          <p>Năng lực triển khai Minh Đức Vina</p>
-          <div>
-            {[
-              ['10+', 'Năm kinh nghiệm'],
-              ['500+', 'Doanh nghiệp đồng hành'],
-              ['03', 'Chi nhánh'],
-              [tenThousandPlus, 'Đối tác & Khách hàng'],
-            ].map(([value, label], i) => (
-              <RevealFrame key={label} delay={(i % 4) as 0 | 1 | 2 | 3}>
-                <article data-claim="po_confirmed">
-                  <strong>{value}</strong>
-                  <span>{label}</span>
-                </article>
-              </RevealFrame>
-            ))}
-          </div>
-        </div>
-      </section>
-    </div>
-  );
+  return <ServicesDirectoryPage comparisonRows={modelComparison} />;
 }
 
 export function ServiceCustomers({logosAfter = false, hidePartners = false}: {logosAfter?: boolean; hidePartners?: boolean} = {}) {
