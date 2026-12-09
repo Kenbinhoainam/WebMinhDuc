@@ -5,7 +5,8 @@ import path from 'node:path';
 import {pathToFileURL} from 'node:url';
 import assert from 'node:assert/strict';
 import {JSDOM} from 'jsdom';
-import React from 'react';
+import React, {act} from 'react';
+import {createRoot} from 'react-dom/client';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {MemoryRouter, Route, Routes} from 'react-router-dom';
 
@@ -171,6 +172,121 @@ try {
   assert.ok(careersDoc.querySelectorAll('#open-positions .job-internal-status').length >= 1, 'HOTFIX-04: internal cards keep status pill');
   assert.ok(careersDoc.querySelectorAll('#open-positions .job-card-emblem--internal').length >= 1, 'HOTFIX-04: internal cards keep emblem');
   careersDoc.defaultView.close();
+
+  // WP-R4 live demoPreview=1 isFeatured bridge integration in NewsPage & EventsPage (prevents EventsPage reference bug)
+  {
+    const dom = new JSDOM('<div id="root"></div>', {url: 'https://example.test/news?demoPreview=1', pretendToBeVisual: true});
+    const prevGlobals = {};
+    for (const key of ['window', 'document', 'navigator', 'localStorage', 'HTMLElement', 'Element', 'Node', 'Event', 'StorageEvent', 'CustomEvent']) {
+      prevGlobals[key] = Object.getOwnPropertyDescriptor(globalThis, key);
+      Object.defineProperty(globalThis, key, {configurable: true, writable: true, value: dom.window[key]});
+    }
+    dom.window.matchMedia = () => ({matches: false, addEventListener() {}, removeEventListener() {}});
+    globalThis.IntersectionObserver = class { observe() {} disconnect() {} };
+    globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+    try {
+      const bridgeFixture = {
+        version: 1,
+        updatedAt: '2026-12-09T05:00:00+07:00',
+        publishedArticles: [
+          {
+            id: 'art-labor-feat',
+            slug: 'tin-tuc-noi-bat-contract-test',
+            title: 'Tin tức nổi bật contract',
+            sapo: 'Kiểm thử snapshot isFeatured trên /news?demoPreview=1.',
+            categoryId: 'LABOR_NEWS',
+            categoryLabel: 'Tin tức lao động',
+            isFeatured: true,
+            tags: [],
+            updatedAt: '2026-12-09T05:00:00+07:00',
+            publishedAt: '2026-12-09T05:00:00+07:00',
+            coverMediaPath: '',
+            coverAlt: '',
+            blocks: [],
+            translations: {},
+          },
+          {
+            id: 'art-act-feat',
+            slug: 'hoat-dong-noi-bat-contract-test',
+            title: 'Hoạt động nổi bật contract',
+            sapo: 'Kiểm thử snapshot isFeatured trên /events?demoPreview=1.',
+            categoryId: 'CORPORATE_ACTIVITIES',
+            categoryLabel: 'Hoạt động Minh Đức',
+            isFeatured: true,
+            tags: ['văn hóa'],
+            updatedAt: '2026-12-09T05:00:00+07:00',
+            publishedAt: '2026-12-09T05:00:00+07:00',
+            coverMediaPath: '',
+            coverAlt: '',
+            blocks: [],
+            translations: {},
+          },
+        ],
+      };
+      dom.window.localStorage.setItem('mdv.demo.bridge.v1', JSON.stringify(bridgeFixture));
+      const root = createRoot(dom.window.document.getElementById('root'));
+      await act(async () => {
+        root.render(
+          h(
+            LocaleProvider,
+            {value: 'vi'},
+            h(
+              MemoryRouter,
+              {key: 'news-preview', initialEntries: ['/news?demoPreview=1']},
+              h(Routes, null, h(Route, {path: '/news', element: h(NewsPage)})),
+            ),
+          ),
+        );
+      });
+      assert.ok(dom.window.document.querySelector('#featured-news-track a[href*="tin-tuc-noi-bat-contract-test"]'),
+        'NewsPage ?demoPreview=1 promotes bridged LABOR_NEWS isFeatured=true into #featured-news-track');
+      await act(async () => {
+        root.render(
+          h(
+            LocaleProvider,
+            {value: 'vi'},
+            h(
+              MemoryRouter,
+              {key: 'events-preview', initialEntries: ['/events?demoPreview=1']},
+              h(Routes, null, h(Route, {path: '/events', element: h(EventsPage)})),
+            ),
+          ),
+        );
+      });
+      assert.ok(dom.window.document.querySelector('#featured-events-track a[href*="hoat-dong-noi-bat-contract-test"]'),
+        'EventsPage ?demoPreview=1 promotes bridged CORPORATE_ACTIVITIES isFeatured=true into #featured-events-track');
+
+      const demotedBridge = {
+        ...bridgeFixture,
+        publishedArticles: bridgeFixture.publishedArticles.map((item) =>
+          item.id === 'art-labor-feat' ? {...item, isFeatured: false} : item,
+        ),
+      };
+      dom.window.localStorage.setItem('mdv.demo.bridge.v1', JSON.stringify(demotedBridge));
+      await act(async () => {
+        root.render(
+          h(
+            LocaleProvider,
+            {value: 'vi'},
+            h(
+              MemoryRouter,
+              {key: 'news-demote', initialEntries: ['/news?demoPreview=1']},
+              h(Routes, null, h(Route, {path: '/news', element: h(NewsPage)})),
+            ),
+          ),
+        );
+      });
+      assert.ok(!dom.window.document.querySelector('#featured-news-track a[href*="tin-tuc-noi-bat-contract-test"]'),
+        'NewsPage ?demoPreview=1 demotes republished isFeatured=false out of #featured-news-track');
+      await act(async () => root.unmount());
+    } finally {
+      dom.window.close();
+      for (const [key, desc] of Object.entries(prevGlobals)) {
+        if (desc) Object.defineProperty(globalThis, key, desc);
+        else delete globalThis[key];
+      }
+    }
+  }
 
   console.log('PASS MDS-REC-01-CONTRACTS: DTCG/CSS parity, font isolation, HR2B motion timing, localized CTAs, PR #80, ADD-01/02, and Waves A-E verified');
 } finally {

@@ -11,12 +11,15 @@ const DEFAULT_BASE = '6fdeb3ebacead39718beceb1a2514eb6625d827d';
 
 const args = process.argv.slice(2);
 let baseRef = DEFAULT_BASE;
+let stage1Mode = false;
 for (let i = 0; i < args.length; i++) {
   if (args[i] === '--base' && args[i + 1]) {
     baseRef = args[i + 1];
     i++;
   } else if (args[i].startsWith('--base=')) {
     baseRef = args[i].slice('--base='.length);
+  } else if (args[i] === '--stage1') {
+    stage1Mode = true;
   }
 }
 
@@ -71,6 +74,31 @@ const CMS_SNAPSHOT_BUGFIX_ALLOWLIST = new Set([
   'cms-v5/src/screens/editorial/editorialWorkflow.test.ts',
 ]);
 
+// Mode C Stage 1 deferred paths owned by VISUAL-ASSETS-B03-EPOCH-01 / Stage 2 integration.
+const STAGE1_DEFERRED_EXACT = new Set([
+  'src/ServiceShowcase.tsx',
+  'src/service-showcase.css',
+  'src/pages/info/ServicesDirectoryPage.tsx',
+  'src/pages/info/services-directory.css',
+  'src/pages/info/ServicesPages.tsx',
+  'src/pages/info/services-reference.css',
+  'src/Education.tsx',
+  'src/education.css',
+  'src/pages/info/data.ts',
+  'tests/services-directory-design.mjs',
+  'tests/reference-structure.mjs',
+  'tests/rev-v6-contracts.mjs',
+  '.github/workflows/ci-preview-gate.yml',
+  'docs/releases/deployment-mapping.json',
+  'src/i18n-catalogs/v18-services.json',
+]);
+
+const STAGE1_DEFERRED_PREFIXES = [
+  'public/assets/minhduc-v6/svc-',
+  'docs/public-v6/',
+  'src/i18n-runtime/locales/',
+];
+
 const violations = [];
 for (const p of changedPaths) {
   if (LOCKED_EXACT.has(p) || LOCKED_PREFIXES.some((prefix) => p.startsWith(prefix))) {
@@ -80,6 +108,9 @@ for (const p of changedPaths) {
   if (p.startsWith('cms-v5/') && !CMS_SNAPSHOT_BUGFIX_ALLOWLIST.has(p)) {
     violations.push(`CMS redesign boundary violation (outside scoped isFeatured snapshot fix): ${p}`);
   }
+  if (stage1Mode && (STAGE1_DEFERRED_EXACT.has(p) || STAGE1_DEFERRED_PREFIXES.some((prefix) => p.startsWith(prefix)))) {
+    violations.push(`Mode C Stage 1 Batch-03 deferred path modified: ${p}`);
+  }
 }
 
 assert.equal(
@@ -88,4 +119,4 @@ assert.equal(
   `FAIL scope-lock against ${resolvedBase}:\n  - ${violations.join('\n  - ')}`,
 );
 
-console.log(`scope-lock.check.mjs OK (base=${resolvedBase}, checked=${changedPaths.length} changed paths, 0 locked/CMS-redesign violations)`);
+console.log(`scope-lock.check.mjs OK (base=${resolvedBase}, stage1=${stage1Mode}, checked=${changedPaths.length} changed paths, 0 violations)`);

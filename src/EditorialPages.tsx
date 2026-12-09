@@ -295,6 +295,9 @@ export function NewsPage({entries}: {entries?: readonly ArticleSummary[]} = {}) 
   const publishedList = bridgedArticles.length
     ? [...bridgedArticles, ...basePublished.filter((item) => !bridgedArticles.some((b) => b.slug === item.slug))]
     : basePublished;
+  const featuredNewsSeeds: readonly ArticleSummary[] = bridgedArticles.length
+    ? [...bridgedArticles.filter(item => item.isFeatured), ...featuredArticles.filter(seed => !bridgedArticles.some(b => b.slug === seed.slug))]
+    : featuredArticles;
   const sourceEntries: readonly (ArticleSummary | PublishedArticle)[] = entries ?? publishedList;
   const {params, update, url} = useListingQuery();
   const resultsHeading = useRef<HTMLHeadingElement>(null);
@@ -324,7 +327,7 @@ export function NewsPage({entries}: {entries?: readonly ArticleSummary[]} = {}) 
           <button type="button" key={key} aria-pressed={selected[0] === key} onClick={() => update({category: key === 'all' ? null : key, page: null})}>{label}</button>)}</div>
       </div>
     </div>
-    {page === 1 && featuredArticles.length > 0 && <FeaturedNews published={publishedList} archive={url} locale={locale} paused={featuredPaused} togglePause={()=>setFeaturedPaused(value=>!value)} demoPreview={demoPreview}/>}
+    {page === 1 && featuredNewsSeeds.length > 0 && <FeaturedNews published={publishedList} featuredSeeds={featuredNewsSeeds} archive={url} locale={locale} paused={featuredPaused} togglePause={()=>setFeaturedPaused(value=>!value)} demoPreview={demoPreview}/>}
     <section className="info-news-listing ed-section" aria-labelledby="news-listings"><div className="ed-frame">
       <h2 ref={resultsHeading} id="news-listings" tabIndex={-1}>BÀI VIẾT MỚI NHẤT</h2>
       <p className="info-result-count ed-result" aria-live="polite">{filtered.length} bài viết · Trang {page}/{totalPages}</p>
@@ -736,7 +739,7 @@ export function EventsPage({entries}: {entries?: readonly ArticleSummary[]} = {}
       ? [...bridgedActivities, ...staticActivities.filter(item => !bridgedActivities.some(b => b.slug === item.slug))]
       : staticActivities
   );
-  const featuredSeeds: readonly ArticleSummary[] = bridgedActivities.some(item => item.isFeatured)
+  const featuredSeeds: readonly ArticleSummary[] = bridgedActivities.length
     ? [...bridgedActivities.filter(item => item.isFeatured), ...featuredActivityArticles.filter(seed => !bridgedActivities.some(b => b.slug === seed.slug))]
     : featuredActivityArticles;
   const {params, update, url} = useListingQuery();
