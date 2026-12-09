@@ -6,6 +6,8 @@ import {
 } from "./demoAdapter";
 import {
     createDefaultStructuredContentState,
+    sanitizeMultilinePublicCopy,
+    sanitizePublicCopy,
     sanitizeStructuredAssetPath,
     sanitizeStructuredContentState,
     toBridgeStructuredContentPayload,
@@ -159,5 +161,86 @@ describe("Structured Content Schema v2 & Lossless Migration (CMS-CONTENT-V2)", (
         expect(preserved.homePage.draft.about.heading.vi).not.toContain("0901234567");
         expect(preserved.homePage.draft.about.heading.vi.split("\n")).toHaveLength(2);
         expect(preserved.homePage.draft.about.heading.vi).not.toContain("Dòng ba thừa");
+    });
+
+    it("strips nested, unclosed, and multiline HTML markup without angle-bracket residue or split-tag PII leaks", () => {
+        // 1. Nested / obfuscated tags (CodeQL js/incomplete-multi-character-sanitization vectors)
+        for (const payload of [
+            "<scr<script>ipt>alert(1)</script>",
+            "<<script>script>alert(1)",
+            "<!<!-- comment -->-->Xin chào",
+            "<a<b<c>>>Minh Đức Vina",
+            "<svg/onload=alert(1)>Nội dung sạch",
+        ]) {
+            const out = sanitizePublicCopy(payload, 200, "FALLBACK");
+            expect(out).not.toContain("<");
+            expect(out).not.toContain(">");
+            expect(out.toLowerCase()).not.toContain("<script");
+            expect(out.toLowerCase()).not.toContain("onload=");
+        }
+        expect(sanitizePublicCopy("<scr<script>ipt>alert(1)</script>", 200, "FALLBACK")).toBe("alert(1)");
+        expect(sanitizePublicCopy("<<script>script>alert(1)", 200, "FALLBACK")).toBe("alert(1)");
+        expect(sanitizePublicCopy("<!<!-- comment -->-->Xin chào", 200, "FALLBACK")).toBe("Xin chào");
+
+        // 2. Unclosed tags & stray angle brackets
+        expect(sanitizePublicCopy("<script src=x", 200, "FALLBACK")).toBe("FALLBACK");
+        expect(sanitizePublicCopy("<img onerror=alert(1)", 200, "FALLBACK")).toBe("FALLBACK");
+        expect(sanitizePublicCopy("Xin chào <img onerror=alert(1)", 200, "FALLBACK")).toBe("Xin chào");
+        expect(sanitizePublicCopy("Xin chào <!-- unclosed", 200, "FALLBACK")).toBe("Xin chào");
+        expect(sanitizePublicCopy("Xin chào > bạn", 200, "FALLBACK")).toBe("Xin chào bạn");
+        expect(sanitizePublicCopy("Lương < 10 triệu", 200, "FALLBACK")).toBe("Lương 10 triệu");
+
+        // 3. PII + HTML interaction (angle-wrapped, unclosed, split-tag, word-adjacent CCCD)
+        const anglePii = sanitizePublicCopy("Gọi <0901234567> hoặc <a@b.com> ngay", 200);
+        expect(anglePii).toBe("Gọi hoặc ngay");
+        expect(anglePii).not.toContain("0901234567");
+        expect(anglePii).not.toContain("a@b.com");
+
+        const unclosedPii = sanitizePublicCopy("Gọi <0901234567 và <a@b.com", 200);
+        expect(unclosedPii).not.toContain("<");
+        expect(unclosedPii).not.toContain("0901234567");
+        expect(unclosedPii).not.toContain("a@b.com");
+        expect(unclosedPii).toContain("[PHONE-REDACTED]");
+        expect(unclosedPii).toContain("[EMAIL-REDACTED]");
+
+        const splitTagPii = sanitizePublicCopy(
+            "Gọi 0901<b></b>234567 hoặc candidate<b></b>@private.example CCCD 001095<span></span>001234",
+            200,
+        );
+        expect(splitTagPii).toBe("Gọi [PHONE-REDACTED] hoặc [EMAIL-REDACTED] CCCD [ID-REDACTED]");
+
+        const wrappedId = sanitizePublicCopy("foo<b>001095001234</b>bar", 200);
+        expect(wrappedId).toBe("foo[ID-REDACTED]bar");
+        expect(wrappedId).not.toContain("001095001234");
+
+        // Masked email & Unicode arrows across 5 locales preserved intact
+        expect(sanitizePublicCopy("Liên hệ r***@corp.example · Tuyển chọn → Đào tạo", 200)).toBe(
+            "Liên hệ r***@corp.example · Tuyển chọn → Đào tạo",
+        );
+
+        // 4. Multiline nested/unclosed tags, split-tag PII, and legitimate 2-line numeric headings
+        const nestedMulti = sanitizeMultilinePublicCopy(
+            "<scr<script\n>ipt>alert(1)</script>Dòng một 0901<b></b>234567\nDòng hai\nDòng ba thừa",
+            200,
+            "FALLBACK",
+            2,
+        );
+        expect(nestedMulti).toBe("alert(1)Dòng một [PHONE-REDACTED]\nDòng hai");
+        expect(nestedMulti).not.toContain("<");
+        expect(nestedMulti).not.toContain(">");
+
+        expect(
+            sanitizeMultilinePublicCopy("Dòng một <script\nsrc=x\nonerror=1", 200, "FALLBACK", 2),
+        ).toBe("Dòng một");
+        expect(
+            sanitizeMultilinePublicCopy("0901<br\n>234567\nDòng hai a<b></b>@b.com", 200, "FALLBACK", 2),
+        ).toBe("[PHONE-REDACTED]\nDòng hai [EMAIL-REDACTED]");
+        expect(
+            sanitizeMultilinePublicCopy("GIAI ĐOẠN 01\n2026 2027", 200, "FALLBACK", 2),
+        ).toBe("GIAI ĐOẠN 01\n2026 2027");
+
+        // 5. Linear-time resilience against deeply nested angle-bracket DoS input
+        const nestedFlood = `${"<".repeat(10000)}a${">".repeat(10000)}An toàn`;
+        expect(sanitizePublicCopy(nestedFlood, 200, "FALLBACK")).toBe("An toàn");
     });
 });

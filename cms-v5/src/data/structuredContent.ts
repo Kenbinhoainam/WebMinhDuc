@@ -230,10 +230,41 @@ export function makeLocalizedText(vi: string, partials: Partial<Record<Exclude<P
     };
 }
 
+const UNCLOSED_HTML_TAG_START_RE = /^[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]*[a-zA-Z/!?]/;
+
+/**
+ * Strips complete, nested, multiline, and unclosed HTML markup plus any stray `<` / `>`
+ * characters in a single linear O(n) pass without multi-character tag-stripping regexes.
+ * Guarantees the returned string contains neither `<` nor `>`.
+ */
+function stripHtmlMarkup(raw: string): string {
+    if (!raw.includes("<") && !raw.includes(">")) return raw;
+    const stack: string[] = [""];
+    for (let i = 0; i < raw.length; i += 1) {
+        const ch = raw[i];
+        if (ch === "<") {
+            stack.push("");
+        } else if (ch === ">") {
+            if (stack.length > 1) {
+                stack.pop();
+            }
+        } else {
+            stack[stack.length - 1] += ch;
+        }
+    }
+    let out = stack[0];
+    for (let k = 1; k < stack.length; k += 1) {
+        const tail = stack[k];
+        if (tail && !UNCLOSED_HTML_TAG_START_RE.test(tail)) {
+            out += tail;
+        }
+    }
+    return out;
+}
+
 export function sanitizePublicCopy(raw: unknown, maxLen = 600, fallback = ""): string {
     if (typeof raw !== "string") return fallback;
-    const cleaned = redactFreeTextPii(raw)
-        .replace(/<[^>]*>/g, "")
+    const cleaned = redactFreeTextPii(stripHtmlMarkup(redactFreeTextPii(raw)))
         .replace(/\s+/g, " ")
         .trim()
         .slice(0, maxLen);
@@ -250,9 +281,13 @@ function normalizeHeadingCompare(value: unknown): string {
     return typeof value === "string" ? value.replace(/\s+/g, " ").trim().toLowerCase() : "";
 }
 
-function sanitizeMultilinePublicCopy(raw: unknown, maxLen = 200, fallback = "", maxLines = 2): string {
+export function sanitizeMultilinePublicCopy(raw: unknown, maxLen = 200, fallback = "", maxLines = 2): string {
     if (typeof raw !== "string") return fallback;
-    const stripped = raw.replace(/<[^>]*>/g, "");
+    const preRedacted = raw
+        .split(/\r?\n/)
+        .map((line) => redactFreeTextPii(line))
+        .join("\n");
+    const stripped = stripHtmlMarkup(preRedacted);
     const lines = stripped
         .split(/\r?\n/)
         .map((line) => redactFreeTextPii(line).replace(/\s+/g, " ").trim())

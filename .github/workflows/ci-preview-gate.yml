@@ -78,6 +78,8 @@ jobs:
           node tests/verify-po-approval.test.mjs
           node tests/prepare-rollback-artifact.test.mjs
           node scripts/security/sast-static-check.mjs
+          node tests/build-cms-redirects.test.mjs
+          node tests/business-info.mjs
 
       - name: Build GitHub Pages (/WebMinhDuc/) artifact & scan for forbidden content
         run: |
@@ -165,11 +167,17 @@ jobs:
             const pubHtml = fs.readFileSync("dist/index.html", "utf8");
             const cmsHtml = fs.readFileSync("dist/admin-demo/index.html", "utf8");
             const sitemap = fs.readFileSync("dist/sitemap.xml", "utf8");
+            const notFoundHtml = fs.readFileSync("dist/404.html", "utf8");
             assert.ok(!cmsHtml.includes("/WebMinhDuc/"), "Workers CMS HTML must use root-mounted /admin-demo/ base");
             assert.ok(cmsHtml.includes("/admin-demo/assets/"), "Workers CMS HTML must load /admin-demo/assets/");
             assert.ok(!pubHtml.includes("/WebMinhDuc/"), "Workers Public HTML must use root-mounted / base");
+            assert.ok(!notFoundHtml.includes("/WebMinhDuc"), "Workers 404.html must contain zero /WebMinhDuc references");
+            for (const loc of ["en", "zh", "ko", "ja"]) {
+              const shimHtml = fs.readFileSync(`dist/${loc}/admin-demo/index.html`, "utf8");
+              assert.ok(!shimHtml.includes("/WebMinhDuc"), `Workers ${loc}/admin-demo shim must contain zero /WebMinhDuc references`);
+            }
             assert.ok(sitemap.includes("https://preview-webminhduc.keybinhoainam.workers.dev"), "Workers sitemap must use workers preview origin");
-            console.log("PASS verify-workers-profile: root-mounted / and /admin-demo/ paths verified");
+            console.log("PASS verify-workers-profile: root-mounted /, /admin-demo/, 404.html, and locale shims verified");
           '
 
   verify-rollback-baseline:

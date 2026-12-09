@@ -8,7 +8,7 @@ try {
  await build({stdin:{contents:"export {ContactPage} from './src/Contact'; export {ServicePage} from './src/pages/info/ServicesPages'; export {default as Footer} from './src/Footer'; export {default as CareersSections} from './src/CareersSections'; export {LocaleProvider} from './src/i18n'; export {loadLocale} from './src/i18n-runtime/catalog'; export {seo} from './src/seo/routes';",resolveDir:process.cwd(),sourcefile:'business-info-entry.tsx'},bundle:true,platform:'node',format:'esm',outfile:output,packages:'external',loader:{'.css':'empty'},logLevel:'silent'});
  const {ContactPage,ServicePage,Footer,CareersSections,LocaleProvider,loadLocale,seo}=await import(pathToFileURL(`${process.cwd()}/${output}`).href);
  const React=await import('react'),{renderToStaticMarkup}=await import('react-dom/server'),{MemoryRouter,Routes,Route}=await import('react-router-dom');
- const org=seo('/')['json']['@graph'][0];assert.equal(org.telephone,'+84364562868');assert.ok(org.sameAs.includes('https://zalo.me/0329138082'));
+ const org=seo('/')['json']['@graph'][0];assert.equal(org.telephone,'+84364562868');assert.ok(Array.isArray(org.sameAs)&&org.sameAs.some(url=>url==='https://zalo.me/0329138082'));
  for(const locale of ['vi','en','zh','ko','ja']){
   await loadLocale(locale);
   const page=React.createElement(LocaleProvider,{value:locale},React.createElement(MemoryRouter,{initialEntries:['/services/college-admissions']},React.createElement(React.Fragment,null,React.createElement(Routes,null,React.createElement(Route,{path:'/services/:slug',element:React.createElement(ServicePage)})),React.createElement(ContactPage),React.createElement(Footer),React.createElement(CareersSections,{openings:null}))));

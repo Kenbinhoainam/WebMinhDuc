@@ -76,6 +76,12 @@ const CMS_SNAPSHOT_BUGFIX_ALLOWLIST = new Set([
   'cms-v5/src/screens/editorial/editorialWorkflow.test.ts',
 ]);
 
+// Scoped PO Decision FH-PO-01 (MinhDucWeb-Platform#28#issuecomment-7555582061) CodeQL alerts #8/#9 remediation.
+const SEC_UPSTREAM_01_ALLOWLIST = new Set([
+  'cms-v5/src/data/structuredContent.ts',
+  'cms-v5/src/data/structuredContent.test.ts',
+]);
+
 // Mode C Stage 1 deferred paths owned by VISUAL-ASSETS-B03-EPOCH-01 / Stage 2 integration.
 const STAGE1_DEFERRED_EXACT = new Set([
   'src/ServiceShowcase.tsx',
@@ -107,8 +113,8 @@ for (const p of changedPaths) {
     violations.push(`Locked file/directory modified: ${p}`);
     continue;
   }
-  if (p.startsWith('cms-v5/') && !CMS_SNAPSHOT_BUGFIX_ALLOWLIST.has(p)) {
-    violations.push(`CMS redesign boundary violation (outside scoped isFeatured snapshot fix): ${p}`);
+  if (p.startsWith('cms-v5/') && !CMS_SNAPSHOT_BUGFIX_ALLOWLIST.has(p) && !SEC_UPSTREAM_01_ALLOWLIST.has(p)) {
+    violations.push(`CMS redesign boundary violation (outside scoped isFeatured / FH-PO-01 allowlists): ${p}`);
   }
   if (stage1Mode && (STAGE1_DEFERRED_EXACT.has(p) || STAGE1_DEFERRED_PREFIXES.some((prefix) => p.startsWith(prefix)))) {
     violations.push(`Mode C Stage 1 Batch-03 deferred path modified: ${p}`);
