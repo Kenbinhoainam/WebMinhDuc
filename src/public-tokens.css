@@ -195,6 +195,7 @@ html[lang="ja"] {
 .site-header {
   --font-body: 'Roboto', system-ui, -apple-system, sans-serif;
   --font-display: 'Inter', 'Roboto', system-ui, -apple-system, sans-serif;
+  font-family: var(--font-body);
 }
 
 html[lang="zh-Hans"] .site-header {

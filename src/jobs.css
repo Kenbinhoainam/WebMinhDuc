@@ -924,7 +924,7 @@ body:has(.jobs-detail-section) {
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: start;
   gap: 10px;
-  padding-top: 2px;
+  padding-top: 12px;
 }
 
 .job-card-emblem {
@@ -1000,7 +1000,7 @@ body:has(.jobs-detail-section) {
 .job-card .job-save {
   width: 34px;
   height: 34px;
-  margin-top: 12px;
+  margin-top: 0;
   border-color: transparent;
   background: transparent;
 }
@@ -1836,7 +1836,7 @@ body:has(.jobs-detail-section) {
     height: 28px;
     min-width: 28px;
     min-height: 28px;
-    margin-top: 12px;
+    margin-top: 0;
   }
   .jobs-directory .job-card h3 a {
     min-height: 26px;

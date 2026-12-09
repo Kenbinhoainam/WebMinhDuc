@@ -35,12 +35,12 @@ try {
 
   // Font stack isolation: Be Vietnam Pro on public body, Roboto/Inter locked on .site-header
   assert.match(brandTypeCss, /--font-body:\s*'Be Vietnam Pro'/, 'brand-type.css promotes Be Vietnam Pro primary body font');
-  assert.match(publicTokensCss, /\.site-header\s*\{[^}]*--font-body:\s*'Roboto'[^}]*--font-display:\s*'Inter'/s,
-    'public-tokens.css isolates .site-header font variables back to Roboto/Inter');
+  assert.match(publicTokensCss, /\.site-header\s*\{[^}]*--font-body:\s*'Roboto'[^}]*--font-display:\s*'Inter'[^}]*font-family:\s*var\(--font-body\)/s,
+    'public-tokens.css isolates .site-header font variables and sets font-family: var(--font-body)');
   assert.match(publicTokensCss, /html\[lang="zh-Hans"\]\s+\.site-header[\s\S]*--font-body:/,
     'public-tokens.css preserves CJK .site-header font isolation');
-  assert.match(prerenderMjs, /\.site-header\s*\{[^}]*--font-body:\s*'Roboto'[^}]*--font-display:\s*'Inter'/,
-    'prerender.mjs critical inline CSS locks .site-header to Roboto/Inter before external CSS');
+  assert.match(prerenderMjs, /\.site-header\s*\{[^}]*--font-body:\s*'Roboto'[^}]*--font-display:\s*'Inter'[^}]*font-family:\s*var\(--font-body\)/,
+    'prerender.mjs critical inline CSS locks .site-header to Roboto/Inter and font-family: var(--font-body)');
 
   // Batch 01 preloads preserved in prerender.mjs
   for (const asset of ['home-hero-', 'about-reception-', 'edu-facade-banner-']) {
