@@ -15,11 +15,11 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 560px);
   align-items: center;
-  gap: 22px 36px;
+  gap: 20px 44px;
   min-height: 540px;
-  padding: 36px 40px 36px 44px;
+  padding: 36px 40px 36px 48px;
   border-radius: var(--pub-radius-panel);
-  background: linear-gradient(128deg, #09234F 0%, #103E8D 58%, #1764C7 100%);
+  background: linear-gradient(128deg, #061B47 0%, #0D3A8C 54%, #1562C8 100%);
   box-shadow: var(--pub-shadow-panel);
 }
 
@@ -185,9 +185,10 @@
   min-width: 0;
   background: var(--pub-surface);
   color: var(--pub-ink-body);
+  border: 1px solid rgba(255, 255, 255, 0.92);
   border-radius: 16px;
   padding: 26px 28px 20px;
-  box-shadow: 0 12px 32px rgba(9, 26, 62, 0.18);
+  box-shadow: 0 14px 36px rgba(6, 20, 52, 0.22);
 }
 
 .pub-contact-card-head {
@@ -366,13 +367,13 @@ html:is([lang="zh-Hans"], [lang="ko"], [lang="ja"]) .pub-contact-card-eyebrow {
   width: 100%;
   min-height: 50px;
   margin-top: 16px;
-  background: linear-gradient(135deg, #1764C7 0%, #103E8D 100%);
+  background: var(--cb-grad-cta, linear-gradient(105deg, #0D5BD7 0%, #1974EC 55%, #2383F5 100%));
   border-color: #103E8D;
   color: #ffffff;
   font-size: 15px;
   font-weight: 700;
   border-radius: 10px;
-  box-shadow: 0 8px 20px rgba(16, 62, 141, 0.22);
+  box-shadow: 0 8px 20px rgba(16, 62, 141, 0.24);
   transition: background var(--pub-dur-ui, 150ms) var(--pub-ease-ui), box-shadow var(--pub-dur-ui, 150ms) var(--pub-ease-ui);
 }
 
@@ -465,15 +466,18 @@ html:is([lang="zh-Hans"], [lang="ko"], [lang="ja"]) .pub-contact-card-eyebrow {
 
 @media (prefers-reduced-motion: no-preference) {
   .pub-contact [data-reveal-frame] > .motion-content {
-    transition: opacity var(--pub-dur-reveal) var(--pub-ease-out), transform var(--pub-dur-reveal) var(--pub-ease-out);
+    transition-property: opacity, transform;
+    transition-duration: var(--motion-t3, 1000ms);
+    transition-timing-function: var(--motion-ease, ease);
   }
   .pub-contact [data-reveal-frame].motion-pending > .motion-content {
     opacity: 0;
-    transform: translateY(var(--pub-shift-reveal));
-    transition-duration: var(--motion-t2, 180ms);
+    transform: translateY(var(--pub-shift-reveal, 100px));
+    transition-duration: var(--motion-t2, 300ms);
     transition-delay: 0ms;
   }
-  .pub-contact [data-reveal-frame]:focus-within > .motion-content {
+  .pub-contact [data-reveal-frame]:focus-within > .motion-content,
+  .pub-contact [data-reveal-frame].motion-released > .motion-content {
     opacity: 1;
     transform: none;
     transition: none;

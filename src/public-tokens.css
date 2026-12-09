@@ -18,9 +18,23 @@
   --cb-ink-muted: #4A6580;
   --cb-border: #CFE2F5;
   --cb-border-strong: #A7CBEF;
+  --cb-border-subtle: #DFECF9;
+  --cb-blue-mid: #288AE2;
+  --cb-surface-subtle: #F8FBFF;
+  --cb-success-bg: #EAF7F0;
+  --cb-success-ink: #166534;
+  --cb-danger-bg: #FDF1F2;
+  --cb-danger-ink: #9B1927;
+  --pub-focus-ring: var(--md-focus, #075fb9);
+  --pub-focus-ring-dark: #FFFFFF;
+  --cb-grad-navy: linear-gradient(145deg, #09234F 0%, #0E3476 54%, #134A9E 100%);
+  --cb-grad-royal: linear-gradient(128deg, #0B3A99 0%, #1158D6 55%, #1974F2 100%);
+  --cb-grad-cta: linear-gradient(105deg, #0D5BD7 0%, #1974EC 55%, #2383F5 100%);
+  --pub-icon-stroke: 1.75;
 
   /* Typography — Quang Minh Holdings empirically verified pairing (SIL OFL 1.1) */
   --pub-font-text: 'Be Vietnam Pro', 'Be Vietnam Pro Fallback', 'Inter', 'Roboto', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --pub-font-body: var(--pub-font-text);
   --pub-font-heading: 'Montserrat', 'Montserrat Fallback', 'Be Vietnam Pro', 'Inter', 'Roboto', system-ui, sans-serif;
   --pub-eyebrow: 13px;
   --pub-h1-hero: clamp(28px, calc(1.75vw + 21px), 50px);
@@ -161,17 +175,41 @@
 /* CJK / Korean fallback stacks keep Montserrat & Be Vietnam Pro first for Latin & tabular digits */
 html[lang="zh-Hans"] {
   --pub-font-text: 'Be Vietnam Pro', 'Inter', 'Roboto', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+  --pub-font-body: var(--pub-font-text);
   --pub-font-heading: 'Montserrat', 'Be Vietnam Pro', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
 }
 
 html[lang="ko"] {
   --pub-font-text: 'Be Vietnam Pro', 'Inter', 'Roboto', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
+  --pub-font-body: var(--pub-font-text);
   --pub-font-heading: 'Montserrat', 'Be Vietnam Pro', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
 }
 
 html[lang="ja"] {
   --pub-font-text: 'Be Vietnam Pro', 'Inter', 'Roboto', 'Noto Sans JP', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', system-ui, sans-serif;
+  --pub-font-body: var(--pub-font-text);
   --pub-font-heading: 'Montserrat', 'Be Vietnam Pro', 'Noto Sans JP', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', system-ui, sans-serif;
+}
+
+/* Locked Header typography isolation: keep Roboto/Inter on .site-header across all 5 locales */
+.site-header {
+  --font-body: 'Roboto', system-ui, -apple-system, sans-serif;
+  --font-display: 'Inter', 'Roboto', system-ui, -apple-system, sans-serif;
+}
+
+html[lang="zh-Hans"] .site-header {
+  --font-body: 'Roboto', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+  --font-display: 'Inter', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+}
+
+html[lang="ko"] .site-header {
+  --font-body: 'Roboto', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
+  --font-display: 'Inter', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
+}
+
+html[lang="ja"] .site-header {
+  --font-body: 'Roboto', 'Noto Sans JP', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', system-ui, sans-serif;
+  --font-display: 'Inter', 'Noto Sans JP', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', system-ui, sans-serif;
 }
 
 /* Scoped Public Website typography: covers .pub-type homepage/footer sections AND public inner pages inside main#main,

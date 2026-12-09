@@ -1,4 +1,5 @@
-import {ButtonLink} from './shared';
+import {ArrowRight} from 'lucide-react';
+import {Link} from 'react-router-dom';
 import {HeroCurveDivider} from './CorporateLayers';
 import {pickBridgeLocalized, useStructuredPreviewContent} from './cms-structured-content';
 import {useLocale, useTranslation} from './i18n';
@@ -93,10 +94,14 @@ export default function HomeHero() {
           <h1 className="pub-hero-title">{heroTitle}</h1>
           <p className="pub-hero-subtitle">{heroSubtitle}</p>
           <div className="hero-actions">
-            <ButtonLink to="/#business-contact">{contactLabel}</ButtonLink>
-            <ButtonLink to="/jobs" secondary>
-              {jobLabel}
-            </ButtonLink>
+            <Link className="btn" to="/#business-contact">
+              <span>{contactLabel}</span>
+              <ArrowRight size={17} strokeWidth={1.75} aria-hidden="true" />
+            </Link>
+            <Link className="btn btn-secondary" to="/jobs">
+              <span>{jobLabel}</span>
+              <ArrowRight size={17} strokeWidth={1.75} aria-hidden="true" />
+            </Link>
           </div>
         </div>
       </div>

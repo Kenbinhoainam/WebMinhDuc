@@ -199,6 +199,7 @@ function FeaturedNews({
   trackId?: string;
   headingId?: string;
 }) {
+  const t = useTranslation();
   const track = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(0);
   const [reduce, setReduce] = useState(false);
@@ -247,25 +248,34 @@ function FeaturedNews({
       </div>
       {secondaryPicks.length > 0 && (
         <aside className="ed-feature-side-stack" aria-label={sideAriaLabel}>
-          {secondaryPicks.map(item => (
-            <article key={item.slug} className="ed-feature-side-card">
-              <Link className="ed-feature-side-link" to={articleHref(item.slug) + (demoPreview ? '?demoPreview=1' : '')} state={{archive}}>
-                {item.image && (
-                  <div className="ed-feature-side-thumb">
-                    <EditorialImage image={item.image} sizes="96px" decorative loading="lazy"/>
+          {secondaryPicks.map(item => {
+            const localized = 'publishedSeq' in item && typeof item.publishedSeq === 'number' && item.publishedSeq > 0
+              ? selectContentLocale(item as PublishedArticle, locale, 'published')
+              : undefined;
+            const displayTitle = localized ? localized.title : item.title;
+            return (
+              <article key={item.slug} className="ed-feature-side-card">
+                <Link className="ed-feature-side-link" to={articleHref(item.slug) + (demoPreview ? '?demoPreview=1' : '')} state={{archive}}>
+                  {item.image && (
+                    <div className="ed-feature-side-thumb">
+                      <EditorialImage image={item.image} sizes="96px" decorative loading="lazy"/>
+                    </div>
+                  )}
+                  <div className="ed-feature-side-body">
+                    <span className="ed-feature-side-meta">
+                      <span>{item.category}</span>
+                      <ArticleDate date={item.date} locale={locale}/>
+                    </span>
+                    {localized?.lang ? <LocaleProvider value="vi"><h3 lang={localized.lang}>{displayTitle}</h3></LocaleProvider> : <h3>{displayTitle}</h3>}
+                    <span className="ed-feature-side-cta">
+                      <span>{t({vi:'Xem chi tiết', en:'View details', zh:'查看详情', ko:'자세히 보기', ja:'詳細を見る'})}</span>
+                      <ChevronRight size={14} strokeWidth={1.75} aria-hidden="true"/>
+                    </span>
                   </div>
-                )}
-                <div className="ed-feature-side-body">
-                  <span className="ed-feature-side-meta">
-                    <span>{item.category}</span>
-                    <ArticleDate date={item.date} locale={locale}/>
-                  </span>
-                  <h3>{item.title}</h3>
-                  <p>{item.excerpt}</p>
-                </div>
-              </Link>
-            </article>
-          ))}
+                </Link>
+              </article>
+            );
+          })}
         </aside>
       )}
     </div>
@@ -319,7 +329,7 @@ export function NewsPage({entries}: {entries?: readonly ArticleSummary[]} = {}) 
       <h2 ref={resultsHeading} id="news-listings" tabIndex={-1}>BÀI VIẾT MỚI NHẤT</h2>
       <p className="info-result-count ed-result" aria-live="polite">{filtered.length} bài viết · Trang {page}/{totalPages}</p>
       <div className="info-news-grid ed-archive">{filtered.slice((page - 1) * ARCHIVE_PAGE_SIZE, page * ARCHIVE_PAGE_SIZE).map(article =>
-        <RoutedEditorialCard key={article.slug} article={article} href={articleHref(article.slug) + (demoPreview ? '?demoPreview=1' : '')} locale={locale} variant="archive" archive={url}/>)}</div>
+        <RoutedEditorialCard key={article.slug} article={article} href={articleHref(article.slug) + (demoPreview ? '?demoPreview=1' : '')} locale={locale} variant="archive" archive={url} eagerImage={page === 1}/>)}</div>
       {filtered.length === 0 && <p>Chưa có bài trong chuyên mục này. <button className="ed-control" onClick={() => update({category:null, page:null})}>Xem tất cả</button></p>}
       {totalPages > 1 && <nav className="info-pagination ed-pagination" aria-label="Phân trang tin tức">
         <button type="button" aria-label="Trang trước" disabled={page === 1} onClick={() => changePage(page - 1)}><ChevronLeft size={18}/></button>
@@ -588,20 +598,28 @@ function ArticleReader({article, allPublished, publishedVersion, demoPreview}: {
   </div>;
 
   return <div className="ed-pages ed-reader"><div className="ed-frame">
-    <nav className="ed-crumbs" aria-label="Đường dẫn"><Link to="/">Trang chủ</Link><span aria-hidden="true">/</span><Link to={archive}>{isEventsArchive ? 'Hoạt động của Minh Đức Vina' : 'Tin tức'}</Link></nav>
+    <nav className="ed-crumbs-nav" aria-label="Đường dẫn">
+      <span className="ed-crumbs">
+        <Link to="/">Trang chủ</Link>
+        <ChevronRight size={14} aria-hidden="true"/>
+        <Link to={archive}>{isEventsArchive ? 'Hoạt động của Minh Đức Vina' : 'Tin tức'}</Link>
+      </span>
+      <ChevronRight size={14} aria-hidden="true"/>
+      <span className="ed-crumb-current">{displayArticle.category}</span>
+    </nav>
     <article className="info-article ed-story">
+      <header className="ed-story-head">
+        {cmsControlled ? <LocaleProvider value="vi">{titleNode}</LocaleProvider> : titleNode}
+        <p className="ed-story-meta ed-meta">
+          {category ? <Link to={`/news?category=${category[0]}${demoPreview ? '&demoPreview=1' : ''}#news-listings`}>{displayArticle.category}</Link> : <span>{displayArticle.category}</span>}
+          <ArticleDate date={displayArticle.date} locale={locale}/>
+        </p>
+        <ArticleShare url={ORIGIN + localizedPath(articleHref(displayArticle.slug), locale)}/>
+        {showFallback && <p className="ed-cms-fallback-banner" role="note" data-cms-fallback="true">{fallbackNotice}</p>}
+        {cmsControlled ? <LocaleProvider value="vi">{leadNode}</LocaleProvider> : leadNode}
+      </header>
       <div className="ed-reader-grid">
         <div className="ed-reading-column">
-          <header className="ed-story-head">
-            {cmsControlled ? <LocaleProvider value="vi">{titleNode}</LocaleProvider> : titleNode}
-            <p className="ed-story-meta ed-meta">
-              {category ? <Link to={`/news?category=${category[0]}${demoPreview ? '&demoPreview=1' : ''}#news-listings`}>{displayArticle.category}</Link> : <span>{displayArticle.category}</span>}
-              <ArticleDate date={displayArticle.date} locale={locale}/>
-            </p>
-            <ArticleShare url={ORIGIN + localizedPath(articleHref(displayArticle.slug), locale)}/>
-            {showFallback && <p className="ed-cms-fallback-banner" role="note" data-cms-fallback="true">{fallbackNotice}</p>}
-            {cmsControlled ? <LocaleProvider value="vi">{leadNode}</LocaleProvider> : leadNode}
-          </header>
           <Contents article={displayArticle} archive={archive} contentLang={cmsControlled ? localized?.lang : undefined}/>
           {photoNode && (cmsControlled ? <LocaleProvider value="vi">{photoNode}</LocaleProvider> : photoNode)}
           {cmsControlled ? <LocaleProvider value="vi">{sectionsNode}</LocaleProvider> : sectionsNode}
@@ -770,7 +788,7 @@ export function EventsPage({entries}: {entries?: readonly ArticleSummary[]} = {}
       <h2 ref={resultsHeading} id="event-listings" tabIndex={-1}>HOẠT ĐỘNG MỚI NHẤT</h2>
       <p className="info-result-count ed-result" aria-live="polite">{filtered.length} bài viết · Trang {page}/{totalPages}</p>
       <div className="info-news-grid ed-archive">{filtered.slice((page - 1) * ARCHIVE_PAGE_SIZE, page * ARCHIVE_PAGE_SIZE).map(article =>
-        <RoutedEditorialCard key={article.slug} article={article} href={articleHref(article.slug) + (demoPreview ? '?demoPreview=1' : '')} locale={locale} variant="archive" archive={url}/>)}</div>
+        <RoutedEditorialCard key={article.slug} article={article} href={articleHref(article.slug) + (demoPreview ? '?demoPreview=1' : '')} locale={locale} variant="archive" archive={url} eagerImage={page === 1}/>)}</div>
       {filtered.length === 0 && <p>Chưa có bài hoạt động trong nhóm này. <button type="button" className="ed-control" onClick={() => update({topic: null, page: null})}>Xem tất cả</button></p>}
       {totalPages > 1 && <nav className="info-pagination ed-pagination" aria-label="Phân trang hoạt động Minh Đức">
         <button type="button" aria-label="Trang trước" disabled={page === 1} onClick={() => changePage(page - 1)}><ChevronLeft size={18}/></button>

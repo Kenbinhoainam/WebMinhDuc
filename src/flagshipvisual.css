@@ -31,4 +31,4 @@
 @media (min-width: 900px) {
  .partners-strip[data-static="true"] .partners-set { grid-template-columns:repeat(4,minmax(0,1fr)); }
 }
-.partners-viewport:focus-visible { outline:2px solid var(--flagship-red); outline-offset:4px; }
+.partners-viewport:focus-visible { outline:2px solid var(--pub-focus-ring, var(--md-focus, #075fb9)); outline-offset:4px; }

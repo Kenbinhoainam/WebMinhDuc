@@ -105,7 +105,7 @@ export function ContactPage() {
           </div>
         </div>
         <div className="contact-map-canvas">
-          <iframe key={mapUrl} title={mapTitle} src={mapUrl} loading="lazy" referrerPolicy="no-referrer-when-downgrade" allowFullScreen/>
+          <iframe key={mapUrl} title={mapTitle} src={mapUrl} referrerPolicy="no-referrer-when-downgrade" allowFullScreen/>
         </div>
         <div className="contact-map-caption"><div><strong>{office.name}</strong><p>{office.address}</p></div>
           <a href={office.map} target="_blank" rel="noreferrer">{t({vi:'Mở chỉ đường',en:'Open directions',zh:'打开路线',ko:'길찾기 열기',ja:'経路を開く'})}</a>

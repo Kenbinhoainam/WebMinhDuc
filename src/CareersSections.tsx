@@ -3,12 +3,14 @@ import {
   Award,
   BriefcaseBusiness,
   CheckCircle2,
-  ClipboardCheck,
   FileText,
   GraduationCap,
   HeartHandshake,
+  Mail,
+  Phone,
   SlidersHorizontal,
   TrendingUp,
+  User,
   Users,
 } from 'lucide-react';
 import {Link, useLocation} from 'react-router-dom';
@@ -17,6 +19,7 @@ import {translate} from './i18n-runtime/catalog';
 import {jobs} from './jobs-data';
 import type {PublicJob} from './JobsPages';
 import {ArchBannerBackdrop} from './CorporateLayers';
+import {responsiveImage} from './media';
 import {RevealFrame} from './motion';
 import {createDemoSubmission} from './demo-submissions';
 import {canSubmitForm} from './cms-demo-store';
@@ -24,8 +27,8 @@ import {type FileSummary, identityFieldError, validateDemoFiles} from './sharedf
 import {AttachmentPicker} from './AttachmentPicker';
 import './Careers.css';
 
-const EVENT_IMAGE = '/WebMinhDuc/assets/minhduc-v16/recruitment-event.webp';
-const EVENT_ALT = 'Tập thể cán bộ Minh Đức Vina trao đổi phối hợp tại hoạt động tuyển dụng.';
+const EVENT_IMAGE = '/WebMinhDuc/assets/editorial/business-team.webp';
+const EVENT_ALT = 'Nhân sự Minh Đức trao đổi và rà soát tài liệu hỗ trợ tại văn phòng';
 
 export function JobTitle({job}: {job: PublicJob}) {
   return job.localized ? <LocaleProvider value="vi">
@@ -193,9 +196,6 @@ function CareerInlineForm({openPositions}: {openPositions: readonly PublicJob[]}
   return (
     <div className="career-inline-card">
       <div className="career-inline-head">
-        <span className="career-inline-icon" aria-hidden="true">
-          <ClipboardCheck size={28} strokeWidth={1.85} />
-        </span>
         <h2>Đăng ký ứng tuyển</h2>
         <p>Đăng ký ngay để không bỏ lỡ cơ hội làm việc tại Minh Đức Vina. Hồ sơ CV không bắt buộc; tối đa 3 tệp PDF, DOC/DOCX hoặc ảnh, mỗi tệp 5 MB.</p>
       </div>
@@ -230,61 +230,73 @@ function CareerInlineForm({openPositions}: {openPositions: readonly PublicJob[]}
           <div className="career-inline-grid">
             <div className="career-field">
               <label htmlFor="career-name" className="sr-only">Họ và tên</label>
-              <input
-                id="career-name"
-                name="name"
-                required
-                placeholder="Họ và tên *"
-                autoComplete="name"
-                aria-invalid={!!errors.name}
-                aria-describedby={errors.name ? 'career-name-error' : undefined}
-              />
+              <div className="career-input-wrap">
+                <User size={16} aria-hidden="true" />
+                <input
+                  id="career-name"
+                  name="name"
+                  required
+                  placeholder="Họ và tên *"
+                  autoComplete="name"
+                  aria-invalid={!!errors.name}
+                  aria-describedby={errors.name ? 'career-name-error' : undefined}
+                />
+              </div>
               {errors.name && <span id="career-name-error" className="career-field-error" role="alert">{errors.name}</span>}
             </div>
             <div className="career-field">
               <label htmlFor="career-phone" className="sr-only">Số điện thoại</label>
-              <input
-                id="career-phone"
-                name="phone"
-                type="tel"
-                required
-                placeholder="Số điện thoại *"
-                autoComplete="tel"
-                aria-invalid={!!errors.phone}
-                aria-describedby={errors.phone ? 'career-phone-error' : undefined}
-              />
+              <div className="career-input-wrap">
+                <Phone size={16} aria-hidden="true" />
+                <input
+                  id="career-phone"
+                  name="phone"
+                  type="tel"
+                  required
+                  placeholder="Số điện thoại *"
+                  autoComplete="tel"
+                  aria-invalid={!!errors.phone}
+                  aria-describedby={errors.phone ? 'career-phone-error' : undefined}
+                />
+              </div>
               {errors.phone && <span id="career-phone-error" className="career-field-error" role="alert">{errors.phone}</span>}
             </div>
             <div className="career-field">
               <label htmlFor="career-position" className="sr-only">Vị trí ứng tuyển</label>
-              <select
-                id="career-position"
-                name="position"
-                value={selectedId}
-                aria-invalid={!!errors.position}
-                aria-describedby={errors.position ? 'career-position-error' : undefined}
-                onChange={e => setSelectedId(e.currentTarget.value)}
-              >
-                {openPositions.map(pos => (
-                  <option key={pos.id} value={pos.id}>
-                    {pos.localized?.title ?? String(translate(pos.title, locale))}
-                  </option>
-                ))}
-                <option value={OTHER_POSITION_ID}>{OTHER_POSITION_LABEL}</option>
-              </select>
+              <div className="career-input-wrap">
+                <BriefcaseBusiness size={16} aria-hidden="true" />
+                <select
+                  id="career-position"
+                  name="position"
+                  value={selectedId}
+                  aria-invalid={!!errors.position}
+                  aria-describedby={errors.position ? 'career-position-error' : undefined}
+                  onChange={e => setSelectedId(e.currentTarget.value)}
+                >
+                  {openPositions.map(pos => (
+                    <option key={pos.id} value={pos.id}>
+                      {pos.localized?.title ?? String(translate(pos.title, locale))}
+                    </option>
+                  ))}
+                  <option value={OTHER_POSITION_ID}>{OTHER_POSITION_LABEL}</option>
+                </select>
+              </div>
               {errors.position && <span id="career-position-error" className="career-field-error" role="alert">{errors.position}</span>}
             </div>
             <div className="career-field">
               <label htmlFor="career-email" className="sr-only">Email (không bắt buộc)</label>
-              <input
-                id="career-email"
-                name="email"
-                type="email"
-                placeholder="Email (không bắt buộc)"
-                autoComplete="email"
-                aria-invalid={!!errors.email}
-                aria-describedby={errors.email ? 'career-email-error' : undefined}
-              />
+              <div className="career-input-wrap">
+                <Mail size={16} aria-hidden="true" />
+                <input
+                  id="career-email"
+                  name="email"
+                  type="email"
+                  placeholder="Email (không bắt buộc)"
+                  autoComplete="email"
+                  aria-invalid={!!errors.email}
+                  aria-describedby={errors.email ? 'career-email-error' : undefined}
+                />
+              </div>
               {errors.email && <span id="career-email-error" className="career-field-error" role="alert">{errors.email}</span>}
             </div>
             <div className="career-field career-field--full">
@@ -312,13 +324,16 @@ function CareerInlineForm({openPositions}: {openPositions: readonly PublicJob[]}
 
 export default function CareersSections({
   openings,
+  heroSearch,
   positions = jobs,
 }: {
   openings: ReactNode;
+  heroSearch?: ReactNode;
   positions?: readonly PublicJob[];
 }) {
   const openPositions = positions.filter(job => job.internal && job.status === 'active');
   const [photoHidden, setPhotoHidden] = useState(false);
+  const eventPhotoMedia = responsiveImage(EVENT_IMAGE, '(max-width: 767px) calc(100vw - 40px), 520px');
 
   return (
     <div className="careers-page">
@@ -328,12 +343,9 @@ export default function CareersSections({
         <div className="container career-hero-shell">
           <div className="career-hero-copy">
             <h1>Cơ hội việc làm tại Minh Đức Vina</h1>
-            <p>Gia nhập đội ngũ tư vấn nhân lực, điều phối tuyển dụng và phát triển doanh nghiệp tại các khu công nghiệp trọng điểm phía Bắc.</p>
-            <div className="career-hero-actions">
-              <a className="btn career-primary" href="#open-positions">Xem vị trí đang tuyển</a>
-              <a className="career-text-link" href="#career-contact">Gửi hồ sơ ứng tuyển</a>
-            </div>
+            <span className="career-hero-rule" aria-hidden="true" />
           </div>
+          {heroSearch}
         </div>
       </section>
 
@@ -353,35 +365,35 @@ export default function CareersSections({
           {!photoHidden && (
             <figure className="jobs-event-photo career-workplace-photo">
               <img
-                src={EVENT_IMAGE}
+                src={eventPhotoMedia?.src ?? EVENT_IMAGE}
+                srcSet={eventPhotoMedia?.srcSet}
+                sizes={eventPhotoMedia?.sizes ?? '(max-width: 767px) calc(100vw - 40px), 520px'}
+                width={eventPhotoMedia?.width ?? 960}
+                height={eventPhotoMedia?.height ?? 780}
                 alt={EVENT_ALT}
-                sizes="(max-width: 767px) calc(100vw - 40px), 520px"
                 className="hr2b-zoom-media"
                 loading="lazy"
                 decoding="async"
                 onError={() => setPhotoHidden(true)}
               />
-              <figcaption>Hoạt động đào tạo và gắn kết tập thể Minh Đức Vina</figcaption>
             </figure>
           )}
           <div className="career-benefits-copy">
             <h2>Vì sao nên gia nhập Minh Đức Vina?</h2>
             <p className="career-benefits-lead">Gia nhập Minh Đức Vina để phát triển sự nghiệp bền vững trong môi trường chuyên nghiệp, thân thiện và nhiều cơ hội thăng tiến.</p>
             <div className="career-benefits-grid">
-              {whyJoinCards.map((item, idx) => {
+              {whyJoinCards.map((item) => {
                 const Icon = item.icon;
                 return (
-                  <RevealFrame key={item.title} delay={(idx % 2) as 0 | 1}>
-                    <article className="career-benefit-card">
-                      <span className="career-benefit-badge" aria-hidden="true">
-                        <Icon size={20} strokeWidth={1.85} />
-                      </span>
-                      <div>
-                        <h3>{item.title}</h3>
-                        <p>{item.text}</p>
-                      </div>
-                    </article>
-                  </RevealFrame>
+                  <article key={item.title} className="career-benefit-card">
+                    <span className="career-benefit-badge" aria-hidden="true">
+                      <Icon size={20} strokeWidth={1.85} />
+                    </span>
+                    <div>
+                      <h3>{item.title}</h3>
+                      <p>{item.text}</p>
+                    </div>
+                  </article>
                 );
               })}
             </div>
@@ -396,26 +408,26 @@ export default function CareersSections({
             <h2>Quy trình ứng tuyển</h2>
             <p className="career-process-sub">Quy trình đơn giản, minh bạch giúp bạn dễ dàng gia nhập đội ngũ Minh Đức Vina.</p>
           </div>
-          <ol className="career-process-grid">
-            {processSteps.map((step, index) => {
-              const Icon = step.icon;
-              return (
-                <li key={step.title}>
-                  <RevealFrame delay={index as 0 | 1 | 2 | 3}>
+          <RevealFrame effect="up">
+            <ol className="career-process-grid">
+              {processSteps.map((step, index) => {
+                const Icon = step.icon;
+                return (
+                  <li key={step.title}>
                     <article className="career-step">
                       <div className="career-step-top" aria-hidden="true">
-                        <span className="career-step-medallion">
+                        <span className={`career-step-medallion${index === 0 ? ' is-first' : ''}`}>
                           <Icon size={22} strokeWidth={1.85} />
                         </span>
                       </div>
                       <h3>{step.title}</h3>
                       <p>{step.text}</p>
                     </article>
-                  </RevealFrame>
-                </li>
-              );
-            })}
-          </ol>
+                  </li>
+                );
+              })}
+            </ol>
+          </RevealFrame>
         </div>
       </section>
 

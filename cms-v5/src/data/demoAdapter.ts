@@ -549,6 +549,13 @@ function sanitizeArticleRecord(article: ArticleRecord, safeMediaIds: Set<string>
                       ? sanitizeText(article.publishedSnapshot.authorDisplay, 80)
                       : undefined,
                   tags: article.publishedSnapshot.tags?.map((t) => sanitizeText(t, 48)).filter(Boolean),
+                  isFeatured:
+                      typeof article.publishedSnapshot.isFeatured === "boolean"
+                          ? article.publishedSnapshot.isFeatured
+                          : !article.hasUnpublishedChanges && article.status === "PUBLISHED"
+                            ? Boolean(article.isFeatured)
+                            : (INITIAL_ARTICLES.find((seed) => seed.id === article.id)?.publishedSnapshot
+                                  ?.isFeatured ?? false),
                   approvedTranslations: sanitizeApprovedMap(article.publishedSnapshot.approvedTranslations),
                   blocks: article.publishedSnapshot.blocks.map((b) => sanitizeBlock(b, true)),
               }
@@ -1268,7 +1275,7 @@ export function syncBridgePublications(state: PersistedCmsDemoState): boolean {
                     sapo: sanitizeText(snap.sapo, 500),
                     categoryId: snap.categoryId ?? article.categoryId,
                     categoryLabel: sanitizeText(snap.categoryLabel ?? article.categoryLabel, 80),
-                    isFeatured: Boolean(article.isFeatured),
+                    isFeatured: Boolean(snap.isFeatured),
                     tags: (snap.tags ?? article.tags).map((t) => sanitizeText(t, 48)).filter(Boolean),
                     updatedAt: snap.publishedAt,
                     publishedAt: snap.publishedAt,

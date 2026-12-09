@@ -66,7 +66,7 @@
   justify-items: center;
   width: 100%;
   min-width: 0;
-  padding: clamp(102px, 11.5vh, 134px) 0 clamp(142px, 16vh, 192px);
+  padding: clamp(96px, 11vh, 128px) 0 clamp(142px, 16vh, 192px);
 }
 
 .pub-hero-inner {
@@ -80,12 +80,12 @@
 .pub-hero-lockup {
   display: grid;
   place-items: center;
-  margin-bottom: 0;
+  margin-bottom: 2px;
 }
 
 .pub-hero-logo {
   display: block;
-  width: clamp(134px, 11vw, 168px);
+  width: clamp(136px, 11.2vw, 170px);
   height: auto;
   object-fit: contain;
 }
@@ -138,18 +138,18 @@ html:is([lang="zh-Hans"], [lang="ko"], [lang="ja"]) .pub-hero-title {
   align-items: center;
   justify-content: center;
   gap: 10px;
-  min-width: 190px;
-  min-height: 50px;
-  padding: 13px 26px;
+  min-width: 212px;
+  min-height: 48px;
+  padding: 12px 26px;
   border-radius: 999px;
   background: var(--cb-red, #D51F35);
-  border: 1px solid var(--cb-red, #D51F35);
+  border: 1.5px solid var(--cb-red, #D51F35);
   color: #FFFFFF;
   font-family: var(--pub-font-text);
   font-size: 15px;
   font-weight: 700;
   line-height: 1.25;
-  box-shadow: 0 10px 24px rgba(213, 31, 53, 0.24);
+  box-shadow: 0 10px 24px rgba(213, 31, 53, 0.25);
   transition: background-color var(--pub-dur-ui, 150ms) var(--pub-ease-ui),
     border-color var(--pub-dur-ui, 150ms) var(--pub-ease-ui),
     transform var(--pub-dur-ui, 150ms) var(--pub-ease-ui),
@@ -163,11 +163,11 @@ html:is([lang="zh-Hans"], [lang="ko"], [lang="ja"]) .pub-hero-title {
 }
 
 .home-hero .hero-actions .btn-secondary {
-  min-width: 152px;
-  background: rgba(255, 255, 255, 0.94);
-  border: 1.5px solid var(--cb-border-strong, #A7CBEF);
+  min-width: 148px;
+  background: #FFFFFF;
+  border: 1.5px solid rgba(167, 203, 239, 0.88);
   color: var(--cb-navy, #09234F);
-  box-shadow: 0 6px 18px rgba(9, 35, 79, 0.10);
+  box-shadow: 0 6px 18px rgba(9, 35, 79, 0.09);
 }
 
 .home-hero .hero-actions .btn-secondary:is(:hover, :focus-visible) {

@@ -1,18 +1,13 @@
 import {useId, useState} from 'react';
 import {Link} from 'react-router-dom';
-import {Mail, Phone, MapPin, MessageCircle} from 'lucide-react';
+import {Mail, Phone, MapPin} from 'lucide-react';
 import {company} from './company';
 import {navigation} from './navigation';
 import {services} from './pages/info/data';
 import {useTranslation} from './i18n';
 import {Modal} from './shared';
+import {FacebookIcon, ZaloIcon} from './CorporateLayers';
 import './footer-reference.css';
-
-function FacebookIcon() {
-  return <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-    <path d="M13.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.6-1.5h1.6V4.4c-.3 0-1.3-.1-2.4-.1-2.4 0-4 1.4-4 4.1v2.1H8v3h2.3V21h3.2Z"/>
-  </svg>;
-}
 
 export default function Footer() {
   const [subscribe, setSubscribe] = useState(false);
@@ -45,8 +40,8 @@ export default function Footer() {
           </div>
           <p className="footer-tagline">Cung ứng nhân lực · Tư vấn và giới thiệu việc làm</p>
           <div className="footer-social">
-            <a href={company.facebook} target="_blank" rel="noreferrer" aria-label="Facebook Minh Đức"><FacebookIcon/><span>Facebook</span></a>
-            <a href={company.zalo} target="_blank" rel="noreferrer" aria-label="Liên hệ Zalo"><MessageCircle size={16} aria-hidden="true"/><span>Zalo</span></a>
+            <a href={company.facebook} target="_blank" rel="noreferrer" aria-label="Facebook Minh Đức"><FacebookIcon size={16}/><span>Facebook</span></a>
+            <a href={company.zalo} target="_blank" rel="noreferrer" aria-label="Liên hệ Zalo"><ZaloIcon size={16}/><span>Zalo</span></a>
           </div>
         </div>
 

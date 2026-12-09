@@ -183,11 +183,11 @@ export function HomeAbout() {
       <div className="pub-about-actions">
         <Link className="home-about-action" to="/about-us#profile">
           <span>{primaryCtaLabel}</span>
-          <ArrowRight size={17} aria-hidden="true" />
+          <ArrowRight size={17} strokeWidth={1.75} aria-hidden="true" />
         </Link>
         <Link className="pub-text-link" to="/services">
           <span>{secondaryCtaLabel}</span>
-          <ArrowRight size={17} aria-hidden="true" />
+          <ArrowRight size={17} strokeWidth={1.75} aria-hidden="true" />
         </Link>
       </div>
     </div>
@@ -217,10 +217,10 @@ export function HomeAbout() {
                   <IntroPosterPicture />
                   <span className="pub-intro-video-scrim" aria-hidden="true" />
                   <span className="pub-intro-play-btn" aria-hidden="true">
-                    <Play size={24} fill="currentColor" strokeWidth={1.6} />
+                    <Play size={24} fill="currentColor" strokeWidth={1.75} />
                   </span>
                   <span className="pub-intro-video-badge">
-                    <Film size={15} aria-hidden="true" />
+                    <Film size={15} strokeWidth={1.75} aria-hidden="true" />
                     <span>{leadFilm.title[locale]}</span>{' '}
                     <time dateTime={`PT${Math.floor(leadFilm.duration)}S`}>{durationLabel(leadFilm.duration)}</time>
                   </span>
@@ -234,10 +234,10 @@ export function HomeAbout() {
                   <IntroPosterPicture />
                   <span className="pub-intro-video-scrim" aria-hidden="true" />
                   <span className="pub-intro-play-btn" aria-hidden="true">
-                    <Play size={24} fill="currentColor" strokeWidth={1.6} />
+                    <Play size={24} fill="currentColor" strokeWidth={1.75} />
                   </span>
                   <span className="pub-intro-video-badge">
-                    <Film size={15} aria-hidden="true" />
+                    <Film size={15} strokeWidth={1.75} aria-hidden="true" />
                     <span>{leadFilm.title[locale]}</span>{' '}
                     <time dateTime={`PT${Math.floor(leadFilm.duration)}S`}>{durationLabel(leadFilm.duration)}</time>
                   </span>
@@ -250,13 +250,13 @@ export function HomeAbout() {
                     className="pub-intro-playlist-link"
                     onClick={event => openModal(videoLibrary.find(v => v.id === selectedId) ?? leadFilm, event.currentTarget, true)}
                   >
-                    <Film size={15} aria-hidden="true" />
+                    <Film size={15} strokeWidth={1.75} aria-hidden="true" />
                     <span>Danh sách phát</span>
                     <span>({videoLibrary.length})</span>
                   </button>
                   <a className="pub-intro-file-link" href={leadFilm.src}>
                     <span>Mở tệp video</span>
-                    <ArrowUpRight size={15} aria-hidden="true" />
+                    <ArrowUpRight size={15} strokeWidth={1.75} aria-hidden="true" />
                   </a>
                 </div>
               )}

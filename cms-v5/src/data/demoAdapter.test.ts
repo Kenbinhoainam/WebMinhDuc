@@ -19,6 +19,7 @@ import {
     applyArticleTransition,
     executeAtomicSaveAndTransition,
     hasLivePublishedSnapshot,
+    prepareSavedArticleRecord,
     syncApprovedTranslationOnSnapshot,
 } from "@/screens/editorial/editorialWorkflow";
 import { computeDashboardSummary, computePeriodFormTotals } from "./selectors";
@@ -583,5 +584,76 @@ describe("demoAdapter", () => {
         persistCmsState(afterErase);
         const reloadedErased = loadPersistedCmsState().state;
         expect(reloadedErased.bridgePhoneFingerprints[firstLeadId]).toBeUndefined();
+    });
+
+    it("MDS-REC-01 WP-R4: keeps live publishedSnapshot.isFeatured isolated from unpublished draft edits until republished", () => {
+        const state = createDefaultPersistedCmsState();
+        syncBridgePublications(state);
+        const pubBefore = readBridgePayload().publishedArticles.find((a) => a.id === "art-03");
+        expect(pubBefore?.isFeatured).toBe(true);
+
+        const art03 = state.articles.find((a) => a.id === "art-03")!;
+        const demotedDraft = prepareSavedArticleRecord(
+            art03,
+            { ...art03, isFeatured: false },
+            "Thảo Vy",
+            "04/12/2026 09:30",
+        );
+        expect(demotedDraft.status).toBe("DRAFT");
+        expect(demotedDraft.hasUnpublishedChanges).toBe(true);
+        expect(demotedDraft.isFeatured).toBe(false);
+
+        const nextState = {
+            ...state,
+            articles: state.articles.map((a) => (a.id === "art-03" ? demotedDraft : a)),
+        };
+        syncBridgePublications(nextState);
+
+        const pubWhileEditingDraft = readBridgePayload().publishedArticles.find((a) => a.id === "art-03");
+        expect(pubWhileEditingDraft?.isFeatured).toBe(true);
+
+        // Republishing updates the live publishedSnapshot.isFeatured cleanly
+        const approved = executeAtomicSaveAndTransition(
+            demotedDraft,
+            demotedDraft,
+            "APPROVED",
+            "Thảo Vy",
+            "04/12/2026 09:35",
+        );
+        expect(approved.ok).toBe(true);
+        if (!approved.ok) return;
+        const republished = executeAtomicSaveAndTransition(
+            approved.article,
+            approved.article,
+            "PUBLISHED",
+            "Thảo Vy",
+            "04/12/2026 09:40",
+        );
+        expect(republished.ok).toBe(true);
+        if (!republished.ok) return;
+        expect(republished.article.publishedSnapshot?.isFeatured).toBe(false);
+        syncBridgePublications({
+            ...nextState,
+            articles: nextState.articles.map((a) => (a.id === "art-03" ? republished.article : a)),
+        });
+        expect(readBridgePayload().publishedArticles.find((a) => a.id === "art-03")?.isFeatured).toBe(false);
+
+        // Legacy persisted snapshot without boolean isFeatured backfills deterministically
+        // without leaking mid-draft mutations
+        const legacyState = createDefaultPersistedCmsState();
+        legacyState.articles = legacyState.articles.map((a) => {
+            if (a.id !== "art-03" || !a.publishedSnapshot) return a;
+            const { isFeatured: _omit, ...legacySnapshot } = a.publishedSnapshot;
+            return {
+                ...a,
+                status: "DRAFT" as const,
+                hasUnpublishedChanges: true,
+                isFeatured: false,
+                publishedSnapshot: legacySnapshot as typeof a.publishedSnapshot,
+            };
+        });
+        const migrated = parsePersistedCmsState(JSON.stringify(legacyState)).state;
+        const migratedArt03 = migrated.articles.find((a) => a.id === "art-03");
+        expect(migratedArt03?.publishedSnapshot?.isFeatured).toBe(true);
     });
 });
