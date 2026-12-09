@@ -220,8 +220,7 @@ function ProgramDirectory({
               height={640}
               alt="Phối cảnh trụ sở Minh Đức Vina"
               loading="eager"
-              decoding="sync"
-              fetchPriority="high"
+              decoding="async"
             />
           </picture>
         </div>
@@ -248,7 +247,7 @@ function ProgramDirectory({
                 {linked.map(program => {
                   const isRecruitCard = program.slug === 'tu-xa-quan-tri';
                   const photo = programPhotos[program.slug] ?? {src: learningSpace, width: 1600, height: 900};
-                  const eduCardSizes = '(max-width: 767px) 440px, 500px';
+                  const eduCardSizes = '(max-width: 767px) calc(100vw - 36px), 440px';
                   const responsive = isRecruitCard ? undefined : responsiveImage(photo.src, eduCardSizes);
                   const recruitWidths = [480, 720, 1200, 1448] as const;
                   return (
@@ -274,7 +273,8 @@ function ProgramDirectory({
                                 width={1200}
                                 height={900}
                                 alt=""
-                                loading="eager"
+                                loading="lazy"
+                                decoding="async"
                               />
                             </picture>
                           ) : (
@@ -286,7 +286,8 @@ function ProgramDirectory({
                               width={responsive?.width ?? photo.width}
                               height={responsive?.height ?? photo.height}
                               alt=""
-                              loading="eager"
+                              loading="lazy"
+                              decoding="async"
                             />
                           )}
                         </div>
@@ -320,7 +321,8 @@ function ProgramDirectory({
                             width={responsive?.width ?? 960}
                             height={responsive?.height ?? 600}
                             alt={track.alt}
-                            loading="eager"
+                            loading="lazy"
+                            decoding="async"
                           />
                         </div>
                         <div className="education-program-body">
@@ -395,16 +397,16 @@ function EducationForm({program, noteHint, selectionSeq = 0, programs}: {
             alt=""
             width={640}
             height={400}
-            loading="eager"
-            decoding="sync"
+            loading="lazy"
+            decoding="async"
           />
         </picture>
         <div className="education-emblem" aria-hidden="true">
           <img
             src="/WebMinhDuc/assets/minh-duc-logo-transparent.webp"
             alt=""
-            loading="eager"
-            decoding="sync"
+            loading="lazy"
+            decoding="async"
           />
         </div>
         <div className="education-intake-badges" aria-label="4 trọng tâm tư vấn tuyển sinh">

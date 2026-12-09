@@ -394,7 +394,7 @@
 .newsletter-dialog input {
   width: 100%;
   min-height: 48px;
-  border: 1.5px solid #aebfd0;
+  border: 1.5px solid var(--pub-form-border-interactive, #6485A8);
   border-radius: 8px;
   padding: 12px 16px;
 }

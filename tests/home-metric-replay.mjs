@@ -117,6 +117,41 @@ try {
     await act(async()=>root.render(metrics('preference-failure')));assert.deepEqual(text(),finalText);assert.equal(frames.size,0,'preference failure restores final values');
     window.matchMedia=()=>({matches:false});
     await act(async()=>root.render(metrics('preference-unsupported')));assert.deepEqual(text(),finalText);assert.equal(frames.size,0,'unsupported preference events leave final values readable');
-    console.log('PASS metric replay: shared 320ms timeline, both entry directions, full-block reset, edge jitter, mid-run cancellation, mobile rows, visibility, reduced motion, SSR/a11y, StrictMode and failure/cleanup guards');
+
+    // ADV-M01 PO-approved 200/600 total stagger + 300ms RevealFrame contract verification
+    window.matchMedia=()=>preference;
+    window.innerWidth=1440;
+    box={left:20,right:1420,top:900,bottom:1050,width:1400,height:150};
+    await act(async()=>root.render(null));
+    const staggered = key => React.createElement(
+      AnimatedNumberGroup,
+      {key, duration: 4000, delayMs: 200, staggerMs: 600, easing: 'expo-out', trigger: 'bottom', 'aria-label': 'Các chỉ số kết nối'},
+      values.map((value, index) => React.createElement(AnimatedNumber, {key: value, value, suffix: suffixes[index]}))
+    );
+    await act(async()=>root.render(React.createElement(React.StrictMode, null, staggered('staggered-m01'))));
+    assert.deepEqual(text(), finalText, 'offscreen staggered 200/600 keeps final readable numbers before entry');
+    await cross(620, 150);
+    assert.deepEqual(numbers(), [0, 0, 0, 0], 'staggered 200/600 starts all counters at 0');
+    await tick(0);
+    await tick(150);
+    assert.deepEqual(numbers(), [0, 0, 0, 0], 'no counter moves during 200ms initial delay');
+    await tick(300);
+    const n300 = numbers();
+    assert.ok(n300[0] > 0 && n300[1] === 0 && n300[2] === 0 && n300[3] === 0, `at t=300ms only card 1 has started (${n300.join(',')})`);
+    await tick(500);
+    const n500 = numbers();
+    assert.ok(n500[0] > 0 && n500[1] > 0 && n500[2] === 0 && n500[3] === 0, `at t=500ms cards 1-2 have started (${n500.join(',')})`);
+    await tick(700);
+    const n700 = numbers();
+    assert.ok(n700[0] > 0 && n700[1] > 0 && n700[2] > 0 && n700[3] === 0, `at t=700ms cards 1-3 have started (${n700.join(',')})`);
+    await tick(900);
+    const n900 = numbers();
+    assert.ok(n900.every((v, idx) => v > 0 && v < values[idx]), `at t=900ms all 4 cards are counting (${n900.join(',')})`);
+    await tick(3600);
+    assert.ok(numbers()[3] < values[3], 'last card still counting at 3600ms (800ms offset + 4000ms duration = 4800ms end)');
+    await tick(4800);
+    assert.deepEqual(text(), finalText, 'all 4 counters settle cleanly at 4800ms (200ms delay + 600ms stagger + 4000ms duration)');
+    assert.equal(frames.size, 0);
+    console.log('PASS metric replay: shared 320ms timeline + ADV-M01 200/600 (200/400/600/800ms offsets, 4800ms end), both entry directions, full-block reset, edge jitter, mid-run cancellation, mobile rows, visibility, reduced motion, SSR/a11y, StrictMode and failure/cleanup guards');
   } finally {await act(async()=>root.unmount());dom.window.close()}
 } finally {await rm(temp,{recursive:true,force:true})}

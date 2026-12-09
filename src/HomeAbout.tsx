@@ -89,9 +89,9 @@ function IntroPosterPicture() {
         alt=""
         width={1024}
         height={576}
-        loading="eager"
-        decoding="sync"
-        fetchPriority="high"
+        loading="lazy"
+        decoding="async"
+        fetchPriority="low"
       />
     </picture>
   );
@@ -266,13 +266,14 @@ export function HomeAbout() {
           </RevealFrame>
         </div>
 
-        <RevealFrame effect="up" delayMs={0} className="pub-stats-frame">
+        <RevealFrame effect="up" delayMs={300} className="pub-stats-frame">
           <AnimatedNumberGroup
             className="home-figures pub-stats"
             duration={4000}
-            delayMs={0}
+            delayMs={200}
             easing="expo-out"
-            staggerMs={240}
+            staggerMs={600}
+            trigger="bottom"
             aria-label={translate('Các chỉ số Minh Đức Vina', locale)}
           >
             {homeStats.map(stat => {

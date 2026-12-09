@@ -450,6 +450,11 @@
         "$value": "#A7CBEF",
         "$extensions": { "com.minhduc": { "cssVar": "--pub-form-border", "cssValue": "#A7CBEF" } }
       },
+      "borderInteractive": {
+        "$type": "color",
+        "$value": "#6485A8",
+        "$extensions": { "com.minhduc": { "cssVar": "--pub-form-border-interactive", "cssValue": "#6485A8" } }
+      },
       "label": {
         "$type": "color",
         "$value": "#20252C",

@@ -312,7 +312,7 @@ html:is([lang="zh-Hans"], [lang="ko"], [lang="ja"]) .pub-contact-card-eyebrow {
   min-height: 48px;
   margin-top: 0;
   padding: 11px 14px 11px 40px;
-  border: 1px solid #CBD5E1;
+  border: 1px solid var(--pub-form-border-interactive, #6485A8);
   border-radius: var(--pub-radius-input, 10px);
   background: #F8FAFC;
   color: #1E293B;

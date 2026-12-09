@@ -118,7 +118,7 @@
       font-size: 15px;
       font-weight: 700;
       text-decoration: none;
-      border: 1.5px solid var(--cb-border);
+      border: 1.5px solid #6485A8;
       background: #fff;
       color: var(--cb-navy);
     }
@@ -144,27 +144,112 @@
 <body>
   <header class="err-header">
     <div class="err-header-inner">
-      <a class="err-brand" href="/WebMinhDuc/">
+      <a id="err-brand-link" class="err-brand" href="/WebMinhDuc/">
         <img src="/WebMinhDuc/assets/minh-duc-logo-transparent.webp" alt="Minh Đức Vina" width="76" height="54">
         <span>CÔNG TY TNHH NHÂN LỰC MINH ĐỨC VINA</span>
       </a>
-      <a class="err-header-link" href="/WebMinhDuc/contact">Liên hệ hỗ trợ</a>
+      <a id="err-header-contact" class="err-header-link" href="/WebMinhDuc/contact">Liên hệ hỗ trợ</a>
     </div>
   </header>
   <main class="err-main">
     <section class="err-card" aria-labelledby="err-heading">
       <p class="err-code">HTTP 404</p>
       <h1 id="err-heading">Không tìm thấy trang</h1>
-      <p>Đường dẫn bạn truy cập không tồn tại hoặc đã được chuyển vị trí. Hãy trở về trang chủ hoặc khám phá cơ hội việc làm và dịch vụ tại Minh Đức Vina.</p>
-      <nav class="err-actions" aria-label="Điều hướng khôi phục">
-        <a class="err-btn err-btn--primary" href="/WebMinhDuc/">Về trang chủ Minh Đức</a>
-        <a class="err-btn" href="/WebMinhDuc/jobs">Khám phá việc làm</a>
-        <a class="err-btn" href="/WebMinhDuc/contact">Liên hệ tư vấn</a>
+      <p id="err-body">Đường dẫn bạn truy cập không tồn tại hoặc đã được chuyển vị trí. Hãy trở về trang chủ hoặc khám phá cơ hội việc làm và dịch vụ tại Minh Đức Vina.</p>
+      <nav id="err-actions" class="err-actions" aria-label="Điều hướng khôi phục">
+        <a id="err-btn-home" class="err-btn err-btn--primary" href="/WebMinhDuc/">Về trang chủ Minh Đức</a>
+        <a id="err-btn-jobs" class="err-btn" href="/WebMinhDuc/jobs">Khám phá việc làm</a>
+        <a id="err-btn-contact" class="err-btn" href="/WebMinhDuc/contact">Liên hệ tư vấn</a>
       </nav>
     </section>
   </main>
   <footer class="err-footer">
     © 2026 Công ty TNHH Nhân lực Minh Đức Vina · MST: 2400877085 · Prototype
   </footer>
+  <script>
+    (function () {
+      try {
+        var home = '/WebMinhDuc/';
+        var p = window.location.pathname || '/';
+        var rel = home !== '/' && p.indexOf(home) === 0 ? p.slice(home.length) : p.replace(/^\/+/, '');
+        var seg = rel.split('/')[0];
+        var COPY = {
+          en: {
+            lang: 'en',
+            title: 'Page not found | Minh Đức Vina',
+            heading: 'Page not found',
+            body: 'Return to the home page or explore job opportunities.',
+            navLabel: 'Recovery navigation',
+            home: 'Back to home',
+            jobs: 'Find jobs',
+            contact: 'Contact'
+          },
+          zh: {
+            lang: 'zh-Hans',
+            title: '找不到页面 | Minh Đức Vina',
+            heading: '找不到页面',
+            body: '请返回首页或浏览就业机会。',
+            navLabel: '导航恢复',
+            home: '返回首页',
+            jobs: '找工作',
+            contact: '联系我们'
+          },
+          ko: {
+            lang: 'ko',
+            title: '페이지를 찾을 수 없습니다 | Minh Đức Vina',
+            heading: '페이지를 찾을 수 없습니다',
+            body: '홈으로 돌아가거나 채용 기회를 살펴보세요.',
+            navLabel: '복구 탐색',
+            home: '홈으로',
+            jobs: '일자리 찾기',
+            contact: '문의'
+          },
+          ja: {
+            lang: 'ja',
+            title: 'ページが見つかりません | Minh Đức Vina',
+            heading: 'ページが見つかりません',
+            body: 'トップページに戻るか、求人情報をご覧ください。',
+            navLabel: '復旧ナビゲーション',
+            home: 'ホームへ戻る',
+            jobs: '仕事を探す',
+            contact: 'お問い合わせ'
+          }
+        };
+        if (!Object.prototype.hasOwnProperty.call(COPY, seg)) return;
+        var entry = COPY[seg];
+        var prefix = home + seg;
+        document.documentElement.lang = entry.lang;
+        document.title = entry.title;
+        var headingEl = document.getElementById('err-heading');
+        var bodyEl = document.getElementById('err-body');
+        var navEl = document.getElementById('err-actions');
+        var brandLink = document.getElementById('err-brand-link');
+        var headerContact = document.getElementById('err-header-contact');
+        var btnHome = document.getElementById('err-btn-home');
+        var btnJobs = document.getElementById('err-btn-jobs');
+        var btnContact = document.getElementById('err-btn-contact');
+        if (headingEl) headingEl.textContent = entry.heading;
+        if (bodyEl) bodyEl.textContent = entry.body;
+        if (navEl) navEl.setAttribute('aria-label', entry.navLabel);
+        if (brandLink) brandLink.setAttribute('href', prefix + '/');
+        if (headerContact) {
+          headerContact.textContent = entry.contact;
+          headerContact.setAttribute('href', prefix + '/contact');
+        }
+        if (btnHome) {
+          btnHome.textContent = entry.home;
+          btnHome.setAttribute('href', prefix + '/');
+        }
+        if (btnJobs) {
+          btnJobs.textContent = entry.jobs;
+          btnJobs.setAttribute('href', prefix + '/jobs');
+        }
+        if (btnContact) {
+          btnContact.textContent = entry.contact;
+          btnContact.setAttribute('href', prefix + '/contact');
+        }
+      } catch (e) {}
+    })();
+  </script>
 </body>
 </html>

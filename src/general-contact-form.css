@@ -7,8 +7,8 @@ form.contact-form.mdv-general-form {
   --mdv-form-ink: #1E293B;
   --mdv-form-placeholder: #5B6B7F;
   --mdv-form-meta: #475569;
-  --mdv-form-border: #CBD5E1;
-  --mdv-form-border-hover: #94A3B8;
+  --mdv-form-border: var(--pub-form-border-interactive, #6485A8);
+  --mdv-form-border-hover: var(--cb-blue-primary, #1764C7);
   --mdv-form-surface: #F8FAFC;
   --mdv-form-focus: var(--cb-blue-primary, #1764C7);
   font-family: var(--pub-font-text, inherit);

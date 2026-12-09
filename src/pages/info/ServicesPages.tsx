@@ -735,7 +735,7 @@ export function ServicePage() {
                     alt={service.alt}
                     loading="eager"
                     fetchPriority="high"
-                    decoding="sync"
+                    decoding="async"
                   />
                 </figure>
                 <ul>
@@ -773,7 +773,7 @@ export function ServicePage() {
                         alt={heroV6.alt ? t(heroV6.alt) : service.alt}
                         loading="eager"
                         fetchPriority="high"
-                        decoding="sync"
+                        decoding="async"
                       />
                     </picture>
                   ) : (
@@ -786,7 +786,7 @@ export function ServicePage() {
                       alt={service.alt}
                       loading="eager"
                       fetchPriority="high"
-                      decoding="sync"
+                      decoding="async"
                     />
                   )}
                 </figure>
@@ -885,7 +885,7 @@ export function ServicePage() {
                     width={capPhotoResponsive?.width ?? 1280}
                     height={capPhotoResponsive?.height ?? 720}
                     alt={bp.capabilitiesPhotoAlt}
-                    loading="eager"
+                    loading="lazy"
                     decoding="async"
                   />
                 </figure>
@@ -1114,8 +1114,8 @@ export function ServicePage() {
                         width={1200}
                         height={900}
                         alt={bp.capabilitiesPhotoAlt}
-                        loading="eager"
-                        decoding="sync"
+                        loading="lazy"
+                        decoding="async"
                       />
                     </picture>
                   ) : (
@@ -1127,8 +1127,8 @@ export function ServicePage() {
                       width={capPhotoResponsive?.width ?? 1280}
                       height={capPhotoResponsive?.height ?? 720}
                       alt={bp.capabilitiesPhotoAlt}
-                      loading="eager"
-                      decoding="sync"
+                      loading="lazy"
+                      decoding="async"
                     />
                   )}
                   <ul className="cb-capabilities-overlay">

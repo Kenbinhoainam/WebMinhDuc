@@ -136,8 +136,9 @@ function ServiceCard({
     height={imgHeight}
     sizes={isHome ? homeSizes : '(max-width: 639px) calc(100vw - 40px), (max-width: 1023px) 44vw, (max-width: 1500px) 30vw, 430px'}
     alt=""
-    loading="eager"
-    decoding="sync"
+    loading="lazy"
+    decoding="async"
+    fetchPriority={isHome ? 'low' : undefined}
     draggable={false}
     onLoad={event => { event.currentTarget.hidden = false; }}
     onError={event => {

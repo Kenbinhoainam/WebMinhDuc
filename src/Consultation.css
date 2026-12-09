@@ -85,7 +85,7 @@
   min-width: 0;
   min-height: 48px;
   padding: 10px 13px;
-  border: 1px solid var(--cb-border-strong, #849bb2);
+  border: 1px solid var(--pub-form-border-interactive, #6485A8);
   border-radius: 4px;
   background: #fff;
   color: var(--md-ink);
@@ -102,7 +102,7 @@
   gap: 7px;
   min-height: 48px;
   padding: 8px 4px;
-  border: 1px solid var(--cb-border-subtle, #9aacc0);
+  border: 1px solid var(--pub-form-border-interactive, #6485A8);
   background: #fff;
   border-radius: 4px;
   font-weight: 650;

@@ -63,5 +63,8 @@ try {
  const aboutCss=await readFile('src/home-about.css','utf8');
  assert.match(aboutCss,/transform:\s*translateY\(var\(--pub-shift-stat(?:\s*,\s*100px)?\)\)/,'stat cards enter from vertical lift inside single group frame');
  assert.match(aboutCss,/@media\s*\(prefers-reduced-motion:\s*reduce\)/,'about CSS explicitly collapses transitions on reduced motion');
+ const homeAboutTsx=await readFile('src/HomeAbout.tsx','utf8');
+ assert.match(homeAboutTsx,/<RevealFrame\b[^>]*delayMs=\{300\}[^>]*className="pub-stats-frame"/,'HomeAbout stat frame preserves 300ms RevealFrame reveal delay');
+ assert.match(homeAboutTsx,/<AnimatedNumberGroup\b[^>]*duration=\{4000\}[^>]*delayMs=\{200\}[^>]*staggerMs=\{600\}[^>]*trigger="bottom"/,'HomeAbout counters preserve PO-approved 200/600/4000 bottom-triggered timing (not Option A)');
  console.log('PASS home motion: five locales, click-to-load intro video card, expo-out PO-confirmed stats and reduced-motion guards');
 } finally {await rm(temp,{recursive:true,force:true})}

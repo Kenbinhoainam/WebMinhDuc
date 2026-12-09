@@ -219,8 +219,8 @@ function OpenLetterSection({preview}: {preview?: BridgeAboutCorporateData['openL
               width={400}
               height={580}
               alt="Chân dung đại diện ban lãnh đạo Công ty TNHH Nhân lực Minh Đức Vina"
-              loading="eager"
-              decoding="sync"
+              loading="lazy"
+              decoding="async"
             />
           </figure>
         </RevealFrame>
@@ -470,8 +470,8 @@ function VisionMissionSection({preview}: {preview?: BridgeAboutCorporateData | n
                   alt="Đội ngũ tư vấn Minh Đức Vina trao đổi phương án nhân sự cùng doanh nghiệp"
                   width={1200}
                   height={900}
-                  loading="eager"
-                  decoding="sync"
+                  loading="lazy"
+                  decoding="async"
                 />
               </picture>
             </div>
@@ -482,8 +482,8 @@ function VisionMissionSection({preview}: {preview?: BridgeAboutCorporateData | n
                 alt="Nhân sự Minh Đức trao đổi và rà soát tài liệu hỗ trợ tại văn phòng"
                 width={1280}
                 height={720}
-                loading="eager"
-                decoding="sync"
+                loading="lazy"
+                decoding="async"
               />
             </div>
 
@@ -596,8 +596,8 @@ function AboutLeadership({preview}: {preview?: BridgeAboutCorporateData['leaders
                         width={480}
                         height={600}
                         alt={leader.alt}
-                        loading="eager"
-                        decoding="sync"
+                        loading="lazy"
+                        decoding="async"
                       />
                     </div>
                     <div className="leader-card-scrim" aria-hidden="true" />
@@ -731,8 +731,8 @@ function AboutCertifications() {
                       width={cert.width}
                       height={cert.height}
                       alt={cert.alt}
-                      loading="eager"
-                      decoding="sync"
+                      loading="lazy"
+                      decoding="async"
                     />
                   </div>
                   <h3>{cert.title}</h3>
@@ -816,7 +816,7 @@ export function AboutPage() {
               alt=""
               loading="eager"
               fetchPriority="high"
-              decoding="sync"
+              decoding="async"
             />
           </picture>
           <div className="about-profile-scrim" />

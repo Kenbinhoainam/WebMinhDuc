@@ -258,7 +258,7 @@ function FeaturedNews({
                 <Link className="ed-feature-side-link" to={articleHref(item.slug) + (demoPreview ? '?demoPreview=1' : '')} state={{archive}}>
                   {item.image && (
                     <div className="ed-feature-side-thumb">
-                      <EditorialImage image={item.image} sizes="192px" decorative loading="eager"/>
+                      <EditorialImage image={item.image} sizes="192px" decorative loading="lazy"/>
                     </div>
                   )}
                   <div className="ed-feature-side-body">
@@ -332,7 +332,7 @@ export function NewsPage({entries}: {entries?: readonly ArticleSummary[]} = {}) 
       <h2 ref={resultsHeading} id="news-listings" tabIndex={-1}>BÀI VIẾT MỚI NHẤT</h2>
       <p className="info-result-count ed-result" aria-live="polite">{filtered.length} bài viết · Trang {page}/{totalPages}</p>
       <div className="info-news-grid ed-archive">{filtered.slice((page - 1) * ARCHIVE_PAGE_SIZE, page * ARCHIVE_PAGE_SIZE).map(article =>
-        <RoutedEditorialCard key={article.slug} article={article} href={articleHref(article.slug) + (demoPreview ? '?demoPreview=1' : '')} locale={locale} variant="archive" archive={url} eagerImage={page === 1}/>)}</div>
+        <RoutedEditorialCard key={article.slug} article={article} href={articleHref(article.slug) + (demoPreview ? '?demoPreview=1' : '')} locale={locale} variant="archive" archive={url}/>)}</div>
       {filtered.length === 0 && <p>Chưa có bài trong chuyên mục này. <button className="ed-control" onClick={() => update({category:null, page:null})}>Xem tất cả</button></p>}
       {totalPages > 1 && <nav className="info-pagination ed-pagination" aria-label="Phân trang tin tức">
         <button type="button" aria-label="Trang trước" disabled={page === 1} onClick={() => changePage(page - 1)}><ChevronLeft size={18}/></button>
@@ -649,7 +649,7 @@ function ArticleReader({article, allPublished, publishedVersion, demoPreview}: {
     {newest.length > 0 && <section className="ed-reader-latest" aria-labelledby="reader-latest-title">
       <h2 id="reader-latest-title">{t({vi:'Bài viết mới',en:'Latest articles',zh:'最新文章',ko:'최신 글',ja:'新着記事'})}</h2>
       <div className="ed-reader-latest-grid">
-        <ReaderLinks items={newest} locale={locale} archive={archive} imageSizes="(max-width: 700px) calc(100vw - 40px), 560px" eagerImage demoPreview={demoPreview}/>
+        <ReaderLinks items={newest} locale={locale} archive={archive} imageSizes="(max-width: 700px) 24vw, (max-width: 1279px) 31vw, 388px" demoPreview={demoPreview}/>
       </div>
     </section>}
   </div></div>;
@@ -792,7 +792,7 @@ export function EventsPage({entries}: {entries?: readonly ArticleSummary[]} = {}
       <h2 ref={resultsHeading} id="event-listings" tabIndex={-1}>HOẠT ĐỘNG MỚI NHẤT</h2>
       <p className="info-result-count ed-result" aria-live="polite">{filtered.length} bài viết · Trang {page}/{totalPages}</p>
       <div className="info-news-grid ed-archive">{filtered.slice((page - 1) * ARCHIVE_PAGE_SIZE, page * ARCHIVE_PAGE_SIZE).map(article =>
-        <RoutedEditorialCard key={article.slug} article={article} href={articleHref(article.slug) + (demoPreview ? '?demoPreview=1' : '')} locale={locale} variant="archive" archive={url} eagerImage={page === 1}/>)}</div>
+        <RoutedEditorialCard key={article.slug} article={article} href={articleHref(article.slug) + (demoPreview ? '?demoPreview=1' : '')} locale={locale} variant="archive" archive={url}/>)}</div>
       {filtered.length === 0 && <p>Chưa có bài hoạt động trong nhóm này. <button type="button" className="ed-control" onClick={() => update({topic: null, page: null})}>Xem tất cả</button></p>}
       {totalPages > 1 && <nav className="info-pagination ed-pagination" aria-label="Phân trang hoạt động Minh Đức">
         <button type="button" aria-label="Trang trước" disabled={page === 1} onClick={() => changePage(page - 1)}><ChevronLeft size={18}/></button>
@@ -829,8 +829,8 @@ export function EventPage() {
         <a className="ed-control" href={'tel:' + contact.tel}><Phone size={17}/>Gọi hỏi thông tin <span>{contact.phone}</span></a></section>
       <section aria-labelledby="gallery" className="ed-section ed-gallery"><h2 id="gallery" tabIndex={-1}>Ảnh tư liệu hoạt động</h2><p>Ảnh do Minh Đức cung cấp từ các hoạt động khác.</p>
         <div className="ed-gallery-grid">
-          <RevealFrame effect="media"><figure><img src="/WebMinhDuc/assets/minhduc-v16/community.webp" alt="Mọi người chụp ảnh cùng nhau trong một hoạt động ngoài trời" {...responsiveImage('/WebMinhDuc/assets/minhduc-v16/community.webp', '(max-width: 700px) 92vw, (max-width: 1279px) 46vw, 588px')} loading="eager" decoding="async"/><figcaption>Kết nối cộng đồng</figcaption></figure></RevealFrame>
-          <RevealFrame effect="media" delay={1}><figure><img src="/WebMinhDuc/assets/minhduc-v16/team-yearend.webp" alt="Tập thể Minh Đức chụp ảnh trong buổi gặp mặt cuối năm" {...responsiveImage('/WebMinhDuc/assets/minhduc-v16/team-yearend.webp', '(max-width: 700px) 92vw, (max-width: 1279px) 46vw, 588px')} loading="eager" decoding="async"/><figcaption>Buổi gặp mặt cuối năm</figcaption></figure></RevealFrame>
+          <RevealFrame effect="media"><figure><img src="/WebMinhDuc/assets/minhduc-v16/community.webp" alt="Mọi người chụp ảnh cùng nhau trong một hoạt động ngoài trời" {...responsiveImage('/WebMinhDuc/assets/minhduc-v16/community.webp', '(max-width: 700px) 92vw, (max-width: 1279px) 46vw, 588px')} loading="lazy" decoding="async"/><figcaption>Kết nối cộng đồng</figcaption></figure></RevealFrame>
+          <RevealFrame effect="media" delay={1}><figure><img src="/WebMinhDuc/assets/minhduc-v16/team-yearend.webp" alt="Tập thể Minh Đức chụp ảnh trong buổi gặp mặt cuối năm" {...responsiveImage('/WebMinhDuc/assets/minhduc-v16/team-yearend.webp', '(max-width: 700px) 92vw, (max-width: 1279px) 46vw, 588px')} loading="lazy" decoding="async"/><figcaption>Buổi gặp mặt cuối năm</figcaption></figure></RevealFrame>
         </div>
       </section>
       <section aria-labelledby="other-events" className="ed-section"><h2 id="other-events" tabIndex={-1}>Sự kiện khác</h2><div className="ed-event-list">{events.filter(item => item.slug !== slug).map(item => <EventLine key={item.slug} event={item} archiveQuery={archiveQuery}/>)}</div>

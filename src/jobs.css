@@ -234,7 +234,7 @@ body:has(.jobs-detail-section) {
 .jobs-directory .jobs-filters--blue-band .jobs-filter-field input,
 .jobs-directory .jobs-filters--blue-band .jobs-filter-field select {
   background: #ffffff;
-  border-color: rgba(255, 255, 255, 0.35);
+  border-color: var(--pub-form-border-interactive, #6485A8);
   min-height: 44px;
   border-radius: 8px;
 }
@@ -417,7 +417,7 @@ body:has(.jobs-detail-section) {
   min-width: 0;
   height: 46px;
   background: #F8FBFF;
-  border: 1px solid var(--cb-border-strong, #A8CBEB);
+  border: 1px solid var(--pub-form-border-interactive, #6485A8);
   border-radius: 10px;
   padding: 0 12px;
   color: var(--cb-navy, #09234F);
@@ -1536,7 +1536,7 @@ body:has(.jobs-detail-section) {
   min-height: 46px;
   padding: 10px 14px 10px 38px;
   border-radius: var(--pub-radius-input, 10px);
-  border: 1.5px solid var(--cb-border-strong, #A7CBEF);
+  border: 1.5px solid var(--pub-form-border-interactive, #6485A8);
   background: var(--mdv-form-bg, var(--pub-form-bg, #ffffff));
   color: var(--cb-navy, #09234F);
   font-family: var(--pub-font-body, sans-serif);
