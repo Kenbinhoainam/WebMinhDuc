@@ -104,6 +104,19 @@
   --pub-shift-stat: 100px;
   --pub-stagger: 200ms;
   --pub-rail-slide: 450ms;
+  --pub-dur-productive-fast: 120ms;
+  --pub-dur-productive: 180ms;
+  --pub-ease-productive: cubic-bezier(0.2, 0, 0.38, 0.9);
+  --pub-control-h-md: 44px;
+  --pub-control-h-lg: 48px;
+  --pub-form-bg: #FFFFFF;
+  --pub-form-border: #A7CBEF;
+  --pub-form-label: #20252C;
+  --pub-form-required: #D51F35;
+  --pub-form-error-ink: #B42318;
+  --pub-form-error-border: #DC2626;
+  --pub-form-error-bg: #FFF8F8;
+  --pub-stat-sup-top: -0.48em;
 }
 
 /* Scoped Public HR2B motion tokens (keeps :root brand-colors & Locked Header untouched) */
@@ -160,6 +173,8 @@
     --pub-shift-stat: 0px;
     --pub-stagger: 0ms;
     --pub-rail-slide: 0ms;
+    --pub-dur-productive-fast: 0ms;
+    --pub-dur-productive: 0ms;
   }
   .pub-type,
   .site-header ~ main#main {
@@ -172,23 +187,23 @@
   }
 }
 
-/* CJK / Korean fallback stacks keep Montserrat & Be Vietnam Pro first for Latin & tabular digits */
+/* CJK / Korean fallback stacks keep Fallback metrics intact and prioritize script faces before Inter/Roboto */
 html[lang="zh-Hans"] {
-  --pub-font-text: 'Be Vietnam Pro', 'Inter', 'Roboto', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+  --pub-font-text: 'Be Vietnam Pro', 'Be Vietnam Pro Fallback', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', 'Inter', 'Roboto', system-ui, sans-serif;
   --pub-font-body: var(--pub-font-text);
-  --pub-font-heading: 'Montserrat', 'Be Vietnam Pro', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+  --pub-font-heading: 'Montserrat', 'Montserrat Fallback', 'Be Vietnam Pro', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
 }
 
 html[lang="ko"] {
-  --pub-font-text: 'Be Vietnam Pro', 'Inter', 'Roboto', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
+  --pub-font-text: 'Be Vietnam Pro', 'Be Vietnam Pro Fallback', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Inter', 'Roboto', system-ui, sans-serif;
   --pub-font-body: var(--pub-font-text);
-  --pub-font-heading: 'Montserrat', 'Be Vietnam Pro', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
+  --pub-font-heading: 'Montserrat', 'Montserrat Fallback', 'Be Vietnam Pro', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
 }
 
 html[lang="ja"] {
-  --pub-font-text: 'Be Vietnam Pro', 'Inter', 'Roboto', 'Noto Sans JP', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', system-ui, sans-serif;
+  --pub-font-text: 'Be Vietnam Pro', 'Be Vietnam Pro Fallback', 'Noto Sans JP', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', 'Inter', 'Roboto', system-ui, sans-serif;
   --pub-font-body: var(--pub-font-text);
-  --pub-font-heading: 'Montserrat', 'Be Vietnam Pro', 'Noto Sans JP', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', system-ui, sans-serif;
+  --pub-font-heading: 'Montserrat', 'Montserrat Fallback', 'Be Vietnam Pro', 'Noto Sans JP', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', system-ui, sans-serif;
 }
 
 /* Locked Header typography isolation: keep Roboto/Inter on .site-header across all 5 locales */
@@ -240,6 +255,7 @@ html:is([lang="zh-Hans"], [lang="ko"], [lang="ja"]) .pub-type {
 
 html:is([lang="zh-Hans"], [lang="ko"], [lang="ja"]) .pub-type :is(h1, h2, h3, h4) {
   letter-spacing: 0;
+  line-height: 1.32;
 }
 
 html:is([lang="zh-Hans"], [lang="ko"], [lang="ja"]) .pub-type :is(.pub-eyebrow, .pub-news-colhead, .pub-footer-heading) {
@@ -408,6 +424,13 @@ html[lang="ko"] .pub-type {
   letter-spacing: -0.015em;
 }
 
-html:is([lang="zh-Hans"], [lang="ko"], [lang="ja"]) .site-header ~ main#main > :not(.home-hero):not(.pub-type) :is(h1, h2, h3) {
+html:is([lang="zh-Hans"], [lang="zh"], [lang="ko"], [lang="ja"]) .site-header ~ main#main > :not(.home-hero) :is(.md-page-masthead h1, .ed-story .ed-story-head h1, .cb-svc-hero h1, .cb-svc-hero-title, h1, h2, h3) {
   letter-spacing: 0;
+  line-height: 1.32;
+}
+
+.mdv-required-star,
+form.contact-form label .mdv-required-star {
+  color: var(--mdv-form-required, var(--pub-form-required, #D51F35));
+  font-weight: 700;
 }

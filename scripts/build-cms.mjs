@@ -132,11 +132,13 @@ async function main() {
 
   const publicHome = hostingBase ? `${hostingBase}/` : '/';
   const cmsBaseNoSlash = `${hostingBase}/admin-demo`;
-  await writeFile(
-    join('dist', '404.html'),
-    `<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Không tìm thấy trang | Minh Đức Vina</title><script>(function(){try{var p=location.pathname||'/';var q=location.search||'';var h=location.hash||'';var cb=${JSON.stringify(cmsBaseNoSlash)};if(p===cb||p.indexOf(cb+'/')===0){sessionStorage.setItem('mdv.cms.spa_redirect',p+q+h);location.replace(${JSON.stringify(CMS_BASE_PATH)});return;}if(new URLSearchParams(q).get('demoPreview')==='1'){var hb=${JSON.stringify(hostingBase)};var rel=hb&&p.indexOf(hb)===0?p.slice(hb.length):p;var m=rel.match(/^\\/(en|zh|ko|ja)(?:\\/|$)/);var lp=m?'/'+m[1]:'';var dest=rel.indexOf('/news/')>=0?hb+lp+'/news/?demoPreview=1':rel.indexOf('/jobs/')>=0?hb+lp+'/jobs/?demoPreview=1':rel.indexOf('/about-us')>=0?hb+lp+'/about-us/?demoPreview=1':rel.indexOf('/education')>=0?hb+lp+'/education/?demoPreview=1':hb+lp+'/?demoPreview=1';sessionStorage.setItem('mdv.public.spa_redirect',p+q+h);location.replace(dest);}}catch(e){}})();</script></head><body><main><h1>Không tìm thấy trang</h1><a href="${publicHome}">Về trang chủ Minh Đức</a></main></body></html>`,
-    'utf8',
-  );
+  const redirectScript = `<script>(function(){try{var p=location.pathname||'/';var q=location.search||'';var h=location.hash||'';var cb=${JSON.stringify(cmsBaseNoSlash)};if(p===cb||p.indexOf(cb+'/')===0){sessionStorage.setItem('mdv.cms.spa_redirect',p+q+h);location.replace(${JSON.stringify(CMS_BASE_PATH)});return;}if(new URLSearchParams(q).get('demoPreview')==='1'){var hb=${JSON.stringify(hostingBase)};var rel=hb&&p.indexOf(hb)===0?p.slice(hb.length):p;var m=rel.match(/^\\/(en|zh|ko|ja)(?:\\/|$)/);var lp=m?'/'+m[1]:'';var dest=rel.indexOf('/news/')>=0?hb+lp+'/news/?demoPreview=1':rel.indexOf('/jobs/')>=0?hb+lp+'/jobs/?demoPreview=1':rel.indexOf('/about-us')>=0?hb+lp+'/about-us/?demoPreview=1':rel.indexOf('/education')>=0?hb+lp+'/education/?demoPreview=1':hb+lp+'/?demoPreview=1';sessionStorage.setItem('mdv.public.spa_redirect',p+q+h);location.replace(dest);}}catch(e){}})();</script>`;
+  const template404 = (await readFile(join('public', '404.html'), 'utf8'))
+    .replaceAll('/WebMinhDuc/', publicHome);
+  const final404 = template404.includes('</head>')
+    ? template404.replace('</head>', `  ${redirectScript}\n</head>`)
+    : `<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>Không tìm thấy trang | Minh Đức Vina</title>${redirectScript}</head><body><main><h1>Không tìm thấy trang</h1><a href="${publicHome}">Về trang chủ Minh Đức</a></main></body></html>`;
+  await writeFile(join('dist', '404.html'), final404, 'utf8');
 
   // Preserve Vite client manifest outside dist/ for internal preload tests while stripping .vite/ from shipped artifact
   const viteManifestPath = join('dist', '.vite', 'manifest.json');

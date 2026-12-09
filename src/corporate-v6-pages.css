@@ -527,11 +527,13 @@
   background: transparent;
   border: 0;
   box-shadow: none;
-  transition: transform 180ms ease;
+  transition: transform var(--pub-dur-productive, 180ms) var(--pub-ease-productive, cubic-bezier(0.2, 0, 0.38, 0.9));
 }
 
-.cb-setup-pillar-card:hover {
-  transform: translateX(2px);
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .cb-setup-pillar-card:hover {
+    transform: translateX(2px);
+  }
 }
 
 .cb-setup-pillar-body {
@@ -592,9 +594,9 @@
 }
 
 @media (min-width: 960px) {
-  /* Align 5 row centers strictly to SVG disc cy = 74, 152, 230, 308, 386 (78px pitch starting after 35px top offset) */
+  /* Align 5 row centers strictly to disc side-wall midlines cy + 10 = 84, 162, 240, 318, 396 */
   .cb-setup-pillars {
-    padding-top: 35px;
+    padding-top: 45px;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     grid-template-rows: repeat(5, 78px);
     gap: 0 28px;
@@ -635,7 +637,7 @@
   .cb-setup-pillar-card--step-0::before,
   .cb-setup-pillar-card--step-2::before,
   .cb-setup-pillar-card--step-4::before {
-    width: 56px;
+    width: 52px;
   }
 
   .cb-setup-pillar-card--step-1::before,
@@ -796,11 +798,11 @@
   align-items: center;
   gap: 12px;
   justify-self: start;
-  min-height: 48px;
-  padding: 6px 4px;
-  border-radius: 10px;
-  background: transparent;
-  border: 0;
+  min-height: 58px;
+  padding: 10px 18px;
+  border-radius: 12px;
+  background: #ffffff;
+  border: 1px solid var(--cb-border, #CFE2F5);
   color: var(--cb-navy, #09234F);
   text-decoration: none;
 }
@@ -835,7 +837,7 @@
 .cb-pager-link--next {
   justify-self: end;
   justify-content: flex-end;
-  min-height: 52px;
+  min-height: 58px;
   padding: 10px 18px;
   border-radius: 12px;
   background: linear-gradient(135deg, #1E79EE 0%, #1055C9 100%);
@@ -864,7 +866,7 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  min-height: 46px;
+  min-height: 48px;
   padding: 8px 18px;
   border-radius: 999px;
   background: #ffffff;

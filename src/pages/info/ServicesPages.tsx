@@ -122,7 +122,7 @@ export function ServiceCustomers({logosAfter = false, hidePartners = false}: {lo
           ))}
         </div>
         <div className="service-stories-controls">
-          <button className="btn btn-secondary" type="button" aria-controls={railId} onClick={() => setPaused(value => !value)}>
+          <button className="btn btn-secondary" type="button" aria-controls={railId} aria-pressed={paused} onClick={() => setPaused(value => !value)}>
             {paused ? playLabel : pauseLabel}
           </button>
         </div>
@@ -256,15 +256,16 @@ function CompactSetupContact({service}: {service: string}) {
               </button>
             </div>
           ) : (
-            <form ref={formRef} className="cb-setup-compact-form" onInput={recheckField} onChange={recheckField} onSubmit={submit} noValidate>
+            <form ref={formRef} className="cb-setup-compact-form" onInput={recheckField} onChange={recheckField} onSubmit={submit} aria-describedby={`${id}-requirements`} noValidate>
+              <p id={`${id}-requirements`} className="form-requirements">Các trường có dấu * là bắt buộc.</p>
               <div className="cb-compact-row">
                 <label className="cb-compact-field">
-                  <span>Họ và tên <span aria-hidden="true">*</span></span>
+                  <span>Họ và tên <span className="mdv-required-star" aria-hidden="true">*</span></span>
                   <input name="name" type="text" required autoComplete="name" {...errProps('name')} />
                   {errors.name && <small id={`${id}-name-error`} className="cb-field-err" role="alert">{errors.name}</small>}
                 </label>
                 <label className="cb-compact-field">
-                  <span>Số điện thoại <span aria-hidden="true">*</span></span>
+                  <span>Số điện thoại <span className="mdv-required-star" aria-hidden="true">*</span></span>
                   <input name="phone" type="tel" required autoComplete="tel" {...errProps('phone')} />
                   {errors.phone && <small id={`${id}-phone-error`} className="cb-field-err" role="alert">{errors.phone}</small>}
                 </label>
@@ -282,7 +283,7 @@ function CompactSetupContact({service}: {service: string}) {
               </div>
               <div className="cb-compact-row">
                 <label className="cb-compact-field">
-                  <span>Địa điểm làm việc <span aria-hidden="true">*</span></span>
+                  <span>Địa điểm làm việc <span className="mdv-required-star" aria-hidden="true">*</span></span>
                   <input name="location" type="text" required placeholder="Tỉnh thành / KCN" {...errProps('location')} />
                   {errors.location && <small id={`${id}-location-error`} className="cb-field-err" role="alert">{errors.location}</small>}
                 </label>
@@ -296,7 +297,7 @@ function CompactSetupContact({service}: {service: string}) {
                 </label>
               </div>
               <label className="cb-compact-field">
-                <span>Nhu cầu cụ thể <span aria-hidden="true">*</span></span>
+                <span>Nhu cầu cụ thể <span className="mdv-required-star" aria-hidden="true">*</span></span>
                 <textarea name="notes" rows={3} required {...errProps('notes')} />
                 {errors.notes && <small id={`${id}-notes-error`} className="cb-field-err" role="alert">{errors.notes}</small>}
               </label>
@@ -457,16 +458,17 @@ function AdmissionsCoopBand() {
               </button>
             </div>
           ) : (
-            <form ref={formRef} className="cb-admissions-coop-form" onInput={recheckField} onChange={recheckField} onSubmit={submitCoop} noValidate>
+            <form ref={formRef} className="cb-admissions-coop-form" onInput={recheckField} onChange={recheckField} onSubmit={submitCoop} aria-describedby={`${id}-coop-req`} noValidate>
               <h3>{isPartnership ? 'Đăng ký hợp tác & liên kết (F01)' : 'Đăng ký tư vấn tuyển sinh (F05)'}</h3>
+              <p id={`${id}-coop-req`} className="form-requirements">Các trường có dấu * là bắt buộc.</p>
               <div className="cb-compact-row">
                 <label className="cb-compact-field">
-                  <span>Họ và tên <span aria-hidden="true">*</span></span>
+                  <span>Họ và tên <span className="mdv-required-star" aria-hidden="true">*</span></span>
                   <input name="name" type="text" required autoComplete="name" {...errProps('name')} />
                   {errors.name && <small id={`${id}-coop-name-error`} className="cb-field-err" role="alert">{errors.name}</small>}
                 </label>
                 <label className="cb-compact-field">
-                  <span>Số điện thoại <span aria-hidden="true">*</span></span>
+                  <span>Số điện thoại <span className="mdv-required-star" aria-hidden="true">*</span></span>
                   <input name="phone" type="tel" required autoComplete="tel" {...errProps('phone')} />
                   {errors.phone && <small id={`${id}-coop-phone-error`} className="cb-field-err" role="alert">{errors.phone}</small>}
                 </label>
@@ -491,13 +493,13 @@ function AdmissionsCoopBand() {
               </label>
               {isPartnership && (
                 <label className="cb-compact-field">
-                  <span>Đơn vị / Tỉnh thành <span aria-hidden="true">*</span></span>
+                  <span>Đơn vị / Tỉnh thành <span className="mdv-required-star" aria-hidden="true">*</span></span>
                   <input name="location" type="text" required placeholder="Bắc Ninh / Trường đối tác / Doanh nghiệp" {...errProps('location')} />
                   {errors.location && <small id={`${id}-coop-location-error`} className="cb-field-err" role="alert">{errors.location}</small>}
                 </label>
               )}
               <label className="cb-compact-field">
-                <span>{isPartnership ? <>Nội dung hợp tác <span aria-hidden="true">*</span></> : 'Nội dung cần tư vấn'}</span>
+                <span>{isPartnership ? <>Nội dung hợp tác <span className="mdv-required-star" aria-hidden="true">*</span></> : 'Nội dung cần tư vấn'}</span>
                 <textarea name="notes" rows={2} required={isPartnership} {...errProps('notes')} />
                 {errors.notes && <small id={`${id}-coop-notes-error`} className="cb-field-err" role="alert">{errors.notes}</small>}
               </label>
@@ -536,7 +538,7 @@ function ServiceDecision({service}: {service: Service}) {
               width={1600}
               height={686}
               alt="Cố vấn và người học đang trao đổi thông tin chương trình học minh họa"
-              loading="lazy"
+              loading="eager"
               decoding="async"
             />
           </picture>
@@ -602,7 +604,7 @@ export function ServicePage() {
     ? <LocaleProvider value="vi"><span lang={lang}>{service.title}</span></LocaleProvider>
     : service.title;
   const heroResponsive = responsiveImage(service.image, '(max-width: 767px) calc(100vw - 40px), 540px');
-  const capPhotoResponsive = responsiveImage(bp.capabilitiesPhoto, '(max-width: 767px) calc(100vw - 40px), 520px');
+  const capPhotoResponsive = responsiveImage(bp.capabilitiesPhoto, '(max-width: 767px) calc(100vw - 40px), 720px');
   const heroSizes = '(max-width: 767px) 400px, 540px';
   const heroV6BySlug: Record<string, {stem: string; widths: readonly number[]; fallback: string; width: number; height: number; alt?: Translation}> = {
     'labor-supply': {
@@ -869,7 +871,7 @@ export function ServicePage() {
                     width={capPhotoResponsive?.width ?? 1280}
                     height={capPhotoResponsive?.height ?? 720}
                     alt={bp.capabilitiesPhotoAlt}
-                    loading="lazy"
+                    loading="eager"
                     decoding="async"
                   />
                 </figure>
@@ -1098,7 +1100,7 @@ export function ServicePage() {
                         width={1200}
                         height={900}
                         alt={bp.capabilitiesPhotoAlt}
-                        loading="lazy"
+                        loading="eager"
                         decoding="async"
                       />
                     </picture>
@@ -1111,7 +1113,7 @@ export function ServicePage() {
                       width={capPhotoResponsive?.width ?? 1280}
                       height={capPhotoResponsive?.height ?? 720}
                       alt={bp.capabilitiesPhotoAlt}
-                      loading="lazy"
+                      loading="eager"
                       decoding="async"
                     />
                   )}

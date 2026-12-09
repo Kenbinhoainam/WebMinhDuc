@@ -3,9 +3,8 @@ import {Link} from 'react-router-dom';
 import {EditorialCard} from './EditorialCard';
 import {selectContentLocale, type PublishedVersion} from './cms-demo-store';
 import type {ArticleSummary} from './editorial-data';
-import {RevealFrame} from './motion';
 
-const revealPhoto = (photo: ReactNode) => <RevealFrame effect="media" className="ed-row-photo">{photo}</RevealFrame>;
+const revealPhoto = (photo: ReactNode) => <div className="ed-row-photo">{photo}</div>;
 
 type PublishedArticle = Extract<PublishedVersion, {kind: 'article'}>;
 type RoutedEditorialCardProps = Omit<ComponentProps<typeof EditorialCard>, 'article' | 'contentLang' | 'renderLink' | 'renderArchivePhoto'> & {

@@ -231,7 +231,7 @@ function FeaturedNews({
         <h2 className="ed-feature-heading" id={headingId}>{heading}</h2>
       </div>
       <button ref={pauseControl} className="ed-control ed-feature-pause" type="button" aria-controls={trackId}
-        hidden={reduce} onClick={togglePause}>{paused ? 'Tiếp tục chuyển bài' : 'Tạm dừng chuyển bài'}</button>
+        aria-pressed={paused} hidden={reduce} onClick={togglePause}>{paused ? 'Tiếp tục chuyển bài' : 'Tạm dừng chuyển bài'}</button>
     </div>
     <div className="ed-feature-split">
       <div id={trackId} ref={track} className="editorial-feature-track" data-auto-rail role="region" aria-labelledby={headingId}
@@ -258,7 +258,7 @@ function FeaturedNews({
                 <Link className="ed-feature-side-link" to={articleHref(item.slug) + (demoPreview ? '?demoPreview=1' : '')} state={{archive}}>
                   {item.image && (
                     <div className="ed-feature-side-thumb">
-                      <EditorialImage image={item.image} sizes="96px" decorative loading="lazy"/>
+                      <EditorialImage image={item.image} sizes="192px" decorative loading="eager"/>
                     </div>
                   )}
                   <div className="ed-feature-side-body">
@@ -479,19 +479,20 @@ function ReaderConsultationCard({articleSlug, defaultService}: {articleSlug: str
           </div>
         </div>
       ) : (
-        <form ref={formRef} className="ed-reader-consult-form" onInput={recheckField} onChange={recheckField} onSubmit={handleSubmit} noValidate>
+        <form ref={formRef} className="ed-reader-consult-form" onInput={recheckField} onChange={recheckField} onSubmit={handleSubmit} aria-describedby={`${id}-rc-req`} noValidate>
+          <p id={`${id}-rc-req`} className="form-requirements">Các trường có dấu * là bắt buộc.</p>
           <label>
-            <span>Họ và tên <span aria-hidden="true">*</span></span>
+            <span>Họ và tên <span className="mdv-required-star" aria-hidden="true">*</span></span>
             <input name="name" type="text" required autoComplete="name" placeholder="Nhập họ và tên" {...errProps('name')}/>
             {errors.name && <small id={`${id}-rc-name-error`} className="ed-consult-err" role="alert">{errors.name}</small>}
           </label>
           <label>
-            <span>Số điện thoại <span aria-hidden="true">*</span></span>
+            <span>Số điện thoại <span className="mdv-required-star" aria-hidden="true">*</span></span>
             <input name="phone" type="tel" required autoComplete="tel" placeholder="Nhập số điện thoại" {...errProps('phone')}/>
             {errors.phone && <small id={`${id}-rc-phone-error`} className="ed-consult-err" role="alert">{errors.phone}</small>}
           </label>
           <label>
-            <span>Khu vực / Tỉnh thành <span aria-hidden="true">*</span></span>
+            <span>Khu vực / Tỉnh thành <span className="mdv-required-star" aria-hidden="true">*</span></span>
             <input name="location" type="text" required placeholder="VD: Bắc Ninh / Hải Phòng / Quảng Ninh" {...errProps('location')}/>
             {errors.location && <small id={`${id}-rc-location-error`} className="ed-consult-err" role="alert">{errors.location}</small>}
           </label>
@@ -502,7 +503,7 @@ function ReaderConsultationCard({articleSlug, defaultService}: {articleSlug: str
             </select>
           </label>
           <label>
-            <span>Nội dung cần tư vấn <span aria-hidden="true">*</span></span>
+            <span>Nội dung cần tư vấn <span className="mdv-required-star" aria-hidden="true">*</span></span>
             <textarea name="notes" rows={3} required placeholder="Nhập nhu cầu nhân lực hoặc câu hỏi của bạn" {...errProps('notes')}/>
             {errors.notes && <small id={`${id}-rc-notes-error`} className="ed-consult-err" role="alert">{errors.notes}</small>}
           </label>
@@ -547,10 +548,10 @@ function ReaderSection({section, index}: {section: Article['sections'][number]; 
   </section>;
 }
 
-function ReaderLinks({items, locale, archive, imageSizes, demoPreview}: {items: ArticleSummary[]; locale: Locale; archive: string; imageSizes?: string; demoPreview?: boolean}) {
+function ReaderLinks({items, locale, archive, imageSizes, eagerImage, demoPreview}: {items: ArticleSummary[]; locale: Locale; archive: string; imageSizes?: string; eagerImage?: boolean; demoPreview?: boolean}) {
   return items.map(item =>
     <RoutedEditorialCard key={item.slug} article={item} href={articleHref(item.slug) + (demoPreview ? '?demoPreview=1' : '')} locale={locale} variant="related" archive={archive}
-      imageSizes={imageSizes}/>
+      imageSizes={imageSizes} eagerImage={eagerImage}/>
   );
 }
 
@@ -648,7 +649,7 @@ function ArticleReader({article, allPublished, publishedVersion, demoPreview}: {
     {newest.length > 0 && <section className="ed-reader-latest" aria-labelledby="reader-latest-title">
       <h2 id="reader-latest-title">{t({vi:'Bài viết mới',en:'Latest articles',zh:'最新文章',ko:'최신 글',ja:'新着記事'})}</h2>
       <div className="ed-reader-latest-grid">
-        <ReaderLinks items={newest} locale={locale} archive={archive} imageSizes="(max-width: 700px) 24vw, (max-width: 1279px) 31vw, 390px" demoPreview={demoPreview}/>
+        <ReaderLinks items={newest} locale={locale} archive={archive} imageSizes="(max-width: 700px) calc(100vw - 40px), 560px" eagerImage demoPreview={demoPreview}/>
       </div>
     </section>}
   </div></div>;
@@ -828,8 +829,8 @@ export function EventPage() {
         <a className="ed-control" href={'tel:' + contact.tel}><Phone size={17}/>Gọi hỏi thông tin <span>{contact.phone}</span></a></section>
       <section aria-labelledby="gallery" className="ed-section ed-gallery"><h2 id="gallery" tabIndex={-1}>Ảnh tư liệu hoạt động</h2><p>Ảnh do Minh Đức cung cấp từ các hoạt động khác.</p>
         <div className="ed-gallery-grid">
-          <RevealFrame effect="media"><figure><img src="/WebMinhDuc/assets/minhduc-v16/community.webp" alt="Mọi người chụp ảnh cùng nhau trong một hoạt động ngoài trời" {...responsiveImage('/WebMinhDuc/assets/minhduc-v16/community.webp', '(max-width: 700px) 92vw, (max-width: 1279px) 46vw, 588px')} loading="lazy"/><figcaption>Kết nối cộng đồng</figcaption></figure></RevealFrame>
-          <RevealFrame effect="media" delay={1}><figure><img src="/WebMinhDuc/assets/minhduc-v16/team-yearend.webp" alt="Tập thể Minh Đức chụp ảnh trong buổi gặp mặt cuối năm" {...responsiveImage('/WebMinhDuc/assets/minhduc-v16/team-yearend.webp', '(max-width: 700px) 92vw, (max-width: 1279px) 46vw, 588px')} loading="lazy"/><figcaption>Buổi gặp mặt cuối năm</figcaption></figure></RevealFrame>
+          <RevealFrame effect="media"><figure><img src="/WebMinhDuc/assets/minhduc-v16/community.webp" alt="Mọi người chụp ảnh cùng nhau trong một hoạt động ngoài trời" {...responsiveImage('/WebMinhDuc/assets/minhduc-v16/community.webp', '(max-width: 700px) 92vw, (max-width: 1279px) 46vw, 588px')} loading="eager" decoding="async"/><figcaption>Kết nối cộng đồng</figcaption></figure></RevealFrame>
+          <RevealFrame effect="media" delay={1}><figure><img src="/WebMinhDuc/assets/minhduc-v16/team-yearend.webp" alt="Tập thể Minh Đức chụp ảnh trong buổi gặp mặt cuối năm" {...responsiveImage('/WebMinhDuc/assets/minhduc-v16/team-yearend.webp', '(max-width: 700px) 92vw, (max-width: 1279px) 46vw, 588px')} loading="eager" decoding="async"/><figcaption>Buổi gặp mặt cuối năm</figcaption></figure></RevealFrame>
         </div>
       </section>
       <section aria-labelledby="other-events" className="ed-section"><h2 id="other-events" tabIndex={-1}>Sự kiện khác</h2><div className="ed-event-list">{events.filter(item => item.slug !== slug).map(item => <EventLine key={item.slug} event={item} archiveQuery={archiveQuery}/>)}</div>

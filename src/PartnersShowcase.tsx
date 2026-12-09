@@ -33,15 +33,15 @@ export function PartnersShowcase({
             <p className="pub-lead pub-partners-desc">{subtitle}</p>
           </div>
         </RevealFrame>
-        <RevealFrame effect="up" delayMs={300} className="pub-partners-grid-frame">
+        <RevealFrame effect="up" delayMs={160} className="pub-partners-grid-frame">
           <PartnersGrid />
+          <div className="pub-partners-actions">
+            <Link className="pub-text-link pub-partners-link" to="/partners">
+              <span>Xem danh sách đối tác</span>
+              <ArrowRight aria-hidden="true" size={18} />
+            </Link>
+          </div>
         </RevealFrame>
-        <div className="pub-partners-actions">
-          <Link className="pub-text-link pub-partners-link" to="/partners">
-            <span>Xem danh sách đối tác</span>
-            <ArrowRight aria-hidden="true" size={18} />
-          </Link>
-        </div>
       </div>
       <IndustrialSkyline />
     </section>

@@ -429,7 +429,7 @@ export function BusinessSetupDiagram() {
               return (
                 <g key={disc.cy}>
                   <g className="cb-setup-connectors">
-                    <line x1={cx + rx - 4} y1={disc.cy} x2={240} y2={disc.cy} stroke="#288AE2" strokeWidth="2" strokeDasharray="4 4" />
+                    <line x1={cx + rx - 4} y1={disc.cy + 10} x2={240} y2={disc.cy + 10} stroke="#288AE2" strokeWidth="2" strokeDasharray="4 4" />
                   </g>
                   <path
                     d={`M${cx - rx},${disc.cy} A${rx},${ry} 0 0,0 ${cx + rx},${disc.cy} L${cx + rx},${disc.cy + depth} A${rx},${ry} 0 0,1 ${cx - rx},${disc.cy + depth} Z`}

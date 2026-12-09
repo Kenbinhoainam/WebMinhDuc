@@ -77,19 +77,27 @@
 /* Architectural and verified scene backdrops for text-only mastheads (zero legacy 039.234.1000 signboard). */
 :is(.jobs-directory,.jobs-saved-directory) {
   --masthead-photo:url('/assets/minhduc-v6/hero-arch-1024.webp');
+  --masthead-photo-avif:url('/assets/minhduc-v6/hero-arch-1024.avif');
   --masthead-mobile:url('/assets/minhduc-v6/hero-arch-mobile-480.webp');
+  --masthead-mobile-avif:url('/assets/minhduc-v6/hero-arch-mobile-480.avif');
 }
 .education-pages {
   --masthead-photo:url('/assets/minhduc-v6/edu-facade-banner-1024.webp');
+  --masthead-photo-avif:url('/assets/minhduc-v6/edu-facade-banner-1024.avif');
   --masthead-mobile:url('/assets/minhduc-v6/edu-facade-banner-640.webp');
+  --masthead-mobile-avif:url('/assets/minhduc-v6/edu-facade-banner-640.avif');
 }
 .contact-page-v18 {
   --masthead-photo:url('/assets/minhduc-v6/about-hero-1024.webp');
+  --masthead-photo-avif:url('/assets/minhduc-v6/about-hero-1024.avif');
   --masthead-mobile:url('/assets/minhduc-v6/about-hero-640.webp');
+  --masthead-mobile-avif:url('/assets/minhduc-v6/about-hero-640.avif');
 }
 .ed-events,.ed-event {
   --masthead-photo:url('/assets/minhduc-v6/about-hero-1024.webp');
+  --masthead-photo-avif:url('/assets/minhduc-v6/about-hero-1024.avif');
   --masthead-mobile:url('/assets/minhduc-v6/about-hero-640.webp');
+  --masthead-mobile-avif:url('/assets/minhduc-v6/about-hero-640.avif');
 }
 :is(.jobs-directory,.jobs-saved-directory,.education-pages,.contact-page-v18,.ed-events,.ed-event)
 .md-page-masthead:not(.md-page-masthead--image,.md-photo-masthead)::after {
@@ -105,6 +113,7 @@
     width:44%;
     z-index:-1;
     background:linear-gradient(to right,rgba(234,245,253,.98) 0%,rgba(234,245,253,.52) 45%,rgba(220,238,251,.12) 100%),var(--masthead-photo) center/cover;
+    background-image:linear-gradient(to right,rgba(234,245,253,.98) 0%,rgba(234,245,253,.52) 45%,rgba(220,238,251,.12) 100%),image-set(var(--masthead-photo-avif) type('image/avif'),var(--masthead-photo) type('image/webp'));
   }
 }
 @media screen and (max-width:767px) {
@@ -117,6 +126,7 @@
     border:1px solid var(--cb-border,#CFE2F5);
     box-shadow:0 8px 20px rgba(9,35,79,.08);
     background:linear-gradient(180deg,rgba(234,245,253,.24) 0%,transparent 35%),var(--masthead-mobile) center 42%/cover;
+    background-image:linear-gradient(180deg,rgba(234,245,253,.24) 0%,transparent 35%),image-set(var(--masthead-mobile-avif) type('image/avif'),var(--masthead-mobile) type('image/webp'));
   }
   :is(.jobs-directory,.jobs-saved-directory,.education-pages,.contact-page-v18,.ed-events,.ed-event)
   .md-page-masthead:not(.md-page-masthead--image,.md-photo-masthead) { padding-bottom:24px; }

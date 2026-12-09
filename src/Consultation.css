@@ -1,4 +1,4 @@
-.consultation-page { background: #fff; color: var(--md-ink); }
+.consultation-page { background: #fff; color: var(--md-ink); padding-bottom: max(24px, env(safe-area-inset-bottom)); }
 .consultation-page .consultation-layout {
   display: grid;
   grid-template-columns: minmax(180px,1fr) minmax(0,2fr);
@@ -6,7 +6,7 @@
   width: min(1100px,calc(100% - 64px));
   max-width: none;
   margin-inline: auto;
-  padding: clamp(40px,5vw,76px) 0;
+  padding: clamp(40px,5vw,76px) 0 max(84px, clamp(40px,5vw,76px));
 }
 .consultation-progress {
   align-self: start;
@@ -21,6 +21,24 @@
   padding: 16px 4px;
   border-bottom: 1px solid var(--cb-border-subtle, #cad4df);
   overflow-wrap: anywhere;
+}
+.consultation-step-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 4px 2px;
+  border: 0;
+  background: transparent;
+  color: var(--cb-blue-corp, #103E8D);
+  font: inherit;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+.consultation-step-btn:focus-visible {
+  outline: 3px solid var(--pub-focus-ring, var(--md-focus, #075FB9));
+  outline-offset: 3px;
 }
 .consultation-progress li::marker { font-size: .82em; font-variant-numeric: tabular-nums; }
 .consultation-progress li[aria-current="step"] {
@@ -50,6 +68,15 @@
   color: #263849;
   font-size: 16px;
   font-weight: 650;
+}
+.consultation-choose .mdv-required-star {
+  color: var(--mdv-form-required, var(--cb-red, #D51F35));
+}
+.consultation-date-hint {
+  display: block;
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--cb-ink-muted, #526579);
 }
 .consultation-date {
   display: block;

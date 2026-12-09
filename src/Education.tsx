@@ -189,7 +189,8 @@ function ProgramDirectory({
 
   function jumpToForm(programValue: string, noteHint?: string) {
     onSelectTrack(programValue, noteHint);
-    document.getElementById('dang-ky')?.scrollIntoView({behavior: 'smooth', block: 'start'});
+    const reduce = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    document.getElementById('dang-ky')?.scrollIntoView({behavior: reduce ? 'auto' : 'smooth', block: 'start'});
   }
 
   return (
@@ -272,8 +273,7 @@ function ProgramDirectory({
                                 width={1200}
                                 height={900}
                                 alt=""
-                                loading="lazy"
-                                decoding="sync"
+                                loading="eager"
                               />
                             </picture>
                           ) : (
@@ -285,8 +285,7 @@ function ProgramDirectory({
                               width={responsive?.width ?? photo.width}
                               height={responsive?.height ?? photo.height}
                               alt=""
-                              loading="lazy"
-                              decoding="sync"
+                              loading="eager"
                             />
                           )}
                         </div>
@@ -303,7 +302,7 @@ function ProgramDirectory({
                   );
                 })}
                 {companions.map(track => {
-                  const responsive = responsiveImage(track.image, '(max-width: 767px) calc(100vw - 40px), 440px');
+                  const responsive = responsiveImage(track.image, '(max-width: 767px) calc(100vw - 40px), 560px');
                   return (
                     <li key={track.slug}>
                       <button
@@ -320,8 +319,7 @@ function ProgramDirectory({
                             width={responsive?.width ?? 960}
                             height={responsive?.height ?? 600}
                             alt={track.alt}
-                            loading="lazy"
-                            decoding="async"
+                            loading="eager"
                           />
                         </div>
                         <div className="education-program-body">
@@ -511,11 +509,12 @@ function EducationFields({type, draft, source, programs}: {
     }}>Thử lại biểu mẫu</button>
   </div>;
 
-  return <form ref={formRef} onSubmit={submit} onInput={remember} onChange={remember} noValidate>
+  return <form ref={formRef} onSubmit={submit} onInput={remember} onChange={remember} aria-describedby="education-requirements" noValidate>
     <h3>{type === 'F05' ? 'Đăng ký tư vấn tuyển sinh' : 'Hồ sơ đăng ký tuyển sinh'}</h3>
     {type === 'F05' && <p className="education-form-subcopy">Nhận thông tin chi tiết về học phí &amp; lộ trình học</p>}
-    <label>Họ và tên <span aria-hidden="true">*</span><input name="name" defaultValue={draft.fields.name} required autoComplete="name" placeholder="Nhập họ và tên" {...invalid('name')}/>{fieldError('name')}</label>
-    <label>Số điện thoại <span aria-hidden="true">*</span><input name="phone" defaultValue={draft.fields.phone} required type="tel" inputMode="tel" autoComplete="tel" placeholder="Nhập số điện thoại" {...invalid('phone')}/>{fieldError('phone')}</label>
+    <p id="education-requirements" className="form-requirements">Các trường có dấu * là bắt buộc.</p>
+    <label>Họ và tên <span className="mdv-required-star" aria-hidden="true">*</span><input name="name" defaultValue={draft.fields.name} required autoComplete="name" placeholder="Nhập họ và tên" {...invalid('name')}/>{fieldError('name')}</label>
+    <label>Số điện thoại <span className="mdv-required-star" aria-hidden="true">*</span><input name="phone" defaultValue={draft.fields.phone} required type="tel" inputMode="tel" autoComplete="tel" placeholder="Nhập số điện thoại" {...invalid('phone')}/>{fieldError('phone')}</label>
     {type === 'F06' && <label>Email (không bắt buộc)<input name="email" defaultValue={draft.fields.email} type="email" autoComplete="email" placeholder="email@example.com" {...invalid('email')}/>{fieldError('email')}</label>}
     <label>Chương trình quan tâm <select name="program" defaultValue={draft.fields.program} {...invalid('program')}>
       <option value="">Chưa chọn</option><option value="other">Khác / Chưa rõ</option>

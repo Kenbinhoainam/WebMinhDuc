@@ -45,7 +45,7 @@ function ScrollToTop({label, routeKey}: {label:string; routeKey:string}) {
       <circle className="scroll-ring-track" cx="24" cy="24" r="20.5"/>
       <circle className="scroll-ring-value" cx="24" cy="24" r="20.5" pathLength="100"/>
     </svg>
-    <ChevronUp size={22} strokeWidth={2} aria-hidden="true"/>
+    <ChevronUp size={22} strokeWidth={1.75} aria-hidden="true"/>
   </button>;
 }
 
@@ -90,7 +90,7 @@ export function SupportTools({onConsultation}: {onConsultation: () => void}) {
   };
   return <div className="floating-tools support-tools" ref={wrapper}>
     {open && <div className="support-panel" id="support-panel" aria-label={label.open}>
-      <a href={`tel:${company.tel}`}><Phone size={19} aria-hidden="true"/><span>{label.phone}</span></a>
+      <a href={`tel:${company.tel}`}><Phone size={19} strokeWidth={1.75} aria-hidden="true"/><span>{label.phone}</span></a>
       <a href={company.zalo} target="_blank" rel="noreferrer">
         <ZaloIcon size={19}/>
         <span>{label.zalo}</span>
@@ -99,9 +99,9 @@ export function SupportTools({onConsultation}: {onConsultation: () => void}) {
         <FacebookIcon size={19}/>
         <span>{label.facebook}</span>
       </a>
-      <button type="button" onClick={() => {setOpen(false); launcher.current?.focus(); onConsultation();}}><MessageCircle size={19} aria-hidden="true"/><span>{label.consultation}</span></button>
+      <button type="button" onClick={() => {setOpen(false); launcher.current?.focus(); onConsultation();}}><MessageCircle size={19} strokeWidth={1.75} aria-hidden="true"/><span>{label.consultation}</span></button>
     </div>}
     <ScrollToTop label={label.top} routeKey={location.key}/>
-    <button ref={launcher} type="button" className="support-launcher" aria-label={open?label.close:label.open} aria-expanded={open} aria-controls="support-panel" onClick={() => {if (!open) document.dispatchEvent(new window.CustomEvent('header-overlay-open',{detail:{owner:'support'}})); setOpen(!open);}}>{open?<X size={21}/>:<MessageCircle size={21}/>}</button>
+    <button ref={launcher} type="button" className="support-launcher" aria-label={open?label.close:label.open} aria-expanded={open} aria-controls="support-panel" onClick={() => {if (!open) document.dispatchEvent(new window.CustomEvent('header-overlay-open',{detail:{owner:'support'}})); setOpen(!open);}}>{open?<X size={21} strokeWidth={1.75} aria-hidden="true"/>:<MessageCircle size={21} strokeWidth={1.75} aria-hidden="true"/>}</button>
   </div>;
 }

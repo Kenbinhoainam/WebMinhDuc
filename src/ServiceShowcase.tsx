@@ -136,7 +136,7 @@ function ServiceCard({
     height={imgHeight}
     sizes={isHome ? homeSizes : '(max-width: 639px) calc(100vw - 40px), (max-width: 1023px) 44vw, (max-width: 1500px) 30vw, 430px'}
     alt=""
-    loading="lazy"
+    loading="eager"
     decoding="async"
     fetchPriority={isHome ? 'low' : undefined}
     draggable={false}
@@ -338,6 +338,7 @@ export function ServiceCards({exclude, variant = 'default'}: {exclude?: string; 
   </div>;
 
   const rotationButton = <button className="service-gallery-rotation" type="button" aria-controls={id}
+    aria-pressed={paused}
     aria-label={paused
       ? t({vi:'Phát chuyển động',en:'Play rotation',zh:'播放轮播',ko:'자동 이동 재생',ja:'自動スライドを再生'})
       : t({vi:'Tạm dừng chuyển động',en:'Pause rotation',zh:'暂停轮播',ko:'자동 이동 일시 정지',ja:'自動スライドを一時停止'})}

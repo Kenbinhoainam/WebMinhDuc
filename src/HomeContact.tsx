@@ -104,7 +104,7 @@ export function HomeContact() {
             </p>
           </RevealFrame>
 
-          <RevealFrame effect="up" delayMs={240} className="pub-contact-card-frame" contentClassName="pub-contact-card">
+          <RevealFrame effect="up" className="pub-contact-card-frame" contentClassName="pub-contact-card">
             <div className="pub-contact-card-head">
               <p className="pub-contact-card-eyebrow">Tiếp nhận thông tin chung</p>
               <h3 className="pub-contact-card-title">
@@ -123,37 +123,39 @@ export function HomeContact() {
             </Link>
           </RevealFrame>
 
-          <ul className="pub-contact-list pub-on-dark">
-            <li>
-              <a className="pub-contact-item pub-contact-link" href={`tel:${company.tel}`}>
-                <span className="pub-contact-icon" aria-hidden="true"><Phone size={19} strokeWidth={1.75} /></span>
-                <span className="pub-contact-item-body">
-                  <span className="pub-contact-item-label">Hotline</span>
-                  <strong className="pub-contact-item-value pub-contact-num">{company.phone}</strong>
-                </span>
-              </a>
-            </li>
-            <li>
-              <a className="pub-contact-item pub-contact-link" href={`mailto:${company.email}`}>
-                <span className="pub-contact-icon" aria-hidden="true"><Mail size={19} strokeWidth={1.75} /></span>
-                <span className="pub-contact-item-body">
-                  <span className="pub-contact-item-label">Email</span>
-                  <strong className="pub-contact-item-value pub-contact-email">
-                    {emailDomain ? <>{emailUser}@<wbr />{emailDomain}</> : company.email}
-                  </strong>
-                </span>
-              </a>
-            </li>
-            <li>
-              <div className="pub-contact-item">
-                <span className="pub-contact-icon" aria-hidden="true"><MapPin size={19} strokeWidth={1.75} /></span>
-                <span className="pub-contact-item-body">
-                  <span className="pub-contact-item-label">Văn phòng</span>
-                  <strong className="pub-contact-item-value">{company.offices[0].address}</strong>
-                </span>
-              </div>
-            </li>
-          </ul>
+          <RevealFrame effect="up" className="pub-contact-list-frame">
+            <ul className="pub-contact-list pub-on-dark">
+              <li>
+                <a className="pub-contact-item pub-contact-link" href={`tel:${company.tel}`}>
+                  <span className="pub-contact-icon" aria-hidden="true"><Phone size={19} strokeWidth={1.75} /></span>
+                  <span className="pub-contact-item-body">
+                    <span className="pub-contact-item-label">Hotline</span>
+                    <strong className="pub-contact-item-value pub-contact-num">{company.phone}</strong>
+                  </span>
+                </a>
+              </li>
+              <li>
+                <a className="pub-contact-item pub-contact-link" href={`mailto:${company.email}`}>
+                  <span className="pub-contact-icon" aria-hidden="true"><Mail size={19} strokeWidth={1.75} /></span>
+                  <span className="pub-contact-item-body">
+                    <span className="pub-contact-item-label">Email</span>
+                    <strong className="pub-contact-item-value pub-contact-email">
+                      {emailDomain ? <>{emailUser}@<wbr />{emailDomain}</> : company.email}
+                    </strong>
+                  </span>
+                </a>
+              </li>
+              <li>
+                <div className="pub-contact-item">
+                  <span className="pub-contact-icon" aria-hidden="true"><MapPin size={19} strokeWidth={1.75} /></span>
+                  <span className="pub-contact-item-body">
+                    <span className="pub-contact-item-label">Văn phòng</span>
+                    <strong className="pub-contact-item-value">{company.offices[0].address}</strong>
+                  </span>
+                </div>
+              </li>
+            </ul>
+          </RevealFrame>
         </div>
       </div>
     </section>

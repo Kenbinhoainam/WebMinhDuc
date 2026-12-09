@@ -703,8 +703,19 @@
   font-size: 13px;
 }
 
+.ed-archive .ed-archive-row:not(:has(.ed-row-photo)) .ed-archive-link::before {
+  content: "";
+  display: block;
+  width: 100%;
+  height: 112px;
+  background:
+    radial-gradient(circle at 86% 24%, rgba(23, 100, 199, 0.16), transparent 56%),
+    linear-gradient(135deg, #EAF5FD 0%, #D9EDFC 100%);
+  border-bottom: 1px solid #D4E6F7;
+}
+
 .ed-archive .ed-archive-row:not(:has(.ed-row-photo)) .ed-meta {
-  padding-top: 18px;
+  padding-top: 16px;
 }
 
 .ed-archive .ed-archive-copy {
@@ -920,7 +931,7 @@
 }
 
 .ed-story-head .ed-lead {
-  max-width: 100%;
+  max-width: 760px;
   color: var(--cb-navy, #09234F);
   font-size: clamp(16.5px, 1.3vw, 18.5px);
   font-weight: 600;
@@ -1184,6 +1195,7 @@
   min-width: 0;
   position: sticky;
   top: 94px;
+  padding-bottom: 20px;
 }
 
 .ed-related-group {
@@ -1226,6 +1238,12 @@
   gap: 11px;
 }
 
+.ed-reader-consult-form .form-requirements {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--cb-ink-muted, #4A6580);
+}
+
 .ed-reader-consult-form label {
   display: grid;
   gap: 5px;
@@ -1233,23 +1251,34 @@
 
 .ed-reader-consult-form label > span {
   font: 700 13.5px/1.3 var(--pub-font-heading, sans-serif);
-  color: #146CE0;
+  color: var(--mdv-form-label, var(--pub-form-label, #20252C));
+}
+
+.ed-reader-consult-form label > span .mdv-required-star,
+.ed-reader-consult-form label > span span {
+  color: var(--mdv-form-required, var(--pub-form-required, #D51F35));
 }
 
 .ed-reader-consult-form :is(input, select, textarea) {
   width: 100%;
-  min-height: 44px;
-  padding: 9px 12px;
-  border-radius: 8px;
-  border: 1px solid #CBD5E1;
-  background: #ffffff;
+  min-height: 46px;
+  padding: 10px 12px;
+  border-radius: var(--pub-radius-input, 10px);
+  border: 1.5px solid var(--cb-border-strong, #A7CBEF);
+  background: var(--mdv-form-bg, var(--pub-form-bg, #ffffff));
   color: var(--cb-navy, #09234F);
-  font: 500 14px/1.4 var(--pub-font-body, sans-serif);
+  font: 500 16px/1.4 var(--pub-font-body, sans-serif);
 }
 
 .ed-reader-consult-form :is(input, select, textarea):focus-visible {
-  outline: 2px solid #1677E8;
-  border-color: #1677E8;
+  outline: 3px solid var(--pub-focus-ring, var(--md-focus, #075FB9));
+  outline-offset: 2px;
+  border-color: var(--cb-blue-primary, #1764C7);
+}
+
+.ed-reader-consult-form [aria-invalid="true"] {
+  border: 2px solid var(--mdv-form-error-border, var(--pub-form-error-border, #DC2626));
+  background: var(--mdv-form-error-bg, var(--pub-form-error-bg, #FFF8F8));
 }
 
 .ed-reader-consult-form textarea {
@@ -1413,6 +1442,7 @@
   height: auto;
   aspect-ratio: 16 / 9;
   object-fit: cover;
+  background: #EAF5FD;
 }
 
 .ed-reader-latest-grid img.ed-portrait {
@@ -1597,6 +1627,9 @@
   display: block;
   width: 100%;
   height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  object-position: 50% 35%;
   border-radius: 14px;
 }
 

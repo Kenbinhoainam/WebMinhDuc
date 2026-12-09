@@ -226,17 +226,18 @@ function CareerInlineForm({openPositions}: {openPositions: readonly PublicJob[]}
           </button>
         </div>
       ) : (
-        <form className="career-inline-form" ref={formRef} onInput={recheckField} onChange={recheckField} onSubmit={onSubmit} noValidate>
+        <form className="career-inline-form" ref={formRef} onInput={recheckField} onChange={recheckField} onSubmit={onSubmit} aria-describedby="career-inline-requirements" noValidate>
+          <p id="career-inline-requirements" className="form-requirements">Các trường có dấu * là bắt buộc.</p>
           <div className="career-inline-grid">
             <div className="career-field">
-              <label htmlFor="career-name" className="sr-only">Họ và tên</label>
+              <label htmlFor="career-name">Họ và tên <span className="mdv-required-star" aria-hidden="true">*</span></label>
               <div className="career-input-wrap">
                 <User size={16} aria-hidden="true" />
                 <input
                   id="career-name"
                   name="name"
                   required
-                  placeholder="Họ và tên *"
+                  placeholder="Nhập họ và tên"
                   autoComplete="name"
                   aria-invalid={!!errors.name}
                   aria-describedby={errors.name ? 'career-name-error' : undefined}
@@ -245,7 +246,7 @@ function CareerInlineForm({openPositions}: {openPositions: readonly PublicJob[]}
               {errors.name && <span id="career-name-error" className="career-field-error" role="alert">{errors.name}</span>}
             </div>
             <div className="career-field">
-              <label htmlFor="career-phone" className="sr-only">Số điện thoại</label>
+              <label htmlFor="career-phone">Số điện thoại <span className="mdv-required-star" aria-hidden="true">*</span></label>
               <div className="career-input-wrap">
                 <Phone size={16} aria-hidden="true" />
                 <input
@@ -253,7 +254,7 @@ function CareerInlineForm({openPositions}: {openPositions: readonly PublicJob[]}
                   name="phone"
                   type="tel"
                   required
-                  placeholder="Số điện thoại *"
+                  placeholder="Nhập số điện thoại"
                   autoComplete="tel"
                   aria-invalid={!!errors.phone}
                   aria-describedby={errors.phone ? 'career-phone-error' : undefined}
@@ -262,7 +263,7 @@ function CareerInlineForm({openPositions}: {openPositions: readonly PublicJob[]}
               {errors.phone && <span id="career-phone-error" className="career-field-error" role="alert">{errors.phone}</span>}
             </div>
             <div className="career-field">
-              <label htmlFor="career-position" className="sr-only">Vị trí ứng tuyển</label>
+              <label htmlFor="career-position">Vị trí ứng tuyển</label>
               <div className="career-input-wrap">
                 <BriefcaseBusiness size={16} aria-hidden="true" />
                 <select
@@ -284,7 +285,7 @@ function CareerInlineForm({openPositions}: {openPositions: readonly PublicJob[]}
               {errors.position && <span id="career-position-error" className="career-field-error" role="alert">{errors.position}</span>}
             </div>
             <div className="career-field">
-              <label htmlFor="career-email" className="sr-only">Email (không bắt buộc)</label>
+              <label htmlFor="career-email">Email (không bắt buộc)</label>
               <div className="career-input-wrap">
                 <Mail size={16} aria-hidden="true" />
                 <input

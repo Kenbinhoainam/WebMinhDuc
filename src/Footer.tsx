@@ -12,6 +12,7 @@ import './footer-reference.css';
 export default function Footer() {
   const [subscribe, setSubscribe] = useState(false);
   const [registered, setRegistered] = useState(false);
+  const [emailError, setEmailError] = useState('');
   const t = useTranslation();
   const exploreHeadingId = useId();
   const servicesHeadingId = useId();
@@ -23,7 +24,6 @@ export default function Footer() {
     ko: '사무소',
     ja: 'オフィス',
   });
-  const [emailUser, emailDomain] = company.email.split('@');
 
   return <footer className="site-footer reference-footer pub-footer pub-type pub-on-dark">
     <div className="footer-shell home-content-width">
@@ -31,7 +31,7 @@ export default function Footer() {
         <div className="footer-brand">
           <div className="footer-brand-head">
             <Link className="footer-logo" to="/" aria-label="Minh Đức — Trang chủ">
-              <img src="/WebMinhDuc/assets/minh-duc-logo-transparent.webp" alt="Minh Đức Vina" width="384" height="274" loading="lazy" decoding="async" fetchPriority="low"/>
+              <img src="/WebMinhDuc/assets/minh-duc-logo-transparent.webp" alt="Minh Đức Vina" width="384" height="274" loading="eager" decoding="async" fetchPriority="low"/>
             </Link>
             <div className="footer-brand-copy">
               <h2>CÔNG TY TNHH NHÂN LỰC MINH ĐỨC VINA</h2>
@@ -65,7 +65,7 @@ export default function Footer() {
           <ul>
             {company.offices.map(office => <li key={office.name}>
               <a href={office.map} target="_blank" rel="noreferrer">
-                <MapPin size={16} aria-hidden="true"/>
+                <MapPin size={16} strokeWidth={1.75} aria-hidden="true"/>
                 <span><strong>{office.name}</strong><span>{office.address}</span></span>
               </a>
             </li>)}
@@ -74,10 +74,10 @@ export default function Footer() {
 
         <div className="footer-direct">
           <h3 className="pub-footer-heading">Liên hệ</h3>
-          <a className="footer-phone" href={`tel:${company.tel}`}><Phone size={16} aria-hidden="true"/><span>{company.phone}</span></a>
-          <a className="footer-email" href={`mailto:${company.email}`}><Mail size={16} aria-hidden="true"/><span>{emailDomain ? <>{emailUser}@<wbr/>{emailDomain}</> : company.email}</span></a>
+          <a className="footer-phone" href={`tel:${company.tel}`}><Phone size={16} strokeWidth={1.75} aria-hidden="true"/><span>{company.phone}</span></a>
+          <a className="footer-email" href={`mailto:${company.email}`}><Mail size={16} strokeWidth={1.75} aria-hidden="true"/><span>{company.email}</span></a>
           <button className="btn footer-subscribe" type="button" aria-haspopup="dialog"
-            onClick={() => {setRegistered(false); setSubscribe(true);}}>Đăng ký nhận bản tin</button>
+            onClick={() => {setRegistered(false); setEmailError(''); setSubscribe(true);}}>Đăng ký nhận bản tin</button>
         </div>
       </div>
     </div>
@@ -93,8 +93,41 @@ export default function Footer() {
     </div>
 
     {subscribe && <Modal title="Đón nhận cơ hội mới" onClose={() => setSubscribe(false)}>
-      <form className="newsletter-dialog" onSubmit={event => {event.preventDefault(); event.currentTarget.reset(); setRegistered(true);}}>
-        <label>Email<input required type="email" autoComplete="email" aria-label="Email nhận bản tin" placeholder="Email của bạn" onChange={() => setRegistered(false)}/></label>
+      <form className="newsletter-dialog" noValidate onSubmit={event => {
+        event.preventDefault();
+        const form = event.currentTarget;
+        const input = form.querySelector<HTMLInputElement>('input[type="email"]');
+        const emailVal = String(input?.value ?? '').trim();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal)) {
+          setRegistered(false);
+          setEmailError(t({
+            vi: 'Vui lòng nhập địa chỉ email hợp lệ.',
+            en: 'Please enter a valid email address.',
+            zh: '请输入有效的电子邮箱地址。',
+            ko: '유효한 이메일 주소를 입력하세요.',
+            ja: '有効なメールアドレスを入力してください。',
+          }));
+          input?.focus();
+          return;
+        }
+        setEmailError('');
+        form.reset();
+        setRegistered(true);
+      }}>
+        <label>
+          <span>Email</span>
+          <input
+            required
+            type="email"
+            autoComplete="email"
+            aria-label="Email nhận bản tin"
+            placeholder="Email của bạn"
+            aria-invalid={Boolean(emailError)}
+            aria-describedby={emailError ? 'newsletter-email-error' : undefined}
+            onChange={() => { setRegistered(false); if (emailError) setEmailError(''); }}
+          />
+          {emailError && <small id="newsletter-email-error" className="newsletter-error" role="alert">{emailError}</small>}
+        </label>
         <button className="btn" type="submit">Đăng ký nhận bản tin</button>
         <p role="status">{registered ? 'Đã đăng ký thử. Email chưa được gửi hoặc lưu.' : 'Biểu mẫu minh họa trong prototype.'}</p>
       </form>

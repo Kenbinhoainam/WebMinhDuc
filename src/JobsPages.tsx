@@ -257,11 +257,14 @@ function JobCard({job, origin, remember, afterRemove, savedIndex, cardRef, caree
   </article>;
 }
 function EmptyJobs({saved,teamClosed,onReset,onClosed}: {saved?: boolean;teamClosed?: boolean;onReset:()=>void;onClosed:()=>void}) {
-  return <div className="jobs-empty">
-    {saved ? <Bookmark aria-hidden="true"/> : <Search aria-hidden="true"/>}
-    <h3>{saved ? 'Bạn chưa lưu việc làm nào' : teamClosed ? 'Hiện chưa có vị trí nội bộ đang tuyển' : 'Chưa tìm thấy việc làm phù hợp'}</h3>
-    <p>{saved ? 'Chạm biểu tượng đánh dấu ở vị trí bạn quan tâm để xem lại tại đây.' : 'Thử từ khóa khác hoặc mở rộng địa điểm và loại công việc.'}</p>
-    {saved ? <Link className="btn" to="/jobs#job-listings">Khám phá việc làm</Link> : <button className="jobs-quiet-button" type="button" onClick={teamClosed ? onClosed : onReset}>{teamClosed ? 'Xem vị trí đã đóng' : 'Xóa bộ lọc'}</button>}
+  return <div className="jobs-empty-wrap">
+    <div className="jobs-empty">
+      {saved ? <Bookmark aria-hidden="true"/> : <Search aria-hidden="true"/>}
+      <h3>{saved ? 'Bạn chưa lưu việc làm nào' : teamClosed ? 'Hiện chưa có vị trí nội bộ đang tuyển' : 'Chưa tìm thấy việc làm phù hợp'}</h3>
+      <p>{saved ? 'Chạm biểu tượng đánh dấu ở vị trí bạn quan tâm để xem lại tại đây.' : 'Thử từ khóa khác hoặc mở rộng địa điểm và loại công việc.'}</p>
+      {saved ? <Link className="btn" to="/jobs#job-listings">Khám phá việc làm</Link> : <button className="jobs-quiet-button" type="button" onClick={teamClosed ? onClosed : onReset}>{teamClosed ? 'Xem vị trí đã đóng' : 'Xóa bộ lọc'}</button>}
+    </div>
+    {saved && <div className="jobs-empty-secondary"><Link className="btn btn-secondary" to="/careers">Tuyển dụng nội bộ</Link></div>}
   </div>;
 }
 
@@ -519,7 +522,24 @@ function useJobBrowserState({positions, internal = false, savedOnly = false}: {p
       </div>
       <div id="jobs-more-filters" className={`jobs-filter-disclosure${internal ? '' : ' container'}`} data-public-filters={publicFilters || undefined}
         aria-hidden={!advanced} inert={!advanced} hidden={!publicFilters && !advanced}>
-        <div className="jobs-filter-clip"><div className="jobs-filter-more">{fields.map(filterSelect)}</div></div>
+        <div className="jobs-filter-clip">
+          <div className="jobs-filter-more">{fields.map(filterSelect)}</div>
+          {!savedOnly && (
+            <div className="jobs-mobile-sort">
+              <span>Sắp xếp theo</span>
+              <div className="jobs-mobile-sort-options">
+                <label className="jobs-sort-radio">
+                  <input type="radio" name="jobs-mobile-sort" checked={sortBy === 'newest'} onChange={() => setSortBy('newest')} />
+                  <span>Mới nhất</span>
+                </label>
+                <label className="jobs-sort-radio">
+                  <input type="radio" name="jobs-mobile-sort" checked={sortBy === 'salary'} onChange={() => setSortBy('salary')} />
+                  <span>Lương cao nhất</span>
+                </label>
+              </div>
+            </div>
+          )}
+        </div>
       </div>
       {!internal && selectionChips}
     </form>
@@ -600,7 +620,7 @@ function useJobBrowserState({positions, internal = false, savedOnly = false}: {p
                 <div className="jobs-sidebar-head">
                   <h2>Sắp xếp theo</h2>
                   {(query || activeFields.length > 0) && (
-                    <button type="button" className="jobs-sidebar-clear" onClick={reset}>Xóa lọc</button>
+                    <button type="button" className="jobs-sidebar-clear" onClick={reset}>Xóa bộ lọc</button>
                   )}
                 </div>
                 <label className="jobs-sort-radio">
@@ -850,18 +870,18 @@ function ApplicationDialog({job,onClose}: {job:PublicJob; onClose:()=>void}) {
       {blocked && <p className="application-error" role="alert">Vị trí đã đóng, không nhận ứng tuyển.</p>}
       <p className="application-note">Chỉ dùng dữ liệu giả. Thông tin được giữ tạm trong bộ nhớ trang để xem ở ADMIN, không gửi ra ngoài.</p>
       <div className="application-field">
-        <label htmlFor="apply-name">Họ và tên <span aria-hidden="true">*</span></label>
+        <label htmlFor="apply-name">Họ và tên <span className="mdv-required-star" aria-hidden="true">*</span></label>
         <input id="apply-name" name="name" required autoComplete="name" aria-invalid={!!errors.name} aria-describedby={errors.name ? 'apply-name-error' : undefined}/>
         {errorFor('name')}
       </div>
       <div className="application-field">
-        <label htmlFor="apply-phone">Số điện thoại <span aria-hidden="true">*</span></label>
+        <label htmlFor="apply-phone">Số điện thoại <span className="mdv-required-star" aria-hidden="true">*</span></label>
         <input id="apply-phone" name="phone" type="tel" required autoComplete="tel" aria-invalid={!!errors.phone} aria-describedby={errors.phone ? 'apply-phone-error' : undefined}/>
         {errorFor('phone')}
       </div>
       {job.internal && <>
         <div className="application-field">
-          <label htmlFor="apply-position">Vị trí ứng tuyển <span aria-hidden="true">*</span></label>
+          <label htmlFor="apply-position">Vị trí ứng tuyển <span className="mdv-required-star" aria-hidden="true">*</span></label>
           <input id="apply-position" name="position" lang={job.localized?.lang} value={job.localized?.title ?? String(translate(job.title,locale))} readOnly required/>
         </div>
         <div className="application-field">
@@ -1040,18 +1060,19 @@ function JobInlineApplicationCard({job, positions}: {job: PublicJob; positions: 
           <button type="button" className="jobs-quiet-button" onClick={resetInline}>Tạo đơn mới</button>
         </div>
       ) : (
-        <form className="job-inline-application" ref={formRef} onInput={recheckField} onSubmit={handleSubmit} noValidate>
+        <form className="job-inline-application" ref={formRef} onInput={recheckField} onSubmit={handleSubmit} aria-describedby="inline-apply-requirements" noValidate>
           {blocked && <p className="application-error" role="alert">Vị trí đã đóng, không nhận ứng tuyển.</p>}
+          <p id="inline-apply-requirements" className="application-required form-requirements">Các trường có dấu * là bắt buộc.</p>
           <div className="job-inline-grid">
             <div className="application-field">
-              <label htmlFor="inline-apply-name" className="sr-only">Họ và tên</label>
+              <label htmlFor="inline-apply-name">Họ và tên <span className="mdv-required-star" aria-hidden="true">*</span></label>
               <div className="job-inline-input-wrap">
                 <User size={16} aria-hidden="true"/>
                 <input
                   id="inline-apply-name"
                   name="name"
                   required
-                  placeholder="Họ và tên *"
+                  placeholder="Nhập họ và tên"
                   autoComplete="name"
                   aria-invalid={!!errors.name}
                   aria-describedby={errors.name ? 'inline-apply-name-error' : undefined}
@@ -1060,7 +1081,7 @@ function JobInlineApplicationCard({job, positions}: {job: PublicJob; positions: 
               {errors.name && <span id="inline-apply-name-error" className="application-error" role="alert">{errors.name}</span>}
             </div>
             <div className="application-field">
-              <label htmlFor="inline-apply-phone" className="sr-only">Số điện thoại</label>
+              <label htmlFor="inline-apply-phone">Số điện thoại <span className="mdv-required-star" aria-hidden="true">*</span></label>
               <div className="job-inline-input-wrap">
                 <Phone size={16} aria-hidden="true"/>
                 <input
@@ -1068,7 +1089,7 @@ function JobInlineApplicationCard({job, positions}: {job: PublicJob; positions: 
                   name="phone"
                   type="tel"
                   required
-                  placeholder="Số điện thoại *"
+                  placeholder="Nhập số điện thoại"
                   autoComplete="tel"
                   aria-invalid={!!errors.phone}
                   aria-describedby={errors.phone ? 'inline-apply-phone-error' : undefined}
@@ -1077,7 +1098,7 @@ function JobInlineApplicationCard({job, positions}: {job: PublicJob; positions: 
               {errors.phone && <span id="inline-apply-phone-error" className="application-error" role="alert">{errors.phone}</span>}
             </div>
             <div className="application-field job-inline-full">
-              <label htmlFor="inline-apply-position" className="sr-only">Vị trí ứng tuyển</label>
+              <label htmlFor="inline-apply-position">Vị trí ứng tuyển</label>
               <div className="job-inline-input-wrap">
                 <BriefcaseBusiness size={16} aria-hidden="true"/>
                 <select
@@ -1093,7 +1114,7 @@ function JobInlineApplicationCard({job, positions}: {job: PublicJob; positions: 
               </div>
             </div>
             <div className="application-field job-inline-full">
-              <label htmlFor="inline-apply-area" className="sr-only">Khu vực làm việc mong muốn</label>
+              <label htmlFor="inline-apply-area">Khu vực làm việc mong muốn</label>
               <div className="job-inline-input-wrap">
                 <MapPin size={16} aria-hidden="true"/>
                 <input

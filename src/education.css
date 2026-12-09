@@ -29,6 +29,10 @@
 }
 
 .education-banner-strip-row {
+  width: min(100% - 48px, var(--pub-rail-std, 1200px));
+  max-width: var(--pub-rail-std, 1200px);
+  margin-inline: auto;
+  padding-inline: 0;
   display: flex;
   flex-direction: column;
   flex-wrap: wrap;
@@ -187,8 +191,8 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 36px;
-  padding: 5px 14px;
+  min-height: 44px;
+  padding: 8px 16px;
   border-radius: 999px;
   background: #ffffff;
   border: 1px solid #C6DDF3;
@@ -229,7 +233,7 @@
   border-top: 1px solid #DFECF9;
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .education-program-groups li:hover {
     transform: translateY(-2px);
     border-color: var(--cb-blue-mid, #288AE2);
@@ -489,11 +493,18 @@ section.education-form-section .education-intake-sub {
   color: var(--cb-navy, #09234F);
 }
 
+section.education-form-section .education-form-card .form-requirements {
+  margin: 6px 0 4px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--cb-ink-muted, #4A6580);
+}
+
 section.education-form-section .education-form-card form label {
   display: block;
   font-weight: 700;
-  font-size: 14.5px;
-  color: var(--cb-blue-corp, #103E8D);
+  font-size: 14px;
+  color: var(--mdv-form-label, var(--pub-form-label, #20252C));
   margin: 16px 0 0;
 }
 
@@ -504,37 +515,37 @@ section.education-form-section .education-form-card form textarea {
   width: 100%;
   min-width: 0;
   margin-top: 7px;
-  min-height: 46px;
-  border: 1px solid #1E63C4;
-  border-radius: 10px;
-  padding: 11px 13px;
-  font: 500 15.5px/1.45 var(--pub-font-body, sans-serif);
-  color: #ffffff;
-  background: #154E9E;
+  min-height: 48px;
+  border: 1.5px solid var(--cb-border-strong, #A7CBEF);
+  border-radius: var(--pub-radius-input, 10px);
+  padding: 11px 14px;
+  font: 500 16px/1.45 var(--pub-font-body, sans-serif);
+  color: var(--cb-navy, #09234F);
+  background: var(--mdv-form-bg, var(--pub-form-bg, #FFFFFF));
 }
 
 section.education-form-section .education-form-card ::placeholder {
-  color: rgba(235, 245, 255, 0.88);
+  color: #64748B;
 }
 
 section.education-form-section .education-form-card select option {
-  background: #0E3476;
-  color: #ffffff;
+  background: #FFFFFF;
+  color: var(--cb-navy, #09234F);
 }
 
 section.education-form-section .education-form-card form label > span {
-  color: var(--cb-red, #D51F35);
+  color: var(--mdv-form-required, var(--pub-form-required, #D51F35));
 }
 
 section.education-form-section .education-form-card form :is(input, select, textarea, button):focus-visible {
-  outline: 3px solid #F59E0B;
+  outline: 3px solid var(--pub-focus-ring, var(--md-focus, #075FB9));
   outline-offset: 2px;
 }
 
 section.education-form-section .education-form-card form [aria-invalid='true'] {
-  border-color: #FECACA;
-  background: #8F1D2C;
-  color: #ffffff;
+  border: 2px solid var(--mdv-form-error-border, var(--pub-form-error-border, #DC2626));
+  background: var(--mdv-form-error-bg, var(--pub-form-error-bg, #FFF8F8));
+  color: var(--cb-navy, #09234F);
 }
 
 section.education-form-section .education-form-card form > small {

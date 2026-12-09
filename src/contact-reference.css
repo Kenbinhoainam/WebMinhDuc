@@ -4,7 +4,7 @@
 .contact-page-reference .md-masthead-shell { padding-block:clamp(36px,5vw,68px); }
 .contact-page-reference .md-masthead-grid { grid-template-columns:minmax(0,1fr); }
 .contact-page-reference .md-masthead-copy { max-width:760px; }
-.contact-page-reference .md-masthead-copy h1 { font-size:clamp(34px,4vw,58px); }
+.contact-page-reference .md-masthead-copy h1 { font-size:clamp(30px,2.75vw,42px); }
 .contact-page-reference .md-masthead-description { max-width:55ch; }
 .contact-reference-surface { padding-block:clamp(44px,5vw,80px); background:linear-gradient(135deg,#fff 40%,var(--md-surface-soft)); }
 .contact-reference-layout {
@@ -96,6 +96,10 @@
 .contact-map-caption p { margin:3px 0 0; color:var(--cb-ink-muted, #5b6574); font-size:15px; line-height:1.5; }
 .contact-map-caption a { display:inline-flex; align-items:center; min-height:44px; padding:9px 15px; border:1px solid var(--cb-border-strong, #b9c3cf); border-radius:var(--md-radius-pill,999px); color:var(--cb-navy, #09234F); font-size:14px; font-weight:600; }
 .contact-map-caption .contact-map-fallback { flex-basis:100%; margin:0; font-size:13px; }
+.contact-map-summary { flex:none; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px 18px; padding:12px 20px; background:var(--cb-ice, #EAF5FD); border-top:1px solid var(--cb-border, #CFE2F5); font-size:13.5px; }
+.contact-map-summary a { display:inline-flex; align-items:center; gap:7px; min-height:44px; padding:6px 2px; font-weight:700; color:var(--cb-navy, #09234F); text-decoration:none; }
+.contact-map-summary a > svg { flex:none; color:var(--cb-blue-primary, #1764C7); }
+.contact-map-summary a:is(:hover, :focus-visible) { color:var(--cb-blue-primary, #1764C7); text-decoration:underline; text-underline-offset:3px; }
 .contact-page-reference :is(a,button,h2,section):focus-visible { outline:3px solid var(--pub-focus-ring, #075fb9); outline-offset:4px; }
 @media(hover:hover) and (pointer:fine) {
   .contact-office a:hover,.contact-social-links a:hover,.contact-direct-links a:hover { color:var(--cb-blue-mid, #0058c6); }

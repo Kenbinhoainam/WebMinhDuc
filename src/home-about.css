@@ -256,6 +256,7 @@ html:is([lang="zh-Hans"], [lang="ko"], [lang="ja"]) .pub-about :is(.pub-about-le
   align-items: center;
   justify-content: space-between;
   gap: 8px 16px;
+  min-height: 44px;
   padding-inline: 4px;
 }
 
@@ -319,7 +320,7 @@ html:is([lang="zh-Hans"], [lang="ko"], [lang="ja"]) .pub-about :is(.pub-about-le
   gap: 8px;
   min-height: 120px;
   padding: 20px 12px;
-  border: 1.5px solid #B7D3F2;
+  border: 1px solid #B7D3F2;
   border-radius: 14px;
   background: #FFFFFF;
   box-shadow: 0 8px 24px rgba(16, 62, 141, 0.08);
@@ -347,7 +348,7 @@ html:is([lang="zh-Hans"], [lang="ko"], [lang="ja"]) .pub-about :is(.pub-about-le
   line-height: 0;
   vertical-align: baseline;
   position: relative;
-  top: -0.56em;
+  top: var(--pub-stat-sup-top, -0.48em);
   margin-inline-start: 0.04em;
 }
 
@@ -426,6 +427,11 @@ html:is([lang="zh-Hans"], [lang="ko"], [lang="ja"]) .pub-about :is(.pub-about-le
     opacity: 1;
     transform: none;
     transition: none;
+  }
+
+  .pub-about-media-col.motion-pending .pub-intro-play-btn::before,
+  .pub-about-media-col.motion-pending .pub-intro-play-btn::after {
+    animation: none;
   }
 }
 

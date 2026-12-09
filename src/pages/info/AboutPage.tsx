@@ -704,6 +704,7 @@ function AboutCertifications() {
                 className="about-rail-pause"
                 type="button"
                 aria-controls="about-cert-track"
+                aria-pressed={paused}
                 onClick={() => setPaused(value => !value)}
               >
                 {paused ? <Play size={16} strokeWidth={1.75} aria-hidden="true" /> : <Pause size={16} strokeWidth={1.75} aria-hidden="true" />}
@@ -852,7 +853,6 @@ export function AboutPage() {
               delayMs={0}
               easing="expo-out"
               staggerMs={0}
-              trigger="bottom"
               aria-label="Các chỉ số Minh Đức Vina"
             >
               {homeStats.map(stat => (

@@ -243,35 +243,36 @@ export function HomeAbout() {
                   </span>
                 </a>
               )}
-              {hydrated && (
-                <div className="pub-intro-video-meta">
-                  <button
-                    type="button"
-                    className="pub-intro-playlist-link"
-                    onClick={event => openModal(videoLibrary.find(v => v.id === selectedId) ?? leadFilm, event.currentTarget, true)}
-                  >
-                    <Film size={15} strokeWidth={1.75} aria-hidden="true" />
-                    <span>Danh sách phát</span>
-                    <span>({videoLibrary.length})</span>
-                  </button>
-                  <a className="pub-intro-file-link" href={leadFilm.src}>
-                    <span>Mở tệp video</span>
-                    <ArrowUpRight size={15} strokeWidth={1.75} aria-hidden="true" />
-                  </a>
-                </div>
-              )}
+              <div className="pub-intro-video-meta">
+                {hydrated && (
+                  <>
+                    <button
+                      type="button"
+                      className="pub-intro-playlist-link"
+                      onClick={event => openModal(videoLibrary.find(v => v.id === selectedId) ?? leadFilm, event.currentTarget, true)}
+                    >
+                      <Film size={15} strokeWidth={1.75} aria-hidden="true" />
+                      <span>Danh sách phát</span>
+                      <span>({videoLibrary.length})</span>
+                    </button>
+                    <a className="pub-intro-file-link" href={leadFilm.src}>
+                      <span>Mở tệp video</span>
+                      <ArrowUpRight size={15} strokeWidth={1.75} aria-hidden="true" />
+                    </a>
+                  </>
+                )}
+              </div>
             </div>
           </RevealFrame>
         </div>
 
-        <RevealFrame effect="up" delayMs={300} className="pub-stats-frame">
+        <RevealFrame effect="up" delayMs={0} className="pub-stats-frame">
           <AnimatedNumberGroup
             className="home-figures pub-stats"
             duration={4000}
-            delayMs={200}
+            delayMs={0}
             easing="expo-out"
-            staggerMs={600}
-            trigger="bottom"
+            staggerMs={240}
             aria-label={translate('Các chỉ số Minh Đức Vina', locale)}
           >
             {homeStats.map(stat => {

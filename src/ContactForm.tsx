@@ -116,12 +116,12 @@ function ContactFields({mode, draft, initialService, source, onComplete, onNavig
   function field(name: string, label: string, type = 'text', required = false, autoComplete?: string) {
     const errorId = errors[name] ? id + '-' + name + '-error' : undefined;
     return <label className={type === 'textarea' ? 'full-field' : undefined}>
-      {label} {required ? <span aria-hidden="true">*</span> : <span className="form-optional">({optionalLabel})</span>}
+      {label} {required ? <span className="mdv-required-star" aria-hidden="true">*</span> : <span className="form-optional">({optionalLabel})</span>}
       {type === 'textarea' ? <textarea name={name} rows={4} defaultValue={draft[name]} required={required}
         aria-invalid={!!errors[name]} aria-describedby={errorId}/> :
         <input name={name} type={type} defaultValue={draft[name]} required={required} autoComplete={autoComplete}
           min={type === 'number' ? 1 : undefined} aria-invalid={!!errors[name]} aria-describedby={errorId}/>}
-      {errors[name] && <small id={errorId} className="field-error">{errors[name]}</small>}
+      {errors[name] && <small id={errorId} className="field-error" role="alert">{errors[name]}</small>}
     </label>;
   }
 
@@ -154,7 +154,7 @@ function ContactFields({mode, draft, initialService, source, onComplete, onNavig
         <label>Ca làm việc <span className="form-optional">({optionalLabel})</span><select name="shift" defaultValue={draft.shift ?? ''}><option value="">Chọn ca</option>
           {['Ngày','Đêm','Xoay ca','Khác'].map(shift => <option key={shift} value={shift}>{shift}</option>)}</select></label>
         {field('needdate', 'Ngày cần người', 'date')}
-        <label>Dịch vụ quan tâm<select name="service" defaultValue={draft.service ?? service}>
+        <label>Dịch vụ quan tâm <span className="form-optional">({optionalLabel})</span><select name="service" defaultValue={draft.service ?? service}>
           {services.map(item => <option key={item} value={item}>{item === 'Tuyển sinh cao đẳng' ? 'Tuyển sinh cao đẳng & đại học' : item}</option>)}
         </select></label>
         {field('notes', 'Ghi chú', 'textarea', true)}

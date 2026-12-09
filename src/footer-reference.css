@@ -11,11 +11,11 @@
 .pub-footer .footer-grid {
   display: grid;
   grid-template-columns:
-    minmax(0, 1.38fr)
-    minmax(0, 1.12fr)
-    minmax(0, 1.2fr)
-    minmax(0, 1.3fr)
-    minmax(0, 1.38fr);
+    minmax(0, 1.32fr)
+    minmax(0, 1.06fr)
+    minmax(0, 1.15fr)
+    minmax(0, 1.24fr)
+    minmax(0, 1.56fr);
   gap: clamp(16px, 1.8vw, 28px);
   align-items: start;
   padding-block: 36px 22px;
@@ -52,6 +52,7 @@
   display: block;
   width: 92px;
   height: auto;
+  object-fit: contain;
 }
 
 .pub-footer .footer-brand-copy {
@@ -228,12 +229,12 @@
 
 .pub-footer .footer-email {
   font-size: 13px;
+  white-space: nowrap;
 }
 
 .pub-footer .footer-email,
 .pub-footer .footer-email span {
   min-width: 0;
-  overflow-wrap: anywhere;
 }
 
 .pub-footer .footer-direct .footer-subscribe {
@@ -328,22 +329,22 @@
   }
 
   .pub-footer .footer-direct .footer-subscribe {
-    min-height: 28px;
-    min-width: 0;
-    margin-top: 6px;
-    padding: 2px 0;
-    border: 0;
-    border-radius: 4px;
-    background: transparent;
-    color: rgba(235, 242, 255, 0.92);
-    text-align: left;
+    min-height: 38px;
+    min-width: 44px;
+    margin-top: 10px;
+    padding: 7px 15px;
+    border: 1.5px solid rgba(255, 255, 255, 0.56);
+    border-radius: var(--md-radius-pill, 999px);
+    background: rgba(255, 255, 255, 0.06);
+    color: #ffffff;
+    text-align: center;
   }
 
   .pub-footer .footer-direct .footer-subscribe:is(:hover, :focus-visible) {
-    background: transparent;
-    color: #9cc7ff;
-    text-decoration: underline;
-    text-underline-offset: 3px;
+    background: #ffffff;
+    border-color: #ffffff;
+    color: var(--pub-surface-navy);
+    text-decoration: none;
   }
 
   .pub-footer .footer-legal a {
@@ -393,9 +394,20 @@
 .newsletter-dialog input {
   width: 100%;
   min-height: 48px;
-  border: 1px solid #aebfd0;
+  border: 1.5px solid #aebfd0;
   border-radius: 8px;
   padding: 12px 16px;
+}
+
+.newsletter-dialog input[aria-invalid="true"] {
+  border-color: var(--mdv-form-error-border, var(--pub-form-error-border, #DC2626));
+  background: var(--mdv-form-error-bg, var(--pub-form-error-bg, #FFF8F8));
+}
+
+.newsletter-error {
+  color: var(--pub-form-error-ink, #B42318);
+  font-size: 13px;
+  font-weight: 600;
 }
 
 .newsletter-dialog p {
@@ -563,13 +575,19 @@
     padding-block: 2px;
   }
 
+  .pub-footer .footer-email,
+  .pub-footer .footer-email span {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
   .pub-footer .footer-direct .footer-subscribe {
     margin-top: 4px;
   }
 
   .pub-footer .footer-legal-inner {
     display: block;
-    padding-block: 6px 6px;
+    padding-block: 8px max(72px, calc(64px + env(safe-area-inset-bottom)));
     font-size: 12px;
     line-height: 1.35;
   }

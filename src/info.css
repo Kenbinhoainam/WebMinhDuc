@@ -32,7 +32,7 @@
 .info-service-card,.info-service-card>div{min-height:clamp(350px,33vw,500px)}
 .info-article-layout{gap:clamp(36px,5vw,90px)}
 .info-article-cover,.info-news-image{border-radius:6px}
-.info-policy{max-width:1200px!important;padding-top:clamp(140px,12vw,200px)}
+.info-policy{padding-top:clamp(104px,9vw,136px)}
 .info-policy h1{font-size:clamp(36px,3vw,52px);margin-bottom:35px}
 @media(max-width:767px){
  .info-about-statement{grid-template-columns:1fr;gap:15px}

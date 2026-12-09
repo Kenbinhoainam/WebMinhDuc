@@ -111,6 +111,10 @@ export function ContactPage() {
           <a href={office.map} target="_blank" rel="noreferrer">{t({vi:'Mở chỉ đường',en:'Open directions',zh:'打开路线',ko:'길찾기 열기',ja:'経路を開く'})}</a>
           <p className="contact-map-fallback">Nếu bản đồ không hiển thị, hãy mở chỉ đường trong Google Maps.</p>
         </div>
+        <div className="contact-map-summary">
+          <a href={`tel:${company.tel}`}><Phone size={16} strokeWidth={1.75} aria-hidden="true"/><span>{company.phone}</span></a>
+          <a href={`mailto:${company.email}`}><Mail size={16} strokeWidth={1.75} aria-hidden="true"/><span>{company.email}</span></a>
+        </div>
       </section>
     </div></div>
   </div>;

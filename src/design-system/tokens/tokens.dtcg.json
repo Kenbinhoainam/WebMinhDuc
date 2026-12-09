@@ -410,6 +410,77 @@
         "$type": "duration",
         "$value": { "value": 450, "unit": "ms" },
         "$extensions": { "com.minhduc": { "cssVar": "--pub-rail-slide", "cssValue": "450ms" } }
+      },
+      "productiveFast": {
+        "$type": "duration",
+        "$value": { "value": 120, "unit": "ms" },
+        "$extensions": { "com.minhduc": { "cssVar": "--pub-dur-productive-fast", "cssValue": "120ms" } }
+      },
+      "productive": {
+        "$type": "duration",
+        "$value": { "value": 180, "unit": "ms" },
+        "$extensions": { "com.minhduc": { "cssVar": "--pub-dur-productive", "cssValue": "180ms" } }
+      },
+      "easeProductive": {
+        "$type": "cubicBezier",
+        "$value": [0.2, 0, 0.38, 0.9],
+        "$extensions": { "com.minhduc": { "cssVar": "--pub-ease-productive", "cssValue": "cubic-bezier(0.2, 0, 0.38, 0.9)" } }
+      }
+    },
+    "control": {
+      "heightMd": {
+        "$type": "dimension",
+        "$value": { "value": 44, "unit": "px" },
+        "$extensions": { "com.minhduc": { "cssVar": "--pub-control-h-md", "cssValue": "44px" } }
+      },
+      "heightLg": {
+        "$type": "dimension",
+        "$value": { "value": 48, "unit": "px" },
+        "$extensions": { "com.minhduc": { "cssVar": "--pub-control-h-lg", "cssValue": "48px" } }
+      }
+    },
+    "form": {
+      "bg": {
+        "$type": "color",
+        "$value": "#FFFFFF",
+        "$extensions": { "com.minhduc": { "cssVar": "--pub-form-bg", "cssValue": "#FFFFFF" } }
+      },
+      "border": {
+        "$type": "color",
+        "$value": "#A7CBEF",
+        "$extensions": { "com.minhduc": { "cssVar": "--pub-form-border", "cssValue": "#A7CBEF" } }
+      },
+      "label": {
+        "$type": "color",
+        "$value": "#20252C",
+        "$extensions": { "com.minhduc": { "cssVar": "--pub-form-label", "cssValue": "#20252C" } }
+      },
+      "required": {
+        "$type": "color",
+        "$value": "#D51F35",
+        "$extensions": { "com.minhduc": { "cssVar": "--pub-form-required", "cssValue": "#D51F35" } }
+      },
+      "errorInk": {
+        "$type": "color",
+        "$value": "#B42318",
+        "$extensions": { "com.minhduc": { "cssVar": "--pub-form-error-ink", "cssValue": "#B42318" } }
+      },
+      "errorBorder": {
+        "$type": "color",
+        "$value": "#DC2626",
+        "$extensions": { "com.minhduc": { "cssVar": "--pub-form-error-border", "cssValue": "#DC2626" } }
+      },
+      "errorBg": {
+        "$type": "color",
+        "$value": "#FFF8F8",
+        "$extensions": { "com.minhduc": { "cssVar": "--pub-form-error-bg", "cssValue": "#FFF8F8" } }
+      }
+    },
+    "optical": {
+      "statSupTop": {
+        "$type": "dimension",
+        "$value": { "value": -0.48, "unit": "em" },
+        "$extensions": { "com.minhduc": { "cssVar": "--pub-stat-sup-top", "cssValue": "-0.48em" } }
       }
     }
   },

@@ -88,7 +88,7 @@ export function HomeNews() {
                   locale={locale}
                   variant="homeCompact"
                   showImage={Boolean(story.image)}
-                  imageSizes={idx === 0 ? '(max-width:639px) calc(100vw - 40px), (max-width:1023px) 40vw, 310px' : '(max-width:639px) 92px, 78px'}
+                  imageSizes={idx === 0 ? '(max-width:639px) calc(100vw - 40px), 560px' : '192px'}
                 />
               ))}
             </div>
@@ -103,7 +103,7 @@ export function HomeNews() {
               href={articleHref(lead.slug)}
               locale={locale}
               variant="homeOverlay"
-              imageSizes="(max-width:639px) calc(100vw - 40px), (max-width:1023px) 58vw, 560px"
+              imageSizes="(max-width:639px) calc(100vw - 40px), (max-width:1023px) 64vw, 640px"
             />
           </RevealFrame>
 
@@ -124,7 +124,7 @@ export function HomeNews() {
                       locale={locale}
                       variant="homeCompact"
                       showImage={Boolean(story.image)}
-                      imageSizes="(max-width:639px) 70px, 74px"
+                      imageSizes="192px"
                     />
                   </li>
                 ))}

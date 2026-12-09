@@ -261,7 +261,7 @@
   display: flex;
   flex: 1;
   min-width: 0;
-  min-height: clamp(320px, 30vw, 430px);
+  min-height: clamp(290px, 24vw, 350px);
   border-radius: 14px;
   overflow: hidden;
   background: linear-gradient(155deg, var(--cb-blue-corp, #103E8D) 0%, var(--cb-navy, #09234F) 100%);

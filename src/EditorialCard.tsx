@@ -30,19 +30,19 @@ const layouts = {
   homeCompact: {
     wrapper: 'article', cardClass: 'pub-news-compact', linkClass: 'pub-news-compact-link',
     heading: 'h4', copyClass: 'pub-news-compact-body', portraitClass: 'pub-news-portrait',
-    sizes: '110px',
+    sizes: '192px',
   },
   featured: {
     wrapper: 'article', linkClass: 'ed-feature', heading: 'h2', copyClass: 'ed-feature-copy',
-    metaClass: 'ed-meta', imageClass: 'ed-feature-image', sizes: '(max-width: 700px) 92vw, (max-width: 1279px) 48vw, 612px',
+    metaClass: 'ed-meta', imageClass: 'ed-feature-image', sizes: '(max-width: 700px) 92vw, 640px',
   },
   archive: {
     wrapper: 'article', cardClass: 'ed-archive-row info-news-card', linkClass: 'ed-archive-link',
     heading: 'h2', copyClass: 'ed-archive-copy', metaClass: 'info-news-meta ed-meta', portraitClass: 'ed-portrait',
-    sizes: '(max-width: 700px) 100px, (max-width: 970px) 44vw, (max-width: 1279px) 30vw, 390px',
+    sizes: '(max-width: 700px) 192px, 560px',
   },
   related: {
-    wrapper: 'article', cardClass: 'editorial-related-item', heading: 'h3', portraitClass: 'ed-portrait', sizes: '74px',
+    wrapper: 'article', cardClass: 'editorial-related-item', heading: 'h3', portraitClass: 'ed-portrait', sizes: '192px',
   },
 } as const satisfies Record<Variant, {
   wrapper: 'article' | 'li';

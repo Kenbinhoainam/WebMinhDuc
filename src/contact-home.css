@@ -273,15 +273,15 @@ html:is([lang="zh-Hans"], [lang="ko"], [lang="ja"]) .pub-contact-card-eyebrow {
   font-size: 13.5px;
   font-weight: 600;
   line-height: 1.38;
-  color: var(--mdv-form-label, #20252C);
+  color: var(--mdv-form-label, var(--pub-form-label, #20252C));
 }
 
 .pub-contact form.contact-form .form-grid label > span.mdv-field-label {
-  color: var(--mdv-form-label, #20252C);
+  color: var(--mdv-form-label, var(--pub-form-label, #20252C));
 }
 
 .pub-contact form.contact-form .form-grid label .mdv-required-star {
-  color: var(--mdv-form-required, #DC2626);
+  color: var(--mdv-form-required, var(--pub-form-required, #D51F35));
 }
 
 .pub-contact form.contact-form .pub-input-wrap {
@@ -465,6 +465,10 @@ html:is([lang="zh-Hans"], [lang="ko"], [lang="ja"]) .pub-contact-card-eyebrow {
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .pub-contact [data-reveal-frame] {
+    --pub-shift-reveal: 32px;
+    --motion-travel: 32px;
+  }
   .pub-contact [data-reveal-frame] > .motion-content {
     transition-property: opacity, transform;
     transition-duration: var(--motion-t3, 1000ms);
@@ -472,7 +476,7 @@ html:is([lang="zh-Hans"], [lang="ko"], [lang="ja"]) .pub-contact-card-eyebrow {
   }
   .pub-contact [data-reveal-frame].motion-pending > .motion-content {
     opacity: 0;
-    transform: translateY(var(--pub-shift-reveal, 100px));
+    transform: translateY(var(--pub-shift-reveal, 32px));
     transition-duration: var(--motion-t2, 300ms);
     transition-delay: 0ms;
   }
@@ -502,6 +506,12 @@ html:is([lang="zh-Hans"], [lang="ko"], [lang="ja"]) .pub-contact-card-eyebrow {
     grid-column: 1;
     grid-row: 1;
     align-self: end;
+  }
+  .pub-contact-list-frame {
+    min-width: 0;
+    grid-column: 1;
+    grid-row: 2;
+    align-self: start;
   }
   .pub-contact-list {
     grid-column: 1;
@@ -550,6 +560,9 @@ html:is([lang="zh-Hans"], [lang="ko"], [lang="ja"]) .pub-contact-card-eyebrow {
   .pub-contact-card {
     padding: 20px 16px;
     border-radius: 14px;
+  }
+  .pub-contact-list-frame {
+    min-width: 0;
   }
   .pub-contact-list {
     padding: 4px 20px 24px;

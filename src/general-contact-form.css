@@ -2,8 +2,8 @@
    Strictly scoped to form.contact-form.mdv-general-form so F01, F03–F06 remain unaffected. */
 
 form.contact-form.mdv-general-form {
-  --mdv-form-label: #20252C;
-  --mdv-form-required: #DC2626;
+  --mdv-form-label: var(--pub-form-label, #20252C);
+  --mdv-form-required: var(--pub-form-required, #D51F35);
   --mdv-form-ink: #1E293B;
   --mdv-form-placeholder: #5B6B7F;
   --mdv-form-meta: #475569;
