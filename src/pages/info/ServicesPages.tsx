@@ -621,6 +621,20 @@ export function ServicePage() {
         ja: '工場の生産・人材調整チームのイラスト',
       },
     },
+    'labor-leasing': {
+      stem: 'svc-leasing-ops',
+      widths: [480, 720, 1200, 1672],
+      fallback: '/WebMinhDuc/assets/minhduc-v6/svc-leasing-ops-1200.webp',
+      width: 1200,
+      height: 675,
+      alt: {
+        vi: 'Hình minh họa giám sát ca kíp và đội ngũ lắp ráp điện tử theo phương án cho thuê lao động',
+        en: 'Conceptual illustration of shift supervision and electronics assembly operations for flexible labor leasing',
+        zh: '灵活劳务外包班组督导与电子装配作业示意图',
+        ko: '유연 인력 파견용 교대 감독 및 전자 조립 공정 예시 이미지',
+        ja: '柔軟な人材派遣に向けたシフト監督・電子組立作業のイメージ',
+      },
+    },
     'college-admissions': {
       stem: 'svc-edu-landscape',
       widths: [480, 720, 1200, 1672],
@@ -721,7 +735,7 @@ export function ServicePage() {
                     alt={service.alt}
                     loading="eager"
                     fetchPriority="high"
-                    decoding="async"
+                    decoding="sync"
                   />
                 </figure>
                 <ul>
@@ -759,7 +773,7 @@ export function ServicePage() {
                         alt={heroV6.alt ? t(heroV6.alt) : service.alt}
                         loading="eager"
                         fetchPriority="high"
-                        decoding="async"
+                        decoding="sync"
                       />
                     </picture>
                   ) : (
@@ -772,7 +786,7 @@ export function ServicePage() {
                       alt={service.alt}
                       loading="eager"
                       fetchPriority="high"
-                      decoding="async"
+                      decoding="sync"
                     />
                   )}
                 </figure>
@@ -1101,7 +1115,7 @@ export function ServicePage() {
                         height={900}
                         alt={bp.capabilitiesPhotoAlt}
                         loading="eager"
-                        decoding="async"
+                        decoding="sync"
                       />
                     </picture>
                   ) : (
@@ -1114,7 +1128,7 @@ export function ServicePage() {
                       height={capPhotoResponsive?.height ?? 720}
                       alt={bp.capabilitiesPhotoAlt}
                       loading="eager"
-                      decoding="async"
+                      decoding="sync"
                     />
                   )}
                   <ul className="cb-capabilities-overlay">

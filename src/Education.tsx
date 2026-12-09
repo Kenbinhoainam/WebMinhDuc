@@ -121,7 +121,6 @@ function ProgramOption({program}: {program: PublicProgram}) {
 }
 
 const programPhotos: Record<string, {src: string; width: number; height: number}> = {
-  'tu-xa-quan-tri': {src: '/WebMinhDuc/assets/editorial/business-team.webp', width: 960, height: 780},
   'tu-xa-ke-toan': {src: '/WebMinhDuc/assets/minhduc-working-60s.webp', width: 1280, height: 720},
   'chinh-quy-cong-nghe': {src: learningSpace, width: 1600, height: 900},
 };
@@ -216,11 +215,13 @@ function ProgramDirectory({
             />
             <img
               src="/WebMinhDuc/assets/minhduc-v6/edu-facade-intro-1024.webp"
+              sizes="(max-width: 767px) calc(100vw - 40px), 700px"
               width={1024}
               height={640}
               alt="Phối cảnh trụ sở Minh Đức Vina"
-              loading="lazy"
-              decoding="async"
+              loading="eager"
+              decoding="sync"
+              fetchPriority="high"
             />
           </picture>
         </div>
@@ -377,17 +378,33 @@ function EducationForm({program, noteHint, selectionSeq = 0, programs}: {
       drafts.current.F06.fields.program = program;
     }
   }, [program, selectionSeq]);
-  return <section className="section education-form-section pub-on-dark" id="dang-ky" tabIndex={-1}><div className="container education-form-layout">
+  return <section className="section education-form-section pub-on-dark" id="dang-ky" tabIndex={-1}>
+    <svg className="education-form-wave" viewBox="0 0 1440 220" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0,136 C280,210 540,40 880,118 C1130,174 1310,92 1440,56 L1440,220 L0,220 Z" fill="rgba(56, 152, 240, 0.16)" />
+      <path d="M0,172 C340,104 680,214 1060,136 C1250,98 1365,128 1440,148 L1440,220 L0,220 Z" fill="rgba(147, 209, 255, 0.12)" />
+    </svg>
+    <div className="container education-form-layout">
     <div className="education-intake-copy">
       <h2>TIẾP NHẬN HỒ SƠ &amp; TƯ VẤN LỘ TRÌNH HỌC</h2>
       <p className="education-intake-sub">THÔNG TIN TUYỂN SINH MINH HỌA CHO HỆ CHÍNH QUY &amp; ĐÀO TẠO TỪ XA</p>
       <div className="education-intake-visual">
+        <picture className="education-facade-vignette" aria-hidden="true">
+          <source type="image/avif" srcSet="/WebMinhDuc/assets/minhduc-v6/edu-facade-intro-640.avif" />
+          <img
+            src="/WebMinhDuc/assets/minhduc-v6/edu-facade-intro-640.webp"
+            alt=""
+            width={640}
+            height={400}
+            loading="eager"
+            decoding="sync"
+          />
+        </picture>
         <div className="education-emblem" aria-hidden="true">
           <img
             src="/WebMinhDuc/assets/minh-duc-logo-transparent.webp"
             alt=""
-            loading="lazy"
-            decoding="async"
+            loading="eager"
+            decoding="sync"
           />
         </div>
         <div className="education-intake-badges" aria-label="4 trọng tâm tư vấn tuyển sinh">

@@ -63,9 +63,23 @@ export function EditorialImage({image, sizes, className, loading = 'lazy', decor
   loading?: 'eager' | 'lazy';
   decorative?: boolean;
 }) {
-  return <img src={image.src} {...responsiveImage(image.src, sizes)} className={className}
+  const responsive = responsiveImage(image.src, sizes);
+  const imgNode = <img src={image.src} {...responsive} className={className}
     alt={decorative ? '' : image.alt} loading={loading} decoding={loading === 'eager' ? 'sync' : 'async'}
     fetchPriority={loading === 'eager' ? 'high' : 'low'}/>;
+  if (image.src === '/WebMinhDuc/assets/minhduc-v6/news-gifts-clean.webp') {
+    return (
+      <picture style={{display: 'contents'}}>
+        <source
+          type="image/avif"
+          srcSet="/WebMinhDuc/assets/minhduc-v6/news-gifts-clean-480.avif 480w, /WebMinhDuc/assets/minhduc-v6/news-gifts-clean-960.avif 960w, /WebMinhDuc/assets/minhduc-v6/news-gifts-clean.avif 1184w"
+          sizes={sizes}
+        />
+        {imgNode}
+      </picture>
+    );
+  }
+  return imgNode;
 }
 
 const staticArchivePhoto = (photo: ReactNode) => <div className="ed-row-photo">{photo}</div>;

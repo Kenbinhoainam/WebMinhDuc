@@ -219,8 +219,8 @@ function OpenLetterSection({preview}: {preview?: BridgeAboutCorporateData['openL
               width={400}
               height={580}
               alt="Chân dung đại diện ban lãnh đạo Công ty TNHH Nhân lực Minh Đức Vina"
-              loading="lazy"
-              decoding="async"
+              loading="eager"
+              decoding="sync"
             />
           </figure>
         </RevealFrame>
@@ -470,8 +470,8 @@ function VisionMissionSection({preview}: {preview?: BridgeAboutCorporateData | n
                   alt="Đội ngũ tư vấn Minh Đức Vina trao đổi phương án nhân sự cùng doanh nghiệp"
                   width={1200}
                   height={900}
-                  loading="lazy"
-                  decoding="async"
+                  loading="eager"
+                  decoding="sync"
                 />
               </picture>
             </div>
@@ -482,8 +482,8 @@ function VisionMissionSection({preview}: {preview?: BridgeAboutCorporateData | n
                 alt="Nhân sự Minh Đức trao đổi và rà soát tài liệu hỗ trợ tại văn phòng"
                 width={1280}
                 height={720}
-                loading="lazy"
-                decoding="async"
+                loading="eager"
+                decoding="sync"
               />
             </div>
 
@@ -596,8 +596,8 @@ function AboutLeadership({preview}: {preview?: BridgeAboutCorporateData['leaders
                         width={480}
                         height={600}
                         alt={leader.alt}
-                        loading="lazy"
-                        decoding="async"
+                        loading="eager"
+                        decoding="sync"
                       />
                     </div>
                     <div className="leader-card-scrim" aria-hidden="true" />
@@ -731,8 +731,8 @@ function AboutCertifications() {
                       width={cert.width}
                       height={cert.height}
                       alt={cert.alt}
-                      loading="lazy"
-                      decoding="async"
+                      loading="eager"
+                      decoding="sync"
                     />
                   </div>
                   <h3>{cert.title}</h3>
@@ -801,12 +801,12 @@ export function AboutPage() {
             <source
               type="image/avif"
               srcSet="/WebMinhDuc/assets/minhduc-v6/about-reception-640.avif 640w, /WebMinhDuc/assets/minhduc-v6/about-reception-1024.avif 1024w, /WebMinhDuc/assets/minhduc-v6/about-reception-1376.avif 1376w, /WebMinhDuc/assets/minhduc-v6/about-reception-1915.avif 1915w"
-              sizes="(min-width: 1024px) 72vw, 100vw"
+              sizes="(min-width: 1024px) 72vw, (max-width: 639px) 700px, 100vw"
             />
             <source
               type="image/webp"
               srcSet="/WebMinhDuc/assets/minhduc-v6/about-reception-640.webp 640w, /WebMinhDuc/assets/minhduc-v6/about-reception-1024.webp 1024w, /WebMinhDuc/assets/minhduc-v6/about-reception-1376.webp 1376w, /WebMinhDuc/assets/minhduc-v6/about-reception-1915.webp 1915w"
-              sizes="(min-width: 1024px) 72vw, 100vw"
+              sizes="(min-width: 1024px) 72vw, (max-width: 639px) 700px, 100vw"
             />
             <img
               className="about-profile-photo"

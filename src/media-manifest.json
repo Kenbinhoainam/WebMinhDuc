@@ -448,5 +448,23 @@
         "src": "/WebMinhDuc/assets/editorial/admissions-seminar.webp"
       }
     ]
+  },
+  "/WebMinhDuc/assets/minhduc-v6/news-gifts-clean.webp": {
+    "width": 1184,
+    "height": 748,
+    "variants": [
+      {
+        "width": 480,
+        "src": "/WebMinhDuc/assets/minhduc-v6/news-gifts-clean-480.webp"
+      },
+      {
+        "width": 960,
+        "src": "/WebMinhDuc/assets/minhduc-v6/news-gifts-clean-960.webp"
+      },
+      {
+        "width": 1184,
+        "src": "/WebMinhDuc/assets/minhduc-v6/news-gifts-clean.webp"
+      }
+    ]
   }
 }

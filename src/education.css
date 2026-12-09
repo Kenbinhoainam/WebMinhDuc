@@ -345,9 +345,26 @@
 
 /* Deep Navy Consultation & Application Intake Band (PO Ref 12) */
 .education-form-section {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
   background: linear-gradient(135deg, #0D2D66 0%, #14438F 60%, #1B54A8 100%);
   color: #ffffff;
   padding-block: clamp(56px, 6.2vw, 88px);
+}
+
+.education-form-wave {
+  position: absolute;
+  inset: auto 0 0 0;
+  width: 100%;
+  height: clamp(140px, 22vw, 240px);
+  z-index: 0;
+  pointer-events: none;
+}
+
+.education-form-layout {
+  position: relative;
+  z-index: 1;
 }
 
 .education-intake-copy h2 {
@@ -391,6 +408,33 @@ section.education-form-section .education-intake-sub {
   width: 100%;
   height: 100%;
   object-fit: contain;
+}
+
+.education-facade-vignette {
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 4px solid rgba(255, 255, 255, 0.88);
+  box-shadow: 0 12px 28px rgba(4, 15, 38, 0.36);
+  background: #0D2D66;
+  flex: none;
+}
+
+.education-facade-vignette img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 44%;
+}
+
+@media (max-width: 767px) {
+  .education-facade-vignette {
+    width: 80px;
+    height: 80px;
+    border-width: 3px;
+  }
 }
 
 .education-intake-badges {

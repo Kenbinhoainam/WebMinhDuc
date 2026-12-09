@@ -644,7 +644,11 @@
   .pub-news-grid {
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
     gap: 26px 20px;
-    align-items: stretch;
+    align-items: start;
+  }
+  .pub-news-overlay-card {
+    aspect-ratio: 4 / 3;
+    max-height: 360px;
   }
   .pub-news-col--workers {
     grid-column: 1 / -1;

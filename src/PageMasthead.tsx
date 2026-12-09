@@ -8,7 +8,7 @@ import './masthead-photography.css';
 function MastheadImage({src,alt,caption,sizes,onError}:{src:string;alt:string;caption?:string;sizes?:string;onError:()=>void}) {
   const image=responsiveImage(src,sizes ?? '(max-width:767px) 100vw, 55vw');
   return <figure className="md-masthead-figure">
-    <img {...image} src={image?.src ?? src} alt={alt} width={image?.width ?? 1600} height={image?.height ?? 900} fetchPriority="high" decoding="async" onError={onError}/>
+    <img {...image} src={image?.src ?? src} alt={alt} width={image?.width ?? 1600} height={image?.height ?? 900} fetchPriority="high" decoding="sync" onError={onError}/>
     {caption&&<figcaption>{caption}</figcaption>}
   </figure>;
 }

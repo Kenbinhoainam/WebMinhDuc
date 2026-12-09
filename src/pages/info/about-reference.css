@@ -312,15 +312,15 @@
   }
 
   .about-profile-photo {
-    object-position: 64% 55%;
-    opacity: 0.34;
+    object-position: 62% 48%;
+    opacity: 0.82;
   }
 
   .about-profile-scrim {
     background: linear-gradient(
       180deg,
-      rgba(246, 250, 254, 0.72) 0%,
-      rgba(234, 245, 253, 0.88) 66%,
+      rgba(246, 250, 254, 0.46) 0%,
+      rgba(234, 245, 253, 0.74) 58%,
       #F6FAFE 100%
     );
   }
@@ -446,15 +446,15 @@
   left: 46%;
   top: 50%;
   width: min(880px, 88vw);
-  color: rgba(23, 100, 199, 0.07);
+  color: rgba(23, 100, 199, 0.13);
 }
 
 .about-openletter-grid {
   position: relative;
   z-index: 1;
   display: grid;
-  grid-template-columns: minmax(0, 1.48fr) minmax(340px, 1fr);
-  align-items: end;
+  grid-template-columns: minmax(0, 1.72fr) minmax(248px, 280px);
+  align-items: center;
   gap: clamp(24px, 2.8vw, 40px);
 }
 
@@ -501,8 +501,12 @@
 }
 
 .about-openletter-aside {
-  align-self: end;
-  padding-top: clamp(14px, 1.8vw, 24px);
+  align-self: center;
+  padding: 20px 16px 0;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.58);
+  border: 1px solid rgba(23, 100, 199, 0.14);
+  box-shadow: 0 12px 28px rgba(9, 35, 79, 0.06);
 }
 
 .about-openletter-aside[data-reveal-frame].motion-visible {
@@ -523,8 +527,8 @@
 .about-letter-portrait img {
   display: block;
   width: auto;
-  max-width: min(100%, 400px);
-  height: clamp(480px, 40vw, 580px);
+  max-width: min(100%, 248px);
+  height: clamp(320px, 26vw, 360px);
   object-fit: contain;
   object-position: bottom center;
   filter: drop-shadow(0 10px 22px rgba(9, 35, 79, 0.11));
@@ -532,23 +536,23 @@
 
 @media (max-width: 1279px) {
   .about-openletter-grid {
-    grid-template-columns: minmax(0, 1.38fr) minmax(290px, 1fr);
+    grid-template-columns: minmax(0, 1.38fr) minmax(248px, 1fr);
     gap: 28px;
   }
 
   .about-letter-portrait img {
-    height: clamp(430px, 42vw, 510px);
+    height: clamp(310px, 28vw, 355px);
   }
 }
 
 @media (max-width: 1023px) {
   .about-openletter-grid {
-    grid-template-columns: minmax(0, 1.32fr) minmax(240px, 0.92fr);
+    grid-template-columns: minmax(0, 1.32fr) minmax(220px, 0.92fr);
     gap: 24px;
   }
 
   .about-letter-portrait img {
-    height: clamp(360px, 42vw, 430px);
+    height: clamp(300px, 34vw, 348px);
   }
 }
 
@@ -563,15 +567,20 @@
   }
 
   .about-openletter-aside {
-    padding-top: 0;
-    max-width: min(76vw, 290px);
+    align-self: stretch;
+    padding: 0;
+    border-radius: 0;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    max-width: min(76vw, 240px);
     justify-self: center;
   }
 
   .about-letter-portrait img {
     width: 100%;
     height: auto;
-    max-height: 390px;
+    max-height: 348px;
   }
 }
 

@@ -195,6 +195,11 @@ export const articles: ArticleSummary[] = [
     "title": "Thông tin tuyển dụng rõ ràng tạo nên kết nối tốt hơn",
     "category": "Góc nhân sự",
     "activityTopic": "hr",
+    "image": {
+      "src": "/WebMinhDuc/assets/minhduc-v6/news-gifts-clean.webp",
+      "alt": "Những người tham dự cầm túi quà màu đỏ trước tòa nhà.",
+      "caption": "Trao túi quà"
+    },
     "date": "2026-11-05",
     "excerpt": "Sự nhất quán giữa tin tuyển dụng, tư vấn và thực tế tiếp nhận giúp giảm hiểu nhầm.",
     "seo": {

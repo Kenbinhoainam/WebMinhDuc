@@ -38,7 +38,7 @@
 .contact-direct-links svg { margin-top:5px; color:var(--md-red); flex:none; }
 .contact-direct-links a > span { display:grid; min-width:0; gap:2px; }
 .contact-direct-links a > span > span { color:var(--md-muted); font-size:14px; line-height:1.4; }
-.contact-direct-links strong { font-size:17px; line-height:1.5; font-weight:650; overflow-wrap:anywhere; }
+.contact-direct-links strong { font-size:clamp(14.5px,1.5vw,17px); line-height:1.5; font-weight:650; overflow-wrap:break-word; }
 .contact-hotline strong { font-variant-numeric:tabular-nums; }
 .contact-social-links { display:flex; flex-wrap:wrap; gap:4px 20px; margin-top:18px; padding-top:14px; border-top:1px solid var(--cb-border, #CFE2F5); }
 .contact-social-links a { display:inline-flex; align-items:center; gap:7px; min-height:44px; font-size:14px; font-weight:600; color:var(--cb-blue-primary, #1764C7); }

@@ -265,8 +265,8 @@ export const serviceBlueprints: Record<string, ServiceBlueprint> = {
     ],
     capabilitiesHeading: 'Triển khai cho thuê lao động rõ ràng',
     capabilitiesAccent: 'với quy trình kiểm soát thực tế.',
-    capabilitiesPhoto: '/WebMinhDuc/assets/minhduc-v18/field-team.webp',
-    capabilitiesPhotoAlt: 'Đội ngũ Minh Đức đứng trao đổi tại khu công nghiệp phía Bắc',
+    capabilitiesPhoto: '/WebMinhDuc/assets/minhduc-v18/industrial-campus.webp',
+    capabilitiesPhotoAlt: 'Khuôn viên nhà máy và khu công nghiệp phía Bắc minh họa',
     capabilities: [
       {title: 'Rà soát tính pháp lý rõ ràng', text: 'Trao đổi và cung cấp thông tin pháp lý liên quan dịch vụ trước khi triển khai.'},
       {title: 'Kinh nghiệm vận hành tại nhà máy', text: 'Am hiểu đặc thù sản xuất nhiều ca/kíp trong khu công nghiệp miền Bắc.'},

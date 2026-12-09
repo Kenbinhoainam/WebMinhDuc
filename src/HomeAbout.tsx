@@ -12,7 +12,7 @@ import {videoLibrary, type LibraryVideo} from './video-library';
 import './home-about.css';
 import './home-video-gallery.css';
 
-type StatPhoto = 'meeting-10s' | 'field-team' | 'about-team' | 'team-yearend';
+type StatPhoto = 'meeting-10s' | 'field-team' | 'team-yearend';
 
 export type HomeStat = {
   id: string;
@@ -37,7 +37,7 @@ export const homeStats: readonly HomeStat[] = [
     label: {vi: 'Chi nhánh', en: 'Branches', zh: '分支机构', ko: '지사', ja: '拠点'},
     to: '/contact',
     claimStatus: 'po_confirmed',
-    image: 'about-team',
+    image: 'meeting-10s',
   },
   {id: 'partners', value: 10000, suffix: '+', label: 'Đối tác & Khách hàng', to: '/partners', claimStatus: 'po_confirmed', image: 'team-yearend'},
 ];
@@ -89,9 +89,9 @@ function IntroPosterPicture() {
         alt=""
         width={1024}
         height={576}
-        loading="lazy"
-        decoding="async"
-        fetchPriority="low"
+        loading="eager"
+        decoding="sync"
+        fetchPriority="high"
       />
     </picture>
   );

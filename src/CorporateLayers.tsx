@@ -237,15 +237,23 @@ export function ArchBannerBackdrop({
             />
           </>
         )}
-        <source type="image/avif" srcSet={formatSrcSet('avif')} sizes="100vw" />
-        <source type="image/webp" srcSet={formatSrcSet('webp')} sizes="100vw" />
+        <source
+          type="image/avif"
+          srcSet={formatSrcSet('avif')}
+          sizes={variant === 'hq-front' || variant === 'reception' ? '(max-width: 767px) 700px, 100vw' : '100vw'}
+        />
+        <source
+          type="image/webp"
+          srcSet={formatSrcSet('webp')}
+          sizes={variant === 'hq-front' || variant === 'reception' ? '(max-width: 767px) 700px, 100vw' : '100vw'}
+        />
         <img
           src={`${stem}-1024.webp`}
           alt=""
           width={width}
           height={height}
           loading="eager"
-          decoding="async"
+          decoding="sync"
           fetchPriority={fetchPriority}
         />
       </picture>
