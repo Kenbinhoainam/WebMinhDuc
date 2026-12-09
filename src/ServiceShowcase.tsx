@@ -77,11 +77,11 @@ const homeSolutionImages: Record<
 };
 
 function ServiceIcon({icon}: {icon: Service['card']['icon']}) {
-  if (icon === 'sourcing') return <Users aria-hidden="true"/>;
-  if (icon === 'leasing') return <BriefcaseBusiness aria-hidden="true"/>;
-  if (icon === 'skills') return <Award aria-hidden="true"/>;
-  if (icon === 'admissions') return <GraduationCap aria-hidden="true"/>;
-  return <Network aria-hidden="true"/>;
+  if (icon === 'sourcing') return <Users strokeWidth={1.75} aria-hidden="true"/>;
+  if (icon === 'leasing') return <BriefcaseBusiness strokeWidth={1.75} aria-hidden="true"/>;
+  if (icon === 'skills') return <Award strokeWidth={1.75} aria-hidden="true"/>;
+  if (icon === 'admissions') return <GraduationCap strokeWidth={1.75} aria-hidden="true"/>;
+  return <Network strokeWidth={1.75} aria-hidden="true"/>;
 }
 
 export function resolveCmsService(service: Service, cms: CmsSnapshot, locale: Locale): {service: Service; cmsEdited: boolean; lang?: string} {
@@ -173,7 +173,7 @@ function ServiceCard({
             <ServiceIcon icon={icon}/>
           </span>
           {cmsEdited ? <LocaleProvider value="vi">{copy}</LocaleProvider> : copy}
-          <span className="service-card-cta">Khám phá giải pháp <ArrowRight size={17} aria-hidden="true"/></span>
+          <span className="service-card-cta">Khám phá giải pháp <ArrowRight size={17} strokeWidth={1.75} aria-hidden="true"/></span>
         </div>
         <span className="pub-solution-frame" aria-hidden="true">
           <span className="pub-solution-hairline"/>
@@ -191,7 +191,7 @@ function ServiceCard({
         <ServiceIcon icon={icon}/>
       </span>
       {cmsEdited ? <LocaleProvider value="vi">{copy}</LocaleProvider> : copy}
-      <span className="service-card-cta">Khám phá giải pháp <ArrowUpRight size={18} aria-hidden="true"/></span>
+      <span className="service-card-cta">Khám phá giải pháp <ArrowUpRight size={18} strokeWidth={1.75} aria-hidden="true"/></span>
     </Link>
   </article>;
 }
@@ -333,8 +333,8 @@ export function ServiceCards({exclude, variant = 'default'}: {exclude?: string; 
   </div>;
 
   const controlsNode = <div className="service-gallery-controls">
-    <button type="button" aria-label="Dịch vụ trước" aria-controls={id} onClick={()=>move(true)}><ChevronLeft aria-hidden="true"/></button>
-    <button type="button" aria-label="Dịch vụ tiếp theo" aria-controls={id} onClick={()=>move(false)}><ChevronRight aria-hidden="true"/></button>
+    <button type="button" aria-label="Dịch vụ trước" aria-controls={id} onClick={()=>move(true)}><ChevronLeft strokeWidth={1.75} aria-hidden="true"/></button>
+    <button type="button" aria-label="Dịch vụ tiếp theo" aria-controls={id} onClick={()=>move(false)}><ChevronRight strokeWidth={1.75} aria-hidden="true"/></button>
   </div>;
 
   const rotationButton = <button className="service-gallery-rotation" type="button" aria-controls={id}
@@ -342,7 +342,7 @@ export function ServiceCards({exclude, variant = 'default'}: {exclude?: string; 
       ? t({vi:'Phát chuyển động',en:'Play rotation',zh:'播放轮播',ko:'자동 이동 재생',ja:'自動スライドを再生'})
       : t({vi:'Tạm dừng chuyển động',en:'Pause rotation',zh:'暂停轮播',ko:'자동 이동 일시 정지',ja:'自動スライドを一時停止'})}
     onClick={()=>{interruptSlide();setPaused(value=>!value);}}>
-    {paused?<Play size={17} aria-hidden="true"/>:<Pause size={17} aria-hidden="true"/>}
+    {paused?<Play size={17} strokeWidth={1.75} aria-hidden="true"/>:<Pause size={17} strokeWidth={1.75} aria-hidden="true"/>}
   </button>;
 
   if (isHome) {

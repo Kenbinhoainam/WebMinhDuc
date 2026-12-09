@@ -170,3 +170,12 @@ Measured over local static `http://127.0.0.1:4177/WebMinhDuc/` with standard gzi
   - Independent `Brand Identity & Canva Reviewer`: **`PASS` (`0` defects; `46/46` metadata/decode clean, exact brand logo fidelity)**.
   - Independent `Visual & Brand QA` (re-verification): **`PASS` (`0` Critical / High / Medium / Low)**.
   - Independent `Regression, Performance & Security QA` (re-verification): **`PASS` (`0` findings; all `17` suites, `cms-demo-integration.mjs`, `tsc --noEmit`, `cms-v5 typecheck` + `42/42` Vitest, `check-docs.py`, and refreshed `after/telemetry.json` verified after final code/CSS edits)**.
+
+---
+
+## 11. MDS-REC-01 Stage 2 Integrated Verification (`feat/mds-rec-01-unified-ds-integration`)
+
+- **Reconciled Official Base & Rollback Baseline:** Rebased directly onto Batch 03 receipt head `f9f284d57deb657ae13adcdd65fda4a1707f912a` (live official Pages release `6194a7822a152f6d7c0010e5d9f1ac6d8c9b87be`, `pages-dist.tar` SHA-256 `03d5b0f694f57c893dd804598e5c3b65e22078b28a9788824a282253c953d6db`, release run `48235034319`); synced `.github/workflows/ci-preview-gate.yml` with `fetch-depth: 0` and wired `test:tokens`, `test:scope-lock`, and `tests/mds-rec-01-contracts.mjs`.
+- **Zero-Exemption Token Parity, Scope Lock & Contracts:** Strict `npm run test:tokens` (`99` DTCG tokens, `0` undefined refs, `0` exemptions, `27` manifest assets binary-verified), `npm run test:scope-lock` (`0` violations vs `f9f284d5`), `npx tsc -b`, `cms-v5` `typecheck` + `test:data` (`6/6` files, `44/44` tests), `tests/mds-rec-01-contracts.mjs`, `audit:i18n`, and all root regression suites pass cleanly after Stage 2 edits.
+- **Dual-Base E2E, Multi-Browser Playwright & Security:** `cms-demo-integration.mjs` passes on both `PAGES_BASE (/WebMinhDuc/)` and `WORKERS_BASE (/);` 3-browser Playwright audit (`Chromium`, `Firefox`, `WebKit`), `36` route screenshots, `wcag21aa` Axe audits (`0` critical/serious), `Be Vietnam Pro`/`.site-header` font isolation across 5 locales, live `art-03` `isFeatured` snapshot isolation + republish demotion, `sast-static-check.mjs` (`0` findings), and `gitleaks` (`0` leaks) pass cleanly.
+- **Independent Non-Claude Review Gate (Gemini Only):** Gated on dual independent read-only Gemini auditors (`Visual/Motion/A11y` and `Engineering/Security`, zero Claude usage), with Stage 1 (`a03c407f`) verified `VERDICT: APPROVED` and Stage 2 re-review recorded in the private PO tracking packet.

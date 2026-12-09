@@ -239,7 +239,7 @@ function ProgramDirectory({
                   onClick={() => jumpToForm(linked[0]?.slug ?? 'other')}
                 >
                   <span>Xem chi tiết tuyển sinh</span>
-                  <ChevronRight size={15} aria-hidden="true" />
+                  <ChevronRight size={15} strokeWidth={1.75} aria-hidden="true" />
                 </button>
               </div>
               <ul>
@@ -514,9 +514,9 @@ function EducationFields({type, draft, source, programs}: {
   return <form ref={formRef} onSubmit={submit} onInput={remember} onChange={remember} noValidate>
     <h3>{type === 'F05' ? 'Đăng ký tư vấn tuyển sinh' : 'Hồ sơ đăng ký tuyển sinh'}</h3>
     {type === 'F05' && <p className="education-form-subcopy">Nhận thông tin chi tiết về học phí &amp; lộ trình học</p>}
-    <label>Họ và tên <span aria-hidden="true">*</span><input name="name" defaultValue={draft.fields.name} required autoComplete="name" {...invalid('name')}/>{fieldError('name')}</label>
-    <label>Số điện thoại <span aria-hidden="true">*</span><input name="phone" defaultValue={draft.fields.phone} required type="tel" inputMode="tel" autoComplete="tel" {...invalid('phone')}/>{fieldError('phone')}</label>
-    {type === 'F06' && <label>Email (không bắt buộc)<input name="email" defaultValue={draft.fields.email} type="email" autoComplete="email" {...invalid('email')}/>{fieldError('email')}</label>}
+    <label>Họ và tên <span aria-hidden="true">*</span><input name="name" defaultValue={draft.fields.name} required autoComplete="name" placeholder="Nhập họ và tên" {...invalid('name')}/>{fieldError('name')}</label>
+    <label>Số điện thoại <span aria-hidden="true">*</span><input name="phone" defaultValue={draft.fields.phone} required type="tel" inputMode="tel" autoComplete="tel" placeholder="Nhập số điện thoại" {...invalid('phone')}/>{fieldError('phone')}</label>
+    {type === 'F06' && <label>Email (không bắt buộc)<input name="email" defaultValue={draft.fields.email} type="email" autoComplete="email" placeholder="email@example.com" {...invalid('email')}/>{fieldError('email')}</label>}
     <label>Chương trình quan tâm <select name="program" defaultValue={draft.fields.program} {...invalid('program')}>
       <option value="">Chưa chọn</option><option value="other">Khác / Chưa rõ</option>
       {programs.map(item => <ProgramOption key={item.slug} program={item}/>)}
@@ -547,7 +547,7 @@ export function EducationPage() {
           <div className="md-masthead-actions">
             <Link to={demoPreview ? '?demoPreview=1&form=F05#dang-ky' : '?form=F05#dang-ky'} className="cb-btn-outline education-banner-cta">
               <span>Tư vấn tuyển sinh</span>
-              <ArrowRight size={16} aria-hidden="true" />
+              <ArrowRight size={16} strokeWidth={1.75} aria-hidden="true" />
             </Link>
           </div>
         </div>

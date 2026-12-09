@@ -7,6 +7,22 @@
   color: var(--cb-ink-body, #334E68);
 }
 
+.cb-svc-page {
+  font-family: var(--pub-font-body, var(--pub-font-text, sans-serif));
+}
+
+.cb-svc-page section:not(.pub-on-dark) .pub-eyebrow {
+  color: var(--cb-blue-primary, #1764C7);
+}
+
+.cb-svc-page .pub-eyebrow::before {
+  display: none;
+}
+
+.cb-svc-page .pub-on-dark .pub-eyebrow {
+  color: #93D1FF;
+}
+
 .service-overview,
 .service-directory,
 .service-comparison,
@@ -280,6 +296,7 @@
 .cb-svc-hero-lead {
   margin: 0 0 10px;
   max-width: 58ch;
+  font-family: var(--pub-font-body, var(--pub-font-text, sans-serif));
   font-size: 16.5px;
   line-height: 1.65;
   color: var(--cb-ink-body, #334E68);

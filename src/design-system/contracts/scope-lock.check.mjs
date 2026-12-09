@@ -6,8 +6,8 @@ import { execFileSync } from 'node:child_process';
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(scriptDir, '..', '..', '..');
 
-// Authoritative default base SHA (updated cleanly during Stage 2 rebase onto Batch 03).
-const DEFAULT_BASE = '6fdeb3ebacead39718beceb1a2514eb6625d827d';
+// Authoritative default base SHA (reconciled Batch 03 PR #81 receipt HEAD).
+const DEFAULT_BASE = 'f9f284d57deb657ae13adcdd65fda4a1707f912a';
 
 const args = process.argv.slice(2);
 let baseRef = DEFAULT_BASE;
@@ -57,6 +57,8 @@ const LOCKED_EXACT = new Set([
   'src/locale-selector.css',
   'src/jobs-data.ts',
   'src/partners.ts',
+  'src/pages/info/ServicesDirectoryPage.tsx',
+  'src/pages/info/services-directory.css',
   '.github/workflows/release-and-rollback.yml',
 ]);
 

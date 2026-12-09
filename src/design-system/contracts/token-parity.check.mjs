@@ -178,11 +178,8 @@ for (const f of checkFiles) {
     }
   }
 }
-const allowDeferredStage2 = process.argv.includes('--allow-deferred-stage2');
 assert.equal(
-  allowDeferredStage2
-    ? undefinedRefs.filter((r) => !(r.file === path.normalize('src/service-showcase.css') && r.token === '--pub-gold-500')).length
-    : undefinedRefs.length,
+  undefinedRefs.length,
   0,
   `Undefined CSS custom properties found: ${JSON.stringify(undefinedRefs)}`,
 );

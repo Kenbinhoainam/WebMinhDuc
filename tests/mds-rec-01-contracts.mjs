@@ -138,10 +138,12 @@ try {
     newsDoc.defaultView.close();
   }
 
-  // PR #80 Services Directory preserved
+  // PR #80 + Batch 03 Services Directory preserved (and admissions-seminar.webp preserved on disk)
   const servicesDoc = renderPath('/services', '/services', ServicesPage, 'vi');
   assert.ok(servicesDoc.querySelector('.cb-services-index .pub-eyebrow'), 'PR #80 .cb-services-index .pub-eyebrow preserved');
-  assert.ok(servicesDoc.documentElement.innerHTML.includes('admissions-seminar.webp'), 'PR #80 admissions-seminar.webp preserved');
+  assert.ok(servicesDoc.documentElement.innerHTML.includes('svc-supply-landscape-1200.webp'), 'Batch 03 /services Card 1 landscape preserved');
+  assert.ok(servicesDoc.documentElement.innerHTML.includes('svc-edu-landscape-1200.webp'), 'Batch 03 /services Card 4 landscape preserved');
+  assert.equal(existsSync('public/assets/editorial/admissions-seminar.webp'), true, 'PR #80 admissions-seminar.webp preserved on disk');
   servicesDoc.defaultView.close();
 
   // ADD-01 + ADD-02 preserved

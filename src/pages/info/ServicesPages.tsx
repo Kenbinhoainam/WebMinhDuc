@@ -217,11 +217,11 @@ function CompactSetupContact({service}: {service: string}) {
           </p>
           <ul className="cb-setup-contact-meta">
             <li>
-              <Phone size={18} aria-hidden="true" />
+              <Phone size={18} strokeWidth={1.75} aria-hidden="true" />
               <a href={`tel:${company.tel}`}>{company.phone}</a>
             </li>
             <li>
-              <Mail size={18} aria-hidden="true" />
+              <Mail size={18} strokeWidth={1.75} aria-hidden="true" />
               <a href={`mailto:${company.email}`}>{company.email}</a>
             </li>
           </ul>
@@ -229,7 +229,7 @@ function CompactSetupContact({service}: {service: string}) {
         <div className="cb-setup-contact-card">
           {sent ? (
             <div className="cb-setup-form-success form-success" role="status">
-              <CheckCircle2 size={24} aria-hidden="true" />
+              <CheckCircle2 size={24} strokeWidth={1.75} aria-hidden="true" />
               <h3 ref={successRef} tabIndex={-1}><span>Đã ghi nhận yêu cầu khảo sát mẫu</span> ({sent.id})</h3>
               <p>
                 {t({
@@ -302,7 +302,7 @@ function CompactSetupContact({service}: {service: string}) {
               </label>
               <button type="submit" className="cb-btn-blue cb-setup-submit">
                 <span>Gửi yêu cầu khảo sát</span>
-                <ArrowRight size={17} aria-hidden="true" />
+                <ArrowRight size={17} strokeWidth={1.75} aria-hidden="true" />
               </button>
             </form>
           )}
@@ -430,7 +430,7 @@ function AdmissionsCoopBand() {
         <div className="cb-admissions-coop-card">
           {sent ? (
             <div className="cb-setup-form-success form-success" role="status">
-              <CheckCircle2 size={24} aria-hidden="true" />
+              <CheckCircle2 size={24} strokeWidth={1.75} aria-hidden="true" />
               <h3 ref={successRef} tabIndex={-1}><span>Đã tiếp nhận yêu cầu mẫu</span> ({sent.id})</h3>
               <p>
                 {t({
@@ -503,7 +503,7 @@ function AdmissionsCoopBand() {
               </label>
               <button type="submit" className="cb-btn-blue cb-setup-submit" data-coop-type={resolvedType}>
                 <span>{isPartnership ? 'Gửi đề xuất hợp tác' : 'Gửi đăng ký tư vấn'}</span>
-                <ArrowRight size={17} aria-hidden="true" />
+                <ArrowRight size={17} strokeWidth={1.75} aria-hidden="true" />
               </button>
             </form>
           )}
@@ -547,12 +547,12 @@ function ServiceDecision({service}: {service: Service}) {
           <p className="cb-admissions-lead">Đồng hành giúp người lao động và học viên so sánh rõ hình thức học tập, điều kiện tham gia và hồ sơ cần đối chiếu trực tiếp với nhà trường.</p>
           <div className="service-study-modes">
             <article>
-              <span className="cb-study-badge"><GraduationCap size={16} aria-hidden="true" /> Từ xa</span>
+              <span className="cb-study-badge"><GraduationCap size={16} strokeWidth={1.75} aria-hidden="true" /> Từ xa</span>
               <h3>Đào tạo từ xa</h3>
               <p>{service.card.detail}</p>
             </article>
             <article>
-              <span className="cb-study-badge"><Layers size={16} aria-hidden="true" /> Chính quy</span>
+              <span className="cb-study-badge"><Layers size={16} strokeWidth={1.75} aria-hidden="true" /> Chính quy</span>
               <h3>Hệ Chính quy</h3>
               <p>Hỏi trường về lịch học tại lớp, yêu cầu có mặt và điều kiện thực hành.</p>
             </article>
@@ -567,7 +567,7 @@ function ServiceDecision({service}: {service: Service}) {
           </div>
           <Link className="cb-admissions-inline-cta" to="/education">
             <span>Khám phá chương trình tuyển sinh</span>
-            <ArrowRight size={17} aria-hidden="true" />
+            <ArrowRight size={17} strokeWidth={1.75} aria-hidden="true" />
           </Link>
         </div>
       </div>
@@ -677,7 +677,7 @@ export function ServicePage() {
                   <>
                     <Link className="cb-btn-white-blue" to="/education?form=F05#dang-ky">
                       <span>Tư vấn tuyển sinh</span>
-                      <ArrowRight size={17} aria-hidden="true" />
+                      <ArrowRight size={17} strokeWidth={1.75} aria-hidden="true" />
                     </Link>
                     <Link className="cb-svc-navy-link" to="/education?form=F06#dang-ky">
                       Nộp hồ sơ tuyển sinh
@@ -687,7 +687,7 @@ export function ServicePage() {
                   <>
                     <button className="cb-btn-blue" type="button" onClick={() => openContact(baseService.title)}>
                       <span>Gửi nhu cầu nhân lực</span>
-                      <ArrowRight size={17} aria-hidden="true" />
+                      <ArrowRight size={17} strokeWidth={1.75} aria-hidden="true" />
                     </button>
                     <a className="cb-btn-outline" href="#service-process">
                       Khám phá quy trình triển khai
@@ -725,7 +725,7 @@ export function ServicePage() {
                 <ul>
                   {bp.painPoints.slice(0, 5).map(point => (
                     <li key={point.title}>
-                      <XCircle size={18} aria-hidden="true" />
+                      <XCircle size={18} strokeWidth={1.75} aria-hidden="true" />
                       <div>
                         <strong>{point.title}</strong>
                         <span>{point.text}</span>
@@ -776,7 +776,7 @@ export function ServicePage() {
                 </figure>
                 {!education && (
                   <div className="cb-svc-float-badge">
-                    <CheckCircle2 size={18} aria-hidden="true" />
+                    <CheckCircle2 size={18} strokeWidth={1.75} aria-hidden="true" />
                     <span>{bp.heroBadge}</span>
                   </div>
                 )}
@@ -972,7 +972,7 @@ export function ServicePage() {
               <div className="cb-edu-process-cta">
                 <Link className="cb-edu-outline-btn" to="/education">
                   <span>Xem các chương trình tuyển sinh</span>
-                  <ArrowRight size={17} aria-hidden="true" />
+                  <ArrowRight size={17} strokeWidth={1.75} aria-hidden="true" />
                 </Link>
               </div>
             </div>
@@ -1118,7 +1118,7 @@ export function ServicePage() {
                   <ul className="cb-capabilities-overlay">
                     {bp.capabilityChecklist.map(line => (
                       <li key={line}>
-                        <CheckCircle2 size={16} aria-hidden="true" />
+                        <CheckCircle2 size={16} strokeWidth={1.75} aria-hidden="true" />
                         <span>{line}</span>
                       </li>
                     ))}
@@ -1173,7 +1173,7 @@ export function ServicePage() {
               <div className="cb-service-cta-actions">
                 <button className="cb-btn-white-blue" type="button" onClick={() => openContact(baseService.title)}>
                   <span>{bp.ctaButton}</span>
-                  <ArrowRight size={17} aria-hidden="true" />
+                  <ArrowRight size={17} strokeWidth={1.75} aria-hidden="true" />
                 </button>
               </div>
             </div>
@@ -1184,7 +1184,7 @@ export function ServicePage() {
       <nav className="cb-service-pager" aria-label="Điều hướng giữa các dịch vụ">
         <div className="cb-container cb-service-pager-grid">
           <Link className="cb-pager-link" to={`/services/${prevService.slug}`}>
-            <ArrowLeft size={18} aria-hidden="true" />
+            <ArrowLeft size={18} strokeWidth={1.75} aria-hidden="true" />
             <span>
               <small>DỊCH VỤ TRƯỚC</small>
               <strong>{prevService.title}</strong>
@@ -1196,7 +1196,7 @@ export function ServicePage() {
               <small>XEM TIẾP DỊCH VỤ</small>
               <strong>{nextService.title}</strong>
             </span>
-            <ArrowRight size={18} aria-hidden="true" />
+            <ArrowRight size={18} strokeWidth={1.75} aria-hidden="true" />
           </Link>
         </div>
       </nav>
