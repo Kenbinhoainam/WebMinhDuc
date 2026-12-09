@@ -168,7 +168,7 @@ jobs:
           '
 
   verify-rollback-baseline:
-    name: Verify Rollback Baseline (Live Prototype @ 5ebaacfa)
+    name: Verify Rollback Baseline (Live Prototype @ 6fdeb3eb)
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -184,10 +184,10 @@ jobs:
           path: .release-tools
           persist-credentials: false
 
-      - name: Checkout authoritative live baseline (5ebaacfa)
+      - name: Checkout authoritative live baseline (6fdeb3eb)
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 5ebaacfa0437a7c35a0ac785fc67d27f4d7d462a
+          ref: 6fdeb3ebacead39718beceb1a2514eb6625d827d
           path: baseline
           persist-credentials: false
 
@@ -199,7 +199,7 @@ jobs:
         id: rb
         run: |
           RB_HEAD="$(git -C baseline rev-parse HEAD)"
-          if [ "$RB_HEAD" != "5ebaacfa0437a7c35a0ac785fc67d27f4d7d462a" ]; then
+          if [ "$RB_HEAD" != "6fdeb3ebacead39718beceb1a2514eb6625d827d" ]; then
             echo "::error::Baseline SHA mismatch: $RB_HEAD"
             exit 1
           fi
@@ -215,7 +215,7 @@ jobs:
             tar --sort=name --mtime='UTC 2026-11-29' --owner=0 --group=0 --numeric-owner -cf ../rollback-baseline-dist.tar dist
           )
           ROLLBACK_SHA256="$(sha256sum rollback-baseline-dist.tar | awk '{print $1}')"
-          EXPECTED_ROLLBACK_SHA256="0f65832999f5b590621c239bbc664beb8463568ca6ea00d8d4cdd1013d96649c"
+          EXPECTED_ROLLBACK_SHA256="7c31c91f78c768b4be060111f7b41fefec340d27801f69b6baa436f400031d0d"
           if [ "$ROLLBACK_SHA256" != "$EXPECTED_ROLLBACK_SHA256" ]; then
             echo "::error::Rollback artifact SHA-256 mismatch: expected $EXPECTED_ROLLBACK_SHA256 got $ROLLBACK_SHA256"
             exit 1
@@ -245,11 +245,11 @@ jobs:
             server.listen(0, "127.0.0.1", async () => {
               try {
                 const { port } = server.address();
-                for (const route of ["/WebMinhDuc/", "/WebMinhDuc/admin-demo/", "/WebMinhDuc/about-us/", "/WebMinhDuc/partners/"]) {
+                for (const route of ["/WebMinhDuc/", "/WebMinhDuc/admin-demo/", "/WebMinhDuc/about-us/", "/WebMinhDuc/services/", "/WebMinhDuc/partners/"]) {
                   const r = await fetch(`http://127.0.0.1:${port}${route}`);
                   assert.equal(r.status, 200, `Expected 200 on ${route}, got ${r.status}`);
                 }
-                console.log("PASS rollback baseline HTTP smoke (/WebMinhDuc/, /admin-demo/, /about-us/, /partners/)");
+                console.log("PASS rollback baseline HTTP smoke (/WebMinhDuc/, /admin-demo/, /about-us/, /services/, /partners/)");
               } finally {
                 server.close();
               }
@@ -257,7 +257,7 @@ jobs:
           '
 
           {
-            echo "### Rollback Baseline Verification (Live Prototype @ 5ebaacfa)"
+            echo "### Rollback Baseline Verification (Live Prototype @ 6fdeb3eb)"
             echo "- **Rollback Source SHA:** \`$RB_HEAD\`"
             echo "- **Authoritative Rollback Artifact SHA-256:** \`$ROLLBACK_SHA256\`"
           } >> "$GITHUB_STEP_SUMMARY"

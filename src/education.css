@@ -259,12 +259,20 @@
   border-bottom: 1px solid var(--cb-border, #CFE2F5);
 }
 
+.education-program-media picture {
+  display: contents;
+}
+
 .education-program-media img {
   display: block;
   width: 100%;
   height: auto;
   aspect-ratio: 6 / 5;
   object-fit: cover;
+}
+
+.education-program-media img.education-program-photo--recruit {
+  object-position: center 20%;
 }
 
 .education-program-body {

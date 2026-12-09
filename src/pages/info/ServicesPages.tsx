@@ -33,7 +33,7 @@ import {
 } from '../../CorporateLayers';
 import {responsiveImage} from '../../media';
 import {RevealFrame} from '../../motion';
-import {LocaleProvider, useLocale, useTranslation} from '../../i18n';
+import {LocaleProvider, useLocale, useTranslation, type Translation} from '../../i18n';
 import {useHomeCarousel, advanceHomeRail} from '../../useHomeCarousel';
 import {subnavigation} from '../../navigation';
 import PartnersStrip from '../../PartnersStrip';
@@ -578,6 +578,7 @@ function ServiceDecision({service}: {service: Service}) {
 export function ServicePage() {
   const {slug} = useParams();
   const locale = useLocale();
+  const t = useTranslation();
   const cms = useSyncExternalStore(subscribeCms, getCmsSnapshot, getCmsServerSnapshot);
   const currentIndex = services.findIndex(item => item.slug === slug);
   const baseService = currentIndex >= 0 ? services[currentIndex] : undefined;
@@ -602,6 +603,31 @@ export function ServicePage() {
     : service.title;
   const heroResponsive = responsiveImage(service.image, '(max-width: 767px) calc(100vw - 40px), 540px');
   const capPhotoResponsive = responsiveImage(bp.capabilitiesPhoto, '(max-width: 767px) calc(100vw - 40px), 520px');
+  const heroSizes = '(max-width: 767px) 400px, 540px';
+  const heroV6BySlug: Record<string, {stem: string; widths: readonly number[]; fallback: string; width: number; height: number; alt?: Translation}> = {
+    'labor-supply': {
+      stem: 'svc-supply-landscape',
+      widths: [480, 720, 1200, 1672],
+      fallback: '/WebMinhDuc/assets/minhduc-v6/svc-supply-landscape-1200.webp',
+      width: 1200,
+      height: 675,
+      alt: {
+        vi: 'Hình minh họa đội ngũ điều phối và nhân lực sản xuất tại nhà máy',
+        en: 'Illustration of workforce coordination and factory production teams',
+        zh: '工厂生产与人力协调团队示意图',
+        ko: '공장 생산 및 인력 조율 팀 일러스트',
+        ja: '工場の生産・人材調整チームのイラスト',
+      },
+    },
+    'college-admissions': {
+      stem: 'svc-edu-landscape',
+      widths: [480, 720, 1200, 1672],
+      fallback: '/WebMinhDuc/assets/minhduc-v6/svc-edu-landscape-1200.webp',
+      width: 1200,
+      height: 675,
+    },
+  };
+  const heroV6 = heroV6BySlug[baseService.slug];
 
   const prevService = services[(currentIndex - 1 + services.length) % services.length];
   const nextService = services[(currentIndex + 1) % services.length];
@@ -711,17 +737,42 @@ export function ServicePage() {
             ) : (
               <div className={`cb-svc-hero-media${education ? ' cb-svc-hero-media--framed' : ''}`}>
                 <figure className="md-masthead-figure cb-svc-hero-figure">
-                  <img
-                    src={heroResponsive?.src ?? service.image}
-                    srcSet={heroResponsive?.srcSet}
-                    sizes={heroResponsive?.sizes}
-                    width={heroResponsive?.width ?? 1280}
-                    height={heroResponsive?.height ?? 720}
-                    alt={service.alt}
-                    loading="eager"
-                    fetchPriority="high"
-                    decoding="async"
-                  />
+                  {heroV6 ? (
+                    <picture>
+                      <source
+                        type="image/avif"
+                        srcSet={heroV6.widths.map(w => `/WebMinhDuc/assets/minhduc-v6/${heroV6.stem}-${w}.avif ${w}w`).join(', ')}
+                        sizes={heroSizes}
+                      />
+                      <source
+                        type="image/webp"
+                        srcSet={heroV6.widths.map(w => `/WebMinhDuc/assets/minhduc-v6/${heroV6.stem}-${w}.webp ${w}w`).join(', ')}
+                        sizes={heroSizes}
+                      />
+                      <img
+                        src={heroV6.fallback}
+                        sizes={heroSizes}
+                        width={heroV6.width}
+                        height={heroV6.height}
+                        alt={heroV6.alt ? t(heroV6.alt) : service.alt}
+                        loading="eager"
+                        fetchPriority="high"
+                        decoding="async"
+                      />
+                    </picture>
+                  ) : (
+                    <img
+                      src={heroResponsive?.src ?? service.image}
+                      srcSet={heroResponsive?.srcSet}
+                      sizes={heroResponsive?.sizes}
+                      width={heroResponsive?.width ?? 1280}
+                      height={heroResponsive?.height ?? 720}
+                      alt={service.alt}
+                      loading="eager"
+                      fetchPriority="high"
+                      decoding="async"
+                    />
+                  )}
                 </figure>
                 {!education && (
                   <div className="cb-svc-float-badge">

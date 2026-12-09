@@ -244,23 +244,51 @@ function ProgramDirectory({
               </div>
               <ul>
                 {linked.map(program => {
+                  const isRecruitCard = program.slug === 'tu-xa-quan-tri';
                   const photo = programPhotos[program.slug] ?? {src: learningSpace, width: 1600, height: 900};
-                  const responsive = responsiveImage(photo.src, '(max-width: 767px) calc(100vw - 40px), 440px');
+                  const eduCardSizes = '(max-width: 767px) 440px, 500px';
+                  const responsive = isRecruitCard ? undefined : responsiveImage(photo.src, eduCardSizes);
+                  const recruitWidths = [480, 720, 1200, 1448] as const;
                   return (
-                    <li key={program.slug}>
+                    <li key={program.slug} data-program={program.slug}>
                       <Link to={`/education/${program.slug}${demoPreview ? '?demoPreview=1' : ''}`}>
                         <div className="education-program-media">
-                          <img
-                            src={responsive?.src ?? photo.src}
-                            srcSet={responsive?.srcSet}
-                            sizes={responsive?.sizes}
-                            className="hr2b-zoom-media"
-                            width={responsive?.width ?? photo.width}
-                            height={responsive?.height ?? photo.height}
-                            alt=""
-                            loading="lazy"
-                            decoding="sync"
-                          />
+                          {isRecruitCard ? (
+                            <picture>
+                              <source
+                                type="image/avif"
+                                srcSet={recruitWidths.map(w => `/WebMinhDuc/assets/minhduc-v6/svc-recruit-wide-${w}.avif ${w}w`).join(', ')}
+                                sizes={eduCardSizes}
+                              />
+                              <source
+                                type="image/webp"
+                                srcSet={recruitWidths.map(w => `/WebMinhDuc/assets/minhduc-v6/svc-recruit-wide-${w}.webp ${w}w`).join(', ')}
+                                sizes={eduCardSizes}
+                              />
+                              <img
+                                src="/WebMinhDuc/assets/minhduc-v6/svc-recruit-wide-1200.webp"
+                                sizes={eduCardSizes}
+                                className="hr2b-zoom-media education-program-photo--recruit"
+                                width={1200}
+                                height={900}
+                                alt=""
+                                loading="lazy"
+                                decoding="sync"
+                              />
+                            </picture>
+                          ) : (
+                            <img
+                              src={responsive?.src ?? photo.src}
+                              srcSet={responsive?.srcSet}
+                              sizes={responsive?.sizes}
+                              className="hr2b-zoom-media"
+                              width={responsive?.width ?? photo.width}
+                              height={responsive?.height ?? photo.height}
+                              alt=""
+                              loading="lazy"
+                              decoding="sync"
+                            />
+                          )}
                         </div>
                         <div className="education-program-body">
                           <strong>{programText(program.title, program.lang)}</strong>

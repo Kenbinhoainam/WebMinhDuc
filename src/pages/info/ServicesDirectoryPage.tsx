@@ -28,15 +28,18 @@ export type ModelComparisonRow = {
 const HERO_WIDTHS = [640, 768, 1024, 1376, 1920] as const;
 const HERO_SIZES = '100vw';
 const WORKING_SIZES = '(max-width: 767px) calc(100vw - 36px), (max-width: 1023px) calc(100vw - 56px), 560px';
-const LEAD_CARD_SIZES = '(max-width: 767px) calc(100vw - 32px), (max-width: 1023px) 46vw, 720px';
-const SPECIALIST_CARD_SIZES = '(max-width: 767px) calc(100vw - 32px), (max-width: 1023px) 46vw, 700px';
+const LEAD_CARD_SIZES = '(max-width: 767px) 420px, (max-width: 1023px) 490px, 720px';
+const SPECIALIST_CARD_SIZES = '(max-width: 767px) 420px, (max-width: 1023px) 490px, 560px';
 
-const directoryCardMedia: Record<string, {stem: string; widths: readonly number[]}> = {
-  'labor-supply': {stem: 'field-team', widths: [420, 640, 1024]},
-  'labor-leasing': {stem: 'industrial-campus', widths: [420, 640, 1024]},
-  'recruitment': {stem: 'business-team', widths: [420, 640, 960]},
-  'college-admissions': {stem: 'admissions-seminar', widths: [420, 640, 960]},
-  'hr-consulting': {stem: 'learning-space', widths: [420, 640, 1024]},
+const directoryCardMedia: Record<
+  string,
+  {stem: string; widths: readonly number[]; fallbackWidth: number; width: number; height: number}
+> = {
+  'labor-supply': {stem: 'svc-supply-landscape', widths: [480, 720, 1200, 1672], fallbackWidth: 1200, width: 1200, height: 675},
+  'labor-leasing': {stem: 'svc-leasing-campus', widths: [480, 720, 1200, 1600], fallbackWidth: 1200, width: 1200, height: 675},
+  'recruitment': {stem: 'svc-recruit-landscape', widths: [480, 720, 1200, 1672], fallbackWidth: 1200, width: 1200, height: 675},
+  'college-admissions': {stem: 'svc-edu-landscape', widths: [480, 720, 1200, 1672], fallbackWidth: 1200, width: 1200, height: 675},
+  'hr-consulting': {stem: 'svc-hrconsult-card', widths: [480, 720, 1120], fallbackWidth: 1120, width: 1120, height: 630},
 };
 
 const breadcrumbLabel: Record<Locale, string> = {
@@ -101,21 +104,21 @@ function DirectoryServiceCard({
             <>
               <source
                 type="image/avif"
-                srcSet={media.widths.map(w => `/WebMinhDuc/assets/minhduc-pub/${media.stem}-${w}.avif ${w}w`).join(', ')}
+                srcSet={media.widths.map(w => `/WebMinhDuc/assets/minhduc-v6/${media.stem}-${w}.avif ${w}w`).join(', ')}
                 sizes={cardSizes}
               />
               <source
                 type="image/webp"
-                srcSet={media.widths.map(w => `/WebMinhDuc/assets/minhduc-pub/${media.stem}-${w}.webp ${w}w`).join(', ')}
+                srcSet={media.widths.map(w => `/WebMinhDuc/assets/minhduc-v6/${media.stem}-${w}.webp ${w}w`).join(', ')}
                 sizes={cardSizes}
               />
             </>
           )}
           <img
             className="service-card-photo"
-            src={photo?.src ?? service.image}
-            width={photo?.width}
-            height={photo?.height}
+            src={media && !pictureFallback ? `/WebMinhDuc/assets/minhduc-v6/${media.stem}-${media.fallbackWidth}.webp` : (photo?.src ?? service.image)}
+            width={media && !pictureFallback ? media.width : photo?.width}
+            height={media && !pictureFallback ? media.height : photo?.height}
             sizes={cardSizes}
             alt=""
             loading="lazy"

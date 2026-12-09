@@ -13,11 +13,11 @@
 
 | Role | Branch / Ref | Commit SHA / Digest |
 |---|---|---|
-| **Deployed Live Baseline & Rollback Anchor (`PR #77` Wave E)** | `feat/cms-v2-public-hotfix` (live `github-pages` baseline) | Source SHA `5ebaacfa0437a7c35a0ac785fc67d27f4d7d462a` · Actions release run `48031961328` · GitHub Pages tar SHA-256 `0f65832999f5b590621c239bbc664beb8463568ca6ea00d8d4cdd1013d96649c` |
-| **Prior Live Baseline (`PR #75` #3)** | `refine/pub-v6-strict-reference-conformance` | Source SHA `49e272f17d923cf88b87c7b7513861f5b0fd543f` · Actions release run `47963552627` · GitHub Pages tar SHA-256 `af00c0888d41490ca577a007692791143070a3208c7fd998652328eac369681f` |
-| **Prior Live Baseline (`PR #75` #2)** | `refine/pub-v6-strict-reference-conformance` | Source SHA `369f9824754dfa2a5410aa462f42ac353e6ab26f` · Actions release run `47948290065` · GitHub Pages tar SHA-256 `6143b6fc2c2837a0f625419b2f8b56313cae5500ecf5beded22adaf660d5d047` |
+| **Deployed Live Baseline & Rollback Anchor (`PR #80` / `PUB-SVC-DS-01`)** | `feat/pub-svc-ds-01-services-directory` (live `github-pages` baseline) | Source SHA `6fdeb3ebacead39718beceb1a2514eb6625d827d` · Actions release run `48216019503` · GitHub Pages tar SHA-256 `7c31c91f78c768b4be060111f7b41fefec340d27801f69b6baa436f400031d0d` |
+| **Prior Live Baseline (`PR #77` Wave E)** | `feat/cms-v2-public-hotfix` | Source SHA `5ebaacfa0437a7c35a0ac785fc67d27f4d7d462a` · Actions release run `48031961328` · GitHub Pages tar SHA-256 `0f65832999f5b590621c239bbc664beb8463568ca6ea00d8d4cdd1013d96649c` |
+| **Visual Asset System — Batch 02 (`PR #78` — integrated)** | `feat/visual-assets-batch-02` | Source SHA `4fb1b9c7b2ec6e807b48c0689f9abc253b922059` · Actions release run `48064147986` |
 | **Visual Asset System — Batch 01 (`PR #76` — integrated)** | `feat/visual-assets-batch-01` (merged ancestor `f38f7a3c`) | Source SHA `f38f7a3ccb0a2e1e0987e48319ef9a25e3b18437` |
-| **Visual Asset System — Batch 02 (`PR` Draft Candidate)** | `feat/visual-assets-batch-02` (branched from `5ebaacfa`) | *(Updated upon commit, push, Draft PR creation & `CI Preview Gate` `pages-dist.tar` verification; integrates 6 vetted Batch 02 assets into route-scoped slots over live Wave E `5ebaacfa`)* |
+| **Visual Asset System — Batch 03 R3 (`PR` Draft Candidate)** | `feat/visual-assets-batch-03` (branched from `6fdeb3eb`) | *(Updated upon commit, push, Draft PR creation & `CI Preview Gate` `pages-dist.tar` verification; integrates 46 zero-upscale EXIF-stripped derivatives across vetted Batch 03 Consolidated R3 slots while preserving CMS V5.1, Locked Header, Services Directory layout, Batch 01/02, and authentic photography)* |
 
 - **Unified Candidate Scope:** Combines 14-target visual/sizing audit fixes (`DEF-01`..`DEF-06`) with the container rail & `/contact` sticky-map alignment and `/about-us#open-letter` isolated portrait cutout (`openletter-leader-duong-thi-luyen-cutout.webp`, preserving existing Leadership cards and authentic executive identity; `0` generative AI assets integrated yet). Locked header (`Header.tsx`, `sprint-navigation.css`, `locale-selector.css`), CMS V5.1 Light/Dark/System (`cms-v5/`, `/admin-demo/`), security scripts, and `release-and-rollback.yml` remain unchanged from `369f9824`.
 
@@ -85,7 +85,7 @@ After PO approval and `release-and-rollback.yml` completion:
 ## 5. Rollback Runbook (Verified Prior Live Baseline)
 If any post-release regression occurs, post a 5-line `ACTION: rollback` comment from `Kenbinhoainam` on `Kenbinhoainam/WebMinhDuc` referencing:
 - `action`: `rollback`
-- `source_sha`: `49e272f17d923cf88b87c7b7513861f5b0fd543f`
-- `expected_artifact_sha256`: `af00c0888d41490ca577a007692791143070a3208c7fd998652328eac369681f`
-- `po_approval_url`: `https://github.com/Kenbinhoainam/WebMinhDuc/pull/75#issuecomment-...` *(new rollback comment URL)*
-- `reason`: `Rollback to verified Corporate Blue V6 + Sticky Map baseline (Actions release run 47963552627)`
+- `source_sha`: `6fdeb3ebacead39718beceb1a2514eb6625d827d`
+- `expected_artifact_sha256`: `7c31c91f78c768b4be060111f7b41fefec340d27801f69b6baa436f400031d0d`
+- `po_approval_url`: `https://github.com/Kenbinhoainam/WebMinhDuc/pull/...#issuecomment-...` *(new rollback comment URL)*
+- `reason`: `Rollback to verified PUB-SVC-DS-01 live baseline (Actions release run 48216019503)`

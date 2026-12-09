@@ -261,6 +261,10 @@
   object-position: center 18%;
 }
 
+.pub-solutions .pub-solution-card[data-service-slug="labor-leasing"] .service-card-photo {
+  object-position: center 48%;
+}
+
 .pub-solutions .pub-solution-card[data-service-slug="recruitment"] .service-card-photo,
 .pub-solutions .pub-solution-card[data-service-slug="college-admissions"] .service-card-photo,
 .pub-solutions .pub-solution-card[data-service-slug="hr-consulting"] .service-card-photo {

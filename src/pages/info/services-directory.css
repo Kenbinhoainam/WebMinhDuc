@@ -462,7 +462,7 @@
   flex: none;
   display: block;
   width: 100%;
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 16 / 10;
   overflow: hidden;
   border-radius: 0;
   background: var(--cb-ice, #EAF5FD);
@@ -489,23 +489,23 @@
 }
 
 .cb-services-index .cb-svc-card[data-service-slug="labor-supply"] .service-card-photo {
-  object-position: center 16%;
+  object-position: 42% 22%;
 }
 
 .cb-services-index .cb-svc-card[data-service-slug="labor-leasing"] .service-card-photo {
-  object-position: center 44%;
+  object-position: 65% 44%;
 }
 
 .cb-services-index .cb-svc-card[data-service-slug="recruitment"] .service-card-photo {
-  object-position: center 18%;
+  object-position: 82% 18%;
 }
 
 .cb-services-index .cb-svc-card[data-service-slug="college-admissions"] .service-card-photo {
-  object-position: center 48%;
+  object-position: 35% 24%;
 }
 
 .cb-services-index .cb-svc-card[data-service-slug="hr-consulting"] .service-card-photo {
-  object-position: center 45%;
+  object-position: 50% 45%;
 }
 
 .cb-services-index .cb-svc-card .cb-svc-card-body {
@@ -779,14 +779,14 @@
 
   .cb-services-index .cb-svc-card:last-child > a {
     display: grid;
-    grid-template-columns: minmax(0, 42fr) minmax(0, 58fr);
+    grid-template-columns: minmax(0, 56fr) minmax(0, 44fr);
     align-items: stretch;
   }
 
   .cb-services-index .cb-svc-card:last-child .cb-svc-card-media {
-    aspect-ratio: auto;
+    aspect-ratio: 16 / 10;
     height: 100%;
-    min-height: 240px;
+    min-height: 220px;
     border-bottom: 0;
     border-inline-end: 1px solid var(--cb-border-subtle, #E2EEF9);
   }

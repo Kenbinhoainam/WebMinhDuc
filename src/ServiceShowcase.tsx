@@ -38,7 +38,15 @@ const homeSolutionImages: Record<
     width: 1024,
     height: 1280,
   },
-  'labor-leasing': {stem: 'industrial-campus', widths: [420, 640, 1024], sizes: HOME_SOLUTION_SIZES},
+  'labor-leasing': {
+    dir: 'minhduc-v6',
+    stem: 'svc-card-leasing-portrait',
+    widths: [480, 640, 1024, 1122],
+    sizes: HOME_SOLUTION_PORTRAIT_SIZES,
+    fallback: '/WebMinhDuc/assets/minhduc-v6/svc-card-leasing-portrait-1024.webp',
+    width: 1024,
+    height: 1280,
+  },
   'recruitment': {
     dir: 'minhduc-v6',
     stem: 'svc-card-recruit-portrait',

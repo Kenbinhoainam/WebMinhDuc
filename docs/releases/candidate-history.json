@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-08T19:35:00Z",
+  "updated_at": "2026-12-09T04:25:00Z",
   "candidates": [
     {
       "candidate_id": "CAND-20261129-CMS-H2-BASELINE",
@@ -114,13 +114,33 @@
       "release_run": "https://github.com/Kenbinhoainam/WebMinhDuc/actions/runs/48031961328",
       "po_approval_url": "https://github.com/Kenbinhoainam/WebMinhDuc/pull/77#issuecomment-7512835384",
       "preview_status": "DIRECT_OFFICIAL_RELEASE_APPROVED",
-      "live_status": "ACTIVE_LIVE_ROLLBACK_ANCHOR"
+      "live_status": "SUPERSEDED_BY_4FB1B9C7"
     },
     {
       "candidate_id": "CAND-20261208-VISUAL-ASSETS-B02",
       "wave": "Visual Asset System — Batch 02 Integration",
       "branch": "feat/visual-assets-batch-02",
+      "source_sha": "4fb1b9c7b2ec6e807b48c0689f9abc253b922059",
       "base_sha": "5ebaacfa0437a7c35a0ac785fc67d27f4d7d462a",
+      "release_run": "https://github.com/Kenbinhoainam/WebMinhDuc/actions/runs/48064147986",
+      "preview_status": "DIRECT_OFFICIAL_RELEASE_APPROVED",
+      "live_status": "SUPERSEDED_BY_6FDEB3EB"
+    },
+    {
+      "candidate_id": "CAND-20261209-PUB-SVC-DS-01",
+      "wave": "PUB-SVC-DS-01 Services Directory Architecture Upgrade",
+      "branch": "feat/pub-svc-ds-01-services-directory",
+      "source_sha": "6fdeb3ebacead39718beceb1a2514eb6625d827d",
+      "artifact_sha256": "7c31c91f78c768b4be060111f7b41fefec340d27801f69b6baa436f400031d0d",
+      "release_run": "https://github.com/Kenbinhoainam/WebMinhDuc/actions/runs/48216019503",
+      "preview_status": "DIRECT_OFFICIAL_RELEASE_APPROVED",
+      "live_status": "ACTIVE_LIVE_ROLLBACK_ANCHOR"
+    },
+    {
+      "candidate_id": "CAND-20261209-VISUAL-ASSETS-B03",
+      "wave": "Visual Asset System — Batch 03 Consolidated R3 Integration",
+      "branch": "feat/visual-assets-batch-03",
+      "base_sha": "6fdeb3ebacead39718beceb1a2514eb6625d827d",
       "preview_status": "INTEGRATED_READY_FOR_CI",
       "live_status": "PENDING_RELEASE"
     }

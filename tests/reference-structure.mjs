@@ -59,10 +59,11 @@ try {
       if (name==='Home') homeServiceCards=serviceCards;
       if (name==='ServicesPage') {
         const homeFallbackBySlug = {
-          'labor-supply': ['/WebMinhDuc/assets/minhduc-v6/svc-card-supply-portrait-1024.webp', '/WebMinhDuc/assets/minhduc-v18/field-team.webp'],
-          'recruitment': ['/WebMinhDuc/assets/minhduc-v6/svc-card-recruit-portrait-1024.webp', '/WebMinhDuc/assets/editorial/business-team.webp'],
-          'college-admissions': ['/WebMinhDuc/assets/minhduc-v6/svc-card-edu-portrait-1024.webp', '/WebMinhDuc/assets/editorial/admissions-seminar.webp'],
-          'hr-consulting': ['/WebMinhDuc/assets/minhduc-v6/svc-card-hrconsult-portrait-1024.webp', '/WebMinhDuc/assets/minhduc-v18/learning-space.webp'],
+          'labor-supply': ['/WebMinhDuc/assets/minhduc-v6/svc-card-supply-portrait-1024.webp', '/WebMinhDuc/assets/minhduc-v6/svc-supply-landscape-1200.webp'],
+          'labor-leasing': ['/WebMinhDuc/assets/minhduc-v6/svc-card-leasing-portrait-1024.webp', '/WebMinhDuc/assets/minhduc-v6/svc-leasing-campus-1200.webp'],
+          'recruitment': ['/WebMinhDuc/assets/minhduc-v6/svc-card-recruit-portrait-1024.webp', '/WebMinhDuc/assets/minhduc-v6/svc-recruit-landscape-1200.webp'],
+          'college-admissions': ['/WebMinhDuc/assets/minhduc-v6/svc-card-edu-portrait-1024.webp', '/WebMinhDuc/assets/minhduc-v6/svc-edu-landscape-1200.webp'],
+          'hr-consulting': ['/WebMinhDuc/assets/minhduc-v6/svc-card-hrconsult-portrait-1024.webp', '/WebMinhDuc/assets/minhduc-v6/svc-hrconsult-card-1120.webp'],
         };
         const expectedCards = homeServiceCards.filter(card=>card.href!==base+path).map(card => {
           const slug = Object.keys(homeFallbackBySlug).find(key => card.href.endsWith('/services/' + key));

@@ -13,11 +13,11 @@ import {renderToStaticMarkup} from 'react-dom/server';
 import {MemoryRouter, Route, Routes} from 'react-router-dom';
 
 const EXPECTED_LANDSCAPE_ASSETS = [
-  'minhduc-v18/field-team.webp',
-  'minhduc-v18/industrial-campus.webp',
-  'editorial/business-team.webp',
-  'editorial/admissions-seminar.webp',
-  'minhduc-v18/learning-space.webp',
+  'minhduc-v6/svc-supply-landscape-1200.webp',
+  'minhduc-v6/svc-leasing-campus-1200.webp',
+  'minhduc-v6/svc-recruit-landscape-1200.webp',
+  'minhduc-v6/svc-edu-landscape-1200.webp',
+  'minhduc-v6/svc-hrconsult-card-1120.webp',
 ];
 
 const tempDir = '.services-directory-design-test';
@@ -158,10 +158,10 @@ try {
       assert.ok(cardPicture, `${label} ${svc.slug}: card media uses <picture> AVIF/WebP derivative sources`);
       const cardAvif = cardPicture.querySelector('source[type="image/avif"]');
       const cardWebp = cardPicture.querySelector('source[type="image/webp"]');
-      assert.ok(cardAvif?.getAttribute('srcset')?.includes('/assets/minhduc-pub/'), `${label} ${svc.slug}: AVIF minhduc-pub source present`);
-      assert.ok(cardWebp?.getAttribute('srcset')?.includes('/assets/minhduc-pub/'), `${label} ${svc.slug}: WebP minhduc-pub source present`);
-      const expectedDeskSize = idx < 2 ? '720px' : '700px';
-      assert.ok((cardAvif?.getAttribute('sizes') || '').includes(expectedDeskSize), `${label} ${svc.slug}: responsive sizes >= 700px avoids 480w upscaling`);
+      assert.ok(cardAvif?.getAttribute('srcset')?.includes('/assets/minhduc-v6/'), `${label} ${svc.slug}: AVIF minhduc-v6 source present`);
+      assert.ok(cardWebp?.getAttribute('srcset')?.includes('/assets/minhduc-v6/'), `${label} ${svc.slug}: WebP minhduc-v6 source present`);
+      const expectedDeskSize = idx < 2 ? '720px' : '560px';
+      assert.ok((cardAvif?.getAttribute('sizes') || '').includes(expectedDeskSize), `${label} ${svc.slug}: responsive sizes >= 560px avoids upscaling`);
       const photo = card.querySelector('.service-card-photo[width][height]');
       assert.ok(photo, `${label} ${svc.slug}: image keeps explicit width/height`);
       const photoSrc = photo.getAttribute('src') || '';
@@ -326,7 +326,7 @@ try {
   assert.equal(hasRevealOverflowVisible, true, 'services-directory.css sets .motion-visible { overflow: visible }');
   assert.equal(importantCount, 0, `services-directory.css uses zero !important declarations (found ${importantCount})`);
 
-  console.log('PASS services-directory-design: 5 locales, 03 Branches, AVIF/WebP hero+cards, 700/720px sizes, full-width breadcrumb bar, ARIA table + 8 mobile col labels, CMS draft/published isolation, and 0-!important PostCSS audit verified.');
+  console.log('PASS services-directory-design: 5 locales, 03 Branches, AVIF/WebP hero+cards (minhduc-v6), 560/720px sizes, full-width breadcrumb bar, ARIA table + 8 mobile col labels, CMS draft/published isolation, and 0-!important PostCSS audit verified.');
 } finally {
   await rm(tempDir, {recursive: true, force: true});
 }

@@ -362,12 +362,24 @@
   box-shadow: var(--pub-shadow-panel, 0 16px 40px rgba(9, 35, 79, 0.14));
 }
 
-.cb-svc-hero-figure > img {
+.cb-svc-hero-figure picture {
+  display: contents;
+}
+
+.cb-svc-hero-figure img {
   display: block;
   width: 100%;
   aspect-ratio: 16 / 10;
   object-fit: cover;
   border-radius: 14px;
+}
+
+.cb-svc--labor-supply .cb-svc-hero-figure img {
+  object-position: 42% 22%;
+}
+
+.cb-svc--college-admissions .cb-svc-hero-figure img {
+  object-position: 35% 24%;
 }
 
 .cb-svc-float-badge {
