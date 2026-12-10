@@ -154,7 +154,7 @@
   border-top: 1px dashed #DFECF9;
 }
 
-/* 2. Open Positions 3-Column Section (#EBF4FE canvas + crisp 3-col white uniform cards — FID-104) */
+/* 2. Open Positions 2-Column Section (#EBF4FE canvas + crisp 2-col white cards & full-row companion — HOTFIX-04 / VA2-C01) */
 .career-openings {
   padding-block: clamp(36px, 4.5vw, 56px);
   background: #EBF4FE;
@@ -197,12 +197,11 @@
 
 .careers-page .career-openings .jobs-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 18px;
 }
 
-.careers-page .is-internal .job-card--career,
-.career-companion-card {
+.careers-page .is-internal .job-card--career {
   position: relative;
   display: flex;
   flex-direction: column;
@@ -213,6 +212,38 @@
   background: #ffffff;
   border: 1px solid #DCEAF9;
   box-shadow: 0 4px 14px rgba(9, 35, 79, 0.05);
+}
+
+.career-companion-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 20px 20px 18px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #F8FBFF 0%, #EDF5FD 100%);
+  border: 1.5px dashed #96C3F0;
+  box-shadow: 0 4px 12px rgba(9, 35, 79, 0.04);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .career-companion-card {
+    transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .career-companion-card:hover {
+    border-color: var(--career-blue);
+    box-shadow: 0 10px 22px rgba(9, 35, 79, 0.08);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+  .career-companion-card:hover {
+    transform: translateY(-2px);
+  }
 }
 
 .careers-page .is-internal .job-card--career .job-card-top {
@@ -309,6 +340,39 @@
   color: var(--cb-blue-corp, #103E8D);
   text-decoration: underline;
   text-underline-offset: 4px;
+}
+
+@media (min-width: 861px) {
+  .career-companion-card {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    align-items: center;
+    padding: 18px 24px;
+  }
+
+  .career-companion-card .career-companion-body {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 24px;
+    min-width: 0;
+  }
+
+  .career-companion-card h3 {
+    flex-basis: 100%;
+    margin-bottom: 2px;
+  }
+
+  .career-companion-card .career-companion-pay,
+  .career-companion-card .career-companion-loc {
+    margin-top: 0;
+  }
+
+  .career-companion-card .career-companion-link {
+    margin-top: 0;
+    flex: none;
+    white-space: nowrap;
+  }
 }
 
 /* 3. Why Join Split Band (#FFFFFF background — FID-104) */
@@ -750,15 +814,18 @@
 }
 
 @media (max-width: 1023px) {
-  .careers-page .career-openings .jobs-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
   .career-benefits-split,
   .career-inline-card {
     grid-template-columns: minmax(0, 1fr);
   }
   .career-process-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 860px) {
+  .careers-page .career-openings .jobs-grid {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 

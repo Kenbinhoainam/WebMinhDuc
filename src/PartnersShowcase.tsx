@@ -36,18 +36,18 @@ export function PartnersShowcase({
         }}
       >
         <source
-          media="(max-width: 639px)"
+          media="(max-width: 767px)"
           srcSet="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
         />
         <source
           type="image/avif"
-          media="(min-width: 640px)"
+          media="(min-width: 768px)"
           srcSet={[480, 720, 1024, 1200, 1600].map(w => `/WebMinhDuc/assets/minhduc-v6/bg-industrial-panorama-${w}.avif ${w}w`).join(', ')}
           sizes="100vw"
         />
         <source
           type="image/webp"
-          media="(min-width: 640px)"
+          media="(min-width: 768px)"
           srcSet={[480, 720, 1024, 1200, 1600].map(w => `/WebMinhDuc/assets/minhduc-v6/bg-industrial-panorama-${w}.webp ${w}w`).join(', ')}
           sizes="100vw"
         />

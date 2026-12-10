@@ -42,7 +42,7 @@
   object-position: 50% 100%;
 }
 
-@media (min-width: 640px) {
+@media (min-width: 768px) {
   .pub-partners-panorama {
     display: block;
   }
