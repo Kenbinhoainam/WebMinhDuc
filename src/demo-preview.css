@@ -1,0 +1,108 @@
+.demo-preview-banner {
+  position: relative;
+  z-index: 15;
+  margin-top: 80px;
+  background: var(--cb-surface-subtle, #eff6ff);
+  border-bottom: 1px solid var(--cb-border-subtle, #bfdbfe);
+  color: var(--cb-navy, #09234f);
+  font-size: 14px;
+  line-height: 1.45;
+  padding: 10px 16px;
+}
+
+.demo-preview-banner-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+}
+
+.demo-preview-banner-copy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.demo-preview-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--cb-blue-primary, #075fb9);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.demo-preview-banner-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.demo-preview-banner a.demo-preview-cms-link {
+  color: var(--cb-navy, #09234f);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.demo-preview-exit {
+  border: 1px solid var(--cb-border-strong, #93c5fd);
+  background: #ffffff;
+  color: var(--cb-navy, #09234f);
+  border-radius: 8px;
+  padding: 6px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.demo-preview-banner[data-preview-mode="draft"] {
+  background: #fffbeb;
+  border-bottom-color: #fde68a;
+  color: #92400e;
+}
+
+.demo-preview-banner[data-preview-mode="draft"] .demo-preview-badge {
+  background: #b45309;
+}
+
+.demo-preview-banner[data-preview-mode="draft"] a.demo-preview-cms-link,
+.demo-preview-banner[data-preview-mode="draft"] .demo-preview-exit {
+  color: #92400e;
+  border-color: #fcd34d;
+}
+
+.demo-preview-exit:hover {
+  background: var(--cb-surface-subtle, #dbeafe);
+}
+
+.about-profile-demo-card {
+  margin-top: 20px;
+  padding: 16px 20px;
+  border: 1px solid var(--cb-border-subtle, #bfdbfe);
+  border-radius: 12px;
+  background: var(--cb-surface-subtle, #f8fafc);
+}
+
+.about-profile-demo-card h3 {
+  margin: 4px 0 6px;
+  font-size: 18px;
+}
+
+.about-profile-demo-card p {
+  margin: 0 0 8px;
+}
+
+.about-profile-demo-meta {
+  font-size: 13px;
+  color: #475569;
+}

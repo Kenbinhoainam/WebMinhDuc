@@ -1,0 +1,29 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["DOM", "DOM.Iterable", "ES2023"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noFallthroughCasesInSwitch": true,
+    "skipLibCheck": true,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "noEmit": true,
+    "types": ["node"],
+    "paths": {
+      "@/components/application/*": ["./src/components/uui/application/*"],
+      "@/components/base/*": ["./src/components/uui/base/*"],
+      "@/components/foundations/*": ["./src/components/uui/foundations/*"],
+      "@/components/shared-assets/*": ["./src/components/uui/shared-assets/*"],
+      "@/hooks/*": ["./src/hooks/*"],
+      "@/utils/*": ["./src/utils/*"],
+      "@/*": ["./src/*"],
+      "motion/react": ["./src/components/uui/_adapters/motion-react.tsx"]
+    }
+  },
+  "include": ["src", "vite.config.ts"]
+}

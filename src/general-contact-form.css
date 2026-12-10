@@ -1,0 +1,236 @@
+/* Shared F02 General Contact Form design system (Homepage & /contact).
+   Strictly scoped to form.contact-form.mdv-general-form so F01, F03–F06 remain unaffected. */
+
+form.contact-form.mdv-general-form {
+  --mdv-form-label: var(--pub-form-label, #20252C);
+  --mdv-form-required: var(--pub-form-required, #D51F35);
+  --mdv-form-ink: #1E293B;
+  --mdv-form-placeholder: #5B6B7F;
+  --mdv-form-meta: #475569;
+  --mdv-form-border: var(--pub-form-border-interactive, #6485A8);
+  --mdv-form-border-hover: var(--cb-blue-primary, #1764C7);
+  --mdv-form-surface: #F8FAFC;
+  --mdv-form-focus: var(--cb-blue-primary, #1764C7);
+  font-family: var(--pub-font-text, inherit);
+}
+
+form.contact-form.mdv-general-form .mdv-form-meta {
+  display: grid;
+  gap: 3px;
+  margin: 0 0 16px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--mdv-form-surface);
+  border: 1px solid #E2E8F0;
+}
+
+form.contact-form.mdv-general-form .mdv-form-meta .form-disclaimer,
+form.contact-form.mdv-general-form .mdv-form-meta .form-requirements {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 400;
+  line-height: 1.45;
+  color: var(--mdv-form-meta);
+}
+
+form.contact-form.mdv-general-form .form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 15px 14px;
+}
+
+form.contact-form.mdv-general-form .form-grid .full-field {
+  grid-column: 1 / -1;
+}
+
+form.contact-form.mdv-general-form .form-grid label {
+  display: block;
+  min-width: 0;
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.38;
+  color: var(--mdv-form-label);
+}
+
+/* Override legacy src/styles.css (.form-grid label > span { color: var(--red) })
+   so normal field labels render in dark neutral and only required asterisks render red. */
+form.contact-form.mdv-general-form .form-grid label > span.mdv-field-label {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 3px;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.38;
+  color: var(--mdv-form-label);
+}
+
+form.contact-form.mdv-general-form .form-grid label .mdv-required-star {
+  color: var(--mdv-form-required);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+form.contact-form.mdv-general-form .pub-input-wrap {
+  position: relative;
+  display: block;
+  margin-top: 7px;
+  color: var(--mdv-form-ink);
+}
+
+form.contact-form.mdv-general-form .pub-input-icon {
+  position: absolute;
+  left: 13px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #64748B;
+  pointer-events: none;
+  z-index: 1;
+  transition: color 150ms ease;
+}
+
+form.contact-form.mdv-general-form .pub-input-wrap--textarea .pub-input-icon {
+  top: 15px;
+  transform: none;
+}
+
+form.contact-form.mdv-general-form .pub-select-chevron {
+  position: absolute;
+  right: 13px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #64748B;
+  pointer-events: none;
+  z-index: 1;
+  transition: color 150ms ease;
+}
+
+form.contact-form.mdv-general-form .pub-input-wrap:focus-within .pub-input-icon,
+form.contact-form.mdv-general-form .pub-input-wrap:focus-within .pub-select-chevron {
+  color: var(--mdv-form-focus);
+}
+
+form.contact-form.mdv-general-form .form-grid :is(input, select, textarea) {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  margin-top: 0;
+  padding: 11px 14px 11px 40px;
+  border: 1px solid var(--mdv-form-border);
+  border-radius: 10px;
+  background: var(--mdv-form-surface);
+  color: var(--mdv-form-ink);
+  font-family: var(--pub-font-text, inherit);
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.42;
+  transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+}
+
+form.contact-form.mdv-general-form .form-grid :is(input, textarea)::placeholder {
+  color: var(--mdv-form-placeholder);
+  font-weight: 400;
+  opacity: 1;
+}
+
+form.contact-form.mdv-general-form .form-grid select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 38px;
+  cursor: pointer;
+}
+
+form.contact-form.mdv-general-form .form-grid select[data-empty="true"] {
+  color: var(--mdv-form-placeholder);
+  font-weight: 400;
+}
+
+form.contact-form.mdv-general-form .form-grid select option {
+  color: var(--mdv-form-ink);
+  font-weight: 400;
+}
+
+form.contact-form.mdv-general-form .form-grid textarea {
+  min-height: 86px;
+  padding-top: 12px;
+  resize: vertical;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  form.contact-form.mdv-general-form .form-grid :is(input, select, textarea):hover:not(:focus):not([aria-invalid="true"]) {
+    border-color: var(--mdv-form-border-hover);
+  }
+}
+
+form.contact-form.mdv-general-form .form-grid :is(input, select, textarea):focus {
+  border-color: var(--mdv-form-focus);
+  background: #FFFFFF;
+  box-shadow: 0 0 0 3px rgba(23, 100, 199, 0.16);
+  outline: none;
+}
+
+form.contact-form.mdv-general-form .form-grid :is(input, select, textarea):focus-visible {
+  outline: 2px solid var(--mdv-form-focus);
+  outline-offset: 2px;
+}
+
+form.contact-form.mdv-general-form .form-grid :is(input, select, textarea)[aria-invalid="true"],
+form.contact-form.mdv-general-form .form-grid :is(input, select, textarea)[aria-invalid="true"]:focus {
+  border-color: var(--mdv-form-required);
+  background: #FFFFFF;
+  box-shadow: 0 0 0 1px rgba(220, 38, 38, 0.32);
+}
+
+form.contact-form.mdv-general-form .form-grid :is(input, select, textarea)[aria-invalid="true"]:focus {
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.18);
+}
+
+form.contact-form.mdv-general-form .field-error {
+  display: block;
+  margin-top: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.42;
+  color: var(--mdv-form-required);
+}
+
+form.contact-form.mdv-general-form button[type="submit"] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 18px;
+  min-height: 48px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+@container contact-fields (max-width: 440px) {
+  form.contact-form.mdv-general-form .form-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  form.contact-form.mdv-general-form .form-grid .full-field {
+    grid-column: auto;
+  }
+}
+
+@media (max-width: 639px) {
+  form.contact-form.mdv-general-form .form-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  form.contact-form.mdv-general-form .form-grid .full-field {
+    grid-column: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  form.contact-form.mdv-general-form .pub-input-icon,
+  form.contact-form.mdv-general-form .pub-select-chevron,
+  form.contact-form.mdv-general-form .form-grid :is(input, select, textarea) {
+    transition: none;
+  }
+}

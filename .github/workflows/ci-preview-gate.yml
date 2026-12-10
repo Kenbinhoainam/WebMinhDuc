@@ -3,11 +3,11 @@ name: CI Preview Gate
 on:
   pull_request:
     branches:
-      - feat/cms-final-integration
-      - feat/w1-*
-      - feat/w2-*
-      - feat/w3-*
+      - preview
+      - main
+      - release/*
       - integration/*
+      - feat/*
   workflow_dispatch:
     inputs:
       source_sha:
@@ -15,8 +15,7 @@ on:
         required: false
         default: ""
 
-permissions:
-  contents: read
+permissions: {}
 
 concurrency:
   group: ci-preview-gate-${{ github.ref }}
@@ -24,74 +23,336 @@ concurrency:
 
 jobs:
   verify-and-package:
-    name: Build, Test & Package Preview Artifact
+    name: Build, Test, Scan & Package Pages Candidate
     runs-on: ubuntu-24.04
-    timeout-minutes: 18
+    permissions:
+      contents: read
+    timeout-minutes: 25
     outputs:
       source_sha: ${{ steps.meta.outputs.source_sha }}
       artifact_sha256: ${{ steps.pkg.outputs.artifact_sha256 }}
       build_time: ${{ steps.meta.outputs.build_time }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ inputs.source_sha || github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24.15.0
+          cache: npm
+
+      - name: Validate dispatch ref & record exact source metadata
+        id: meta
+        env:
+          INPUT_SOURCE_SHA: ${{ inputs.source_sha }}
+          EXPECTED_HEAD: ${{ inputs.source_sha || github.event.pull_request.head.sha || github.sha }}
+        run: |
+          if [ -n "$INPUT_SOURCE_SHA" ] && ! printf '%s\n' "$INPUT_SOURCE_SHA" | grep -Eq '^[0-9a-f]{40}$'; then
+            echo "::error::source_sha must be a lowercase 40-character hexadecimal SHA"
+            exit 1
+          fi
+          SHA="$(git rev-parse HEAD)"
+          if [ "$SHA" != "$EXPECTED_HEAD" ]; then
+            echo "::error::Checked-out HEAD ($SHA) != expected candidate head ($EXPECTED_HEAD)"
+            exit 1
+          fi
+          BUILD_TIME="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          echo "source_sha=$SHA" >> "$GITHUB_OUTPUT"
+          echo "build_time=$BUILD_TIME" >> "$GITHUB_OUTPUT"
+          echo "Verified exact candidate SHA: $SHA at $BUILD_TIME"
+          git status --short
+
+      - name: Install root & CMS dependencies (lockfiles)
+        run: |
+          npm ci --no-audit --no-fund
+          npm ci --prefix cms-v5 --no-audit --no-fund
+
+      - name: CMS V5.1 TypeScript, Vitest, SAST & Release-Gate checks
+        run: |
+          npm --prefix cms-v5 run typecheck
+          npm --prefix cms-v5 run test:data
+          npm run test:xlsx
+          node tests/verify-po-approval.test.mjs
+          node tests/prepare-rollback-artifact.test.mjs
+          node scripts/security/sast-static-check.mjs
+          node tests/build-cms-redirects.test.mjs
+          node tests/business-info.mjs
+
+      - name: Build GitHub Pages (/WebMinhDuc/) artifact & scan for forbidden content
+        run: |
+          npm run build
+          node scripts/security/scan-artifact.mjs --dir dist
+
+      - name: Production dependency vulnerability audit
+        run: |
+          npm audit --omit=dev --audit-level=high
+          npm audit --prefix cms-v5 --omit=dev --audit-level=high
+
+      - name: Package deterministic GitHub Pages artifact before E2E tests
+        id: pkg
+        run: |
+          tar --sort=name --mtime='UTC 2026-11-29' --owner=0 --group=0 --numeric-owner -cf pages-dist.tar dist
+          DIGEST="$(sha256sum pages-dist.tar | awk '{print $1}')"
+          echo "artifact_sha256=$DIGEST" >> "$GITHUB_OUTPUT"
+          echo "GitHub Pages Artifact SHA-256: $DIGEST"
+          echo "### GitHub Pages Release Candidate Checksum" >> "$GITHUB_STEP_SUMMARY"
+          echo "- **Source SHA:** \`${{ steps.meta.outputs.source_sha }}\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- **Pages Artifact SHA-256:** \`$DIGEST\`" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Public Website regression & contract suites
+        run: |
+          npm test
+          npm run test:catalog
+          npm run test:seo
+          npm run test:sprint
+          npm run test:review
+          npm run test:hydration
+          npm run test:sitemap
+          npm run test:header
+          npm run test:motion
+          npm run test:hero
+          npm run test:v6
+          npm run test:tokens
+          npm run test:scope-lock
+          node tests/mds-rec-01-contracts.mjs
+          npm run audit:i18n
+
+      - name: Install Playwright Chromium & run full CMS V5.1 E2E + Axe on Pages build
+        run: |
+          npx --prefix cms-v5 playwright install --with-deps chromium
+          node cms-v5/tests/cms-demo-integration.mjs --no-screenshots
+
+      - name: Confirm tracked files remain clean after build & tests
+        run: git diff --exit-code
+
+      - name: Upload verified GitHub Pages candidate artifact
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: pages-candidate-${{ steps.meta.outputs.source_sha }}
+          path: pages-dist.tar
+          retention-days: 30
+
+  verify-workers-profile:
+    name: Verify Workers (/) Profile Build & Artifact Scan
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ inputs.source_sha || github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24.15.0
+          cache: npm
+
+      - name: Install dependencies & build Workers (/) artifact
+        env:
+          WORKERS_CI: "1"
+        run: |
+          npm ci --no-audit --no-fund
+          npm ci --prefix cms-v5 --no-audit --no-fund
+          npm run build
+          node scripts/security/scan-artifact.mjs --dir dist
+          node -e '
+            const fs = require("node:fs");
+            const assert = require("node:assert/strict");
+            const pubHtml = fs.readFileSync("dist/index.html", "utf8");
+            const cmsHtml = fs.readFileSync("dist/admin-demo/index.html", "utf8");
+            const sitemap = fs.readFileSync("dist/sitemap.xml", "utf8");
+            const notFoundHtml = fs.readFileSync("dist/404.html", "utf8");
+            assert.ok(!cmsHtml.includes("/WebMinhDuc/"), "Workers CMS HTML must use root-mounted /admin-demo/ base");
+            assert.ok(cmsHtml.includes("/admin-demo/assets/"), "Workers CMS HTML must load /admin-demo/assets/");
+            assert.ok(!pubHtml.includes("/WebMinhDuc/"), "Workers Public HTML must use root-mounted / base");
+            assert.ok(!notFoundHtml.includes("/WebMinhDuc"), "Workers 404.html must contain zero /WebMinhDuc references");
+            for (const loc of ["en", "zh", "ko", "ja"]) {
+              const shimHtml = fs.readFileSync(`dist/${loc}/admin-demo/index.html`, "utf8");
+              assert.ok(!shimHtml.includes("/WebMinhDuc"), `Workers ${loc}/admin-demo shim must contain zero /WebMinhDuc references`);
+            }
+            assert.ok(sitemap.includes("https://preview-webminhduc.keybinhoainam.workers.dev"), "Workers sitemap must use workers preview origin");
+            console.log("PASS verify-workers-profile: root-mounted /, /admin-demo/, 404.html, and locale shims verified");
+          '
+
+  verify-rollback-baseline:
+    name: Verify Rollback Baseline (Live Prototype @ 6194a782)
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    timeout-minutes: 10
+    outputs:
+      rollback_source_sha: ${{ steps.rb.outputs.rollback_source_sha }}
+      rollback_artifact_sha256: ${{ steps.rb.outputs.rollback_artifact_sha256 }}
+    steps:
+      - name: Checkout trusted rollback scripts
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ inputs.source_sha || github.event.pull_request.head.sha || github.sha }}
+          path: .release-tools
+          persist-credentials: false
+
+      - name: Checkout authoritative live baseline (6194a782)
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 6194a7822a152f6d7c0010e5d9f1ac6d8c9b87be
+          path: baseline
+          persist-credentials: false
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24.15.0
+
+      - name: Build, scan & HTTP-smoke rollback baseline
+        id: rb
+        run: |
+          RB_HEAD="$(git -C baseline rev-parse HEAD)"
+          if [ "$RB_HEAD" != "6194a7822a152f6d7c0010e5d9f1ac6d8c9b87be" ]; then
+            echo "::error::Baseline SHA mismatch: $RB_HEAD"
+            exit 1
+          fi
+          npm ci --prefix baseline --no-audit --no-fund
+          npm ci --prefix baseline/cms-v5 --no-audit --no-fund
+          (cd baseline && npm run build)
+          node .release-tools/scripts/security/scan-artifact.mjs --dir baseline/dist
+          rm -rf out
+          mkdir -p out
+          cp -a baseline/dist out/dist
+          (
+            cd out
+            tar --sort=name --mtime='UTC 2026-11-29' --owner=0 --group=0 --numeric-owner -cf ../rollback-baseline-dist.tar dist
+          )
+          ROLLBACK_SHA256="$(sha256sum rollback-baseline-dist.tar | awk '{print $1}')"
+          EXPECTED_ROLLBACK_SHA256="03d5b0f694f57c893dd804598e5c3b65e22078b28a9788824a282253c953d6db"
+          if [ "$ROLLBACK_SHA256" != "$EXPECTED_ROLLBACK_SHA256" ]; then
+            echo "::error::Rollback artifact SHA-256 mismatch: expected $EXPECTED_ROLLBACK_SHA256 got $ROLLBACK_SHA256"
+            exit 1
+          fi
+          echo "rollback_source_sha=$RB_HEAD" >> "$GITHUB_OUTPUT"
+          echo "rollback_artifact_sha256=$ROLLBACK_SHA256" >> "$GITHUB_OUTPUT"
+          echo "ROLLBACK_BASELINE_SHA=$RB_HEAD"
+          echo "ROLLBACK_ARTIFACT_SHA256=$ROLLBACK_SHA256"
+
+          node -e '
+            const http = require("node:http");
+            const fs = require("node:fs");
+            const path = require("node:path");
+            const assert = require("node:assert/strict");
+            const root = path.resolve("out/dist");
+            const server = http.createServer((req, res) => {
+              const p = new URL(req.url, "http://127.0.0.1").pathname.replace(/^\/WebMinhDuc/, "") || "/";
+              const rel = p.replace(/^\/+/, "");
+              const target = rel ? path.join(root, rel) : path.join(root, "index.html");
+              const file = fs.existsSync(target) && fs.statSync(target).isDirectory()
+                ? path.join(target, "index.html")
+                : fs.existsSync(target) ? target : null;
+              if (!file) { res.writeHead(404); res.end("404"); return; }
+              res.writeHead(200);
+              res.end(fs.readFileSync(file));
+            });
+            server.listen(0, "127.0.0.1", async () => {
+              try {
+                const { port } = server.address();
+                for (const route of ["/WebMinhDuc/", "/WebMinhDuc/admin-demo/", "/WebMinhDuc/about-us/", "/WebMinhDuc/services/", "/WebMinhDuc/partners/"]) {
+                  const r = await fetch(`http://127.0.0.1:${port}${route}`);
+                  assert.equal(r.status, 200, `Expected 200 on ${route}, got ${r.status}`);
+                }
+                console.log("PASS rollback baseline HTTP smoke (/WebMinhDuc/, /admin-demo/, /about-us/, /services/, /partners/)");
+              } finally {
+                server.close();
+              }
+            });
+          '
+
+          {
+            echo "### Rollback Baseline Verification (Live Prototype @ 6194a782)"
+            echo "- **Rollback Source SHA:** \`$RB_HEAD\`"
+            echo "- **Authoritative Rollback Artifact SHA-256:** \`$ROLLBACK_SHA256\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  sast-codeql:
+    name: SAST (CodeQL — ${{ matrix.language }})
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      security-events: write
+      actions: read
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        language:
+          - javascript-typescript
+          - actions
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           ref: ${{ inputs.source_sha || github.sha }}
           persist-credentials: false
 
-      - uses: actions/setup-node@v4
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934
         with:
-          node-version: "22"
-          cache: "npm"
+          languages: ${{ matrix.language }}
+          build-mode: none
 
-      - name: Record exact source metadata
-        id: meta
-        run: |
-          SHA="$(git rev-parse HEAD)"
-          BUILD_TIME="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
-          echo "source_sha=$SHA" >> "$GITHUB_OUTPUT"
-          echo "build_time=$BUILD_TIME" >> "$GITHUB_OUTPUT"
-          echo "Verified SHA: $SHA at $BUILD_TIME"
-          git status --short
-
-      - name: Install dependencies (lockfile)
-        run: npm ci --no-audit --no-fund
-
-      - name: TypeScript, client/SSR build and prerender
-        run: npm run build
-
-      - name: Core & CMS regression gates
-        run: |
-          npm run test:hydration
-          if [ -f tests/cms-w1-store.mjs ]; then node tests/cms-w1-store.mjs; fi
-          if [ -f tests/cms-editorial.mjs ]; then node tests/cms-editorial.mjs; fi
-          if [ -f tests/cms-jobs-leads.mjs ]; then node tests/cms-jobs-leads.mjs; fi
-          if [ -f tests/cms-ai.mjs ]; then node tests/cms-ai.mjs; fi
-          npm test
-          npm run test:seo
-          npm run test:catalog
-          npm run audit:i18n
-
-      - name: Package deterministic preview artifact & manifest
-        id: pkg
-        run: |
-          tar --sort=name --mtime='UTC 2026-11-29' --owner=0 --group=0 --numeric-owner -cf preview-dist.tar dist
-          DIGEST="$(sha256sum preview-dist.tar | awk '{print $1}')"
-          echo "artifact_sha256=$DIGEST" >> "$GITHUB_OUTPUT"
-          cat <<EOF > dist/preview-build-meta.json
-          {
-            "source_sha": "${{ steps.meta.outputs.source_sha }}",
-            "artifact_sha256": "$DIGEST",
-            "build_time_utc": "${{ steps.meta.outputs.build_time }}",
-            "environment": "preview-candidate",
-            "data_mode": "DEMO_ONLY_NOINDEX"
-          }
-          EOF
-          echo "Artifact SHA-256: $DIGEST"
-
-      - name: Upload immutable preview candidate artifact
-        uses: actions/upload-artifact@v4
+      - name: Perform CodeQL Analysis
+        uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934
         with:
-          name: preview-candidate-${{ steps.meta.outputs.source_sha }}
-          path: |
-            dist/
-            preview-dist.tar
-          retention-days: 30
+          category: "/language:${{ matrix.language }}"
+          output: sarif-results
+          upload: true
+
+      - name: Verify CodeQL SARIF results (fail on error-level findings)
+        env:
+          CODEQL_LANG: ${{ matrix.language }}
+        run: |
+          node -e '
+            const fs = require("node:fs");
+            const path = require("node:path");
+            const dir = "sarif-results";
+            const files = fs.readdirSync(dir).filter((f) => f.endsWith(".sarif"));
+            if (files.length === 0) {
+              console.error("No SARIF output generated");
+              process.exit(1);
+            }
+            let totalRules = 0;
+            const counts = { error: 0, warning: 0, note: 0, other: 0 };
+            for (const f of files) {
+              const sarif = JSON.parse(fs.readFileSync(path.join(dir, f), "utf8"));
+              for (const run of sarif.runs || []) {
+                totalRules += (run.tool?.driver?.rules || []).length;
+                for (const ext of run.tool?.extensions || []) {
+                  totalRules += (ext.rules || []).length;
+                }
+                for (const r of run.results || []) {
+                  const lvl = r.level || "warning";
+                  if (lvl in counts) counts[lvl] += 1;
+                  else counts.other += 1;
+                }
+              }
+            }
+            const summary = { language: process.env.CODEQL_LANG, files: files.length, rules: totalRules, results: counts };
+            console.log(JSON.stringify(summary, null, 2));
+            fs.appendFileSync(
+              process.env.GITHUB_STEP_SUMMARY,
+              `### CodeQL SAST (${process.env.CODEQL_LANG})\n- **Rules evaluated:** ${totalRules}\n- **Findings:** error=${counts.error}, warning=${counts.warning}, note=${counts.note}\n`,
+            );
+            if (counts.error > 0) {
+              console.error(`CodeQL reported ${counts.error} error-level findings!`);
+              process.exit(1);
+            }
+          '
+
+      - name: Upload CodeQL SARIF evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: sast-codeql-sarif-${{ matrix.language }}
+          path: sarif-results
+          retention-days: 14

@@ -2,7 +2,9 @@ import {useEffect, useId, useRef, useState, type KeyboardEvent} from 'react';
 import PartnerLogo from './PartnerLogo';
 import {partners} from './partners';
 import {useTranslation} from './i18n';
+import './flagshipvisual.css';
 import './partners-strip-controls.css';
+export {PartnersGrid} from './PartnersGrid';
 
 const pixelsPerSecond = 22;
 
@@ -163,7 +165,7 @@ export default function PartnersStrip() {
   const pauseText = t({vi:'Tạm dừng chuyển động đối tác',en:'Pause partner logos',zh:'暂停合作伙伴滚动',ko:'파트너 이동 일시 정지',ja:'パートナー表示を一時停止'});
   const playText = t({vi:'Phát chuyển động đối tác',en:'Play partner logos',zh:'播放合作伙伴滚动',ko:'파트너 이동 재생',ja:'パートナー表示を再生'});
   return <div className="partners-strip" data-static={staticList}>
-    {!staticList && <button ref={toggle} className="partners-motion-toggle" type="button" aria-controls={id} onClick={() => {
+    {!staticList && <button ref={toggle} className="partners-motion-toggle" type="button" aria-controls={id} aria-pressed={paused} onClick={() => {
       userPaused.current = !userPaused.current;
       setPaused(userPaused.current);
       wake.current();

@@ -1,15 +1,20 @@
-# Mandatory Preview-First Development Policy (`PO Decision — 29/11/2026`)
+# Mandatory Preview-First Development Policy (`PO Decision — 29/11/2026`, Superseded for Official Prototype Releases from `07/12/2026`)
 
-- **Authority:** Project Owner Official Decision (29/11/2026) · **Repository:** `Kenbinhoainam/WebMinhDuc` · **Trackers:** [Issue #40](https://github.com/Kenbinhoainam/WebMinhDuc/issues/40), [Issue #8](https://github.com/Kenbinhoainam/WebMinhDuc/issues/8).
-- **Scope:** Áp dụng bắt buộc cho **mọi Wave** (`W1 Foundation`, `W2 Parallel Modules`, `W3 Integration`, `W4 Independent QA`, `W5 Final Candidate`) và mọi vòng sửa lỗi/cải tiến sau này.
+> [!IMPORTANT]
+> **Active PO Policy Update (`07/12/2026` onward — Direct Official Prototype Release):**
+> Since `2026-12-07`, Project Owner (`Kenbinhoainam`) authorized **Direct Official Prototype Release** via GitHub Actions `github-pages` (`release-and-rollback.yml`) without requiring a separate external Cloudflare Pages / Vercel / secondary-repo Preview deployment before PO acceptance (`BLOCKED_PREVIEW_CREDENTIALS` is no longer a release blocker). When a PR triggers Cloudflare Workers ephemeral preview (`Workers Builds: webminhduc`), that preview URL serves as an optional visual review aid alongside local/CI evidence.
+> **Manual Live Gate Remains Strictly Enforced:** Zero automatic Live deployments from PR merge, PR close, Issue close, `pages:prepare`, or `main` pushes.
+
+- **Authority:** Project Owner Official Decisions (`29/11/2026` Preview-First; `07/12/2026` & `09/12/2026` Direct Official Prototype Release) · **Repository:** `Kenbinhoainam/WebMinhDuc` · **Trackers:** [Issue #40](https://github.com/Kenbinhoainam/WebMinhDuc/issues/40), [Issue #8](https://github.com/Kenbinhoainam/WebMinhDuc/issues/8).
+- **Scope:** Áp dụng cho **mọi Wave** (`W1 Foundation`, `W2 Parallel Modules`, `W3 Integration`, `W4 Independent QA`, `W5 Final Candidate`) và mọi vòng sửa lỗi/cải tiến sau này.
 
 ## 1. Chính sách hai môi trường (`PREVIEW` vs `LIVE`)
 
-| Thuộc tính | `PREVIEW` (Bắt buộc trước mọi phê duyệt) | `LIVE` (Chỉ cập nhật khi PO phê duyệt phát hành) |
+| Thuộc tính | `PREVIEW` (Ephemeral PR Preview / Pre-Release Verification) | `LIVE` (Chỉ cập nhật khi PO phê duyệt phát hành) |
 |---|---|---|
-| **URL** | 1 URL Preview cố định + snapshot bất biến theo từng commit (`PENDING_PO_PLATFORM_CONFIG`) | `https://kenbinhoainam.github.io/WebMinhDuc/` (`prototype:/` legacy Pages, **UNCHANGED**) |
-| **Cơ chế cập nhật** | Tự động qua `.github/workflows/preview-deploy.yml` sau khi candidate tích hợp PASS `.github/workflows/ci-preview-gate.yml` | **Thủ công 100%** qua `.github/workflows/release-and-rollback.yml` (`workflow_dispatch` + `po_approval_url` + protected `github-pages` environment) |
-| **Phạm vi nội dung** | Toàn bộ Public Prototype + CMS tích lũy hợp lệ (không hiển thị lẻ từng phần) | Đúng `source_sha` & `artifact_sha256` đã được PO duyệt trên Preview |
+| **URL** | Ephemeral PR preview (`*.workers.dev` via `Workers Builds: webminhduc`, nếu cấu hình) + CI artifact `pages-dist.tar` | `https://kenbinhoainam.github.io/WebMinhDuc/` (GitHub Actions `github-pages` environment từ `07/12/2026`) |
+| **Cơ chế cập nhật** | Tự động qua `.github/workflows/ci-preview-gate.yml` (và `Workers Builds: webminhduc` trên PR; `.github/workflows/preview-deploy.yml` giữ làm tùy chọn nếu cấu hình platform secrets) | **Thủ công 100%** qua `.github/workflows/release-and-rollback.yml` (`workflow_dispatch` từ `release/cms-v5-1-official-prototype` hoặc `refine/pub-v6-strict-reference-conformance` + `po_approval_url` trên `Kenbinhoainam/WebMinhDuc` + `github-pages` environment) |
+| **Phạm vi nội dung** | Toàn bộ Public Prototype + CMS tích lũy hợp lệ (không hiển thị lẻ từng phần) | Đúng `source_sha` & `expected_artifact_sha256` (inner `pages-dist.tar` SHA-256) đã được PO duyệt |
 | **Thông tin kiểm tra** | Hiển thị `version`, `commit_sha`, `build_timestamp` tại khu vực kiểm tra riêng (footer/diagnostic drawer hoặc `/admin-demo` metadata bar), không làm giảm thẩm mỹ UI | Không tự động phát hành từ feature branch, PR merge, PR close hoặc Issue close |
 | **Dữ liệu & SEO** | Dữ liệu DEMO, `noindex, nofollow`, 0 PII/secrets, đủ 5 ngôn ngữ & responsive `320..1920px` | Giữ `noindex` (prototype), có lịch sử release & cơ chế rollback nguyên bản |
 
@@ -31,21 +36,27 @@
 - **Source SHA:** `7c02dbb4a60d8b1557a82680e183cdb52b43526f` (CMS H2 Round 2 PASS 16/16 AC, 30/30 subcases, 5/5 demo; 0 source drift so với PR `#39` HEAD `555dc618`).
 - **Isolated Clean Build Verification (29/11/2026):** `npm ci && npm run build` PASS (client + SSR + 5-locale prerender + `/admin-demo`).
 - **Deterministic Artifact SHA-256 (`dist/`):** `9bc5355db1095a5cee60ede59a67e2fc4cefd271a7131272a182c401d4f33fae`.
-- **Trạng thái publish Preview:** `BLOCKED_PREVIEW_CREDENTIALS` (đã sẵn sàng workflow & artifact, chỉ chờ PO chọn nền tảng và nạp secrets/project ID).
+- **Trạng thái hiện hành (`07/12/2026+`):** Đã chuyển sang **Direct Official Prototype Release** qua GitHub Actions `github-pages` + tùy chọn ephemeral PR preview trên Cloudflare Workers; không yêu cầu cấu hình `CLOUDFLARE_API_TOKEN` / `VERCEL_TOKEN` riêng mới được trình duyệt PO.
 
 ## 4. Quy trình PO Review, Phát hành & Rollback
 
-1. **Tự động build & Preview:** Khi candidate tích hợp đạt `.github/workflows/ci-preview-gate.yml`, `.github/workflows/preview-deploy.yml` deploy bản mới lên Preview URL và ghi nhận `source_sha`, `artifact_sha256`, `deployment_revision`, `preview_url`.
-2. **PO trực tiếp trải nghiệm trên Preview:** PO mở Preview URL trên mobile/tablet/desktop/wide, kiểm tra 5 ngôn ngữ, đối chiếu `version` / `commit SHA` / `build time` tại khu vực kiểm tra riêng. Không cần chạy local.
-3. **Phê duyệt phát hành (chỉ khi PO muốn cập nhật Live):** PO ghi comment phê duyệt trên Issue `#40` (hoặc release Issue) với đúng `source_sha` và `artifact_sha256`.
-4. **Release / Rollback thủ công:** Chạy `.github/workflows/release-and-rollback.yml` (`workflow_dispatch`) với `action=release` (hoặc `rollback`), nhập `source_sha`, `artifact_sha256`, `po_approval_url`. Workflow xác minh khớp checksum và yêu cầu approval trên protected `github-pages` environment trước khi cập nhật Live.
+1. **Tự động build & CI Verification:** Candidate tích hợp phải PASS `.github/workflows/ci-preview-gate.yml` (bao gồm build Pages `/WebMinhDuc/`, Workers `/`, scan artifact, rollback baseline check, và PR-level `CodeQL` = `success`) và ghi nhận exact `source_sha` + inner deterministic Ubuntu `pages-dist.tar` SHA-256.
+2. **PO trực tiếp kiểm tra:** PO xem Ephemeral Preview (`*.workers.dev` nếu có), bộ ảnh đối chiếu hoặc PR evidence. Không cần chạy local.
+3. **Phê duyệt phát hành (chỉ khi PO muốn cập nhật Live):** Account `Kenbinhoainam` đăng bình luận/review plain-text (KHÔNG đặt trong fenced code block hoặc blockquote `>`) trên Issue hoặc PR thuộc **`Kenbinhoainam/WebMinhDuc`** (ví dụ `PR #84` hoặc `Issue #40`; private `MinhDucWeb-Platform#28` KHÔNG hợp lệ với `verify-po-approval.mjs`) theo đúng 5 dòng chuẩn:
+   `PO_DECISION: APPROVED` / `ACTION: release` (hoặc `rollback`) / `TARGET: official-github-pages` / `SOURCE_SHA: <40-char-sha>` / `ARTIFACT_SHA256: <64-char-pages-dist-tar-sha256>`.
+4. **Release / Rollback thủ công:** Chạy `.github/workflows/release-and-rollback.yml` (`workflow_dispatch`) từ nhánh được ủy quyền trong `github-pages` environment (`release/cms-v5-1-official-prototype` hoặc `refine/pub-v6-strict-reference-conformance`; **TUYỆT ĐỐI KHÔNG** dispatch từ `main` hay feature branch chưa nằm trong `github-pages` branch policy) với đủ 5 inputs thực tế:
+   - `action` (`release` | `rollback`)
+   - `source_sha` (40-char lowercase hex commit SHA)
+   - `expected_artifact_sha256` (64-char inner `pages-dist.tar` SHA-256, không dùng outer ZIP digest)
+   - `po_approval_url` (exact `https://github.com/Kenbinhoainam/WebMinhDuc/(issues|pull)/<n>#(issuecomment|pullrequestreview)-<id>`)
+   - `reason` (3–240 ký tự an toàn)
 5. **Quy tắc tương đương khi rebuild:** Nếu hosting profile giữa Preview và Live khác origin/base path buộc phải rebuild, phải chạy lại toàn bộ CI + hydration + SEO + browser smoke trên artifact build lại và ghi rõ biên bản tương đương trước khi release.
 
-## 5. Definition of Done (Áp dụng từ 29/11/2026)
+## 5. Definition of Done
 
 Một thay đổi ảnh hưởng mã ứng dụng/UI/nội dung/chức năng chỉ được coi là hoàn tất bàn giao khi có đủ:
 1. Full remote commit SHA đã xác minh (pushed & read-back).
-2. Kết quả CI & QA độc lập trung thực (nêu rõ PASS/FAIL/BLOCKED/NOT_RUN).
-3. **Preview Evidence** (`preview_url` + `deployment_revision` + `artifact_sha256`) **HOẶC** khai báo blocker minh bạch (`BLOCKED_PREVIEW_CREDENTIALS` / `BLOCKED_PREVIEW_CONFIG`) nếu quyền publish Preview chưa được cấu hình.
+2. Kết quả CI, PR-level CodeQL & QA độc lập trung thực (nêu rõ PASS/FAIL/BLOCKED/NOT_RUN).
+3. Bằng chứng artifact (`pages-dist.tar` SHA-256, outer artifact ZIP digest/ID, Workers ephemeral preview URL nếu có, và rollback baseline đã xác minh) sẵn sàng cho PO đánh giá.
 
 Xem thêm: [Deployment Mapping](../releases/deployment-mapping.json) · [Candidate History](../releases/candidate-history.json) · [CI & QA Guide](ci-and-qa.md) · [Pages Migration Plan](pages-migration-plan.md).

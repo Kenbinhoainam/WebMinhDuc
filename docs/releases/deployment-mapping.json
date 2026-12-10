@@ -1,32 +1,39 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-11-29T16:15:00Z",
-  "policy": "MANDATORY_PREVIEW_FIRST_DEVELOPMENT",
+  "updated_at": "2026-12-09T15:30:00Z",
+  "policy": "DIRECT_OFFICIAL_PROTOTYPE_RELEASE_MANUAL_PO_GATE",
   "environments": {
     "live": {
-      "status": "ACTIVE_UNCHANGED",
-      "platform": "github-pages-legacy",
+      "status": "ACTIVE_VISUAL_ASSETS_B03_R3",
+      "platform": "github-pages-official",
       "url": "https://kenbinhoainam.github.io/WebMinhDuc/",
-      "source_branch": "prototype",
+      "source_branch": "feat/visual-assets-batch-03",
       "source_path": "/",
-      "served_sha": "19ac2b365f2264399fde4312639127b8de80736f",
-      "last_pages_run": "https://github.com/Kenbinhoainam/WebMinhDuc/actions/runs/46103834830",
+      "served_sha": "6194a7822a152f6d7c0010e5d9f1ac6d8c9b87be",
+      "served_artifact_sha256": "03d5b0f694f57c893dd804598e5c3b65e22078b28a9788824a282253c953d6db",
+      "last_pages_run": "https://github.com/Kenbinhoainam/WebMinhDuc/actions/runs/48235034319",
+      "workflow": ".github/workflows/release-and-rollback.yml",
+      "authorized_dispatch_branches": [
+        "release/cms-v5-1-official-prototype",
+        "refine/pub-v6-strict-reference-conformance"
+      ],
       "auto_deploy_from_pr": false,
       "release_gate": "MANUAL_PO_APPROVAL_ONLY"
     },
     "preview": {
-      "status": "BLOCKED_PREVIEW_CREDENTIALS",
-      "recommended_platform": "cloudflare-pages",
+      "status": "DIRECT_OFFICIAL_RELEASE_WITH_WORKERS_PR_PREVIEW",
+      "recommended_platform": "cloudflare-workers-builds",
       "supported_platforms": [
+        "cloudflare-workers-builds",
         "cloudflare-pages",
         "vercel",
         "github-pages-preview-repo"
       ],
       "stable_url": null,
-      "latest_deployment_revision": null,
+      "ephemeral_pr_preview_provider": "cloudflare-workers-and-pages",
+      "note": "Direct Official Prototype Release policy (2026-12-07+) does not block PO release acceptance on external preview platform credentials; Cloudflare Workers Builds supplies ephemeral *.workers.dev previews per PR while standalone preview-deploy.yml remains optional.",
       "first_candidate_sha": "7c02dbb4a60d8b1557a82680e183cdb52b43526f",
-      "first_candidate_artifact_sha256": "9bc5355db1095a5cee60ede59a67e2fc4cefd271a7131272a182c401d4f33fae",
-      "blocker": "No external preview platform secrets or dedicated preview repo configured in GitHub Actions (gh secret list = empty)."
+      "first_candidate_artifact_sha256": "9bc5355db1095a5cee60ede59a67e2fc4cefd271a7131272a182c401d4f33fae"
     }
   }
 }

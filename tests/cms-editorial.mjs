@@ -181,12 +181,12 @@ function findButton(root, text) {
   setInputValue(secHeading, 'Hồ sơ cơ bản cần chuẩn bị');
   setInputValue(secPara, 'Người lao động cần mang theo CCCD gắn chip và sơ yếu lý lịch.');
 
-  // Open Media Picker and verify 25 audited assets (0 HR2B mirror)
+  // Open Media Picker and verify 24 audited assets (0 HR2B mirror, 3 approved portraits)
   click(findButton(createView.container, 'Chọn ảnh từ Thư viện'));
   const modal = document.querySelector('[role="dialog"]');
   assert.ok(modal, 'Media Picker modal should open');
   const cards = modal.querySelectorAll('.ed-cms-media-card');
-  assert.equal(cards.length, 25, 'Media Picker must have 21 company + 4 illustration = 25 assets');
+  assert.equal(cards.length, 24, 'Media Picker must have 20 company + 4 illustration = 24 assets');
   assert.equal(Array.from(cards).some(c => c.querySelector('img').src.includes('/mirror/')), false, '0 HR2B mirror assets');
   assert.ok(modal.textContent.includes('Ảnh ý niệm minh họa, không mô tả là cơ sở thật của Minh Đức.'));
   const targetCard = Array.from(cards).find(c => c.textContent.includes('team-flag-salute.webp'));

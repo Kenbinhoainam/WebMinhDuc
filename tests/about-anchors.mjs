@@ -12,7 +12,7 @@ const temp='.about-anchors';await mkdir(temp,{recursive:true});
 try {
  await build({stdin:{contents:"export {AboutPage} from './src/pages/info/AboutPage'; export {Header} from './src/Header'; export {PageTransition} from './src/App'; export {LocaleProvider,localeBase,languageSwitchUrl} from './src/i18n'; export {loadLocale} from './src/i18n-runtime/catalog'; export {originalImageSource} from './src/media';",resolveDir:process.cwd(),sourcefile:'about-anchors-test.tsx'},bundle:true,platform:'node',format:'esm',packages:'external',loader:{'.css':'empty'},outfile:`${temp}/bundle.mjs`,logLevel:'silent'});
  const {AboutPage,Header,PageTransition,LocaleProvider,localeBase,languageSwitchUrl,loadLocale,originalImageSource}=await import(pathToFileURL(`${process.cwd()}/${temp}/bundle.mjs`).href);
- const ids=['profile','history','partners','activities','achievements','business-contact'];
+ const ids=['profile','open-letter','history','vision-mission','core-values','leadership','partners','achievements','activities','business-contact'];
  const menuIds=['profile','history','partners','achievements'];let vietnameseLabels;
  for(const locale of ['vi','en','zh','ko','ja']){
   await loadLocale(locale);const base=localeBase(locale);
@@ -24,26 +24,25 @@ try {
   }
   assert.equal(doc.querySelector('.desktop-nav-group:nth-child(2) .desktop-subnav a').getAttribute('href'),`${base}/about-us#profile`,`${locale}: profile menu opens the profile chapter`);
   assert.equal(doc.querySelectorAll('.desktop-nav-group').length,7);assert.equal(doc.querySelectorAll('.desktop-subnav a').length,14);
-  assert.deepEqual([...doc.querySelectorAll('.about-chapters a')].map(a=>a.hash),['#profile','#history','#partners','#activities','#achievements']);
-  assert.ok(doc.querySelector(`.md-masthead-figure img[src^="${sitePath('/assets/minhduc-r2/team-flag-salute')}"]`),'masthead uses the genuine uncropped team photo');
+  assert.deepEqual([...doc.querySelectorAll('.about-chapters a')].map(a=>a.hash),['#profile','#open-letter','#history','#vision-mission','#core-values','#leadership','#partners','#achievements','#activities']);
+  assert.ok(doc.querySelector(`.about-profile-photo[src^="${sitePath('/assets/minhduc-v6/about-reception')}"]`),'profile hero uses clean Corporate Blue reception architecture photography');
   assert.ok(doc.querySelector(`.about-profile-actions a[href="${base}/about-us#business-contact"]`),'staffing CTA reaches the form on this page');
   assert.equal(doc.querySelectorAll(`#activities img[src^="${sitePath('/assets/minhduc-')}"]`).length,4);
-  assert.ok([...doc.querySelectorAll('#history [role=tab]')].every(tab=>tab.textContent.trim() && !/^\d+$/.test(tab.textContent.trim())),'phases have readable names');
-  assert.equal(doc.querySelectorAll('#partners .info-partner').length,5,'only confirmed partner names');
+  assert.ok([...doc.querySelectorAll('#history [role=tab]')].every(tab=>tab.textContent.trim() && !/^\d+$/.test(tab.textContent.trim())),'phases have readable stage labels without unverified years');
+  assert.equal(doc.querySelectorAll('#partners .pub-partner-tile').length,12,'PO-authorized 12 partners showcase');
   assert.equal(doc.querySelectorAll('.md-team-overview img').length,1,'one genuine group image accompanies the role list');
   const teamPhoto=doc.querySelector('.md-team-photo');
   assert.equal(outputPath(originalImageSource(teamPhoto.getAttribute('src'))),'/assets/minhduc-v18/field-team.webp');
   assert.match(teamPhoto.getAttribute('srcset'), /480w.*960w.*1600w/,'documentary role image serves phone and desktop variants');
   assert.equal(doc.querySelectorAll('.info-team-grid button').length,4,'four accessible role details');
-  assert.ok([...doc.querySelectorAll('#history .md-history-image img')].every(img=>outputPath(img.getAttribute('src')).startsWith('/assets/minhduc-')),'history uses Minh Đức imagery');
-  const labels=[...doc.querySelectorAll('#profile .about-scope-item > span')].map(node=>node.textContent.trim());
-  assert.equal(labels.length,4);if(locale==='vi')vietnameseLabels=labels;else assert.ok(labels.every((label,index)=>label!==vietnameseLabels[index]),`${locale}: all scope labels translated`);
+  assert.ok([...doc.querySelectorAll('#history .about-history-spotlight-media img')].every(img=>outputPath(img.getAttribute('src')).startsWith('/assets/minhduc-')),'history uses Minh Đức imagery');
+  const labels=[...doc.querySelectorAll('#profile .about-hero-stat > span')].map(node=>node.textContent.trim());
+  assert.equal(labels.length,4);if(locale==='vi')vietnameseLabels=labels;else assert.ok(labels.every((label,index)=>label!==vietnameseLabels[index]),`${locale}: all profile stat labels translated`);
   const profile=doc.getElementById('profile');
-  assert.ok(profile.querySelector('h2#about-profile-title') && profile.querySelector('.about-scope[role=group][aria-label]'));
-  assert.deepEqual([...profile.querySelectorAll('.about-scope-item strong')].map(node=>node.textContent),['05','03','B2B','FDI']);
+  assert.ok(profile.querySelector('h1') && profile.querySelector('h2#about-profile-title') && profile.querySelector('.about-hero-stats[aria-label]'));
+  assert.deepEqual([...profile.querySelectorAll('.about-hero-stat strong .motion-sr-only')].map(node=>node.textContent),locale==='en'?['10+','500+','03','10,000+']:['10+','500+','03','10.000+'].map((x,i)=>locale==='vi'?x:i<3?x:x.replace('.',',')));
   assert.ok(profile.querySelector(`a[href="${base}/services"]`),'profile leads to localized services');
   assert.ok(doc.querySelector(`.about-chapters a[href="${base}/about-us#profile"]`),'chapter navigation points to the profile');
-  assert.ok(profile.querySelector('.about-profile-intro + .info-about-values + .about-scope'),'intro, values and operational figures follow the source order');
   assert.ok(doc.querySelector(`#partners a[href="${base}/partners"]`),'existing partners page remains accessible');
   for(const id of ids.filter(id=>id!=='business-contact'))assert.doesNotMatch(doc.getElementById(id).textContent,/mô phỏng|nhân vật giả định|giải thưởng đã được xác nhận/i,`${locale}: no repeated demo disclaimer`);
   assert.equal(languageSwitchUrl(`${base}/about-us`,'?source=menu','#partners','ja'),'/ja/about-us?source=menu#partners');

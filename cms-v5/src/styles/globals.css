@@ -1,0 +1,170 @@
+@import "tailwindcss";
+@import "./theme.css";
+@import "./minhduc-theme.css";
+@import "./fonts.css";
+
+@plugin "tailwindcss-react-aria-components";
+@plugin "tailwindcss-animate";
+
+@custom-variant dark (&:where(.dark-mode, .dark-mode *));
+@custom-variant label (& [data-label]);
+@custom-variant focus-input-within (&:has(input:focus));
+
+@utility scrollbar-hide {
+    &::-webkit-scrollbar {
+        display: none;
+        -webkit-appearance: none;
+    }
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
+
+@utility transition-inherit-all {
+    transition-property: inherit;
+    transition-duration: inherit;
+    transition-timing-function: inherit;
+}
+
+html {
+    scroll-padding-top: 92px;
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-variant-ligatures: contextual;
+    font-kerning: normal;
+    font-optical-sizing: auto;
+    scrollbar-color: var(--mdv-scrollbar-thumb) var(--mdv-scrollbar-track);
+}
+
+body {
+    margin: 0;
+    background-color: var(--mdv-canvas-bg);
+    color: var(--color-text-primary);
+    font-family: var(--font-body);
+    font-size: 14px;
+    line-height: 20px;
+}
+
+/* Subtle dual-theme scrollbars */
+*::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+*::-webkit-scrollbar-track {
+    background: var(--mdv-scrollbar-track);
+}
+*::-webkit-scrollbar-thumb {
+    background-color: var(--mdv-scrollbar-thumb);
+    border-radius: 9999px;
+}
+*::-webkit-scrollbar-thumb:hover {
+    background-color: var(--mdv-scrollbar-thumb-hover);
+}
+
+/* Locale fallbacks for multilingual translation fields */
+:lang(zh-Hans) {
+    font-family: var(--font-body), "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+}
+:lang(ko) {
+    font-family: var(--font-body), "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+    word-break: keep-all;
+}
+:lang(ja) {
+    font-family: var(--font-body), "Hiragino Sans", "Yu Gothic UI", "Meiryo", "Noto Sans JP", sans-serif;
+}
+
+/* Prevent iOS zoom below 768px while preserving calmer 14px desktop density */
+@media (max-width: 767px) {
+    input,
+    textarea,
+    select {
+        font-size: 16px !important;
+        line-height: 24px !important;
+    }
+}
+
+/* Hide browser number/search decorators matching UUI globals */
+details summary::-webkit-details-marker {
+    display: none;
+}
+input::-webkit-outer-spin-button,
+input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+input[type="number"] {
+    -moz-appearance: textfield;
+}
+input[type="search"]::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+}
+.recharts-surface,
+.recharts-surface g,
+.recharts-surface path {
+    outline: none;
+}
+
+/* Semantic surface helpers */
+.mdv-brand-plate {
+    background-color: #ffffff;
+    color: #101828;
+    border: 1px solid var(--mdv-border-subtle);
+}
+.mdv-mfa-pin [class*="text-placeholder"] {
+    color: var(--mdv-pin-placeholder) !important;
+}
+
+/* V5/V5.1 Nav active styling without editing vendored UUI nav-item.tsx */
+.mdv-nav-active {
+    background-color: var(--mdv-nav-active-bg) !important;
+    color: var(--mdv-nav-active-text) !important;
+    box-shadow: inset 0 0 0 1px var(--mdv-nav-active-ring);
+    font-weight: 600 !important;
+}
+.mdv-nav-active svg {
+    color: var(--mdv-nav-active-icon) !important;
+}
+
+/* V5/V5.1 Table row density override: 64px rows instead of UUI default 72px, 500 header weight */
+th {
+    font-weight: 500;
+}
+strong,
+b {
+    font-weight: 600;
+}
+.mdv-table-64 {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+.mdv-table-64 tbody tr {
+    height: 60px;
+}
+.mdv-table-64 tbody td {
+    padding-top: 0.625rem;
+    padding-bottom: 0.625rem;
+}
+.mdv-table-64 thead th span {
+    font-weight: 500;
+}
+
+/* Desktop form inputs use 14/20 per 02 §3.2 while <768px enforces 16px to prevent iOS zoom */
+@media (min-width: 768px) {
+    [data-mdv-field] input,
+    [data-mdv-field] textarea {
+        font-size: 14px;
+        line-height: 20px;
+    }
+}
+
+/* Respect reduced motion strictly */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 100ms !important;
+        scroll-behavior: auto !important;
+    }
+}

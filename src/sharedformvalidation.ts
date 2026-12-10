@@ -20,3 +20,15 @@ export function identityFieldError(name: string, value: string): string {
   if (name === 'email' && !validOptionalEmail(value)) return 'Email chưa đúng định dạng.';
   return '';
 }
+
+/** Shared F01 business-inquiry validation reused across ContactForm and compact service/article F01 cards. */
+export function f01FieldError(name: string, value: string, {requireLocation = true, requireNotes = true}: {requireLocation?: boolean; requireNotes?: boolean} = {}): string {
+  const trimmed = value.trim();
+  if (name === 'phone' && !trimmed) return 'Vui lòng nhập số điện thoại.';
+  if (requireLocation && name === 'location' && !trimmed) return 'Vui lòng nhập địa điểm.';
+  if (requireNotes && (name === 'notes' || name === 'note') && !trimmed) return 'Vui lòng nhập ghi chú.';
+  if (name === 'quantity' && trimmed && (!Number.isInteger(Number(trimmed)) || Number(trimmed) < 1)) {
+    return 'Vui lòng nhập số lượng từ 1 trở lên.';
+  }
+  return identityFieldError(name, value);
+}

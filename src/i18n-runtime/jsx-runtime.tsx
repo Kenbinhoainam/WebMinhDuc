@@ -57,7 +57,7 @@ function Intrinsic({element, properties, multiple}: {element: string; properties
    props.sizes ??= optimized.sizes;
    props.width ??= optimized.width;
    props.height ??= optimized.height;
-   props.decoding ??= 'async';
+   props.decoding ??= (props.loading === 'eager' || props.fetchPriority === 'high' ? 'sync' : 'async');
   }
  }
  // Preserve option values when an option did not explicitly set one.
