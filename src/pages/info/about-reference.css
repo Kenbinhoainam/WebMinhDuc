@@ -313,14 +313,14 @@
 
   .about-profile-photo {
     object-position: 62% 48%;
-    opacity: 0.82;
+    opacity: 0.56;
   }
 
   .about-profile-scrim {
     background: linear-gradient(
       180deg,
-      rgba(246, 250, 254, 0.46) 0%,
-      rgba(234, 245, 253, 0.74) 58%,
+      rgba(246, 250, 254, 0.88) 0%,
+      rgba(246, 250, 254, 0.86) 56%,
       #F6FAFE 100%
     );
   }

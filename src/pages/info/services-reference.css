@@ -1939,7 +1939,8 @@
   border-color: var(--cb-blue-primary, #1764C7);
 }
 
-.cb-compact-field [aria-invalid="true"] {
+.cb-compact-field :is(input, select, textarea)[aria-invalid="true"],
+.cb-compact-field :is(input, select, textarea)[aria-invalid="true"]:focus-visible {
   border: 2px solid var(--mdv-form-error-border, var(--pub-form-error-border, #DC2626));
   background: var(--mdv-form-error-bg, var(--pub-form-error-bg, #FFF8F8));
 }

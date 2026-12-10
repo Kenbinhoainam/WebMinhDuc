@@ -204,7 +204,7 @@ function CareerInlineForm({openPositions}: {openPositions: readonly PublicJob[]}
         <div className="career-inline-success form-success" role="status">
           <CheckCircle2 size={28} aria-hidden="true" />
           <div>
-            <h3 ref={successRef} tabIndex={-1}>Bạn đã gửi hồ sơ mô phỏng ({receipt})</h3>
+            <h3 ref={successRef} tabIndex={-1}><span>Bạn đã gửi hồ sơ mô phỏng</span> ({receipt})</h3>
             <p>
               Dữ liệu chỉ giữ tạm trong bộ nhớ phiên trên trình duyệt (F04), không gửi ra ngoài.{' '}
               <Link to={`/admin-demo?type=F04&id=${receipt}`}>Xem hồ sơ tại ADMIN Demo</Link>

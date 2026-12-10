@@ -176,10 +176,15 @@ form.contact-form.mdv-general-form .form-grid :is(input, select, textarea):focus
   outline-offset: 2px;
 }
 
-form.contact-form.mdv-general-form .form-grid [aria-invalid="true"] {
+form.contact-form.mdv-general-form .form-grid :is(input, select, textarea)[aria-invalid="true"],
+form.contact-form.mdv-general-form .form-grid :is(input, select, textarea)[aria-invalid="true"]:focus {
   border-color: var(--mdv-form-required);
   background: #FFFFFF;
   box-shadow: 0 0 0 1px rgba(220, 38, 38, 0.32);
+}
+
+form.contact-form.mdv-general-form .form-grid :is(input, select, textarea)[aria-invalid="true"]:focus {
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.18);
 }
 
 form.contact-form.mdv-general-form .field-error {

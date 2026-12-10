@@ -150,7 +150,9 @@ body:has(.jobs-detail-section) {
 }
 
 .jobs-saved-link:is(:hover, :focus-visible),
-.jobs-mast-link:is(:hover, :focus-visible) {
+.jobs-mast-link:is(:hover, :focus-visible),
+.md-masthead-actions > a.jobs-saved-link:is(:hover, :focus-visible),
+.md-masthead-actions > a.jobs-mast-link:is(:hover, :focus-visible) {
   border-color: var(--cb-blue-primary, #1764C7);
   background: var(--cb-ice, #EAF5FD);
 }
@@ -1268,13 +1270,26 @@ body:has(.jobs-detail-section) {
   position: relative;
   isolation: isolate;
   z-index: 1;
-  height: clamp(200px, 20vw, 260px);
+  height: clamp(200px, 22vw, 300px);
   overflow: hidden;
+  background: linear-gradient(180deg, #E2F1FD 0%, #EAF5FD 100%);
   border-bottom: 1px solid var(--cb-border, #CFE2F5);
 }
 
+.jobs-detail-hero .cb-arch-backdrop {
+  width: min(100%, 1080px);
+  margin-inline: auto;
+}
+
 .jobs-detail-hero .cb-arch-backdrop img {
-  object-position: 50% 36%;
+  object-position: 50% 24%;
+}
+
+@media (min-width: 1081px) {
+  .jobs-detail-hero .cb-arch-backdrop {
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 8%, #000 92%, transparent 100%);
+    mask-image: linear-gradient(90deg, transparent 0%, #000 8%, #000 92%, transparent 100%);
+  }
 }
 
 .jobs-detail-search-strip {
@@ -1557,7 +1572,8 @@ body:has(.jobs-detail-section) {
   border-color: var(--cb-blue-primary, #1764C7);
 }
 
-.job-inline-application [aria-invalid="true"] {
+.job-inline-application :is(input, select)[aria-invalid="true"],
+.job-inline-application :is(input, select)[aria-invalid="true"]:focus-visible {
   border: 2px solid var(--mdv-form-error-border, var(--pub-form-error-border, #DC2626));
   background: var(--mdv-form-error-bg, var(--pub-form-error-bg, #FFF8F8));
 }

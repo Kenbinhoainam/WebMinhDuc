@@ -592,5 +592,23 @@
     "zh": "办公团队在会议桌旁协作交流示意图",
     "ko": "회의 테이블에서 협업하며 논의하는 오피스 팀 예시 이미지",
     "ja": "会議テーブルで業務を打ち合わせるオフィスチームのイメージ"
+  },
+  "Đang hiển thị bản gốc tiếng Việt vì bản dịch chưa có hoặc chưa được duyệt.": {
+    "en": "Showing the original Vietnamese version because a translation is unavailable or not yet approved.",
+    "zh": "当前显示越南语原文，因译文尚未提供或尚未审核通过。",
+    "ko": "번역본이 없거나 아직 승인되지 않아 베트남어 원문을 표시하고 있습니다.",
+    "ja": "翻訳が未作成または未承認のため、ベトナム語原文を表示しています。"
+  },
+  "Một số phần chưa được dịch và hiển thị bằng tiếng Việt.": {
+    "en": "Some sections have not yet been translated and are displayed in Vietnamese.",
+    "zh": "部分内容尚未翻译，当前以越南语显示。",
+    "ko": "일부 항목은 아직 번역되지 않아 베트남어로 표시됩니다.",
+    "ja": "一部の項目は未翻訳のため、ベトナム語で表示されています。"
+  },
+  "Xem hồ sơ tại ADMIN Demo": {
+    "en": "View application in ADMIN Demo",
+    "zh": "在 ADMIN 演示后台查看申请记录",
+    "ko": "ADMIN 데모에서 지원 내역 보기",
+    "ja": "ADMINデモで応募履歴を確認"
   }
 }

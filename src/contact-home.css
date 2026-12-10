@@ -345,9 +345,14 @@ html:is([lang="zh-Hans"], [lang="ko"], [lang="ja"]) .pub-contact-card-eyebrow {
   outline-offset: 2px;
 }
 
-.pub-contact form.contact-form .form-grid [aria-invalid="true"] {
+.pub-contact form.contact-form .form-grid :is(input, select, textarea)[aria-invalid="true"],
+.pub-contact form.contact-form .form-grid :is(input, select, textarea)[aria-invalid="true"]:focus {
   border-color: #DC2626;
   box-shadow: 0 0 0 1px rgba(220, 38, 38, 0.32);
+}
+
+.pub-contact form.contact-form .form-grid :is(input, select, textarea)[aria-invalid="true"]:focus {
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.18);
 }
 
 .pub-contact form.contact-form .field-error {
