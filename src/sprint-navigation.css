@@ -135,7 +135,9 @@ html[lang=ko], html[lang=ja], html[lang=zh-Hans] { word-break:normal; overflow-w
 .drawer-utilities{display:flex;flex-wrap:wrap;gap:10px;padding-top:24px}.drawer-utilities :is(button,a){display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:44px;padding:9px 14px;border:1px solid var(--md-rule);border-radius:999px;background:#fff;color:#292929;font-size:13px;font-weight:700}.drawer-utilities :is(button,a):hover{background:#f6f6f6;color:#b20400}
 @media(max-width:767px) { .navigation-panel { width:100%; } }
 @media(forced-colors:active) {
-  .site-header.site-header, .navigation-panel, .no-script-nav { background:Canvas; color:CanvasText; border:1px solid CanvasText; }
-  .site-header :is(a,button), .navigation-panel :is(a,button,h2) { color:CanvasText; background:Canvas; border-color:CanvasText; }
-  .desktop-nav-heading > a.active::after { background:Highlight; }
+  .site-header.site-header, .site-header.site-header.is-scrolled, .site-header.site-header[data-home="true"]:not(.is-scrolled), body:has(.home-hero[data-show-brand="true"]) .site-header.site-header[data-home="true"]:not(.is-scrolled), .desktop-subnav, .navigation-panel, .no-script-nav { background:Canvas; color:CanvasText; border:1px solid CanvasText; }
+  .site-header :is(a,button), .site-header :is(.header-search,.header-saved,.menu-button,.language-trigger), .navigation-panel :is(a,button,h2) { color:CanvasText; background:Canvas; border-color:CanvasText; }
+  .site-header :is(.header-search,.header-saved,.menu-button,.language-trigger):is(:hover,[aria-expanded="true"]), .desktop-subnav a:is(:hover,:focus-visible), .drawer-utilities :is(button,a):is(:hover,:focus-visible) { forced-color-adjust:none; background:Highlight; color:HighlightText; border-color:Highlight; }
+  .site-header :is(a,button):focus-visible, .site-header :is(.header-search,.header-saved,.menu-button,.language-trigger):focus-visible, .navigation-panel :is(a,button):focus-visible { outline:2px solid Highlight; outline-offset:3px; }
+  .desktop-nav-heading > a:is(.active,:hover,[aria-expanded="true"],:focus-visible)::after { background:Highlight; }
 }

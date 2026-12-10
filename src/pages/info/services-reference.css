@@ -1103,7 +1103,7 @@
   border-right: 0;
 }
 
-@media (max-width: 959px) {
+@media (max-width: 1023px) {
   .cb-svc-roadmap-grid--4 li {
     border-right: 0;
   }

@@ -1721,10 +1721,6 @@
   .ed-feature-copy p {
     margin-top: 10px;
   }
-  .ed-feature-heading,
-  .info-featured-news .ed-feature-heading {
-    font-size: 26px;
-  }
   .ed-feature-checklist {
     aspect-ratio: auto;
     height: auto;
@@ -1851,6 +1847,7 @@
   padding-bottom: 20px;
   margin-bottom: 30px;
   color: var(--cb-navy, #09234F);
+  text-wrap: balance;
 }
 
 .info-policy-body {

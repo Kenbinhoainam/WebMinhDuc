@@ -2092,9 +2092,6 @@ body:has(.jobs-detail-section) {
   .jobs-directory .jobs-filter-main {
     gap: 8px;
   }
-  .jobs-section {
-    padding: 24px 0 40px;
-  }
   .jobs-audience-links {
     width: auto;
     padding: 4px 0;

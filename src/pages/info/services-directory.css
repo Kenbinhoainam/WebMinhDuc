@@ -824,6 +824,10 @@
     font-size: 15.5px;
   }
 
+  .cb-services-index .cb-svc-metrics .cb-svc-metric-item:not(:first-child)::before {
+    content: none;
+  }
+
   .cb-services-index .service-card-grid.cb-svc-grid {
     grid-template-columns: minmax(0, 1fr);
     gap: 18px;
@@ -956,10 +960,6 @@
   .cb-services-index .cb-svc-metrics .cb-svc-metrics-grid {
     grid-template-columns: minmax(0, 1fr);
     gap: 14px;
-  }
-
-  .cb-services-index .cb-svc-metrics .cb-svc-metric-item::before {
-    content: none;
   }
 
   .cb-services-index .service-index-actions {

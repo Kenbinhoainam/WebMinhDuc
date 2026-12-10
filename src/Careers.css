@@ -815,6 +815,14 @@
 }
 
 @media (max-width: 1023px) {
+  .careers-page .career-hero-search .jobs-search-input svg {
+    top: 13px;
+  }
+  .careers-page .career-hero-search .jobs-filter-field :is(input, select),
+  .careers-page .career-hero-search .jobs-search-button {
+    min-height: 44px;
+    height: 44px;
+  }
   .career-benefits-split,
   .career-inline-card {
     grid-template-columns: minmax(0, 1fr);
