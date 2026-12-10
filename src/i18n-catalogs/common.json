@@ -281,6 +281,24 @@
     "ko": "프로토타입 · HR2B 참조 이미지",
     "ja": "プロトタイプ · HR2Bの参照画像"
   },
+  "Goertek — Khoa học Kỹ thuật Goertek Vina": {
+    "en": "Goertek — Goertek Vina Science & Technology",
+    "zh": "Goertek — 歌尔微纳科技",
+    "ko": "Goertek — 고어텍 비나 과학기술",
+    "ja": "Goertek — ゴアテック・ビナ科学技術"
+  },
+  "Foxconn — Tập đoàn Foxconn — Fuyu Precision": {
+    "en": "Foxconn — Foxconn Technology Group — Fuyu Precision",
+    "zh": "Foxconn — 富士康科技集团 — Fuyu Precision",
+    "ko": "Foxconn — 폭스콘 그룹 — Fuyu Precision",
+    "ja": "Foxconn — フォックスコン・グループ — Fuyu Precision"
+  },
+  "Tập đoàn GELEX": {
+    "en": "GELEX Group",
+    "zh": "GELEX 集团",
+    "ko": "GELEX 그룹",
+    "ja": "GELEX グループ"
+  },
   "Sự kiện": {
     "en": "Events",
     "zh": "活动",
@@ -886,5 +904,95 @@
     "zh": "新建模拟申请",
     "ko": "새 테스트 지원 작성",
     "ja": "新しいテスト応募を作成"
+  },
+  "MINH ĐỨC VINA": {
+    "en": "MINH ĐỨC VINA",
+    "zh": "明德维纳",
+    "ko": "민득 비나",
+    "ja": "Minh Đức Vina"
+  },
+  "HOẠT ĐỘNG CỦA MINH ĐỨC VINA": {
+    "en": "MINH ĐỨC VINA ACTIVITIES",
+    "zh": "明德维纳活动动态",
+    "ko": "민득 비나 주요 활동",
+    "ja": "Minh Đức Vinaの活動"
+  },
+  "HOẠT ĐỘNG TIÊU ĐIỂM": {
+    "en": "FEATURED ACTIVITIES",
+    "zh": "重点活动",
+    "ko": "주요 활동",
+    "ja": "注目の活動"
+  },
+  "HOẠT ĐỘNG MỚI NHẤT": {
+    "en": "LATEST ACTIVITIES",
+    "zh": "最新活动",
+    "ko": "최신 활동",
+    "ja": "最新の活動"
+  },
+  "Hoạt động gần đây": {
+    "en": "Recent activities",
+    "zh": "近期活动",
+    "ko": "최근 활동",
+    "ja": "最近の活動"
+  },
+  "Văn hóa & cộng đồng": {
+    "en": "Culture & community",
+    "zh": "文化与社区",
+    "ko": "문화 및 커뮤니티",
+    "ja": "文化・コミュニティ"
+  },
+  "Hoạt động nhân sự": {
+    "en": "HR operations",
+    "zh": "人事动态",
+    "ko": "인사 활동",
+    "ja": "人事活動"
+  },
+  "Nhóm hoạt động Minh Đức": {
+    "en": "Minh Đức activity topics",
+    "zh": "明德活动分类",
+    "ko": "민득 활동 분류",
+    "ja": "Minh Đức 活動カテゴリ"
+  },
+  "Chưa có bài hoạt động trong nhóm này.": {
+    "en": "No activity articles in this topic yet.",
+    "zh": "该分类下暂无活动文章。",
+    "ko": "이 분류의 활동 글이 아직 없습니다.",
+    "ja": "このカテゴリの活動記事はまだありません。"
+  },
+  "Phân trang hoạt động Minh Đức": {
+    "en": "Minh Đức activities pagination",
+    "zh": "明德活动分页",
+    "ko": "민득 활동 페이지네이션",
+    "ja": "Minh Đức 活動ページネーション"
+  },
+  "Nội dung giới thiệu hoạt động nội bộ và đồng hành cùng doanh nghiệp của Minh Đức Vina.": {
+    "en": "Editorial stories highlighting Minh Đức Vina internal culture and enterprise partnership activities.",
+    "zh": "展现明德维纳内部文化与服务企业伙伴风采的专题内容。",
+    "ko": "민득 비나의 사내 문화와 기업 파트너 동행 활동을 소개하는 콘텐츠입니다.",
+    "ja": "Minh Đức Vinaの社内文化および企業パートナー支援活動を紹介するコンテンツです。"
+  },
+  "Trở về tất cả hoạt động": {
+    "en": "Back to all activities",
+    "zh": "返回全部活动",
+    "ko": "전체 활동으로 돌아가기",
+    "ja": "すべての活動一覧に戻る"
+  },
+  "Cập nhật hoạt động văn hóa, kết nối nhân sự và đồng hành cùng doanh nghiệp của Minh Đức Vina.": {
+    "en": "Updates on Minh Đức Vina cultural initiatives, HR engagement, and enterprise partnerships.",
+    "zh": "了解明德维纳的文化交流、人才活动与企业合作动态。",
+    "ko": "민득 비나의 문화 교류, 인재 연결 및 기업 동행 활동을 확인하세요.",
+    "ja": "Minh Đức Vinaの文化交流・人材連携・企業パートナー活動をご紹介します。"
+  },
+  "Gửi nhu cầu nhân lực chi tiết cho doanh nghiệp": {
+    "en": "Submit detailed corporate staffing request",
+    "zh": "提交详细企业用工需求",
+    "ko": "기업 상세 인력 요청 제출",
+    "ja": "企業向け詳細人材ニーズを送信"
+  },
+  "Quay lại biểu mẫu liên hệ chung": {
+    "en": "Return to general contact form",
+    "zh": "返回通用联系表单",
+    "ko": "일반 문의 양식으로 돌아가기",
+    "ja": "一般お問い合わせフォームに戻る"
   }
 }

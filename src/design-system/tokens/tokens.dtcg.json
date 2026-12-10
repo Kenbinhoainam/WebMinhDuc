@@ -1,0 +1,539 @@
+{
+  "$schema": "https://www.designtokens.org/tr/2025.10/format/",
+  "$description": "MinhDucWeb Corporate Blue V6 Unified Flagship Design System tokens (W3C DTCG 2025.10). Authoritative CSS source: src/public-tokens.css. Parity enforced by src/design-system/contracts/token-parity.check.mjs.",
+  "cb": {
+    "color": {
+      "$type": "color",
+      "navy": {
+        "$value": "#09234F",
+        "$extensions": { "com.minhduc": { "cssVar": "--cb-navy", "cssValue": "#09234F" } }
+      },
+      "navyDeep": {
+        "$value": "#061838",
+        "$extensions": { "com.minhduc": { "cssVar": "--cb-navy-deep", "cssValue": "#061838" } }
+      },
+      "blueCorp": {
+        "$value": "#103E8D",
+        "$extensions": { "com.minhduc": { "cssVar": "--cb-blue-corp", "cssValue": "#103E8D" } }
+      },
+      "bluePrimary": {
+        "$value": "#1764C7",
+        "$extensions": { "com.minhduc": { "cssVar": "--cb-blue-primary", "cssValue": "#1764C7" } }
+      },
+      "blueMid": {
+        "$value": "#288AE2",
+        "$extensions": { "com.minhduc": { "cssVar": "--cb-blue-mid", "cssValue": "#288AE2" } }
+      },
+      "red": {
+        "$value": "#D51F35",
+        "$extensions": { "com.minhduc": { "cssVar": "--cb-red", "cssValue": "#D51F35" } }
+      },
+      "redHover": {
+        "$value": "#B3182B",
+        "$extensions": { "com.minhduc": { "cssVar": "--cb-red-hover", "cssValue": "#B3182B" } }
+      },
+      "sky": {
+        "$value": "#B9DDF5",
+        "$extensions": { "com.minhduc": { "cssVar": "--cb-sky", "cssValue": "#B9DDF5" } }
+      },
+      "ice": {
+        "$value": "#EAF5FD",
+        "$extensions": { "com.minhduc": { "cssVar": "--cb-ice", "cssValue": "#EAF5FD" } }
+      },
+      "canvas": {
+        "$value": "#F6FAFE",
+        "$extensions": { "com.minhduc": { "cssVar": "--cb-canvas", "cssValue": "#F6FAFE" } }
+      },
+      "surfaceSubtle": {
+        "$value": "#F8FBFF",
+        "$extensions": { "com.minhduc": { "cssVar": "--cb-surface-subtle", "cssValue": "#F8FBFF" } }
+      },
+      "white": {
+        "$value": "#FFFFFF",
+        "$extensions": { "com.minhduc": { "cssVar": "--cb-white", "cssValue": "#FFFFFF" } }
+      },
+      "inkBody": {
+        "$value": "#334E68",
+        "$extensions": { "com.minhduc": { "cssVar": "--cb-ink-body", "cssValue": "#334E68" } }
+      },
+      "inkMuted": {
+        "$value": "#4A6580",
+        "$extensions": { "com.minhduc": { "cssVar": "--cb-ink-muted", "cssValue": "#4A6580" } }
+      },
+      "border": {
+        "$value": "#CFE2F5",
+        "$extensions": { "com.minhduc": { "cssVar": "--cb-border", "cssValue": "#CFE2F5" } }
+      },
+      "borderStrong": {
+        "$value": "#A7CBEF",
+        "$extensions": { "com.minhduc": { "cssVar": "--cb-border-strong", "cssValue": "#A7CBEF" } }
+      },
+      "borderSubtle": {
+        "$value": "#DFECF9",
+        "$extensions": { "com.minhduc": { "cssVar": "--cb-border-subtle", "cssValue": "#DFECF9" } }
+      },
+      "successBg": {
+        "$value": "#EAF7F0",
+        "$extensions": { "com.minhduc": { "cssVar": "--cb-success-bg", "cssValue": "#EAF7F0" } }
+      },
+      "successInk": {
+        "$value": "#166534",
+        "$extensions": { "com.minhduc": { "cssVar": "--cb-success-ink", "cssValue": "#166534" } }
+      },
+      "dangerBg": {
+        "$value": "#FDF1F2",
+        "$extensions": { "com.minhduc": { "cssVar": "--cb-danger-bg", "cssValue": "#FDF1F2" } }
+      },
+      "dangerInk": {
+        "$value": "#9B1927",
+        "$extensions": { "com.minhduc": { "cssVar": "--cb-danger-ink", "cssValue": "#9B1927" } }
+      }
+    },
+    "gradient": {
+      "$type": "string",
+      "navy": {
+        "$value": "linear-gradient(145deg, #09234F 0%, #0E3476 54%, #134A9E 100%)",
+        "$extensions": { "com.minhduc": { "cssVar": "--cb-grad-navy", "cssValue": "linear-gradient(145deg, #09234F 0%, #0E3476 54%, #134A9E 100%)" } }
+      },
+      "royal": {
+        "$value": "linear-gradient(128deg, #0B3A99 0%, #1158D6 55%, #1974F2 100%)",
+        "$extensions": { "com.minhduc": { "cssVar": "--cb-grad-royal", "cssValue": "linear-gradient(128deg, #0B3A99 0%, #1158D6 55%, #1974F2 100%)" } }
+      },
+      "cta": {
+        "$value": "linear-gradient(105deg, #0D5BD7 0%, #1974EC 55%, #2383F5 100%)",
+        "$extensions": { "com.minhduc": { "cssVar": "--cb-grad-cta", "cssValue": "linear-gradient(105deg, #0D5BD7 0%, #1974EC 55%, #2383F5 100%)" } }
+      }
+    }
+  },
+  "pub": {
+    "focus": {
+      "ring": {
+        "$type": "string",
+        "$value": "var(--md-focus, #075fb9)",
+        "$extensions": { "com.minhduc": { "cssVar": "--pub-focus-ring", "cssValue": "var(--md-focus, #075fb9)" } }
+      },
+      "ringDark": {
+        "$type": "color",
+        "$value": "#FFFFFF",
+        "$extensions": { "com.minhduc": { "cssVar": "--pub-focus-ring-dark", "cssValue": "#FFFFFF" } }
+      }
+    },
+    "icon": {
+      "stroke": {
+        "$type": "number",
+        "$value": 1.75,
+        "$extensions": { "com.minhduc": { "cssVar": "--pub-icon-stroke", "cssValue": "1.75" } }
+      }
+    },
+    "typography": {
+      "fontText": {
+        "$type": "fontFamily",
+        "$value": ["Be Vietnam Pro", "Be Vietnam Pro Fallback", "Inter", "Roboto", "system-ui", "-apple-system", "Segoe UI", "sans-serif"],
+        "$extensions": { "com.minhduc": { "cssVar": "--pub-font-text", "cssValue": "'Be Vietnam Pro', 'Be Vietnam Pro Fallback', 'Inter', 'Roboto', system-ui, -apple-system, 'Segoe UI', sans-serif" } }
+      },
+      "fontBody": {
+        "$type": "string",
+        "$value": "var(--pub-font-text)",
+        "$extensions": { "com.minhduc": { "cssVar": "--pub-font-body", "cssValue": "var(--pub-font-text)" } }
+      },
+      "fontHeading": {
+        "$type": "fontFamily",
+        "$value": ["Montserrat", "Montserrat Fallback", "Be Vietnam Pro", "Inter", "Roboto", "system-ui", "sans-serif"],
+        "$extensions": { "com.minhduc": { "cssVar": "--pub-font-heading", "cssValue": "'Montserrat', 'Montserrat Fallback', 'Be Vietnam Pro', 'Inter', 'Roboto', system-ui, sans-serif" } }
+      },
+      "scale": {
+        "$type": "string",
+        "eyebrow": {
+          "$value": "13px",
+          "$extensions": { "com.minhduc": { "cssVar": "--pub-eyebrow", "cssValue": "13px" } }
+        },
+        "h1Hero": {
+          "$value": "clamp(28px, calc(1.75vw + 21px), 50px)",
+          "$extensions": { "com.minhduc": { "cssVar": "--pub-h1-hero", "cssValue": "clamp(28px, calc(1.75vw + 21px), 50px)" } }
+        },
+        "h2": {
+          "$value": "clamp(26px, calc(1.35vw + 20.5px), 40px)",
+          "$extensions": { "com.minhduc": { "cssVar": "--pub-h2", "cssValue": "clamp(26px, calc(1.35vw + 20.5px), 40px)" } }
+        },
+        "h2Compact": {
+          "$value": "clamp(22px, calc(1vw + 18px), 32px)",
+          "$extensions": { "com.minhduc": { "cssVar": "--pub-h2-compact", "cssValue": "clamp(22px, calc(1vw + 18px), 32px)" } }
+        },
+        "h3": {
+          "$value": "clamp(19px, calc(0.55vw + 17px), 25px)",
+          "$extensions": { "com.minhduc": { "cssVar": "--pub-h3", "cssValue": "clamp(19px, calc(0.55vw + 17px), 25px)" } }
+        },
+        "h3Solution": {
+          "$value": "clamp(21px, calc(0.7vw + 18.5px), 28px)",
+          "$extensions": { "com.minhduc": { "cssVar": "--pub-h3-solution", "cssValue": "clamp(21px, calc(0.7vw + 18.5px), 28px)" } }
+        },
+        "lead": {
+          "$value": "clamp(15.5px, calc(0.18vw + 14.8px), 17.5px)",
+          "$extensions": { "com.minhduc": { "cssVar": "--pub-lead", "cssValue": "clamp(15.5px, calc(0.18vw + 14.8px), 17.5px)" } }
+        },
+        "body": {
+          "$value": "16px",
+          "$extensions": { "com.minhduc": { "cssVar": "--pub-body", "cssValue": "16px" } }
+        },
+        "small": {
+          "$value": "14px",
+          "$extensions": { "com.minhduc": { "cssVar": "--pub-small", "cssValue": "14px" } }
+        },
+        "stat": {
+          "$value": "clamp(40px, calc(0.95vw + 36px), 52px)",
+          "$extensions": { "com.minhduc": { "cssVar": "--pub-stat", "cssValue": "clamp(40px, calc(0.95vw + 36px), 52px)" } }
+        },
+        "statSup": {
+          "$value": "0.56em",
+          "$extensions": { "com.minhduc": { "cssVar": "--pub-stat-sup", "cssValue": "0.56em" } }
+        },
+        "button": {
+          "$value": "15px",
+          "$extensions": { "com.minhduc": { "cssVar": "--pub-button", "cssValue": "15px" } }
+        }
+      }
+    },
+    "semantic": {
+      "$type": "string",
+      "inkHeading": {
+        "$value": "var(--cb-navy)",
+        "$extensions": { "com.minhduc": { "cssVar": "--pub-ink-heading", "cssValue": "var(--cb-navy)" } }
+      },
+      "inkBody": {
+        "$value": "var(--cb-ink-body)",
+        "$extensions": { "com.minhduc": { "cssVar": "--pub-ink-body", "cssValue": "var(--cb-ink-body)" } }
+      },
+      "accent": {
+        "$value": "var(--cb-red)",
+        "$extensions": { "com.minhduc": { "cssVar": "--pub-accent", "cssValue": "var(--cb-red)" } }
+      },
+      "accentHover": {
+        "$value": "var(--cb-red-hover)",
+        "$extensions": { "com.minhduc": { "cssVar": "--pub-accent-hover", "cssValue": "var(--cb-red-hover)" } }
+      },
+      "link": {
+        "$value": "var(--cb-blue-corp)",
+        "$extensions": { "com.minhduc": { "cssVar": "--pub-link", "cssValue": "var(--cb-blue-corp)" } }
+      },
+      "surface": {
+        "$value": "var(--cb-white)",
+        "$extensions": { "com.minhduc": { "cssVar": "--pub-surface", "cssValue": "var(--cb-white)" } }
+      },
+      "surfaceTint": {
+        "$value": "var(--cb-canvas)",
+        "$extensions": { "com.minhduc": { "cssVar": "--pub-surface-tint", "cssValue": "var(--cb-canvas)" } }
+      },
+      "surfaceBlue": {
+        "$value": "var(--cb-ice)",
+        "$extensions": { "com.minhduc": { "cssVar": "--pub-surface-blue", "cssValue": "var(--cb-ice)" } }
+      },
+      "surfaceSky": {
+        "$value": "var(--cb-sky)",
+        "$extensions": { "com.minhduc": { "cssVar": "--pub-surface-sky", "cssValue": "var(--cb-sky)" } }
+      },
+      "surfaceWarm": {
+        "$value": "#FFFFFF",
+        "$extensions": { "com.minhduc": { "cssVar": "--pub-surface-warm", "cssValue": "#FFFFFF" } }
+      },
+      "surfaceNavy": {
+        "$value": "var(--cb-navy)",
+        "$extensions": { "com.minhduc": { "cssVar": "--pub-surface-navy", "cssValue": "var(--cb-navy)" } }
+      },
+      "surfaceNavyDeep": {
+        "$value": "var(--cb-navy-deep)",
+        "$extensions": { "com.minhduc": { "cssVar": "--pub-surface-navy-deep", "cssValue": "var(--cb-navy-deep)" } }
+      },
+      "overlaySolution": {
+        "$value": "rgba(9, 35, 79, 0.94)",
+        "$extensions": { "com.minhduc": { "cssVar": "--pub-overlay-solution", "cssValue": "rgba(9, 35, 79, 0.94)" } }
+      },
+      "hairline": {
+        "$value": "var(--cb-border)",
+        "$extensions": { "com.minhduc": { "cssVar": "--pub-hairline", "cssValue": "var(--cb-border)" } }
+      },
+      "hairlineStrong": {
+        "$value": "var(--cb-border-strong)",
+        "$extensions": { "com.minhduc": { "cssVar": "--pub-hairline-strong", "cssValue": "var(--cb-border-strong)" } }
+      },
+      "gradientContact": {
+        "$value": "linear-gradient(128deg, rgba(9, 35, 79, 0.98) 0%, rgba(16, 62, 141, 0.94) 52%, rgba(23, 100, 199, 0.86) 100%)",
+        "$extensions": { "com.minhduc": { "cssVar": "--pub-gradient-contact", "cssValue": "linear-gradient(128deg, rgba(9, 35, 79, 0.98) 0%, rgba(16, 62, 141, 0.94) 52%, rgba(23, 100, 199, 0.86) 100%)" } }
+      },
+      "scrimTop": {
+        "$value": "linear-gradient(180deg, rgba(9, 35, 79, 0.64), rgba(9, 35, 79, 0) 44%)",
+        "$extensions": { "com.minhduc": { "cssVar": "--pub-scrim-top", "cssValue": "linear-gradient(180deg, rgba(9, 35, 79, 0.64), rgba(9, 35, 79, 0) 44%)" } }
+      },
+      "scrimBottom": {
+        "$value": "linear-gradient(180deg, rgba(9, 35, 79, 0) 14%, rgba(6, 24, 56, 0.90) 100%)",
+        "$extensions": { "com.minhduc": { "cssVar": "--pub-scrim-bottom", "cssValue": "linear-gradient(180deg, rgba(9, 35, 79, 0) 14%, rgba(6, 24, 56, 0.90) 100%)" } }
+      }
+    },
+    "layout": {
+      "$type": "string",
+      "railStd": {
+        "$value": "min(1200px, calc(100% - clamp(64px, 9vw, 160px)))",
+        "$extensions": { "com.minhduc": { "cssVar": "--pub-rail-std", "cssValue": "min(1200px, calc(100% - clamp(64px, 9vw, 160px)))" } }
+      },
+      "railWide": {
+        "$value": "min(1280px, calc(100% - clamp(48px, 6vw, 112px)))",
+        "$extensions": { "com.minhduc": { "cssVar": "--pub-rail-wide", "cssValue": "min(1280px, calc(100% - clamp(48px, 6vw, 112px)))" } }
+      },
+      "railCompact": {
+        "$value": "min(1120px, calc(100% - clamp(64px, 10.5vw, 180px)))",
+        "$extensions": { "com.minhduc": { "cssVar": "--pub-rail-compact", "cssValue": "min(1120px, calc(100% - clamp(64px, 10.5vw, 180px)))" } }
+      },
+      "sectionY": {
+        "$value": "clamp(56px, calc(4.8vw + 36px), 96px)",
+        "$extensions": { "com.minhduc": { "cssVar": "--pub-section-y", "cssValue": "clamp(56px, calc(4.8vw + 36px), 96px)" } }
+      },
+      "sectionYRefined": {
+        "$value": "clamp(48px, calc(3vw + 24px), 68px)",
+        "$extensions": { "com.minhduc": { "cssVar": "--pub-section-y-refined", "cssValue": "clamp(48px, calc(3vw + 24px), 68px)" } }
+      },
+      "headGap": {
+        "$value": "clamp(24px, calc(1.8vw + 18px), 40px)",
+        "$extensions": { "com.minhduc": { "cssVar": "--pub-head-gap", "cssValue": "clamp(24px, calc(1.8vw + 18px), 40px)" } }
+      },
+      "stackSm": {
+        "$value": "8px",
+        "$extensions": { "com.minhduc": { "cssVar": "--pub-stack-sm", "cssValue": "8px" } }
+      },
+      "stackMd": {
+        "$value": "16px",
+        "$extensions": { "com.minhduc": { "cssVar": "--pub-stack-md", "cssValue": "16px" } }
+      },
+      "stackLg": {
+        "$value": "24px",
+        "$extensions": { "com.minhduc": { "cssVar": "--pub-stack-lg", "cssValue": "24px" } }
+      }
+    },
+    "radius": {
+      "$type": "dimension",
+      "card": {
+        "$value": { "value": 16, "unit": "px" },
+        "$extensions": { "com.minhduc": { "cssVar": "--pub-radius-card", "cssValue": "16px" } }
+      },
+      "tile": {
+        "$value": { "value": 12, "unit": "px" },
+        "$extensions": { "com.minhduc": { "cssVar": "--pub-radius-tile", "cssValue": "12px" } }
+      },
+      "panel": {
+        "$value": { "value": 20, "unit": "px" },
+        "$extensions": { "com.minhduc": { "cssVar": "--pub-radius-panel", "cssValue": "20px" } }
+      },
+      "input": {
+        "$value": { "value": 10, "unit": "px" },
+        "$extensions": { "com.minhduc": { "cssVar": "--pub-radius-input", "cssValue": "10px" } }
+      },
+      "media": {
+        "$value": { "value": 18, "unit": "px" },
+        "$extensions": { "com.minhduc": { "cssVar": "--pub-radius-media", "cssValue": "18px" } }
+      }
+    },
+    "elevation": {
+      "$type": "string",
+      "card": {
+        "$value": "0 6px 20px rgba(9, 35, 79, 0.06)",
+        "$extensions": { "com.minhduc": { "cssVar": "--pub-shadow-card", "cssValue": "0 6px 20px rgba(9, 35, 79, 0.06)" } }
+      },
+      "tileHover": {
+        "$value": "0 12px 28px rgba(9, 35, 79, 0.11)",
+        "$extensions": { "com.minhduc": { "cssVar": "--pub-shadow-tile-hover", "cssValue": "0 12px 28px rgba(9, 35, 79, 0.11)" } }
+      },
+      "panel": {
+        "$value": "0 16px 40px rgba(9, 35, 79, 0.14)",
+        "$extensions": { "com.minhduc": { "cssVar": "--pub-shadow-panel", "cssValue": "0 16px 40px rgba(9, 35, 79, 0.14)" } }
+      }
+    },
+    "motion": {
+      "easeOut": {
+        "$type": "cubicBezier",
+        "$value": [0.22, 0.61, 0.36, 1],
+        "$extensions": { "com.minhduc": { "cssVar": "--pub-ease-out", "cssValue": "cubic-bezier(0.22, 0.61, 0.36, 1)" } }
+      },
+      "easeStd": {
+        "$type": "string",
+        "$value": "ease",
+        "$extensions": { "com.minhduc": { "cssVar": "--pub-ease-std", "cssValue": "ease" } }
+      },
+      "easeUi": {
+        "$type": "cubicBezier",
+        "$value": [0.4, 0, 0.2, 1],
+        "$extensions": { "com.minhduc": { "cssVar": "--pub-ease-ui", "cssValue": "cubic-bezier(0.4, 0, 0.2, 1)" } }
+      },
+      "easeZoom": {
+        "$type": "string",
+        "$value": "ease-in-out",
+        "$extensions": { "com.minhduc": { "cssVar": "--pub-ease-zoom", "cssValue": "ease-in-out" } }
+      },
+      "easeAos": {
+        "$type": "string",
+        "$value": "ease",
+        "$extensions": { "com.minhduc": { "cssVar": "--pub-ease-aos", "cssValue": "ease" } }
+      },
+      "durHover": {
+        "$type": "duration",
+        "$value": { "value": 300, "unit": "ms" },
+        "$extensions": { "com.minhduc": { "cssVar": "--pub-dur-hover", "cssValue": "300ms" } }
+      },
+      "durUi": {
+        "$type": "duration",
+        "$value": { "value": 150, "unit": "ms" },
+        "$extensions": { "com.minhduc": { "cssVar": "--pub-dur-ui", "cssValue": "150ms" } }
+      },
+      "durReveal": {
+        "$type": "duration",
+        "$value": { "value": 1000, "unit": "ms" },
+        "$extensions": { "com.minhduc": { "cssVar": "--pub-dur-reveal", "cssValue": "1000ms" } }
+      },
+      "durImageHover": {
+        "$type": "duration",
+        "$value": { "value": 500, "unit": "ms" },
+        "$extensions": { "com.minhduc": { "cssVar": "--pub-dur-image-hover", "cssValue": "500ms" } }
+      },
+      "shiftReveal": {
+        "$type": "dimension",
+        "$value": { "value": 100, "unit": "px" },
+        "$extensions": { "com.minhduc": { "cssVar": "--pub-shift-reveal", "cssValue": "100px" } }
+      },
+      "shiftStat": {
+        "$type": "dimension",
+        "$value": { "value": 100, "unit": "px" },
+        "$extensions": { "com.minhduc": { "cssVar": "--pub-shift-stat", "cssValue": "100px" } }
+      },
+      "stagger": {
+        "$type": "duration",
+        "$value": { "value": 200, "unit": "ms" },
+        "$extensions": { "com.minhduc": { "cssVar": "--pub-stagger", "cssValue": "200ms" } }
+      },
+      "railSlide": {
+        "$type": "duration",
+        "$value": { "value": 450, "unit": "ms" },
+        "$extensions": { "com.minhduc": { "cssVar": "--pub-rail-slide", "cssValue": "450ms" } }
+      },
+      "productiveFast": {
+        "$type": "duration",
+        "$value": { "value": 120, "unit": "ms" },
+        "$extensions": { "com.minhduc": { "cssVar": "--pub-dur-productive-fast", "cssValue": "120ms" } }
+      },
+      "productive": {
+        "$type": "duration",
+        "$value": { "value": 180, "unit": "ms" },
+        "$extensions": { "com.minhduc": { "cssVar": "--pub-dur-productive", "cssValue": "180ms" } }
+      },
+      "easeProductive": {
+        "$type": "cubicBezier",
+        "$value": [0.2, 0, 0.38, 0.9],
+        "$extensions": { "com.minhduc": { "cssVar": "--pub-ease-productive", "cssValue": "cubic-bezier(0.2, 0, 0.38, 0.9)" } }
+      }
+    },
+    "control": {
+      "heightMd": {
+        "$type": "dimension",
+        "$value": { "value": 44, "unit": "px" },
+        "$extensions": { "com.minhduc": { "cssVar": "--pub-control-h-md", "cssValue": "44px" } }
+      },
+      "heightLg": {
+        "$type": "dimension",
+        "$value": { "value": 48, "unit": "px" },
+        "$extensions": { "com.minhduc": { "cssVar": "--pub-control-h-lg", "cssValue": "48px" } }
+      }
+    },
+    "form": {
+      "bg": {
+        "$type": "color",
+        "$value": "#FFFFFF",
+        "$extensions": { "com.minhduc": { "cssVar": "--pub-form-bg", "cssValue": "#FFFFFF" } }
+      },
+      "border": {
+        "$type": "color",
+        "$value": "#A7CBEF",
+        "$extensions": { "com.minhduc": { "cssVar": "--pub-form-border", "cssValue": "#A7CBEF" } }
+      },
+      "borderInteractive": {
+        "$type": "color",
+        "$value": "#6485A8",
+        "$extensions": { "com.minhduc": { "cssVar": "--pub-form-border-interactive", "cssValue": "#6485A8" } }
+      },
+      "label": {
+        "$type": "color",
+        "$value": "#20252C",
+        "$extensions": { "com.minhduc": { "cssVar": "--pub-form-label", "cssValue": "#20252C" } }
+      },
+      "required": {
+        "$type": "color",
+        "$value": "#D51F35",
+        "$extensions": { "com.minhduc": { "cssVar": "--pub-form-required", "cssValue": "#D51F35" } }
+      },
+      "errorInk": {
+        "$type": "color",
+        "$value": "#B42318",
+        "$extensions": { "com.minhduc": { "cssVar": "--pub-form-error-ink", "cssValue": "#B42318" } }
+      },
+      "errorBorder": {
+        "$type": "color",
+        "$value": "#DC2626",
+        "$extensions": { "com.minhduc": { "cssVar": "--pub-form-error-border", "cssValue": "#DC2626" } }
+      },
+      "errorBg": {
+        "$type": "color",
+        "$value": "#FFF8F8",
+        "$extensions": { "com.minhduc": { "cssVar": "--pub-form-error-bg", "cssValue": "#FFF8F8" } }
+      }
+    },
+    "optical": {
+      "statSupTop": {
+        "$type": "dimension",
+        "$value": { "value": -0.48, "unit": "em" },
+        "$extensions": { "com.minhduc": { "cssVar": "--pub-stat-sup-top", "cssValue": "-0.48em" } }
+      }
+    }
+  },
+  "motion": {
+    "ease": {
+      "$type": "string",
+      "$value": "var(--pub-ease-aos, ease)",
+      "$extensions": { "com.minhduc": { "cssVar": "--motion-ease", "cssValue": "var(--pub-ease-aos, ease)" } }
+    },
+    "easeUi": {
+      "$type": "string",
+      "$value": "var(--pub-ease-ui, cubic-bezier(0.4, 0, 0.2, 1))",
+      "$extensions": { "com.minhduc": { "cssVar": "--motion-ease-ui", "cssValue": "var(--pub-ease-ui, cubic-bezier(0.4, 0, 0.2, 1))" } }
+    },
+    "easeZoom": {
+      "$type": "string",
+      "$value": "var(--pub-ease-zoom, ease-in-out)",
+      "$extensions": { "com.minhduc": { "cssVar": "--motion-ease-zoom", "cssValue": "var(--pub-ease-zoom, ease-in-out)" } }
+    },
+    "t1": {
+      "$type": "duration",
+      "$value": { "value": 150, "unit": "ms" },
+      "$extensions": { "com.minhduc": { "cssVar": "--motion-t1", "cssValue": "150ms" } }
+    },
+    "t2": {
+      "$type": "duration",
+      "$value": { "value": 300, "unit": "ms" },
+      "$extensions": { "com.minhduc": { "cssVar": "--motion-t2", "cssValue": "300ms" } }
+    },
+    "t3": {
+      "$type": "duration",
+      "$value": { "value": 1000, "unit": "ms" },
+      "$extensions": { "com.minhduc": { "cssVar": "--motion-t3", "cssValue": "1000ms" } }
+    },
+    "tZoom": {
+      "$type": "duration",
+      "$value": { "value": 500, "unit": "ms" },
+      "$extensions": { "com.minhduc": { "cssVar": "--motion-t-zoom", "cssValue": "500ms" } }
+    },
+    "travel": {
+      "$type": "dimension",
+      "$value": { "value": 100, "unit": "px" },
+      "$extensions": { "com.minhduc": { "cssVar": "--motion-travel", "cssValue": "100px" } }
+    },
+    "travelX": {
+      "$type": "dimension",
+      "$value": { "value": 100, "unit": "px" },
+      "$extensions": { "com.minhduc": { "cssVar": "--motion-travel-x", "cssValue": "100px" } }
+    }
+  }
+}

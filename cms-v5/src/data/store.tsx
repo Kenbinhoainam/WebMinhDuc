@@ -30,7 +30,32 @@ import {
 } from "./clock";
 import { computeArticleContentFingerprint } from "./editorialFingerprint";
 import {
+    hasPiiPermission,
+    maskEmailForStorage,
+    ROLE_LABELS,
+    stripPiiFromAuditDetail,
+    type SimulatedRole,
+} from "./piiPolicy";
+import {
+    resolveSyntheticPiiField,
+    type PiiResolveResult,
+} from "./syntheticPiiVault";
+import {
+    buildLeadExportPayload,
+    type BuildLeadExportResult,
+    type ExportDatasetScope,
+    type ExportPiiMode,
+} from "./exportPipeline";
+import {
+    createDefaultStructuredContentState,
+    sanitizeStructuredContentState,
+    STRUCTURED_SECTION_LABELS,
+    type StructuredContentState,
+    type StructuredSectionKey,
+} from "./structuredContent";
+import {
     AUTH_SESSION_STORAGE_KEY,
+    CMS_DEMO_SCHEMA_VERSION,
     CMS_STATE_STORAGE_KEY,
     DEMO_BRIDGE_STORAGE_KEY,
     ingestBridgeSubmissions,
@@ -217,9 +242,39 @@ interface CmsStoreValue {
     ) => void;
     updatePublicPageSection: (pageKey: string, sectionKey: string, patch: Partial<PublicPageItem["sections"][number]>) => void;
     publishPublicPage: (pageKey: string) => void;
+    structuredContent: StructuredContentState;
+    saveStructuredDraft: <K extends StructuredSectionKey>(
+        sectionKey: K,
+        nextDraft: StructuredContentState[K]["draft"],
+        summary?: string,
+    ) => void;
+    publishStructuredSection: <K extends StructuredSectionKey>(
+        sectionKey: K,
+        summary?: string,
+        overrideDraft?: StructuredContentState[K]["draft"],
+    ) => void;
+    restoreStructuredRevision: <K extends StructuredSectionKey>(sectionKey: K, revisionId: string) => void;
+    resetStructuredSection: <K extends StructuredSectionKey>(sectionKey: K) => void;
     saveServicePillar: (service: ServicePillar) => void;
     addTaxonomy: (tax: Omit<ContentTaxonomy, "id">) => void;
     addExportRun: (run: Omit<ExportRunRecord, "id" | "at">) => void;
+    simulatedRole: SimulatedRole;
+    setSimulatedRole: (role: SimulatedRole) => void;
+    revealLeadPii: (lead: LeadRecord, field: "phone" | "email") => PiiResolveResult;
+    copyLeadPii: (lead: LeadRecord, field: "phone" | "email") => PiiResolveResult;
+    executeAuthorizedExport: (opts: {
+        scope: ExportDatasetScope;
+        mode: ExportPiiMode;
+        format: "CSV" | "XLSX";
+        datasetLabel: string;
+        heldCount: number;
+    }) => BuildLeadExportResult;
+    recordPiiSync: (opts: {
+        datasetLabel: string;
+        rowCount: number;
+        heldCount: number;
+        mode: ExportPiiMode;
+    }) => { ok: boolean; message: string };
     inviteAdmin: (name: string, email: string) => void;
     toggleAdminMfaReset: (adminId: string) => void;
     addAuditEvent: (action: string, objectCode: string, detail: string) => void;
@@ -293,6 +348,7 @@ export function CmsStoreProvider({
     const [resetEpoch, setResetEpoch] = useState<number>(initialBoot.state.resetEpoch);
     const [resetNonce, setResetNonce] = useState<number>(initialBoot.state.resetNonce);
     const [clockOffsetDays, setClockOffsetDays] = useState<number>(initialBoot.state.clockOffsetDays);
+    const [simulatedRole, setSimulatedRoleState] = useState<SimulatedRole>(initialBoot.state.simulatedRole ?? "SUPER_ADMIN");
     const lastCommittedMetaRef = useRef<{ resetEpoch: number; stateRevision: number }>({
         resetEpoch: initialBoot.state.resetEpoch,
         stateRevision: initialBoot.state.stateRevision,
@@ -332,10 +388,17 @@ export function CmsStoreProvider({
     const [auditEvents, setAuditEvents] = useState<AuditEvent[]>(initialBoot.state.auditEvents);
     const [exportRuns, setExportRuns] = useState<ExportRunRecord[]>(initialBoot.state.exportRuns);
     const [publicPages, setPublicPages] = useState<PublicPageItem[]>(initialBoot.state.publicPages);
+    const [structuredContent, setStructuredContent] = useState<StructuredContentState>(
+        initialBoot.state.structuredContent,
+    );
+    const structuredContentRef = useRef<StructuredContentState>(structuredContent);
+    structuredContentRef.current = structuredContent;
     const [services, setServices] = useState<ServicePillar[]>(initialBoot.state.services);
     const [admissions, setAdmissions] = useState<AdmissionsProgram[]>(initialBoot.state.admissions);
     const [admins, setAdmins] = useState<AdminUser[]>(initialBoot.state.admins);
     const [corporateProfile, setCorporateProfile] = useState<CorporateProfileState>(initialBoot.state.corporateProfile);
+    const corporateProfileRef = useRef<CorporateProfileState>(corporateProfile);
+    corporateProfileRef.current = corporateProfile;
     const [seoConfig, setSeoConfig] = useState<SeoConfigState>(initialBoot.state.seoConfig);
     const [systemSettings, setSystemSettings] = useState<SystemSettingsState>(initialBoot.state.systemSettings);
     const [sessions, setSessions] = useState<ActiveSessionRow[]>(initialBoot.state.sessions);
@@ -362,11 +425,12 @@ export function CmsStoreProvider({
 
     const currentSnapshot: PersistedCmsDemoState = useMemo(
         () => ({
-            version: 1,
+            version: CMS_DEMO_SCHEMA_VERSION,
             resetEpoch,
             stateRevision: lastCommittedMetaRef.current.stateRevision,
             resetNonce,
             clockOffsetDays,
+            simulatedRole,
             leads,
             duplicateGroups,
             jobs,
@@ -378,6 +442,7 @@ export function CmsStoreProvider({
             auditEvents,
             exportRuns,
             publicPages,
+            structuredContent,
             services,
             admissions,
             admins,
@@ -397,6 +462,7 @@ export function CmsStoreProvider({
             resetEpoch,
             resetNonce,
             clockOffsetDays,
+            simulatedRole,
             leads,
             duplicateGroups,
             jobs,
@@ -408,6 +474,7 @@ export function CmsStoreProvider({
             auditEvents,
             exportRuns,
             publicPages,
+            structuredContent,
             services,
             admissions,
             admins,
@@ -435,6 +502,7 @@ export function CmsStoreProvider({
         setResetEpoch(next.resetEpoch);
         setResetNonce(next.resetNonce);
         setClockOffsetDays(next.clockOffsetDays);
+        setSimulatedRoleState(next.simulatedRole ?? "SUPER_ADMIN");
         setLeads(next.leads);
         setDuplicateGroups(next.duplicateGroups);
         setJobs(next.jobs);
@@ -449,6 +517,7 @@ export function CmsStoreProvider({
         setAuditEvents(next.auditEvents);
         setExportRuns(next.exportRuns);
         setPublicPages(next.publicPages);
+        setStructuredContent(next.structuredContent);
         setServices(next.services);
         setAdmissions(next.admissions);
         setAdmins(next.admins);
@@ -600,19 +669,73 @@ export function CmsStoreProvider({
 
     const addAuditEvent = useCallback((action: string, objectCode: string, detail: string) => {
         const actor = admins.find((a) => a.id === authSession.adminId) ?? CURRENT_ADMIN;
+        const safeObjectCode = objectCode.includes("@")
+            ? (maskEmailForStorage(objectCode) ?? "[EMAIL-REDACTED]")
+            : stripPiiFromAuditDetail(objectCode);
+        const safeDetail = stripPiiFromAuditDetail(detail);
         setAuditEvents((prev) => [
             {
                 id: `aud-${Date.now()}-${prev.length + 1}`,
                 at: nowDisplay(),
                 actorName: actor.name,
                 action,
-                objectCode,
+                objectCode: safeObjectCode,
                 ipMasked: "113.190.•••.40",
-                detail,
+                detail: safeDetail,
             },
             ...prev,
         ]);
     }, [admins, authSession.adminId, nowDisplay]);
+
+    const setSimulatedRole = useCallback(
+        (role: SimulatedRole) => {
+            setSimulatedRoleState(role);
+            addAuditEvent("PII_ROLE_SWITCHED", role, `Chuyển vai trò mô phỏng PII sang ${ROLE_LABELS[role]}`);
+        },
+        [addAuditEvent],
+    );
+
+    const revealLeadPii = useCallback(
+        (lead: LeadRecord, field: "phone" | "email"): PiiResolveResult => {
+            const res = resolveSyntheticPiiField(lead, field, simulatedRole, "PII_VIEW");
+            if (res.ok) {
+                addAuditEvent(
+                    field === "phone" ? "PII_REVEAL_PHONE" : "PII_REVEAL_EMAIL",
+                    lead.referenceCode,
+                    `Xem dữ liệu tổng hợp (${field}) theo vai trò ${simulatedRole}`,
+                );
+            } else if (res.reason === "PERMISSION_DENIED") {
+                addAuditEvent(
+                    "PII_ACCESS_DENIED",
+                    lead.referenceCode,
+                    `Từ chối xem PII (${field}) dưới vai trò ${simulatedRole}`,
+                );
+            }
+            return res;
+        },
+        [simulatedRole, addAuditEvent],
+    );
+
+    const copyLeadPii = useCallback(
+        (lead: LeadRecord, field: "phone" | "email"): PiiResolveResult => {
+            const res = resolveSyntheticPiiField(lead, field, simulatedRole, "PII_COPY");
+            if (res.ok) {
+                addAuditEvent(
+                    "PII_COPY",
+                    lead.referenceCode,
+                    `Sao chép dữ liệu tổng hợp (${field}) theo vai trò ${simulatedRole}`,
+                );
+            } else if (res.reason === "PERMISSION_DENIED") {
+                addAuditEvent(
+                    "PII_ACCESS_DENIED",
+                    lead.referenceCode,
+                    `Từ chối sao chép PII (${field}) dưới vai trò ${simulatedRole}`,
+                );
+            }
+            return res;
+        },
+        [simulatedRole, addAuditEvent],
+    );
 
     const triggerConflictDemo = useCallback((refCode = "MDV-F03-9X2P1L") => {
         setConflictLeadRef(refCode);
@@ -707,7 +830,16 @@ export function CmsStoreProvider({
     const eraseLead = useCallback(
         (leadId: string, typedCode: string, reason: string): boolean => {
             const current = leads.find((l) => l.id === leadId);
-            if (!current || current.erasedAt || typedCode.trim() !== current.referenceCode) return false;
+            if (!current || current.erasedAt) return false;
+            if (!hasPiiPermission(simulatedRole, "PII_ERASE")) {
+                addAuditEvent(
+                    "PII_ACCESS_DENIED",
+                    current.referenceCode,
+                    `Từ chối xóa/ẩn danh hóa dữ liệu (PII_ERASE) dưới vai trò ${simulatedRole}`,
+                );
+                return false;
+            }
+            if (typedCode.trim() !== current.referenceCode) return false;
 
             const dupGroupId = current.duplicateGroupId;
             const remainingActiveSiblings = dupGroupId
@@ -811,9 +943,14 @@ export function CmsStoreProvider({
                 current.referenceCode,
                 "Ẩn danh hóa dữ liệu cá nhân; giữ dấu vết kiểm toán không chứa PII",
             );
+            addAuditEvent(
+                "PII_ERASE",
+                current.referenceCode,
+                `Thực hiện ẩn danh hóa PII theo vai trò ${simulatedRole}`,
+            );
             return true;
         },
-        [leads, bridgeSubmissionMap, addAuditEvent, nowDisplay],
+        [leads, bridgeSubmissionMap, simulatedRole, addAuditEvent, nowDisplay],
     );
 
     const mergeDuplicateGroup = useCallback(
@@ -1364,6 +1501,177 @@ export function CmsStoreProvider({
         [addAuditEvent],
     );
 
+    const saveStructuredDraft = useCallback(
+        <K extends StructuredSectionKey>(
+            sectionKey: K,
+            nextDraft: StructuredContentState[K]["draft"],
+            summary = "Lưu bản nháp nội dung có cấu trúc",
+        ) => {
+            const stamp = nowDisplay();
+            const currentProfile = corporateProfileRef.current;
+            setStructuredContent((prev) =>
+                sanitizeStructuredContentState(
+                    {
+                        ...prev,
+                        [sectionKey]: {
+                            ...prev[sectionKey],
+                            status: "DRAFT",
+                            hasUnpublishedChanges: true,
+                            updatedAt: stamp,
+                            draft: nextDraft,
+                        },
+                    },
+                    currentProfile,
+                ),
+            );
+            addAuditEvent("CONTENT_DRAFT_SAVED", sectionKey, `${STRUCTURED_SECTION_LABELS[sectionKey]}: ${summary}`);
+        },
+        [addAuditEvent, nowDisplay],
+    );
+
+    const publishStructuredSection = useCallback(
+        <K extends StructuredSectionKey>(
+            sectionKey: K,
+            summary = "Xuất bản xem trước nội dung có cấu trúc",
+            overrideDraft?: StructuredContentState[K]["draft"],
+        ) => {
+            const stamp = nowDisplay();
+            const revId = `rev-${sectionKey}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+            const actor = admins.find((a) => a.id === authSession.adminId) ?? CURRENT_ADMIN;
+            const currentProfile = corporateProfileRef.current;
+            const currentStructured = structuredContentRef.current;
+            const candidateDraft = (overrideDraft ?? currentStructured[sectionKey].draft) as StructuredContentState[K]["draft"];
+            const sanitizedPreview = sanitizeStructuredContentState(
+                {
+                    ...currentStructured,
+                    [sectionKey]: {
+                        ...currentStructured[sectionKey],
+                        draft: structuredClone(candidateDraft),
+                        published: structuredClone(candidateDraft),
+                    },
+                },
+                currentProfile,
+            );
+            setStructuredContent((prev) => {
+                const sec = prev[sectionKey];
+                const nextVersion = sec.version + 1;
+                const nextSnap = structuredClone(overrideDraft ?? sec.draft);
+                const nextRevs = [
+                    {
+                        id: revId,
+                        version: nextVersion,
+                        createdAt: stamp,
+                        author: actor.name,
+                        summary,
+                        triggerKind: "PUBLISH" as const,
+                        snapshot: structuredClone(nextSnap),
+                    },
+                    ...sec.revisions,
+                ].slice(0, 12);
+                return sanitizeStructuredContentState(
+                    {
+                        ...prev,
+                        [sectionKey]: {
+                            status: "PUBLISHED",
+                            version: nextVersion,
+                            hasUnpublishedChanges: false,
+                            updatedAt: stamp,
+                            publishedAt: stamp,
+                            draft: structuredClone(nextSnap),
+                            published: nextSnap,
+                            revisions: nextRevs,
+                        },
+                    },
+                    currentProfile,
+                );
+            });
+            if (sectionKey === "aboutCorporate") {
+                const prof = sanitizedPreview.aboutCorporate.published.corporateProfile;
+                setCorporateProfile({
+                    heading: prof.heading,
+                    summary: prof.summary,
+                    brochureFile: prof.brochureFile,
+                    ctaLabel: prof.ctaLabel,
+                    updatedAt: stamp,
+                });
+            }
+            addAuditEvent("CONTENT_PUBLISHED", sectionKey, `${STRUCTURED_SECTION_LABELS[sectionKey]}: ${summary}`);
+        },
+        [addAuditEvent, admins, authSession.adminId, nowDisplay],
+    );
+
+    const restoreStructuredRevision = useCallback(
+        <K extends StructuredSectionKey>(sectionKey: K, revisionId: string) => {
+            const currentStructured = structuredContentRef.current;
+            const target = currentStructured[sectionKey].revisions.find((r) => r.id === revisionId);
+            if (!target) return;
+            const stamp = nowDisplay();
+            const preRevId = `rev-${sectionKey}-${Date.now().toString(36)}-pre-${Math.random().toString(36).slice(2, 6)}`;
+            const actor = admins.find((a) => a.id === authSession.adminId) ?? CURRENT_ADMIN;
+            const currentProfile = corporateProfileRef.current;
+            setStructuredContent((prev) => {
+                const sec = prev[sectionKey];
+                const rev = sec.revisions.find((r) => r.id === revisionId) ?? target;
+                const checkpointVersion = sec.version + 1;
+                const nextRevs = [
+                    {
+                        id: preRevId,
+                        version: checkpointVersion,
+                        createdAt: stamp,
+                        author: actor.name,
+                        summary: `Lưu điểm khôi phục trước khi nạp lại v${rev.version}`,
+                        triggerKind: "PRE_RESTORE" as const,
+                        snapshot: structuredClone(sec.draft),
+                    },
+                    ...sec.revisions,
+                ].slice(0, 12);
+                return sanitizeStructuredContentState(
+                    {
+                        ...prev,
+                        [sectionKey]: {
+                            ...sec,
+                            status: "DRAFT",
+                            version: checkpointVersion,
+                            hasUnpublishedChanges: true,
+                            updatedAt: stamp,
+                            draft: structuredClone(rev.snapshot),
+                            revisions: nextRevs,
+                        },
+                    },
+                    currentProfile,
+                );
+            });
+            addAuditEvent(
+                "CONTENT_REVISION_RESTORED",
+                sectionKey,
+                `${STRUCTURED_SECTION_LABELS[sectionKey]}: Khôi phục v${target.version} vào bản nháp`,
+            );
+        },
+        [addAuditEvent, admins, authSession.adminId, nowDisplay],
+    );
+
+    const resetStructuredSection = useCallback(
+        <K extends StructuredSectionKey>(sectionKey: K) => {
+            const stamp = nowDisplay();
+            const defaults = createDefaultStructuredContentState(corporateProfileRef.current);
+            setStructuredContent((prev) => ({
+                ...prev,
+                [sectionKey]: {
+                    ...defaults[sectionKey],
+                    updatedAt: stamp,
+                    publishedAt: prev[sectionKey].publishedAt,
+                    version: prev[sectionKey].version + 1,
+                    hasUnpublishedChanges: true,
+                    status: "DRAFT",
+                    published: prev[sectionKey].published,
+                    revisions: prev[sectionKey].revisions,
+                },
+            }));
+            addAuditEvent("CONTENT_SECTION_RESET", sectionKey, `Đặt lại bản nháp mặc định cho ${STRUCTURED_SECTION_LABELS[sectionKey]}`);
+        },
+        [addAuditEvent, nowDisplay],
+    );
+
     const saveServicePillar = useCallback(
         (service: ServicePillar) => {
             setServices((prev) => prev.map((s) => (s.id === service.id ? service : s)));
@@ -1392,6 +1700,74 @@ export function CmsStoreProvider({
             addAuditEvent("EXPORT_RUN", item.id, `${item.format}: ${item.rowCount} hồ sơ (giữ trùng ${item.heldCount})`);
         },
         [addAuditEvent, nowDisplay],
+    );
+
+    const executeAuthorizedExport = useCallback(
+        (opts: {
+            scope: ExportDatasetScope;
+            mode: ExportPiiMode;
+            format: "CSV" | "XLSX";
+            datasetLabel: string;
+            heldCount: number;
+        }): BuildLeadExportResult => {
+            const result = buildLeadExportPayload({
+                leads,
+                scope: opts.scope,
+                mode: opts.mode,
+                role: simulatedRole,
+            });
+            if (!result.ok) {
+                addAuditEvent("PII_ACCESS_DENIED", opts.scope, result.message);
+                return result;
+            }
+            const actor = admins.find((a) => a.id === authSession.adminId) ?? CURRENT_ADMIN;
+            addExportRun({
+                format: opts.format,
+                dataset: `${opts.datasetLabel} [${opts.mode === "FULL_SYNTHETIC" ? "Tổng hợp đầy đủ" : "Che PII"}]`,
+                rowCount: result.summary.exportableCount,
+                heldCount: opts.heldCount,
+                status: "COMPLETED",
+                actor: actor.name,
+            });
+            addAuditEvent(
+                opts.mode === "FULL_SYNTHETIC" ? "PII_EXPORT_FULL" : "PII_EXPORT_MASKED",
+                opts.scope,
+                `${opts.format} ${opts.datasetLabel}: ${result.summary.exportableCount} hồ sơ (${result.summary.syntheticCount} tổng hợp, ${result.summary.maskedOnlyCount} giữ che)`,
+            );
+            return result;
+        },
+        [leads, simulatedRole, admins, authSession.adminId, addExportRun, addAuditEvent],
+    );
+
+    const recordPiiSync = useCallback(
+        (opts: {
+            datasetLabel: string;
+            rowCount: number;
+            heldCount: number;
+            mode: ExportPiiMode;
+        }): { ok: boolean; message: string } => {
+            if (!hasPiiPermission(simulatedRole, "PII_SYNC")) {
+                const msg = `Vai trò ${simulatedRole} không được phép đồng bộ dữ liệu (yêu cầu PII_SYNC).`;
+                addAuditEvent("PII_ACCESS_DENIED", "GOOGLE_SHEETS", msg);
+                return { ok: false, message: msg };
+            }
+            const actor = admins.find((a) => a.id === authSession.adminId) ?? CURRENT_ADMIN;
+            addExportRun({
+                format: "GOOGLE_SHEETS",
+                dataset: `${opts.datasetLabel} [${opts.mode === "FULL_SYNTHETIC" ? "Tổng hợp đầy đủ" : "Che PII"}]`,
+                rowCount: opts.rowCount,
+                heldCount: opts.heldCount,
+                status: "COMPLETED",
+                actor: actor.name,
+            });
+            addAuditEvent(
+                "PII_SYNC",
+                "GOOGLE_SHEETS",
+                `Đồng bộ mô phỏng (${opts.mode}): ${opts.rowCount} hồ sơ, giữ trùng ${opts.heldCount}`,
+            );
+            return { ok: true, message: "Đã ghi nhận phiên đồng bộ mô phỏng Google Sheets." };
+        },
+        [simulatedRole, admins, authSession.adminId, addExportRun, addAuditEvent],
     );
 
     const inviteAdmin = useCallback(
@@ -1491,6 +1867,39 @@ export function CmsStoreProvider({
         (next: Omit<CorporateProfileState, "updatedAt">) => {
             const stamp = nowDisplay();
             setCorporateProfile({ ...next, updatedAt: stamp });
+            setStructuredContent((prev) =>
+                sanitizeStructuredContentState(
+                    {
+                        ...prev,
+                        aboutCorporate: {
+                            ...prev.aboutCorporate,
+                            updatedAt: stamp,
+                            publishedAt: stamp,
+                            draft: {
+                                ...prev.aboutCorporate.draft,
+                                corporateProfile: {
+                                    ...prev.aboutCorporate.draft.corporateProfile,
+                                    heading: next.heading,
+                                    summary: next.summary,
+                                    brochureFile: next.brochureFile,
+                                    ctaLabel: next.ctaLabel,
+                                },
+                            },
+                            published: {
+                                ...prev.aboutCorporate.published,
+                                corporateProfile: {
+                                    ...prev.aboutCorporate.published.corporateProfile,
+                                    heading: next.heading,
+                                    summary: next.summary,
+                                    brochureFile: next.brochureFile,
+                                    ctaLabel: next.ctaLabel,
+                                },
+                            },
+                        },
+                    },
+                    { ...next, updatedAt: stamp },
+                ),
+            );
             addAuditEvent("PROFILE_UPDATED", "ABOUT_PROFILE", `Cập nhật Hồ sơ năng lực (${next.brochureFile})`);
         },
         [addAuditEvent, nowDisplay],
@@ -1725,9 +2134,20 @@ export function CmsStoreProvider({
             upsertArticleTranslation,
             updatePublicPageSection,
             publishPublicPage,
+            structuredContent,
+            saveStructuredDraft,
+            publishStructuredSection,
+            restoreStructuredRevision,
+            resetStructuredSection,
             saveServicePillar,
             addTaxonomy,
             addExportRun,
+            simulatedRole,
+            setSimulatedRole,
+            revealLeadPii,
+            copyLeadPii,
+            executeAuthorizedExport,
+            recordPiiSync,
             inviteAdmin,
             toggleAdminMfaReset,
             addAuditEvent,
@@ -1807,9 +2227,20 @@ export function CmsStoreProvider({
             upsertArticleTranslation,
             updatePublicPageSection,
             publishPublicPage,
+            structuredContent,
+            saveStructuredDraft,
+            publishStructuredSection,
+            restoreStructuredRevision,
+            resetStructuredSection,
             saveServicePillar,
             addTaxonomy,
             addExportRun,
+            simulatedRole,
+            setSimulatedRole,
+            revealLeadPii,
+            copyLeadPii,
+            executeAuthorizedExport,
+            recordPiiSync,
             inviteAdmin,
             toggleAdminMfaReset,
             addAuditEvent,

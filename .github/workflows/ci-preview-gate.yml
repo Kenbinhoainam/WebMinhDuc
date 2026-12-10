@@ -36,6 +36,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           ref: ${{ inputs.source_sha || github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
           persist-credentials: false
 
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
@@ -77,6 +78,8 @@ jobs:
           node tests/verify-po-approval.test.mjs
           node tests/prepare-rollback-artifact.test.mjs
           node scripts/security/sast-static-check.mjs
+          node tests/build-cms-redirects.test.mjs
+          node tests/business-info.mjs
 
       - name: Build GitHub Pages (/WebMinhDuc/) artifact & scan for forbidden content
         run: |
@@ -111,6 +114,10 @@ jobs:
           npm run test:header
           npm run test:motion
           npm run test:hero
+          npm run test:v6
+          npm run test:tokens
+          npm run test:scope-lock
+          node tests/mds-rec-01-contracts.mjs
           npm run audit:i18n
 
       - name: Install Playwright Chromium & run full CMS V5.1 E2E + Axe on Pages build
@@ -138,6 +145,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           ref: ${{ inputs.source_sha || github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
           persist-credentials: false
 
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
@@ -159,15 +167,21 @@ jobs:
             const pubHtml = fs.readFileSync("dist/index.html", "utf8");
             const cmsHtml = fs.readFileSync("dist/admin-demo/index.html", "utf8");
             const sitemap = fs.readFileSync("dist/sitemap.xml", "utf8");
+            const notFoundHtml = fs.readFileSync("dist/404.html", "utf8");
             assert.ok(!cmsHtml.includes("/WebMinhDuc/"), "Workers CMS HTML must use root-mounted /admin-demo/ base");
             assert.ok(cmsHtml.includes("/admin-demo/assets/"), "Workers CMS HTML must load /admin-demo/assets/");
             assert.ok(!pubHtml.includes("/WebMinhDuc/"), "Workers Public HTML must use root-mounted / base");
+            assert.ok(!notFoundHtml.includes("/WebMinhDuc"), "Workers 404.html must contain zero /WebMinhDuc references");
+            for (const loc of ["en", "zh", "ko", "ja"]) {
+              const shimHtml = fs.readFileSync(`dist/${loc}/admin-demo/index.html`, "utf8");
+              assert.ok(!shimHtml.includes("/WebMinhDuc"), `Workers ${loc}/admin-demo shim must contain zero /WebMinhDuc references`);
+            }
             assert.ok(sitemap.includes("https://preview-webminhduc.keybinhoainam.workers.dev"), "Workers sitemap must use workers preview origin");
-            console.log("PASS verify-workers-profile: root-mounted / and /admin-demo/ paths verified");
+            console.log("PASS verify-workers-profile: root-mounted /, /admin-demo/, 404.html, and locale shims verified");
           '
 
   verify-rollback-baseline:
-    name: Verify Rollback Baseline (prototype @ 994141da)
+    name: Verify Rollback Baseline (Live Prototype @ 6194a782)
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -183,10 +197,10 @@ jobs:
           path: .release-tools
           persist-credentials: false
 
-      - name: Checkout historical live baseline (prototype @ 994141da)
+      - name: Checkout authoritative live baseline (6194a782)
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 994141da4d153c6a148e93dfde270c5578f7d39e
+          ref: 6194a7822a152f6d7c0010e5d9f1ac6d8c9b87be
           path: baseline
           persist-credentials: false
 
@@ -194,25 +208,31 @@ jobs:
         with:
           node-version: 24.15.0
 
-      - name: Package & HTTP-smoke historical rollback baseline
+      - name: Build, scan & HTTP-smoke rollback baseline
         id: rb
         run: |
           RB_HEAD="$(git -C baseline rev-parse HEAD)"
-          if [ "$RB_HEAD" != "994141da4d153c6a148e93dfde270c5578f7d39e" ]; then
+          if [ "$RB_HEAD" != "6194a7822a152f6d7c0010e5d9f1ac6d8c9b87be" ]; then
             echo "::error::Baseline SHA mismatch: $RB_HEAD"
             exit 1
           fi
+          npm ci --prefix baseline --no-audit --no-fund
+          npm ci --prefix baseline/cms-v5 --no-audit --no-fund
+          (cd baseline && npm run build)
+          node .release-tools/scripts/security/scan-artifact.mjs --dir baseline/dist
           rm -rf out
           mkdir -p out
-          node .release-tools/scripts/security/prepare-rollback-artifact.mjs \
-            --source baseline \
-            --out out/dist \
-            --expected-index-sha256 595287a2a31d6f0c0b4cc1577eb3101481db0363b36f0a558e8aa264e9646415
+          cp -a baseline/dist out/dist
           (
             cd out
             tar --sort=name --mtime='UTC 2026-11-29' --owner=0 --group=0 --numeric-owner -cf ../rollback-baseline-dist.tar dist
           )
           ROLLBACK_SHA256="$(sha256sum rollback-baseline-dist.tar | awk '{print $1}')"
+          EXPECTED_ROLLBACK_SHA256="03d5b0f694f57c893dd804598e5c3b65e22078b28a9788824a282253c953d6db"
+          if [ "$ROLLBACK_SHA256" != "$EXPECTED_ROLLBACK_SHA256" ]; then
+            echo "::error::Rollback artifact SHA-256 mismatch: expected $EXPECTED_ROLLBACK_SHA256 got $ROLLBACK_SHA256"
+            exit 1
+          fi
           echo "rollback_source_sha=$RB_HEAD" >> "$GITHUB_OUTPUT"
           echo "rollback_artifact_sha256=$ROLLBACK_SHA256" >> "$GITHUB_OUTPUT"
           echo "ROLLBACK_BASELINE_SHA=$RB_HEAD"
@@ -238,11 +258,11 @@ jobs:
             server.listen(0, "127.0.0.1", async () => {
               try {
                 const { port } = server.address();
-                for (const route of ["/WebMinhDuc/", "/WebMinhDuc/admin-demo/", "/WebMinhDuc/about-us/", "/WebMinhDuc/partners/"]) {
+                for (const route of ["/WebMinhDuc/", "/WebMinhDuc/admin-demo/", "/WebMinhDuc/about-us/", "/WebMinhDuc/services/", "/WebMinhDuc/partners/"]) {
                   const r = await fetch(`http://127.0.0.1:${port}${route}`);
                   assert.equal(r.status, 200, `Expected 200 on ${route}, got ${r.status}`);
                 }
-                console.log("PASS rollback baseline HTTP smoke (/WebMinhDuc/, /admin-demo/, /about-us/, /partners/)");
+                console.log("PASS rollback baseline HTTP smoke (/WebMinhDuc/, /admin-demo/, /about-us/, /services/, /partners/)");
               } finally {
                 server.close();
               }
@@ -250,7 +270,7 @@ jobs:
           '
 
           {
-            echo "### Rollback Baseline Verification (prototype @ 994141da)"
+            echo "### Rollback Baseline Verification (Live Prototype @ 6194a782)"
             echo "- **Rollback Source SHA:** \`$RB_HEAD\`"
             echo "- **Authoritative Rollback Artifact SHA-256:** \`$ROLLBACK_SHA256\`"
           } >> "$GITHUB_STEP_SUMMARY"

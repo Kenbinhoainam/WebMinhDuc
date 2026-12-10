@@ -71,6 +71,6 @@
   .home-film-playlist li a {grid-template-columns:clamp(88px,30vw,145px) minmax(0,1fr);padding:8px 6px 8px 7px}
 }
 @media(forced-colors:active) {
-  .film-play-icon,.film-time {color:CanvasText;background:Canvas;border:1px solid CanvasText}
+  .film-play-icon,.film-thumb .film-play-icon,.film-time {color:CanvasText;background:Canvas;border:1px solid CanvasText}
   .home-film-playlist li a[aria-current] {border-inline-start-color:Highlight}
 }

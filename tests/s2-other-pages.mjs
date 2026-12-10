@@ -87,14 +87,10 @@ try {
 
   await act(() => navigate('/about-us#history'));
   assert.equal(q('#history h2').getAttribute('tabindex'),'-1');
-  const chapterToggle = q('.about-chapters button');
-  await click(chapterToggle);
-  assert.equal(chapterToggle.getAttribute('aria-expanded'),'true');
-  await act(() => q('.about-chapters a').dispatchEvent(new window.KeyboardEvent('keydown',{key:'Escape',bubbles:true})));
-  assert.equal(chapterToggle.getAttribute('aria-expanded'),'false');
-  assert.equal(document.activeElement,chapterToggle);
+  assert.ok(q('#history-panel.is-compact'));
   await act(() => q('#history-tab-0').dispatchEvent(new window.KeyboardEvent('keydown',{key:'End',bubbles:true,cancelable:true})));
-  assert.equal(q('#history-tab-2').getAttribute('aria-selected'),'true');
+  assert.equal(q('#history-tab-3').getAttribute('aria-selected'),'true');
+  assert.ok(q('#history-panel.is-expanded'));
   await click(q('#history-panel button'));
   assert.ok(q('[role=dialog]'));
   await act(() => document.dispatchEvent(new window.KeyboardEvent('keydown',{key:'Escape',bubbles:true})));

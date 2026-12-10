@@ -3,7 +3,8 @@ import {Routes,Route,useLocation,useNavigationType,Navigate} from 'react-router-
 import {SupportTools} from './SupportTools';
 import Home from './Home';
 import Footer from './Footer';
-import {ContactForm,ContactPage} from './Contact';
+import {ContactForm} from './ContactForm';
+const ContactPage=lazy(()=>import('./Contact').then(m=>({default:m.ContactPage})));
 import {ContactContext,Modal,NotFound} from './shared';
 const JobsPage=lazy(()=>import('./JobsPages').then(m=>({default:m.JobsPage})));
 const JobDetailPage=lazy(()=>import('./JobsPages').then(m=>({default:m.JobDetailPage})));
@@ -19,8 +20,6 @@ const EventPage=lazy(()=>import('./EditorialPages').then(m=>({default:m.EventPag
 const PolicyPage=lazy(()=>import('./EditorialPages').then(m=>({default:m.PolicyPage})));
 const PartnersPage=lazy(()=>import('./pages/info/PartnersPage').then(m=>({default:m.PartnersPage})));
 import {MotionController} from './motion';
-import './jobs.css';
-import './info.css';
 import {Header} from './Header';
 import {LocaleProvider} from './i18n';
 import {isAdminPath} from './i18n-runtime/paths';

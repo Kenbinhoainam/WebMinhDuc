@@ -358,5 +358,257 @@
     "zh": "从会场后方望去，一排排座椅面向发言人。",
     "ko": "행사장 뒤에서 본 모습으로, 줄지어 놓인 의자가 발표자를 향하고 있습니다.",
     "ja": "会場の後方から見た、発表者に向かって並ぶ座席。"
+  },
+  "QUY TRÌNH 4 BƯỚC": {
+    "en": "4-STEP PROCESS",
+    "zh": "4步申请流程",
+    "ko": "4단계 지원 절차",
+    "ja": "4ステップ応募手順"
+  },
+  "TUYỂN DỤNG NỘI BỘ · MINH ĐỨC VINA": {
+    "en": "INTERNAL CAREERS · MINH ĐỨC VINA",
+    "zh": "企业内部招募 · 明德维纳",
+    "ko": "사내 채용 · Minh Đức Vina",
+    "ja": "自社採用 · Minh Đức Vina"
+  },
+  "VAI TRÒ NỘI BỘ": {
+    "en": "INTERNAL ROLES",
+    "zh": "内部团队核心岗位",
+    "ko": "사내 주요 직무",
+    "ja": "社内募集ポジション"
+  },
+  "Không gian học tập và trao đổi": {
+    "en": "Learning and consultation space illustration",
+    "zh": "学习与交流空间概念图",
+    "ko": "학습 및 상담 공간 예시",
+    "ja": "学習・相談スペースのイメージ"
+  },
+  "Cơ hội việc làm tại Minh Đức Vina": {
+    "en": "Career opportunities at Minh Đức Vina",
+    "zh": "Minh Đức Vina 内部招聘机会",
+    "ko": "Minh Đức Vina 사내 채용 기회",
+    "ja": "Minh Đức Vina 採用情報"
+  },
+  "Gia nhập đội ngũ tư vấn nhân lực, điều phối tuyển dụng và phát triển doanh nghiệp tại các khu công nghiệp trọng điểm phía Bắc.": {
+    "en": "Join our HR advisory, recruitment coordination, and enterprise support teams across Northern Vietnam industrial parks.",
+    "zh": "加入我们的人力资源咨询、招聘统筹与企业拓展团队，深耕越南北部重点工业园区。",
+    "ko": "북부 핵심 산업단지의 인력 상담, 채용 조율 및 기업 지원 팀에 합류하세요.",
+    "ja": "北部主要工業団地で活躍する人材アドバイザリー・採用調整・法人支援チームに参加しませんか。"
+  },
+  "Xem vị trí đang tuyển": {
+    "en": "Browse open positions",
+    "zh": "查看正在招聘职位",
+    "ko": "채용 중인 포지션 보기",
+    "ja": "募集中の職種を見る"
+  },
+  "Gửi hồ sơ ứng tuyển": {
+    "en": "Submit candidate profile",
+    "zh": "提交求职申请",
+    "ko": "지원서 제출하기",
+    "ja": "応募書類を提出"
+  },
+  "Vị trí tuyển dụng": {
+    "en": "Open positions",
+    "zh": "在招职位",
+    "ko": "모집 부문",
+    "ja": "募集職種"
+  },
+  "Vì sao nên gia nhập Minh Đức Vina?": {
+    "en": "Why join Minh Đức Vina?",
+    "zh": "为什么加入 Minh Đức Vina？",
+    "ko": "왜 Minh Đức Vina인가요?",
+    "ja": "Minh Đức Vinaが選ばれる理由"
+  },
+  "Gia nhập Minh Đức Vina để phát triển sự nghiệp bền vững trong môi trường chuyên nghiệp, thân thiện và nhiều cơ hội thăng tiến.": {
+    "en": "Grow a sustainable career in a supportive, structured, and advancement-oriented HR team.",
+    "zh": "加入 Minh Đức Vina，在专业规范且团结友爱的团队中实现长期职业发展。",
+    "ko": "전문적이고 상호 존중하는 환경 속에서 지속 가능한 커리어를 성장시키세요.",
+    "ja": "プロフェッショナルで風通しの良い環境のもと、着実なキャリア成長を実現できます。"
+  },
+  "Môi trường chuyên nghiệp": {
+    "en": "Professional environment",
+    "zh": "专业团队氛围",
+    "ko": "체계적인 근무 환경",
+    "ja": "プロフェッショナルな環境"
+  },
+  "Làm việc trong đội ngũ gắn kết, chuẩn hóa quy trình phối hợp cùng nhà máy FDI.": {
+    "en": "Work closely within a structured team coordinating directly with FDI manufacturing plants.",
+    "zh": "与紧密协作的专业团队共事，对接外商投资工厂标准化人事流程。",
+    "ko": "FDI 제조 공장과의 표준화된 협업 체계를 갖춘 팀에서 함께 일합니다.",
+    "ja": "FDI工場との標準化された連携プロセスのもと、一体感あるチームで業務を進めます。"
+  },
+  "Thu nhập cạnh tranh": {
+    "en": "Competitive compensation",
+    "zh": "有竞争力的薪酬",
+    "ko": "경쟁력 있는 보상",
+    "ja": "納得の報酬制度"
+  },
+  "Cơ chế thu nhập, phụ cấp và thưởng theo kết quả triển khai rõ ràng, minh bạch.": {
+    "en": "Transparent salary structure, allowances, and performance-linked incentives.",
+    "zh": "清晰透明的底薪、津贴与结果导向绩效奖励机制。",
+    "ko": "명확하고 투명한 급여, 수당 및 성과 연동 보상 제도를 운영합니다.",
+    "ja": "実績に応じた明快な給与・手当・インセンティブ体系を整えています。"
+  },
+  "Cơ hội phát triển": {
+    "en": "Career advancement",
+    "zh": "成长发展空间",
+    "ko": "성장 기회",
+    "ja": "成長の機会"
+  },
+  "Được hướng dẫn nghiệp vụ từ đầu và mở rộng chuyên môn tư vấn, điều phối nhân sự.": {
+    "en": "Receive hands-on mentoring from day one and deepen your recruitment & HR coordination expertise.",
+    "zh": "入职即有业务导师带教，拓展人力咨询与招聘调配专长。",
+    "ko": "입사 초기 체계적인 직무 교육과 인사 상담·조율 역량 확장 기회를 제공합니다.",
+    "ja": "入社当初からの丁寧なOJTにより、採用・人材コーディネートの専門性を高められます。"
+  },
+  "Chế độ phúc lợi tốt": {
+    "en": "Comprehensive benefits",
+    "zh": "完善的员工福利",
+    "ko": "우수한 복리후생",
+    "ja": "充実した福利厚生"
+  },
+  "Đầy đủ chế độ theo quy định hiện hành cùng các hoạt động gắn kết tập thể.": {
+    "en": "Full statutory coverage alongside regular team engagement activities.",
+    "zh": "享有完善法定保险福利以及定期团队凝聚活动。",
+    "ko": "법정 복리후생과 더불어 다양한 사내 소통·단합 프로그램을 지원합니다.",
+    "ja": "法定福利厚生に加え、チームの一体感を高める社内イベントを実施しています。"
+  },
+  "Quy trình ứng tuyển": {
+    "en": "Application process",
+    "zh": "应聘流程",
+    "ko": "채용 절차",
+    "ja": "応募プロセス"
+  },
+  "Quy trình đơn giản, minh bạch giúp bạn dễ dàng gia nhập đội ngũ Minh Đức Vina.": {
+    "en": "A straightforward, transparent workflow to join the Minh Đức Vina team.",
+    "zh": "流程简洁透明，助您轻松加入 Minh Đức Vina 团队。",
+    "ko": "간결하고 투명한 절차를 통해 Minh Đức Vina 팀에 합류하실 수 있습니다.",
+    "ja": "シンプルで透明な選考フローで、スムーズにチームへご応募いただけます。"
+  },
+  "Nộp hồ sơ": {
+    "en": "Submit profile",
+    "zh": "提交申请",
+    "ko": "서류 접수",
+    "ja": "応募書類提出"
+  },
+  "Điền họ tên, số điện thoại và chọn vị trí. Đính kèm CV không bắt buộc (tối đa 3 tệp PDF, DOC, DOCX hoặc JPG/PNG, 5 MB mỗi tệp, tổng 15 MB).": {
+    "en": "Enter name, phone, and desired role. CV optional (up to 3 PDF, DOC, DOCX or JPG/PNG files, 5 MB each, 15 MB total).",
+    "zh": "填写姓名、电话与意向职位；简历非必填（最多3个 PDF/DOC/DOCX/图片文件，单个限5 MB，共15 MB）。",
+    "ko": "성명, 전화번호 및 희망 직무를 입력하세요. 이력서 첨부는 선택 사항입니다 (PDF, DOC, DOCX 또는 JPG/PNG 최대 3개, 각 5MB, 총 15MB).",
+    "ja": "氏名・電話番号を入力し職種を選択します。履歴書添付は任意（PDF/DOC/DOCXまたは画像最大3件、各5MB・合計15MBまで）。"
+  },
+  "Sàng lọc hồ sơ": {
+    "en": "Profile review",
+    "zh": "简历初筛",
+    "ko": "서류 검토",
+    "ja": "書類選考"
+  },
+  "Bộ phận Nhân sự rà soát kinh nghiệm, địa bàn mong muốn và hẹn lịch trao đổi.": {
+    "en": "HR reviews your background and preferred branch area, then schedules an initial conversation.",
+    "zh": "人事团队核对相关经验与意向工作地后预约初面沟通。",
+    "ko": "인사팀에서 경력과 희망 근무 지역을 검토한 뒤 면담 일정을 안내합니다.",
+    "ja": "人事部門が経歴や希望勤務エリアを確認のうえ、面談日程を調整します。"
+  },
+  "Phỏng vấn": {
+    "en": "Interview",
+    "zh": "安排面试",
+    "ko": "면접 진행",
+    "ja": "面接"
+  },
+  "Trao đổi trực tiếp về nghiệp vụ tuyển dụng, tư vấn hoặc điều phối tại chi nhánh.": {
+    "en": "Discuss recruiting, worker advisory, or branch coordination responsibilities directly with the hiring team.",
+    "zh": "与分公司招聘负责人直接交流招聘、咨询及现场协同业务细节。",
+    "ko": "지사 채용, 근로자 상담 또는 현장 조율 직무에 대해 직접 심층 면담을 진행합니다.",
+    "ja": "配属支店の担当者と採用・相談・現地調整業務について直接お話しします。"
+  },
+  "Nhận việc": {
+    "en": "Onboarding",
+    "zh": "办理入职",
+    "ko": "최종 입사",
+    "ja": "内定・入社"
+  },
+  "Hoàn thiện hồ sơ tiếp nhận, tham gia định hướng và gia nhập đội ngũ Minh Đức Vina.": {
+    "en": "Complete onboarding paperwork, attend team orientation, and start at Minh Đức Vina.",
+    "zh": "完善入职手续、参加岗前培训并正式加入 Minh Đức Vina 团队。",
+    "ko": "입사 서류를 완료하고 오리엔테이션을 거쳐 Minh Đức Vina 팀에 정식 합류합니다.",
+    "ja": "入社手続きおよび導入オリエンテーションを経て、Minh Đức Vinaの一員として始動します。"
+  },
+  "Đăng ký ngay để không bỏ lỡ cơ hội làm việc tại Minh Đức Vina. Hồ sơ CV không bắt buộc; tối đa 3 tệp PDF, DOC/DOCX hoặc ảnh, mỗi tệp 5 MB.": {
+    "en": "Apply now so you don't miss open roles at Minh Đức Vina. CV is optional (up to 3 PDF, DOC/DOCX or image files, max 5 MB each).",
+    "zh": "立即投递不错过 Minh Đức Vina 岗位机会。简历非必填；最多3个 PDF/DOC/DOCX 或图片，单个限5 MB。",
+    "ko": "지금 바로 지원해 Minh Đức Vina와 함께할 기회를 잡으세요. 이력서는 선택 사항(최대 3개, 각 5MB)입니다.",
+    "ja": "今すぐ登録してMinh Đức Vinaの採用機会にお申し込みください。履歴書添付は任意（最大3件・各5MBまで）。"
+  },
+  "Ứng tuyển vị trí mở rộng khác": {
+    "en": "Apply for other open roles",
+    "zh": "申请其他开放职位",
+    "ko": "기타 채용 포지션 지원",
+    "ja": "その他の募集職種へ応募"
+  },
+  "Đính kèm CV (PDF, DOC/DOCX hoặc ảnh, tối đa 5 MB — không bắt buộc)": {
+    "en": "Attach CV (PDF, DOC/DOCX or image, max 5 MB — optional)",
+    "zh": "附上简历（PDF、DOC/DOCX 或图片，单个限5 MB — 非必填）",
+    "ko": "이력서 첨부 (PDF, DOC/DOCX 또는 이미지, 최대 5MB — 선택)",
+    "ja": "履歴書添付（PDF/DOC/DOCXまたは画像、5MBまで・任意）"
+  },
+  "Hoạt động đào tạo và gắn kết tập thể Minh Đức Vina": {
+    "en": "Training and team engagement activities at Minh Đức Vina",
+    "zh": "Minh Đức Vina 团队培训与凝聚活动",
+    "ko": "Minh Đức Vina 사내 교육 및 단합 활동",
+    "ja": "Minh Đức Vina 社内研修・チーム交流活動"
+  },
+  "Tập thể cán bộ Minh Đức Vina trao đổi phối hợp tại hoạt động tuyển dụng.": {
+    "en": "Minh Đức Vina staff collaborating during a recruitment activity.",
+    "zh": "Minh Đức Vina 工作人员在招聘活动中协同交流。",
+    "ko": "채용 활동 현장에서 협력하며 소통하는 Minh Đức Vina 직원들.",
+    "ja": "採用活動の場で連携協議を行うMinh Đức Vinaスタッフ一同。"
+  },
+  "Tìm kiếm theo vị trí, từ khóa...": {
+    "en": "Search by role, keyword...",
+    "zh": "按岗位或关键词搜索...",
+    "ko": "직무, 키워드로 검색...",
+    "ja": "職種・キーワードで検索..."
+  },
+  "Vị trí ứng tuyển không còn mở hoặc không hợp lệ.": {
+    "en": "Selected position is no longer open or valid.",
+    "zh": "所选职位已停止招聘或无效。",
+    "ko": "선택한 포지션이 마감되었거나 유효하지 않습니다.",
+    "ja": "選択した職種は現在募集終了または無効です。"
+  },
+  "Vị trí này đã đóng nhận hồ sơ.": {
+    "en": "Applications for this position are closed.",
+    "zh": "该职位已停止接收简历。",
+    "ko": "이 포지션은 서류 접수가 마감되었습니다.",
+    "ja": "この職種の応募受付は終了しました。"
+  },
+  "Dữ liệu chỉ giữ tạm trong bộ nhớ phiên trên trình duyệt (F04), không gửi ra ngoài.": {
+    "en": "Data stays strictly in local browser session memory (F04) and is not transmitted externally.",
+    "zh": "数据仅暂存于浏览器本地会话内存中（F04），不会向外传输。",
+    "ko": "데이터는 브라우저 세션 메모리에만 임시 저장되며(F04) 외부로 전송되지 않습니다.",
+    "ja": "データはブラウザセッション内のみに一時保持され（F04）、外部へ送信されません。"
+  },
+  "Hình minh họa nhóm nhân sự văn phòng trao đổi công việc bên bàn họp": {
+    "en": "Illustrative office team collaborating around a meeting table",
+    "zh": "办公团队在会议桌旁协作交流示意图",
+    "ko": "회의 테이블에서 협업하며 논의하는 오피스 팀 예시 이미지",
+    "ja": "会議テーブルで業務を打ち合わせるオフィスチームのイメージ"
+  },
+  "Đang hiển thị bản gốc tiếng Việt vì bản dịch chưa có hoặc chưa được duyệt.": {
+    "en": "Showing the original Vietnamese version because a translation is unavailable or not yet approved.",
+    "zh": "当前显示越南语原文，因译文尚未提供或尚未审核通过。",
+    "ko": "번역본이 없거나 아직 승인되지 않아 베트남어 원문을 표시하고 있습니다.",
+    "ja": "翻訳が未作成または未承認のため、ベトナム語原文を表示しています。"
+  },
+  "Một số phần chưa được dịch và hiển thị bằng tiếng Việt.": {
+    "en": "Some sections have not yet been translated and are displayed in Vietnamese.",
+    "zh": "部分内容尚未翻译，当前以越南语显示。",
+    "ko": "일부 항목은 아직 번역되지 않아 베트남어로 표시됩니다.",
+    "ja": "一部の項目は未翻訳のため、ベトナム語で表示されています。"
+  },
+  "Xem hồ sơ tại ADMIN Demo": {
+    "en": "View application in ADMIN Demo",
+    "zh": "在 ADMIN 演示后台查看申请记录",
+    "ko": "ADMIN 데모에서 지원 내역 보기",
+    "ja": "ADMINデモで応募履歴を確認"
   }
 }

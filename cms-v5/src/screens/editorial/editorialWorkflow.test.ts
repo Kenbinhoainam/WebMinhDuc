@@ -435,4 +435,31 @@ describe("Editorial approval integrity regressions (V5.1 conformance patch)", ()
             }).ok,
         ).toBe(false);
     });
+
+    it("MDS-REC-01 WP-R4: records isFeatured on publishedSnapshot on atomic publish and keeps it isolated from subsequent drafts", () => {
+        const base = cloneArticle("art-02"); // IN_REVIEW, isFeatured: false
+        const flippedDraft = prepareSavedArticleRecord(
+            base,
+            { ...base, isFeatured: true },
+            "Thảo Vy",
+            "04/12/2026 09:00",
+        );
+        const approved = executeAtomicSaveAndTransition(flippedDraft, flippedDraft, "APPROVED", "Thảo Vy", "04/12/2026 09:05");
+        expect(approved.ok).toBe(true);
+        if (!approved.ok) return;
+        const published = executeAtomicSaveAndTransition(approved.article, approved.article, "PUBLISHED", "Thảo Vy", "04/12/2026 09:10");
+        expect(published.ok).toBe(true);
+        if (!published.ok) return;
+        expect(published.article.publishedSnapshot?.isFeatured).toBe(true);
+
+        const editedDraft = prepareSavedArticleRecord(
+            published.article,
+            { ...published.article, isFeatured: false },
+            "Thảo Vy",
+            "04/12/2026 09:15",
+        );
+        expect(editedDraft.hasUnpublishedChanges).toBe(true);
+        expect(editedDraft.isFeatured).toBe(false);
+        expect(editedDraft.publishedSnapshot?.isFeatured).toBe(true);
+    });
 });

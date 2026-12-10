@@ -54,6 +54,7 @@ export interface BridgePublishedArticle {
   sapo: string;
   categoryId: 'LABOR_NEWS' | 'CORPORATE_ACTIVITIES';
   categoryLabel: string;
+  isFeatured?: boolean;
   tags: string[];
   updatedAt: string;
   publishedAt: string;
@@ -107,6 +108,128 @@ export interface BridgeAdmissionSummary {
   status: 'ACTIVE' | 'DRAFT' | 'CLOSED';
 }
 
+export type BridgeLocaleKey = 'vi' | 'en' | 'zh' | 'ko' | 'ja';
+export type BridgeLocalizedText = Record<BridgeLocaleKey, string>;
+
+export interface BridgeHistoryMilestone {
+  id: string;
+  order: number;
+  yearOrStage: string;
+  badge: BridgeLocalizedText;
+  title: BridgeLocalizedText;
+  summary: BridgeLocalizedText;
+  detail: BridgeLocalizedText;
+  image: string;
+  imageAlt: BridgeLocalizedText;
+  visible: boolean;
+  featured: boolean;
+}
+
+export interface BridgeHistoryTimelineData {
+  sectionHeading: BridgeLocalizedText;
+  spotlightNote: BridgeLocalizedText;
+  items: BridgeHistoryMilestone[];
+}
+
+export interface BridgeAboutCorporateData {
+  openLetter: {
+    heading: BridgeLocalizedText;
+    salutation: BridgeLocalizedText;
+    paragraphs: BridgeLocalizedText[];
+    signoff: BridgeLocalizedText;
+    signature: BridgeLocalizedText;
+  };
+  vision: { heading: BridgeLocalizedText; body: BridgeLocalizedText };
+  mission: {
+    heading: BridgeLocalizedText;
+    pillars: Array<{ id: string; title: BridgeLocalizedText; text: BridgeLocalizedText }>;
+  };
+  coreValues: {
+    heading: BridgeLocalizedText;
+    items: Array<{
+      kind: 'dedication' | 'professional' | 'dynamic' | 'companion' | 'sustainable';
+      vi: string;
+      en: string;
+      text: BridgeLocalizedText;
+    }>;
+  };
+  leadership: {
+    heading: BridgeLocalizedText;
+    members: Array<{
+      id: string;
+      name: string;
+      role: BridgeLocalizedText;
+      branch: BridgeLocalizedText;
+      image: string;
+      alt: BridgeLocalizedText;
+      bio: BridgeLocalizedText;
+    }>;
+  };
+  corporateProfile: {
+    eyebrow: BridgeLocalizedText;
+    kicker: BridgeLocalizedText;
+    heading: string;
+    summary: string;
+    brochureFile: string;
+    ctaLabel: string;
+  };
+}
+
+export interface BridgeHomePageData {
+  hero: {
+    title: BridgeLocalizedText;
+    subtitle: BridgeLocalizedText;
+    primaryCtaLabel: BridgeLocalizedText;
+    secondaryCtaLabel: BridgeLocalizedText;
+  };
+  about: {
+    eyebrow: BridgeLocalizedText;
+    heading: BridgeLocalizedText;
+    lead: BridgeLocalizedText;
+    detail: BridgeLocalizedText;
+    primaryCtaLabel: BridgeLocalizedText;
+    secondaryCtaLabel: BridgeLocalizedText;
+  };
+  metrics: Array<{
+    id: string;
+    value: number;
+    suffix?: string;
+    pad?: number;
+    label: BridgeLocalizedText;
+    to: string;
+  }>;
+  contactCta: {
+    eyebrow: BridgeLocalizedText;
+    heading: BridgeLocalizedText;
+    highlight: BridgeLocalizedText;
+    lead: BridgeLocalizedText;
+  };
+}
+
+export interface BridgeContactPageData {
+  mastheadTitle: BridgeLocalizedText;
+  mastheadDescription: BridgeLocalizedText;
+  generalFormHeading: BridgeLocalizedText;
+  f01FormHeading: BridgeLocalizedText;
+  formLead: BridgeLocalizedText;
+  offices: Array<{ id: string; name: string; address: BridgeLocalizedText }>;
+}
+
+export interface BridgeStructuredSection<T> {
+  updatedAt: string;
+  publishedAt: string | null;
+  hasUnpublishedChanges: boolean;
+  draft: T;
+  published: T;
+}
+
+export interface BridgeStructuredContentPayload {
+  historyTimeline: BridgeStructuredSection<BridgeHistoryTimelineData>;
+  aboutCorporate: BridgeStructuredSection<BridgeAboutCorporateData>;
+  homePage: BridgeStructuredSection<BridgeHomePageData>;
+  contactPage: BridgeStructuredSection<BridgeContactPageData>;
+}
+
 export interface DemoBridgePayload {
   version: 1;
   resetNonce: number;
@@ -118,6 +241,7 @@ export interface DemoBridgePayload {
   publishedPages: BridgePublishedPageSummary[];
   corporateProfile: BridgeCorporateProfile | null;
   admissions: BridgeAdmissionSummary[];
+  structuredContent?: BridgeStructuredContentPayload | null;
 }
 
 function emptyBridgePayload(): DemoBridgePayload {
@@ -132,6 +256,7 @@ function emptyBridgePayload(): DemoBridgePayload {
     publishedPages: [],
     corporateProfile: null,
     admissions: [],
+    structuredContent: null,
   };
 }
 
@@ -223,6 +348,10 @@ export function readDemoBridge(): DemoBridgePayload {
       publishedPages: Array.isArray(parsed.publishedPages) ? parsed.publishedPages : [],
       corporateProfile: parsed.corporateProfile ?? null,
       admissions: Array.isArray(parsed.admissions) ? parsed.admissions : [],
+      structuredContent:
+        parsed.structuredContent && typeof parsed.structuredContent === 'object'
+          ? parsed.structuredContent
+          : null,
     };
   } catch {
     return emptyBridgePayload();
@@ -256,6 +385,7 @@ export function appendPublicBridgeSubmission(record: DemoRecord, locale = 'vi'):
     fields.service ||
     fields.location ||
     fields.program ||
+    fields.track ||
     fields.position ||
     record.detail ||
     record.source;
@@ -279,7 +409,10 @@ export function appendPublicBridgeSubmission(record: DemoRecord, locale = 'vi'):
     company: company || 'Khách demo Website',
     context: redactText(rawContext, 160) || `Gửi từ ${record.source}`,
     jobCode: isJob && record.linkId && record.linkId !== '—' ? redactText(record.linkId, 48) : undefined,
-    programCode: isProgram && record.linkId && record.linkId !== '—' ? redactText(record.linkId, 48) : undefined,
+    programCode:
+      isProgram && record.linkId && record.linkId !== '—' && record.linkId !== 'other'
+        ? redactText(record.linkId, 48)
+        : undefined,
     sourcePath: redactText(record.source, 96) || '/',
     locale: redactText(locale, 8) || 'vi',
     attachmentMeta: [],
@@ -324,29 +457,76 @@ export function isDemoPreviewMode(search: string): boolean {
   }
 }
 
+export function isDraftPreviewMode(search: string): boolean {
+  if (!search) return false;
+  try {
+    const params = new URLSearchParams(search);
+    return params.get('demoPreview') === '1' && params.get('previewDraft') === '1';
+  } catch {
+    return false;
+  }
+}
+
+const SAFE_BRIDGE_ASSET_PATH_RE =
+  /^\/(?:assets|media|admin-demo\/media)\/[a-z0-9/_\-.]+\.(?:webp|avif|png|jpe?g)$/i;
+// Split literal so WORKERS_CI adaptHostingPaths does not strip matching incoming CMS paths.
+const LEGACY_PAGES_BASE_PREFIX = '/Web' + 'MinhDuc';
+
+function sanitizeBridgeRelativeAsset(raw?: string | null): string | null {
+  if (!raw || typeof raw !== 'string') return null;
+  const cleaned = raw.replace(/[\u0000-\u001F\u007F]/g, '').trim();
+  if (
+    !cleaned ||
+    cleaned.includes('..') ||
+    cleaned.includes('%') ||
+    cleaned.includes('\\') ||
+    cleaned.includes('?') ||
+    cleaned.includes('#') ||
+    /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(cleaned)
+  ) {
+    return null;
+  }
+  let normalized = cleaned.startsWith('/') ? cleaned : `/${cleaned}`;
+  if (normalized.startsWith(`${LEGACY_PAGES_BASE_PREFIX}/`)) {
+    normalized = normalized.slice(LEGACY_PAGES_BASE_PREFIX.length);
+  }
+  return SAFE_BRIDGE_ASSET_PATH_RE.test(normalized) ? normalized : null;
+}
+
 export function resolveBridgeMediaSrc(mediaPath?: string | null): string {
   const baseUrl = (import.meta as { env?: { BASE_URL?: string } }).env?.BASE_URL || '/WebMinhDuc/';
   const siteBase = baseUrl.replace(/\/+$/, '');
   const fallback = `${siteBase}/assets/minhduc-working-60s.webp`;
-  if (!mediaPath || typeof mediaPath !== 'string') return fallback;
-  const trimmed = mediaPath.trim();
-  if (!trimmed || /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(trimmed)) {
-    return fallback;
+  const normalized = sanitizeBridgeRelativeAsset(mediaPath);
+  if (!normalized) return fallback;
+  if (normalized.startsWith('/admin-demo/media/')) {
+    return `${siteBase}${normalized}`;
   }
-  const clean = trimmed.startsWith('/') ? trimmed : `/${trimmed}`;
-  const adminIdx = clean.indexOf('/admin-demo/media/');
-  if (adminIdx >= 0) {
-    return `${siteBase}${clean.slice(adminIdx)}`;
-  }
-  if (clean.startsWith('/media/')) {
-    return `${siteBase}/admin-demo${clean}`;
+  if (normalized.startsWith('/media/')) {
+    return `${siteBase}/admin-demo${normalized}`;
   }
   return fallback;
+}
+
+export function resolveBridgeStructuredAssetSrc(assetPath?: string | null, fallbackPath?: string): string {
+  const baseUrl = (import.meta as { env?: { BASE_URL?: string } }).env?.BASE_URL || '/WebMinhDuc/';
+  const siteBase = baseUrl.replace(/\/+$/, '');
+  const defaultFallback = fallbackPath || `${siteBase}/assets/minhduc-meeting-10s.webp`;
+  const normalized = sanitizeBridgeRelativeAsset(assetPath);
+  if (!normalized) return defaultFallback;
+  if (normalized.startsWith('/assets/')) {
+    return `${siteBase}${normalized}`;
+  }
+  if (normalized.startsWith('/media/') || normalized.startsWith('/admin-demo/media/')) {
+    return resolveBridgeMediaSrc(normalized);
+  }
+  return defaultFallback;
 }
 
 export function stripDemoPreviewParam(pathname: string, search: string, hash = ''): string {
   const params = new URLSearchParams(search);
   params.delete('demoPreview');
+  params.delete('previewDraft');
   const qs = params.toString();
   return `${pathname}${qs ? `?${qs}` : ''}${hash}`;
 }

@@ -1,12 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { createOffsetSyntheticClock } from "./clock";
 import {
+    CMS_DEMO_SCHEMA_VERSION,
     CMS_STATE_STORAGE_KEY,
     DEMO_BRIDGE_STORAGE_KEY,
     computePhoneFingerprint,
     createDefaultPersistedCmsState,
     ingestBridgeSubmissions,
     loadPersistedCmsState,
+    parsePersistedCmsState,
     persistCmsState,
     readBridgePayload,
     resetAllDemoStorage,
@@ -17,6 +19,7 @@ import {
     applyArticleTransition,
     executeAtomicSaveAndTransition,
     hasLivePublishedSnapshot,
+    prepareSavedArticleRecord,
     syncApprovedTranslationOnSnapshot,
 } from "@/screens/editorial/editorialWorkflow";
 import { computeDashboardSummary, computePeriodFormTotals } from "./selectors";
@@ -85,6 +88,11 @@ describe("demoAdapter", () => {
         const outdated = loadPersistedCmsState();
         expect(outdated.recoveredFromError).toBe(true);
         expect(globalThis.window.localStorage.getItem(CMS_STATE_STORAGE_KEY)).toBeNull();
+
+        const baselineV1 = { ...createDefaultPersistedCmsState(), version: 1 };
+        const migrated = parsePersistedCmsState(JSON.stringify(baselineV1));
+        expect(migrated.recoveredFromError).toBe(false);
+        expect(migrated.state.version).toBe(CMS_DEMO_SCHEMA_VERSION);
     });
 
     it("reports storage errors cleanly and never persists sessionOnly blob media", () => {
@@ -537,5 +545,115 @@ describe("demoAdapter", () => {
         expect(raw).not.toContain("0987 654 321");
         expect(raw).not.toContain("hr.secret@realcompany.com");
         expect(raw).not.toContain("001099012345");
+    });
+
+    it("CMS-PII-V2: never persists unmasked synthetic phones/emails in localStorage while preserving F03 duplicate matching and cleaning erased fingerprints", () => {
+        const state = createDefaultPersistedCmsState();
+        // Even default created state holds masked PII + pre-seeded fingerprints
+        expect(state.leads.some((l) => l.phoneE164.includes("900 000"))).toBe(false);
+        expect(state.leads.some((l) => l.phoneE164.startsWith("+84 ••• •••"))).toBe(true);
+
+        // Add synthetic lead into audit text to verify audit scrubbing on persist
+        state.auditEvents.unshift({
+            id: "aud-leak-attempt",
+            at: "08/12/2026 10:00",
+            actorName: "Thảo Vy",
+            action: "PII_REVEAL_PHONE",
+            objectCode: state.leads[0].referenceCode,
+            ipMasked: "113.190.•••.40",
+            detail: "Viewed +84 900 000 001 and lan.nguyen@partner-demo.example",
+        });
+
+        persistCmsState(state);
+        const rawStored = window.localStorage.getItem(CMS_STATE_STORAGE_KEY) || "";
+        expect(rawStored).not.toContain("900 000");
+        expect(rawStored).not.toContain("0900000001");
+        expect(rawStored).not.toContain("lan.nguyen@partner-demo.example");
+        expect(rawStored).toContain("[PHONE-REDACTED]");
+        expect(rawStored).toContain("[EMAIL-REDACTED]");
+
+        // Erasing an INITIAL_LEADS item scrubs its bridgePhoneFingerprint on persist
+        const firstLeadId = state.leads[0].id;
+        expect(state.bridgePhoneFingerprints[firstLeadId]).toBeTruthy();
+        const afterErase = {
+            ...state,
+            leads: state.leads.map((l) =>
+                l.id === firstLeadId ? { ...l, erasedAt: "08/12/2026 10:05" } : l,
+            ),
+        };
+        persistCmsState(afterErase);
+        const reloadedErased = loadPersistedCmsState().state;
+        expect(reloadedErased.bridgePhoneFingerprints[firstLeadId]).toBeUndefined();
+    });
+
+    it("MDS-REC-01 WP-R4: keeps live publishedSnapshot.isFeatured isolated from unpublished draft edits until republished", () => {
+        const state = createDefaultPersistedCmsState();
+        syncBridgePublications(state);
+        const pubBefore = readBridgePayload().publishedArticles.find((a) => a.id === "art-03");
+        expect(pubBefore?.isFeatured).toBe(true);
+
+        const art03 = state.articles.find((a) => a.id === "art-03")!;
+        const demotedDraft = prepareSavedArticleRecord(
+            art03,
+            { ...art03, isFeatured: false },
+            "Thảo Vy",
+            "04/12/2026 09:30",
+        );
+        expect(demotedDraft.status).toBe("DRAFT");
+        expect(demotedDraft.hasUnpublishedChanges).toBe(true);
+        expect(demotedDraft.isFeatured).toBe(false);
+
+        const nextState = {
+            ...state,
+            articles: state.articles.map((a) => (a.id === "art-03" ? demotedDraft : a)),
+        };
+        syncBridgePublications(nextState);
+
+        const pubWhileEditingDraft = readBridgePayload().publishedArticles.find((a) => a.id === "art-03");
+        expect(pubWhileEditingDraft?.isFeatured).toBe(true);
+
+        // Republishing updates the live publishedSnapshot.isFeatured cleanly
+        const approved = executeAtomicSaveAndTransition(
+            demotedDraft,
+            demotedDraft,
+            "APPROVED",
+            "Thảo Vy",
+            "04/12/2026 09:35",
+        );
+        expect(approved.ok).toBe(true);
+        if (!approved.ok) return;
+        const republished = executeAtomicSaveAndTransition(
+            approved.article,
+            approved.article,
+            "PUBLISHED",
+            "Thảo Vy",
+            "04/12/2026 09:40",
+        );
+        expect(republished.ok).toBe(true);
+        if (!republished.ok) return;
+        expect(republished.article.publishedSnapshot?.isFeatured).toBe(false);
+        syncBridgePublications({
+            ...nextState,
+            articles: nextState.articles.map((a) => (a.id === "art-03" ? republished.article : a)),
+        });
+        expect(readBridgePayload().publishedArticles.find((a) => a.id === "art-03")?.isFeatured).toBe(false);
+
+        // Legacy persisted snapshot without boolean isFeatured backfills deterministically
+        // without leaking mid-draft mutations
+        const legacyState = createDefaultPersistedCmsState();
+        legacyState.articles = legacyState.articles.map((a) => {
+            if (a.id !== "art-03" || !a.publishedSnapshot) return a;
+            const { isFeatured: _omit, ...legacySnapshot } = a.publishedSnapshot;
+            return {
+                ...a,
+                status: "DRAFT" as const,
+                hasUnpublishedChanges: true,
+                isFeatured: false,
+                publishedSnapshot: legacySnapshot as typeof a.publishedSnapshot,
+            };
+        });
+        const migrated = parsePersistedCmsState(JSON.stringify(legacyState)).state;
+        const migratedArt03 = migrated.articles.find((a) => a.id === "art-03");
+        expect(migratedArt03?.publishedSnapshot?.isFeatured).toBe(true);
     });
 });

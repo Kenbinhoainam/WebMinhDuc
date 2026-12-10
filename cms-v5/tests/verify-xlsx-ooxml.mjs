@@ -93,6 +93,9 @@ try {
       contents: `
         export { buildXlsxUint8Array } from './cms-v5/src/utils/xlsxExport';
         export { FORM_META, FORM_ORDER, getStatusMeta } from './cms-v5/src/data/lifecycles';
+        export { INITIAL_LEADS } from './cms-v5/src/data/fixture';
+        export { maskPhoneForStorage, maskEmailForStorage } from './cms-v5/src/data/piiPolicy';
+        export { buildLeadExportPayload } from './cms-v5/src/data/exportPipeline';
       `,
       resolveDir: process.cwd(),
       sourcefile: 'xlsx-verify-entry.ts',
@@ -100,11 +103,22 @@ try {
     bundle: true,
     platform: 'node',
     format: 'esm',
+    define: {
+      'import.meta.env': JSON.stringify({ BASE_URL: '/WebMinhDuc/' }),
+    },
     outfile: outBundle,
     logLevel: 'silent',
   });
 
-  const { buildXlsxUint8Array, FORM_META, FORM_ORDER } = await import(pathToFileURL(outBundle).href);
+  const {
+    buildXlsxUint8Array,
+    FORM_META,
+    FORM_ORDER,
+    INITIAL_LEADS,
+    maskPhoneForStorage,
+    maskEmailForStorage,
+    buildLeadExportPayload,
+  } = await import(pathToFileURL(outBundle).href);
 
   const syntheticRecords = [
     {
@@ -318,7 +332,55 @@ print('Python stdlib zipfile + ElementTree OOXML verification OK')
 `;
   execFileSync(pyExe, ['-c', pyScript, xlsxPath], { stdio: 'inherit' });
 
-  console.log('PASS verify-xlsx-ooxml: 6-sheet binary OOXML validated independently (CRC32, ZIP, XML, Unicode, zero erased/held, formula neutralization)');
+  // 3. CMS-PII-V2: Mixed dataset FULL_SYNTHETIC + leading-zero string phone OOXML & CSV BOM verification
+  const synthLead = {
+    ...INITIAL_LEADS[0],
+    phoneE164: maskPhoneForStorage(INITIAL_LEADS[0].phoneE164),
+    email: maskEmailForStorage(INITIAL_LEADS[0].email),
+    contactName: '=CMD|"/C calc"!A0',
+    exportHold: 'NONE',
+    erasedAt: null,
+  };
+  const publicLead = {
+    ...INITIAL_LEADS[1],
+    id: 'lead-demo-public-ooxml',
+    referenceCode: 'MDV-F02-PUBOOXML',
+    formCode: 'F02',
+    phoneE164: '+84 ••• ••• 998',
+    email: 'k***@enterprise-demo.example',
+    exportHold: 'NONE',
+    erasedAt: null,
+  };
+  const deniedStaff = buildLeadExportPayload({
+    leads: [synthLead, publicLead],
+    scope: 'ALL',
+    mode: 'FULL_SYNTHETIC',
+    role: 'STAFF',
+  });
+  assert.equal(deniedStaff.ok, false, 'STAFF must be denied FULL_SYNTHETIC export');
+
+  const mixedPayload = buildLeadExportPayload({
+    leads: [synthLead, publicLead],
+    scope: 'ALL',
+    mode: 'FULL_SYNTHETIC',
+    role: 'SUPER_ADMIN',
+  });
+  assert.equal(mixedPayload.ok, true, 'SUPER_ADMIN FULL_SYNTHETIC export must succeed');
+  assert.ok(mixedPayload.csvContent.startsWith('\uFEFF'), 'CSV must start with UTF-8 BOM');
+  assert.ok(mixedPayload.csvContent.includes('0900000001'), 'CSV must preserve leading zero synthetic phone');
+  assert.ok(mixedPayload.csvContent.includes('+84 ••• ••• 998'), 'Mixed export must keep public submission masked');
+  assert.ok(mixedPayload.csvContent.includes('\'=CMD'), 'CSV must neutralize formula contact_name');
+
+  const mixedXlsxBytes = buildXlsxUint8Array(mixedPayload.sheets);
+  const mixedZip = parseZipIndependently(mixedXlsxBytes);
+  const sheetF01Xml = mixedZip.get('xl/worksheets/sheet1.xml');
+  const sheetF02Xml = mixedZip.get('xl/worksheets/sheet2.xml');
+  parseXmlStrict(sheetF01Xml, 'mixed F01 sheet');
+  parseXmlStrict(sheetF02Xml, 'mixed F02 sheet');
+  assert.ok(sheetF01Xml.includes('t="inlineStr"><is><t>0900000001</t>'), 'OOXML must store leading-zero synthetic phone as inlineStr');
+  assert.ok(sheetF02Xml.includes('+84 ••• ••• 998'), 'OOXML must keep public submission phone masked');
+
+  console.log('PASS verify-xlsx-ooxml: 6-sheet binary OOXML + CMS-PII-V2 mixed FULL_SYNTHETIC validated independently (CRC32, ZIP, XML, Unicode, leading zero string, zero erased/held, formula neutralization)');
 } finally {
   await rm(temp, { recursive: true, force: true });
 }

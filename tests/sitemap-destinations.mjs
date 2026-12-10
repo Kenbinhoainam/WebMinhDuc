@@ -15,7 +15,7 @@ try {
  const render=async(path,component)=>act(()=>root.render(React.createElement(MemoryRouter,{initialEntries:[path],key:path},React.createElement(Harness,{component}))));
  const click=async(el)=>act(()=>el.dispatchEvent(new window.MouseEvent('click',{bubbles:true})));
  await render('/about-us#history',AboutPage);for(const id of ['profile','history','partners','achievements'])assert.ok(document.getElementById(id)?.querySelector('h2'));assert.ok(document.querySelector('#profile a[href="/services"]'));assert.doesNotMatch(document.getElementById('history').textContent,/mô phỏng|nhân vật giả định/i);
- const historyTabs=[...document.querySelectorAll('.info-history-track [role=tab]')];assert.equal(historyTabs.length,3);assert.match(document.querySelector('#history-panel').textContent,/Khởi đầu từ kết nối/);await click(historyTabs[1]);assert.equal(historyTabs[1].getAttribute('aria-selected'),'true');assert.match(document.querySelector('#history-panel').textContent,/Đồng hành từng bước/);await act(()=>historyTabs[1].dispatchEvent(new window.KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true})));assert.equal(historyTabs[2].getAttribute('aria-selected'),'true');assert.equal(document.activeElement,historyTabs[2]);assert.match(document.querySelector('#history-panel').textContent,/Mở rộng giải pháp/);
+ const historyTabs=[...document.querySelectorAll('.about-timeline-track [role=tab]')];assert.equal(historyTabs.length,4);assert.match(document.querySelector('#history-panel').textContent,/Doanh nghiệp mô tả vị trí/);await click(historyTabs[1]);assert.equal(historyTabs[1].getAttribute('aria-selected'),'true');assert.match(document.querySelector('#history-panel').textContent,/rút ngắn|rà soát quy trình|đội ngũ tư vấn/i);await act(()=>historyTabs[1].dispatchEvent(new window.KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true})));assert.equal(historyTabs[2].getAttribute('aria-selected'),'true');assert.equal(document.activeElement,historyTabs[2]);assert.match(document.querySelector('#history-panel').textContent,/Hải Phòng|Quảng Ninh|chi nhánh/i);
  const profile=document.querySelector('.info-team-card');profile.focus();await click(profile);assert.ok(document.querySelector('[role=dialog]'));assert.match(document.querySelector('[role=dialog]').textContent,/lắng nghe nhu cầu/);await act(()=>document.dispatchEvent(new window.KeyboardEvent('keydown',{key:'Escape',bubbles:true})));assert.equal(document.querySelector('[role=dialog]'),null);assert.equal(document.activeElement,profile);
  await render('/careers#open-positions',CareersPage);for(const id of ['open-positions','position-benefits','cv-requirements','career-contact'])assert.ok(document.getElementById(id));assert.match(document.getElementById('cv-requirements').textContent,/CV không bắt buộc.*3 tệp.*5 MB mỗi tệp, tổng 15 MB/);assert.ok(document.querySelector('#open-positions .job-card'));
  for(const level of ['Phổ thông','Tay nghề']){await render(`/jobs?skillLevel=${encodeURIComponent(level)}#job-listings`,JobsPage);assert.ok(document.querySelector('#job-listings .jobs-browser'));assert.equal(document.querySelector('#jobs-skillLevel').value,level);}
@@ -28,12 +28,12 @@ try {
  const workers=articles.filter(article=>article.category==='Dành cho người lao động');
  const firstPage=[...document.querySelectorAll('.info-news-card a')].map(link=>link.getAttribute('href'));
  assert.equal(tabs()[1].getAttribute('aria-pressed'),'true');
- assert.deepEqual(firstPage,workers.slice(0,3).map(article=>'/news/'+article.slug));
+ assert.deepEqual(firstPage,workers.slice(0,9).map(article=>'/news/'+article.slug));
  assert.ok([...document.querySelectorAll('.info-news-meta')].every(el=>el.textContent.includes('Dành cho người lao động')));
  await click(tabs()[2]);assert.equal(location.search,'?category=employers');assert.equal(location.hash,'#news-listings');assert.equal(tabs()[2].getAttribute('aria-pressed'),'true');
  await click(tabs()[3]);assert.equal(location.search,'?category=hr');await act(()=>navigate(-1));assert.equal(tabs()[2].getAttribute('aria-pressed'),'true');await act(()=>navigate(-1));assert.equal(tabs()[1].getAttribute('aria-pressed'),'true');await act(()=>navigate(1));assert.equal(tabs()[2].getAttribute('aria-pressed'),'true');
  await click(tabs()[0]);
- const pageCount=Math.ceil(articles.length/3);
+ const pageCount=Math.ceil(articles.length/9);
  await click(document.querySelector('.info-pagination button[aria-label="Trang sau"]'));
  assert.equal(location.search,'?page=2');
  assert.ok(document.querySelector('.info-result-count').textContent.endsWith('Trang 2/'+pageCount));

@@ -18,119 +18,206 @@ try {
   const {HomeVideoGallery, LocaleProvider, locales, videoLibrary} = await import(pathToFileURL(output).href);
   const gallery = locale => React.createElement(LocaleProvider,{value:locale},React.createElement(HomeVideoGallery));
   const headings = new Set();
-  for(const film of videoLibrary) {
-    const [poster,large,small] = await Promise.all([film.poster,film.thumbnail.large,film.thumbnail.small].map(path=>stat('public'+outputPath(path))));
-    assert.ok(large.size < poster.size && small.size < large.size,'playlist candidates are lighter than the poster');
+
+  for (const film of videoLibrary) {
+    const [poster, large, small] = await Promise.all([film.poster, film.thumbnail.large, film.thumbnail.small].map(path => stat('public' + outputPath(path))));
+    assert.ok(large.size < poster.size && small.size < large.size, 'playlist candidates are lighter than the poster');
   }
+
   for (const locale of locales) {
     const dom = new JSDOM(renderToStaticMarkup(gallery(locale)));
     const doc = dom.window.document;
     headings.add(doc.querySelector('#home-films-heading').textContent);
     const listing = [...doc.querySelectorAll('.home-film-playlist li a')];
-    assert.equal(listing.length,videoLibrary.length);
-    assert.equal(doc.querySelectorAll('video,source').length,0,'the gallery requests no media during SSR');
-    assert.equal(doc.querySelector('.home-film-poster').getAttribute('href'),videoLibrary[0].src);
-    for (const [index,link] of listing.entries()) {
+    assert.equal(listing.length, videoLibrary.length);
+    assert.equal(doc.querySelectorAll('video,source,dialog').length, 0, 'SSR renders zero video/source/dialog elements');
+    assert.equal(doc.querySelector('.home-film-poster').getAttribute('href'), videoLibrary[0].src);
+    assert.equal(doc.querySelector('.pub-video-file-link').getAttribute('href'), videoLibrary[0].src);
+    for (const [index, link] of listing.entries()) {
       const film = videoLibrary[index];
-      assert.equal(link.getAttribute('href'),film.src,'the asset is reachable without JavaScript');
-      assert.equal(link.querySelector('strong').textContent,film.title[locale]);
-      assert.equal(link.querySelector('time').dateTime,'PT' + Math.floor(film.duration) + 'S');
-      assert.equal(link.querySelector('img').getAttribute('loading'),'lazy');
-      assert.equal(link.querySelector('img').getAttribute('srcset'),film.thumbnail.small + ' 160w, ' + film.thumbnail.large + ' 320w');
+      assert.equal(link.getAttribute('href'), film.src, 'the asset is reachable without JavaScript');
+      assert.equal(link.querySelector('strong').textContent, film.title[locale]);
+      assert.equal(link.querySelector('time').dateTime, 'PT' + Math.floor(film.duration) + 'S');
+      assert.equal(link.querySelector('img').getAttribute('loading'), 'lazy');
+      assert.equal(link.querySelector('img').getAttribute('srcset'), film.thumbnail.small + ' 160w, ' + film.thumbnail.large + ' 320w');
     }
-    assert.equal(new Set(listing.map(link=>link.querySelector('.film-kind').textContent)).size,3);
+    assert.equal(new Set(listing.map(link => link.querySelector('.film-kind').textContent)).size, 3);
     dom.window.close();
   }
-  assert.equal(headings.size,locales.length,'the section heading is localized in every language');
+  assert.equal(headings.size, locales.length, 'the section heading is localized in every language');
 
-  const dom = new JSDOM('<main id="root"></main>',{url:'https://example.com/',pretendToBeVisual:true});
+  const dom = new JSDOM('<main id="root"></main>', {url:'https://example.com/', pretendToBeVisual:true});
   const {window} = dom;
-  for (const key of ['window','document','navigator','HTMLElement','Element','Node','Event','MutationObserver']) {
-    Object.defineProperty(globalThis,key,{value:window[key],configurable:true,writable:true});
+  for (const key of ['window','document','navigator','HTMLElement','Element','Node','Event','KeyboardEvent','MouseEvent','MutationObserver']) {
+    Object.defineProperty(globalThis, key, {value:window[key], configurable:true, writable:true});
   }
+  window.matchMedia = () => ({matches:false, addEventListener(){}, removeEventListener(){}});
   globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+
+  // Polyfill native <dialog> showModal/close for JSDOM so modal lifecycle & focus restoration can be verified.
+  let showModalCalls = 0, closeCalls = 0;
+  const dialogProto = window.HTMLDialogElement?.prototype ?? window.HTMLElement.prototype;
+  Object.defineProperty(dialogProto, 'open', {
+    configurable: true,
+    get() { return this.hasAttribute('open'); },
+  });
+  dialogProto.showModal = function() { showModalCalls++; this.setAttribute('open', ''); };
+  dialogProto.close = function() { closeCalls++; this.removeAttribute('open'); this.dispatchEvent(new window.Event('close')); };
+
   const media = window.HTMLMediaElement.prototype;
   const playing = new WeakSet(), released = new Set(), calls = [];
-  const scrolls = [];
-  let playerRect = {top:80,bottom:300,height:220};
-  media.getBoundingClientRect = () => playerRect;
-  media.scrollIntoView = options => scrolls.push(options);
   let failGesture = false;
-  Object.defineProperty(media,'paused',{configurable:true,get(){return !playing.has(this)}});
+  Object.defineProperty(media, 'paused', {configurable:true, get() { return !playing.has(this); }});
   media.canPlayType = () => 'probably';
   media.play = function() {
     calls.push(this.getAttribute('src'));
-    if (failGesture) return Promise.reject(new window.DOMException('Blocked','NotAllowedError'));
+    if (failGesture) return Promise.reject(new window.DOMException('Blocked', 'NotAllowedError'));
     playing.add(this);
-    this.dispatchEvent(new Event('playing'));
+    this.dispatchEvent(new window.Event('playing'));
     return Promise.resolve();
   };
-  media.pause = function(){playing.delete(this)};
-  media.load = function(){if (!this.hasAttribute('src')) released.add(this)};
+  media.pause = function() { playing.delete(this); };
+  media.load = function() { if (!this.hasAttribute('src')) released.add(this); };
+
   const {createRoot} = await import('react-dom/client');
   const root = createRoot(document.querySelector('#root'));
-  const click = node => act(async()=>node.click());
-  const list = () => [...document.querySelectorAll('.home-film-playlist a')];
-  const current = () => document.querySelector('video');
+  const click = node => act(async () => node.click());
+  const listButtons = () => [...document.querySelectorAll('.home-film-playlist button.pub-video-tab')];
+  const currentVideo = () => document.querySelector('dialog video');
+  const dialog = () => document.querySelector('dialog.pub-video-dialog');
+
   try {
-    await act(async()=>root.render(React.createElement(React.StrictMode,null,gallery('vi'))));
-    assert.equal(current(),null);
-    let handled;
-    document.addEventListener('click',event=>{handled=event.defaultPrevented;event.preventDefault();},{once:true});
-    await act(async()=>list()[1].dispatchEvent(new window.MouseEvent('click',{bubbles:true,cancelable:true,ctrlKey:true})));
-    assert.equal(handled,false,'Ctrl-click can open the source file separately');
-    assert.equal(current(),null);
-    const first = videoLibrary[0];
-    await click(document.querySelector('.home-film-poster'));
-    const firstPlayer = current();
-    assert.equal(firstPlayer.getAttribute('src'),first.src);
-    assert.equal(document.activeElement,firstPlayer);
-    assert.equal(firstPlayer.controls,true);
-    firstPlayer.currentTime = 48.5;
-    await click(list()[0]);
-    assert.equal(current(),firstPlayer);
-    assert.equal(firstPlayer.currentTime,48.5);
-    assert.deepEqual(calls,[first.src],'reselecting the playing film preserves its position');
-
-    await act(async()=>firstPlayer.dispatchEvent(new Event('error')));
-    assert.equal(firstPlayer.getAttribute('src'),first.webm,'the full film can try the other codec');
-    firstPlayer.muted = true;firstPlayer.volume = .5;firstPlayer.playbackRate = 1.25;
-    for (let i=1;i<videoLibrary.length;i++) {
-      const previous = current(), next = videoLibrary[i];
-      playerRect = i === 1 ? {top:-400,bottom:-180,height:220} : {top:80,bottom:300,height:220};
-      await click(list()[i]);
-      assert.equal(document.querySelectorAll('video').length,1);
-      assert.ok(released.has(previous) && previous.paused && !previous.hasAttribute('src'),'switching releases the previous film');
-      assert.equal(current().getAttribute('src'),next.src);
-      assert.equal(document.querySelector('#home-film-title').textContent,next.title.vi);
-      assert.equal(document.querySelector('.home-film-playlist [aria-current]').getAttribute('href'),next.src);
-      assert.equal(document.activeElement,current());
-      assert.equal(current().muted,true);assert.equal(current().volume,.5);assert.equal(current().playbackRate,1.25);
+    // Verify localized dialog close labels across all 5 locales
+    const closeLabels = new Set();
+    for (const locale of locales) {
+      await act(async () => root.render(gallery(locale)));
+      await click(document.querySelector('button.home-film-poster'));
+      closeLabels.add(document.querySelector('.pub-video-dialog-close').getAttribute('aria-label'));
+      await click(document.querySelector('.pub-video-dialog-close'));
     }
-    assert.deepEqual(scrolls,[{block:'center',behavior:'instant'}],'a mobile selection brings an offscreen player into view only when needed');
+    assert.equal(closeLabels.size, locales.length, 'dialog close button aria-label is localized across all 5 locales');
 
-    const unavailable = current(), last = videoLibrary.at(-1);
-    await act(async()=>unavailable.dispatchEvent(new Event('error')));
-    assert.equal(current(),null);
-    assert.ok(released.has(unavailable));
-    assert.equal(document.querySelector('[role="status"] a').getAttribute('href'),last.src);
-    const retry = document.querySelector('.home-film-poster');
-    assert.equal(document.activeElement,retry);
+    showModalCalls = 0; closeCalls = 0; calls.length = 0;
+    await act(async () => root.render(React.createElement(React.StrictMode, null, gallery('vi'))));
+    assert.equal(currentVideo(), null, 'no <video> mounted before clicking Play');
+    assert.equal(dialog().open, false, 'dialog starts closed');
+    assert.equal(listButtons().length, videoLibrary.length, 'playlist cards upgrade to selectable buttons');
+
+    // Selecting playlist items updates featured card without opening the modal
+    for (let i = 1; i < videoLibrary.length; i++) {
+      const next = videoLibrary[i];
+      await click(listButtons()[i]);
+      assert.equal(dialog().open, false, 'selecting a playlist card does not auto-open modal');
+      assert.equal(currentVideo(), null);
+      assert.equal(document.querySelector('#home-film-title').textContent, next.title.vi);
+      assert.equal(document.querySelector('#home-film-description').textContent, next.description.vi);
+      assert.equal(document.querySelector('.pub-video-file-link').getAttribute('href'), next.src);
+      assert.equal(listButtons()[i].getAttribute('aria-current'), 'true');
+    }
+
+    // Reselect first film and open modal via poster play button
+    const first = videoLibrary[0];
+    await click(listButtons()[0]);
+    const posterTrigger = document.querySelector('button.home-film-poster');
+    posterTrigger.focus();
+    await click(posterTrigger);
+    assert.equal(showModalCalls, 1);
+    assert.equal(dialog().open, true);
+    const firstPlayer = currentVideo();
+    assert.ok(firstPlayer, '<video> mounts inside open dialog');
+    assert.equal(firstPlayer.getAttribute('src'), first.src);
+    assert.equal(firstPlayer.controls, true);
+    assert.equal(firstPlayer.playsInline, true);
+    assert.equal(document.activeElement, document.querySelector('.pub-video-dialog-close'), 'focus moves into dialog');
+
+    // Playback rate selector & collapsible playlist drawer inside Cinematic Hybrid modal
+    const speedSelect = document.querySelector('select.pub-video-speed');
+    assert.ok(speedSelect, 'modal provides playback speed selector');
+    await act(async () => {
+      speedSelect.value = '1.25';
+      speedSelect.dispatchEvent(new Event('change', {bubbles: true}));
+    });
+    assert.equal(firstPlayer.playbackRate, 1.25);
+
+    const drawerToggle = document.querySelector('button.pub-video-playlist-toggle');
+    assert.ok(drawerToggle, 'modal provides collapsible playlist drawer toggle');
+    assert.equal(drawerToggle.getAttribute('aria-expanded'), 'false');
+    await act(async () => drawerToggle.click());
+    assert.equal(drawerToggle.getAttribute('aria-expanded'), 'true');
+    assert.equal(document.querySelectorAll('#pub-video-playlist-drawer .pub-dialog-playlist-item').length, videoLibrary.length);
+    await act(async () => drawerToggle.click());
+    assert.equal(drawerToggle.getAttribute('aria-expanded'), 'false');
+
+    // Codec fallback inside dialog
+    await act(async () => firstPlayer.dispatchEvent(new Event('error')));
+    assert.equal(firstPlayer.getAttribute('src'), first.webm, 'full film falls back to WebM on error');
+
+    // Close via Close button -> stops & unmounts <video>, closes dialog, restores focus to exact poster trigger
+    await click(document.querySelector('.pub-video-dialog-close'));
+    assert.equal(closeCalls, 1);
+    assert.equal(dialog().open, false);
+    assert.equal(currentVideo(), null, 'closing unmounts <video>');
+    assert.ok(released.has(firstPlayer) && firstPlayer.paused && !firstPlayer.hasAttribute('src'), 'closing pauses and releases video src');
+    assert.equal(document.activeElement, posterTrigger, 'close button restores focus to triggering poster button');
+
+    // Select second film and open modal via Play CTA button, then close via Escape
+    const second = videoLibrary[1];
+    await click(listButtons()[1]);
+    const playCta = document.querySelector('button.pub-video-play-cta');
+    playCta.focus();
+    await click(playCta);
+    assert.equal(dialog().open, true);
+    const secondPlayer = currentVideo();
+    assert.equal(secondPlayer.getAttribute('src'), second.src);
+    await act(async () => dialog().dispatchEvent(new window.KeyboardEvent('keydown', {key:'Escape', bubbles:true, cancelable:true})));
+    assert.equal(dialog().open, false);
+    assert.equal(currentVideo(), null);
+    assert.ok(released.has(secondPlayer) && secondPlayer.paused);
+    assert.equal(document.activeElement, playCta, 'Escape restores focus to exact triggering Play CTA');
+
+    // Open modal again, verify clicking inside panel does NOT close, backdrop click DOES close and restores focus
+    await click(posterTrigger);
+    assert.equal(dialog().open, true);
+    const thirdPlayer = currentVideo();
+    await click(document.querySelector('.pub-video-dialog-panel'));
+    assert.equal(dialog().open, true, 'clicking inside dialog panel keeps modal open');
+    await click(dialog());
+    assert.equal(dialog().open, false, 'clicking dialog backdrop closes modal');
+    assert.equal(currentVideo(), null);
+    assert.ok(released.has(thirdPlayer) && thirdPlayer.paused);
+    assert.equal(document.activeElement, posterTrigger, 'backdrop click restores focus to triggering button');
+
+    // Error fallback (no webm) + Retry + Gesture blocked notice
+    const last = videoLibrary.at(-1);
+    await click(listButtons().at(-1));
+    await click(playCta);
+    const failingPlayer = currentVideo();
+    assert.equal(failingPlayer.getAttribute('src'), last.src);
+    await act(async () => failingPlayer.dispatchEvent(new Event('error')));
+    assert.equal(currentVideo(), null);
+    assert.ok(released.has(failingPlayer));
+    assert.equal(document.querySelector('[role="status"] a').getAttribute('href'), last.src);
+    const retryBtn = document.querySelector('.pub-video-retry');
+    assert.equal(document.activeElement, retryBtn, 'error fallback focuses retry button');
+
     failGesture = true;
-    await click(retry);
-    assert.equal(current().getAttribute('src'),last.src);
-    assert.match(document.querySelector('[role="status"]').textContent,/Nhấn nút phát/);
+    await click(retryBtn);
+    const retriedPlayer = currentVideo();
+    assert.equal(retriedPlayer.getAttribute('src'), last.src);
+    assert.match(document.querySelector('[role="status"]').textContent, /Nhấn nút phát/);
     failGesture = false;
-    await click(list().at(-1));
-    assert.equal(document.querySelector('[role="status"]'),null,'explicit replay clears the gesture notice');
-    const finalPlayer = current();
-    await act(async()=>root.unmount());
-    assert.ok(released.has(finalPlayer) && finalPlayer.paused,'leaving the home page stops playback and releases its source');
+
+    // Close and unmount cleanup while playing
+    await click(document.querySelector('.pub-video-dialog-close'));
+    await click(posterTrigger);
+    const finalPlayer = currentVideo();
+    await act(async () => root.unmount());
+    assert.ok(released.has(finalPlayer) && finalPlayer.paused, 'unmounting closes and releases active modal video');
   } finally {
-    if (document.querySelector('#root').hasChildNodes()) await act(async()=>root.unmount());
+    if (document.querySelector('#root').hasChildNodes()) await act(async () => root.unmount());
     dom.window.close();
   }
-  console.log('PASS video gallery: five locales, SSR file links, on-demand player, all selections, focus, fallback, retry and cleanup');
+  console.log('PASS video gallery: five locales, 0 SSR videos, 50/50 playlist selection, <dialog> open/close/Escape/backdrop, exact focus restoration, fallback, retry and cleanup');
 } finally {
-  await rm(temp,{recursive:true,force:true});
+  await rm(temp, {recursive:true, force:true});
 }

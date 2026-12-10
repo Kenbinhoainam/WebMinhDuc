@@ -21,6 +21,14 @@ import {
 } from "@/components/mdv";
 import { maskPhone, type AdminUser, type LeadHistoryEntry, type LeadRecord } from "@/data/fixture";
 import {
+    AVAILABILITY_LABELS,
+    MASKED_ONLY_DEMO_MESSAGE,
+    PROVENANCE_LABELS,
+    ROLE_SHORT_LABELS,
+    hasPiiPermission,
+} from "@/data/piiPolicy";
+import { classifyLeadPii } from "@/data/syntheticPiiVault";
+import {
     CLOSE_REASON_LABELS,
     DEPARTMENT_LABELS,
     FORM_META,
@@ -67,7 +75,15 @@ export function LeadDetailDrawer({
     onSelectLeadRef,
 }: LeadDetailDrawerProps) {
     const navigate = useNavigate();
-    const { updateLead, eraseLead, conflictModalOpen } = useCmsStore();
+    const {
+        updateLead,
+        eraseLead,
+        conflictModalOpen,
+        simulatedRole,
+        authSession,
+        revealLeadPii,
+        copyLeadPii,
+    } = useCmsStore();
 
     const [nextStatus, setNextStatus] = useState<string>("");
     const [assigneeId, setAssigneeId] = useState<string>("UNASSIGNED");
@@ -80,6 +96,11 @@ export function LeadDetailDrawer({
     const [confirmCode, setConfirmCode] = useState("");
     const [eraseReason, setEraseReason] = useState("Yêu cầu chủ thể dữ liệu (Nghị định 13/2023)");
 
+    // In-memory-only PII reveal state — NEVER persisted to state/localStorage
+    const [revealedPhone, setRevealedPhone] = useState<{ local: string; intl: string } | null>(null);
+    const [revealedEmail, setRevealedEmail] = useState<string | null>(null);
+    const [piiFeedback, setPiiFeedback] = useState<{ tone: "info" | "warning" | "error"; message: string } | null>(null);
+
     useEffect(() => {
         if (!lead) return;
         setNextStatus(lead.status);
@@ -90,9 +111,30 @@ export function LeadDetailDrawer({
     }, [lead]);
 
     useEffect(() => {
+        setRevealedPhone(null);
+        setRevealedEmail(null);
+        setPiiFeedback(null);
+    }, [lead?.id, isOpen, simulatedRole, authSession.authenticated]);
+
+    useEffect(() => {
+        if (!revealedPhone && !revealedEmail) return undefined;
+        const timer = window.setTimeout(() => {
+            setRevealedPhone(null);
+            setRevealedEmail(null);
+            setPiiFeedback({
+                tone: "info",
+                message: "Đã tự động che lại dữ liệu nhạy cảm sau 30 giây.",
+            });
+        }, 30_000);
+        return () => window.clearTimeout(timer);
+    }, [revealedPhone, revealedEmail]);
+
+    useEffect(() => {
         if (!isOpen) {
             setErasureOpen(false);
             setConfirmCode("");
+            setRevealedPhone(null);
+            setRevealedEmail(null);
         }
     }, [isOpen]);
 
@@ -202,12 +244,61 @@ export function LeadDetailDrawer({
         setNote("");
     };
 
+    const piiClassification = classifyLeadPii(lead);
+    const canErasePii = hasPiiPermission(simulatedRole, "PII_ERASE");
+
+    const handleRevealField = (field: "phone" | "email") => {
+        const res = revealLeadPii(lead, field);
+        if (!res.ok) {
+            setPiiFeedback({ tone: res.reason === "PERMISSION_DENIED" ? "error" : "warning", message: res.message });
+            mdvToast.error("Không thể hiển thị PII", res.message);
+            return;
+        }
+        setPiiFeedback(null);
+        if (field === "phone") {
+            setRevealedPhone({ local: res.value, intl: res.displayIntl });
+        } else {
+            setRevealedEmail(res.value);
+        }
+    };
+
+    const handleCopyField = (field: "phone" | "email") => {
+        const res = copyLeadPii(lead, field);
+        if (!res.ok) {
+            setPiiFeedback({ tone: res.reason === "PERMISSION_DENIED" ? "error" : "warning", message: res.message });
+            mdvToast.error("Không thể sao chép PII", res.message);
+            return;
+        }
+        if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
+            navigator.clipboard.writeText(res.value).catch(() => {
+                // ignore clipboard permission denial in headless browsers
+            });
+        }
+        setPiiFeedback({
+            tone: "info",
+            message: `Đã sao chép ${field === "phone" ? "số điện thoại" : "email"} tổng hợp (${lead.referenceCode}).`,
+        });
+        mdvToast.success(
+            "Đã sao chép dữ liệu tổng hợp",
+            field === "phone" ? `${lead.referenceCode} · ${res.value}` : `${lead.referenceCode}`,
+        );
+    };
+
     const handleConfirmErasure = () => {
+        if (!canErasePii) {
+            eraseLead(lead.id, "", eraseReason);
+            const deniedMsg = `Vai trò ${ROLE_SHORT_LABELS[simulatedRole]} không có quyền xóa/ẩn danh hóa PII (PII_ERASE).`;
+            setPiiFeedback({ tone: "error", message: deniedMsg });
+            mdvToast.error("Không đủ quyền thực thi", deniedMsg);
+            return;
+        }
         const ok = eraseLead(lead.id, confirmCode, eraseReason);
         if (!ok) {
             mdvToast.error("Mã xác nhận chưa khớp", `Vui lòng nhập chính xác ${lead.referenceCode}.`);
             return;
         }
+        setRevealedPhone(null);
+        setRevealedEmail(null);
         setErasureOpen(false);
         setConfirmCode("");
         mdvToast.success("Đã ẩn danh hóa dữ liệu", `Hồ sơ ${lead.referenceCode} đã xóa PII và ghi nhận dấu vết kiểm toán.`);
@@ -260,6 +351,13 @@ export function LeadDetailDrawer({
                             size="sm"
                             isDisabled={Boolean(lead.erasedAt)}
                             onClick={() => {
+                                if (!canErasePii) {
+                                    eraseLead(lead.id, "", eraseReason);
+                                    const deniedMsg = `Vai trò ${ROLE_SHORT_LABELS[simulatedRole]} không có quyền xóa/ẩn danh hóa PII (PII_ERASE).`;
+                                    setPiiFeedback({ tone: "error", message: deniedMsg });
+                                    mdvToast.error("Không đủ quyền thực thi", deniedMsg);
+                                    return;
+                                }
                                 setConfirmCode("");
                                 setErasureOpen(true);
                             }}
@@ -498,6 +596,63 @@ export function LeadDetailDrawer({
                         </Tabs.List>
 
                         <Tabs.Panel id="info" className="pt-4">
+                            <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[var(--mdv-surface-subtle)] px-3 py-2 ring-1 ring-secondary ring-inset">
+                                <div className="flex flex-wrap items-center gap-1.5">
+                                    <BadgeWithIcon
+                                        type="pill-color"
+                                        size="sm"
+                                        color={
+                                            piiClassification.provenance === "SYNTHETIC_DEMO"
+                                                ? "brand"
+                                                : piiClassification.provenance === "ERASED_RECORD"
+                                                  ? "error"
+                                                  : "warning"
+                                        }
+                                        iconLeading={ShieldTick}
+                                    >
+                                        {PROVENANCE_LABELS[piiClassification.provenance]}
+                                    </BadgeWithIcon>
+                                    <BadgeWithIcon
+                                        type="pill-color"
+                                        size="sm"
+                                        color={
+                                            piiClassification.availability === "AVAILABLE_SYNTHETIC"
+                                                ? "success"
+                                                : piiClassification.availability === "ERASED"
+                                                  ? "error"
+                                                  : "gray"
+                                        }
+                                        iconLeading={AlertTriangle}
+                                    >
+                                        {AVAILABILITY_LABELS[piiClassification.availability]}
+                                    </BadgeWithIcon>
+                                </div>
+                                <span className="text-[12px] text-tertiary">
+                                    Vai trò: <strong className="text-secondary">{ROLE_SHORT_LABELS[simulatedRole]}</strong>
+                                </span>
+                            </div>
+
+                            {piiClassification.availability === "MASKED_ONLY" ? (
+                                <div className="mb-3">
+                                    <InlineAlert
+                                        compact
+                                        variant="info"
+                                        title={MASKED_ONLY_DEMO_MESSAGE}
+                                        description="Biểu mẫu công khai chỉ lưu số điện thoại che 3 số cuối và bản băm chống trùng trong bộ nhớ trình duyệt."
+                                    />
+                                </div>
+                            ) : null}
+
+                            {piiFeedback ? (
+                                <div className="mb-3">
+                                    <InlineAlert
+                                        compact
+                                        variant={piiFeedback.tone}
+                                        title={piiFeedback.message}
+                                    />
+                                </div>
+                            ) : null}
+
                             <dl className="divide-y divide-secondary">
                                 <div className="grid grid-cols-1 gap-1 py-2.5 sm:grid-cols-[150px_1fr] sm:gap-4">
                                     <dt className="text-[13px] leading-[20px] text-tertiary">Biểu mẫu</dt>
@@ -514,15 +669,75 @@ export function LeadDetailDrawer({
                                     <dd className="text-[14px] leading-[20px] text-primary">{lead.company}</dd>
                                 </div>
                                 <div className="grid grid-cols-1 gap-1 py-2.5 sm:grid-cols-[150px_1fr] sm:gap-4">
-                                    <dt className="text-[13px] leading-[20px] text-tertiary">Số điện thoại (che)</dt>
-                                    <dd className="tabular text-[14px] leading-[20px] font-medium text-primary">
-                                        {lead.erasedAt ? "[ĐÃ XÓA]" : maskPhone(lead.phoneE164)}
+                                    <dt className="text-[13px] leading-[20px] text-tertiary">Số điện thoại</dt>
+                                    <dd className="flex flex-wrap items-center justify-between gap-2 text-[14px] leading-[20px] font-medium text-primary">
+                                        <span className="tabular font-mono-code">
+                                            {lead.erasedAt
+                                                ? "[ĐÃ XÓA]"
+                                                : revealedPhone
+                                                  ? `${revealedPhone.intl} (${revealedPhone.local})`
+                                                  : maskPhone(lead.phoneE164)}
+                                        </span>
+                                        {!lead.erasedAt ? (
+                                            <span className="flex items-center gap-1.5">
+                                                <Button
+                                                    color="secondary"
+                                                    size="sm"
+                                                    onClick={() => {
+                                                        if (revealedPhone) {
+                                                            setRevealedPhone(null);
+                                                            setPiiFeedback(null);
+                                                        } else {
+                                                            handleRevealField("phone");
+                                                        }
+                                                    }}
+                                                >
+                                                    {revealedPhone ? "Ẩn SĐT" : "Hiện SĐT"}
+                                                </Button>
+                                                <Button
+                                                    color="secondary"
+                                                    size="sm"
+                                                    onClick={() => handleCopyField("phone")}
+                                                >
+                                                    Sao chép SĐT
+                                                </Button>
+                                            </span>
+                                        ) : null}
                                     </dd>
                                 </div>
                                 <div className="grid grid-cols-1 gap-1 py-2.5 sm:grid-cols-[150px_1fr] sm:gap-4">
                                     <dt className="text-[13px] leading-[20px] text-tertiary">Email</dt>
-                                    <dd className="text-[14px] leading-[20px] text-primary">
-                                        {lead.erasedAt ? "[ĐÃ XÓA]" : (lead.email ?? "Không cung cấp")}
+                                    <dd className="flex flex-wrap items-center justify-between gap-2 text-[14px] leading-[20px] text-primary">
+                                        <span className="break-all">
+                                            {lead.erasedAt
+                                                ? "[ĐÃ XÓA]"
+                                                : revealedEmail ?? lead.email ?? "Không cung cấp"}
+                                        </span>
+                                        {!lead.erasedAt && lead.email ? (
+                                            <span className="flex items-center gap-1.5">
+                                                <Button
+                                                    color="secondary"
+                                                    size="sm"
+                                                    onClick={() => {
+                                                        if (revealedEmail) {
+                                                            setRevealedEmail(null);
+                                                            setPiiFeedback(null);
+                                                        } else {
+                                                            handleRevealField("email");
+                                                        }
+                                                    }}
+                                                >
+                                                    {revealedEmail ? "Ẩn email" : "Hiện email"}
+                                                </Button>
+                                                <Button
+                                                    color="secondary"
+                                                    size="sm"
+                                                    onClick={() => handleCopyField("email")}
+                                                >
+                                                    Sao chép email
+                                                </Button>
+                                            </span>
+                                        ) : null}
                                     </dd>
                                 </div>
                                 <div className="grid grid-cols-1 gap-1 py-2.5 sm:grid-cols-[150px_1fr] sm:gap-4">

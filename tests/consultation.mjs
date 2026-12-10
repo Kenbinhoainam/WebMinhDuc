@@ -35,7 +35,11 @@ try {
   const click = selector => act(() => get(selector).click());
   const waitForFocus = () => act(() => new Promise(resolve => setTimeout(resolve,25)));
   const write = (selector,value) => act(() => {
-    const el = get(selector), proto = el.tagName === 'TEXTAREA' ? dom.window.HTMLTextAreaElement.prototype : dom.window.HTMLInputElement.prototype;
+    const el = get(selector), proto = el.tagName === 'SELECT'
+      ? dom.window.HTMLSelectElement.prototype
+      : el.tagName === 'TEXTAREA'
+        ? dom.window.HTMLTextAreaElement.prototype
+        : dom.window.HTMLInputElement.prototype;
     Object.getOwnPropertyDescriptor(proto,'value').set.call(el,value);
     el.dispatchEvent(new Event('input',{bubbles:true}));
     el.dispatchEvent(new Event('change',{bubbles:true}));
@@ -100,8 +104,9 @@ try {
 
   await render(ContactPage,'/contact#consultation');
   assert.equal(document.querySelectorAll('h1').length,1);
-  assert.equal(get('[data-contact-mode="F02"]').getAttribute('aria-pressed'),'true');
-  assert.equal(get('.form-mode button:first-child').dataset.contactMode,'F02','general contact is the primary tab');
+  assert.equal(document.querySelectorAll('.contact-reference-form .form-mode').length,0,'HOTFIX-03: /contact removes default mode tabs');
+  assert.ok(get('#consultation [name="company"]') && get('#consultation [name="service"]'),'HOTFIX-03: unified general form exposes company & 6-service selector');
+  assert.equal(get('#consultation [name="service"]').querySelectorAll('option[value]:not([value=""])').length,6);
   assert.ok(get('.contact-reference-info').compareDocumentPosition(get('#consultation')) & Node.DOCUMENT_POSITION_FOLLOWING,'mobile reads contact details before the form');
   assert.ok(get('#consultation').compareDocumentPosition(get('#contact-map')) & Node.DOCUMENT_POSITION_FOLLOWING,'mobile reaches the map after the form');
   assert.ok(get('.contact-social-links a[href="/consultation"]') && get('.contact-hotline').href.startsWith('tel:'));
@@ -118,18 +123,7 @@ try {
   await submit();
   await waitForFocus();
   assert.equal(document.activeElement,get('[name=name]'),'general validation focuses the first invalid field');
-  assert.equal(document.querySelectorAll('[aria-invalid=true]').length,2,'general contact requires name and phone only');
-  await write('[name=message]','Nháp liên hệ');
-  await click('[data-contact-mode="F01"]');
-  await waitForFocus();
-  assert.equal(document.activeElement,get('#contact-form-heading'));
-  assert.ok(get('[name=location]').required);
-  await write('[name=location]','Bắc Ninh');
-  await click('[data-contact-mode="F02"]');
-  assert.equal(get('[name=message]').value,'Nháp liên hệ');
-  assert.equal(document.querySelector('[name=location]'),null);
-  await click('[data-contact-mode="F01"]');
-  assert.equal(get('[name=location]').value,'Bắc Ninh');
+  assert.equal(document.querySelectorAll('[aria-invalid=true]').length,3,'unified general form requires name, phone and service');
   assert.equal(document.querySelectorAll('.contact-office').length,3);
   for (const id of ['consultation', 'contact-offices','contact-map']) {
     const target = get('#' + id);
@@ -138,8 +132,8 @@ try {
   }
 
   await render(ContactPage,'/contact?form=F01#consultation');
-  assert.equal(get('[data-contact-mode="F01"]').getAttribute('aria-pressed'),'true','enterprise deep link opens F01');
-  assert.ok(get('[name=location]').required && get('[name=notes]').required);
+  assert.ok(get('[name=location]').required && get('[name=notes]').required,'enterprise deep link opens F01 directly');
+  assert.ok(get('a.contact-workflow-switch[href="/contact#consultation"]'));
   await write('[name=name]','Doanh nghiệp mẫu');
   await write('[name=phone]','0912345678');
   await write('[name=location]','Bắc Ninh');
@@ -152,10 +146,13 @@ try {
   await render(ContactPage,'/contact?form=F02');
   await write('[name=name]','Người hỏi mẫu');
   await write('[name=phone]','0912345678');
+  await write('[name=service]','other');
   await submit(2);
   assert.equal(getDemoSubmissions().length,3,'general submit with optional fields empty creates one record');
   assert.equal(getDemoSubmissions().at(-1).type,'F02');
+  assert.equal(getDemoSubmissions().at(-1).source,'/contact');
   assert.equal(getDemoSubmissions().at(-1).fields.email,'');
+  assert.equal(getDemoSubmissions().at(-1).fields.notes,'');
   assert.equal(getDemoSubmissions().at(-1).fields.message,'');
 
   const renderEmbedded = entryKey => act(() => root.render(React.createElement(MemoryRouter,{key:'embedded'},

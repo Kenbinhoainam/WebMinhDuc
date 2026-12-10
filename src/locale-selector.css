@@ -1,8 +1,8 @@
 .language-selector{position:relative;flex:none}
 .language-trigger{display:flex;align-items:center;gap:6px;min-height:44px;padding:7px 10px;border:1px solid rgba(255,255,255,.4);border-radius:999px;background:rgba(255,255,255,.12);color:inherit;font-size:12px;font-weight:700;white-space:nowrap}
 .language-trigger:hover,.language-trigger[aria-expanded=true]{background:rgba(255,255,255,.18)}
-.site-header.is-scrolled .language-trigger{background:rgba(29,48,58,.06);color:#20343e;border-color:rgba(29,48,58,.14)}
-.site-header.is-scrolled .language-trigger:hover,.site-header.is-scrolled .language-trigger[aria-expanded=true]{background:rgba(29,48,58,.11)}
+.site-header.is-scrolled .language-trigger{background:var(--header-control,#eaf4ff);color:var(--header-ink,#183653);border-color:transparent}
+.site-header.is-scrolled .language-trigger:hover,.site-header.is-scrolled .language-trigger[aria-expanded=true]{background:color-mix(in srgb,var(--header-control,#eaf4ff) 88%,var(--md-blue,#1b489d) 12%);border-color:var(--md-rule,#c6d9ec)}
 .locale-flag{display:block;width:23px;height:15px;border-radius:2px;box-shadow:0 0 0 1px #0002;overflow:hidden}
 .language-chevron{width:14px;height:14px}.language-trigger[aria-expanded=true] .language-chevron{transform:rotate(180deg)}
 .language-panel{position:absolute;right:0;top:calc(100% + 10px);width:230px;max-width:calc(100vw - 24px);padding:10px;background:rgba(250,252,252,.97);color:#20343e;border:1px solid #dce3e6;border-radius:16px;box-shadow:0 16px 45px #0b27302b;z-index:50}
@@ -12,6 +12,6 @@
 .site-header .language-panel a:focus-visible{outline:2px solid #a32130;outline-offset:2px}
 @media(prefers-reduced-transparency:reduce){.language-panel{background:#f8fafb;backdrop-filter:none}}
 @supports not (backdrop-filter:blur(10px)){.language-panel{background:#f8fafb}}
-@media(forced-colors:active){.site-header .language-trigger,.site-header.is-scrolled .language-trigger,.language-panel,.language-panel a:hover,.language-panel a[aria-current]{background:Canvas;color:CanvasText;border:1px solid CanvasText}.language-panel-title,.language-check{color:CanvasText}.site-header .language-panel a:focus-visible{outline-color:Highlight}}
+@media(forced-colors:active){.site-header .language-trigger,.site-header.is-scrolled .language-trigger,.language-panel{background:Canvas;color:CanvasText;border:1px solid CanvasText}.site-header .language-panel a{border:1px solid Canvas}.site-header .language-trigger:is(:hover,[aria-expanded=true]),.site-header.is-scrolled .language-trigger:is(:hover,[aria-expanded=true]),.site-header .language-panel a:is(:hover,[aria-current]){forced-color-adjust:none;background:Highlight;color:HighlightText;border:1px solid Highlight}.language-panel-title,.language-check{color:CanvasText}.language-panel a:is(:hover,[aria-current]) .language-check{color:HighlightText}.site-header .language-trigger:focus-visible,.site-header.is-scrolled .language-trigger:focus-visible{outline:2px solid Highlight;outline-offset:3px}.site-header .language-panel a:focus-visible{outline:2px solid Highlight;outline-offset:2px}}
 @media(prefers-reduced-motion:no-preference){.language-panel:not([hidden]){animation:language-panel-open var(--motion-t2,180ms) var(--motion-ease,ease-out) both}.language-chevron{transition:transform var(--motion-t2,180ms) var(--motion-ease,ease-out)}}
 @keyframes language-panel-open{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}

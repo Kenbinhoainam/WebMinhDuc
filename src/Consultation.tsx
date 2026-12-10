@@ -1,8 +1,8 @@
 import {useEffect, useRef, useState, type FormEvent} from 'react';
 import {CalendarDays, CheckCircle2} from 'lucide-react';
 import {Link} from 'react-router-dom';
-import {ContactForm} from './Contact';
-import {languageTags, useLocale} from './i18n';
+import {ContactForm} from './ContactForm';
+import {languageTags, useLocale, useTranslation} from './i18n';
 import {PageMasthead} from './PageMasthead';
 import './Consultation.css';
 
@@ -23,6 +23,7 @@ function readDate(value: string) {
 
 export default function ConsultationPage() {
   const locale = useLocale();
+  const t = useTranslation();
   const [stage, setStage] = useState<Stage>('choose');
   const [date, setDate] = useState(''), [time, setTime] = useState('');
   const [today, setToday] = useState(''), [error, setError] = useState<SelectionError>('');
@@ -68,7 +69,13 @@ export default function ConsultationPage() {
     <PageMasthead title="Chọn giờ tư vấn" description="Thử chọn thời gian trao đổi bằng dữ liệu mẫu. Trang này không tạo lịch hẹn."/>
     <div className="container consultation-layout">
       <ol className="consultation-progress" aria-label="Chọn giờ tư vấn">
-        <li aria-current={stage === 'choose' || stage === 'edit' ? 'step' : undefined}>Chọn ngày và giờ</li>
+        <li aria-current={stage === 'choose' || stage === 'edit' ? 'step' : undefined}>
+          {stage === 'details' ? (
+            <button type="button" className="consultation-step-btn" onClick={() => {setToday(localToday()); setStage('edit');}}>
+              Chọn ngày và giờ
+            </button>
+          ) : 'Chọn ngày và giờ'}
+        </li>
         <li aria-current={stage === 'details' ? 'step' : undefined}>Thông tin liên hệ</li>
       </ol>
       <div className="consultation-card">
@@ -81,10 +88,13 @@ export default function ConsultationPage() {
       </div> : <>
         {stage !== 'details' && <form noValidate className="consultation-choose" onSubmit={continueToContact}>
           <h2>Chọn ngày và giờ</h2>
-          <label htmlFor="consultation-date">Ngày tư vấn</label>
+          <label htmlFor="consultation-date">Ngày tư vấn <span className="mdv-required-star" aria-hidden="true">*</span></label>
           <input id="consultation-date" required ref={dateInput} className="consultation-date" type="date" min={today} value={date}
             onChange={e => {setDate(e.target.value); setError('');}} aria-invalid={error === 'date'}
-            aria-describedby={error === 'date' ? 'consultation-error' : undefined}/>
+            aria-describedby={error === 'date' ? 'consultation-error consultation-date-hint' : 'consultation-date-hint'}/>
+          <small id="consultation-date-hint" className="consultation-date-hint">
+            {t({vi: 'Chọn ngày từ hôm nay trở đi', en: 'Select today or a future date', zh: '请选择今天或之后日期', ko: '오늘 또는 이후 날짜를 선택하세요', ja: '本日以降の日付を選択してください'})}
+          </small>
           <fieldset aria-invalid={error === 'time'} aria-describedby={error === 'time' ? 'consultation-error' : undefined}>
             <legend>Giờ tư vấn</legend>
             <div className="consultation-times">{times.map((slot, index) => <label key={slot}>

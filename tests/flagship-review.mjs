@@ -78,25 +78,18 @@ try {
   await act(()=>document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true})));
   assert.ok(!document.querySelector('[role="dialog"]'));
  }
- let paused=true,plays=0;
- Object.defineProperty(window.HTMLMediaElement.prototype,'paused',{configurable:true,get(){return paused}});
- window.HTMLMediaElement.prototype.play=function(){paused=false;plays++;this.dispatchEvent(new Event('playing'));return Promise.resolve()};
- window.HTMLMediaElement.prototype.pause=function(){paused=true;this.dispatchEvent(new Event('pause'))};
  await act(()=>root.render(React.createElement(MemoryRouter,null,React.createElement(Hero))));
- const video=document.querySelector('video');assert.equal(video.getAttribute('src'),null);assert.equal(video.getAttribute('preload'),'none');
- const poster=document.querySelector('.hero-poster');assert.ok(poster,'an independent poster is present before video loading');
- assert.equal(document.querySelectorAll('.hero-poster').length,1);assert.equal(poster.getAttribute('src'),sitePath('/assets/minhduc-poster-1s.webp'));
- assert.equal(poster.getAttribute('alt'),'');assert.equal(poster.closest('.hero-media')?.getAttribute('aria-hidden'),'true');
- assert.equal(poster.getAttribute('fetchpriority'),'high');assert.notEqual(poster.getAttribute('loading'),'lazy');assert.equal(video.classList.contains('is-ready'),false);
+ assert.equal(document.querySelectorAll('.home-hero video').length,0,'Corporate Blue V6 Hero renders static architecture imagery without blocking video');
+ const heroPhoto=document.querySelector('.pub-hero-photo');assert.ok(heroPhoto,'an architecture backdrop image is present in Hero');
+ assert.equal(document.querySelectorAll('.pub-hero-photo').length,1);assert.equal(heroPhoto.getAttribute('src'),sitePath('/assets/minhduc-v6/home-hero-1376.webp'));
+ assert.equal(heroPhoto.getAttribute('alt'),'');assert.equal(heroPhoto.closest('.pub-hero-bg')?.getAttribute('aria-hidden'),'true');
+ assert.equal(heroPhoto.getAttribute('fetchpriority'),'high');assert.notEqual(heroPhoto.getAttribute('loading'),'lazy');
  assert.ok(!document.querySelector('.hero-bottom,.hero-caption,.scroll-hint'),'removed hero footer content must not return');
- const control=document.querySelector('.video-control');assert.equal(control.getAttribute('aria-label'),'Phát video giới thiệu');assert.equal(control.tabIndex,0,'keyboard motion control remains reachable');await click(control);assert.equal(control.getAttribute('aria-label'),'Tạm dừng video');await click(control);assert.equal(control.getAttribute('aria-label'),'Tiếp tục video');
- assert.equal(paused,true);
- await act(()=>new Promise(resolve=>setTimeout(resolve,1700)));
- assert.equal(paused,true,'quick manual play then pause must cancel pending autoplay');assert.equal(plays,1);
  // Compiled source guards for the reference header, not computed layout assertions.
  const builtHtml=await readFile('dist/index.html','utf8');
  const builtDocument=new window.DOMParser().parseFromString(builtHtml,'text/html');
- assert.ok([...builtDocument.querySelectorAll('link[rel="preload"][as="image"]')].some(link=>link.getAttribute('href')===poster.getAttribute('src')),'poster markup uses the same URL as the homepage preload');
+ const expectedPreloadHref=sitePath('/assets/minhduc-v6/home-hero-1376.avif');
+ assert.ok([...builtDocument.querySelectorAll('link[rel="preload"][as="image"]')].some(link=>link.getAttribute('href')===expectedPreloadHref),'desktop hero uses configured AVIF preload URL');
  const cssPath=builtDocument.querySelector('link[rel="stylesheet"]')?.getAttribute('href');
  assert.ok(cssPath?.startsWith(sitePath('/assets/')),'compiled entry stylesheet exists');
  const css=await readFile(`dist${outputPath(cssPath)}`,'utf8');

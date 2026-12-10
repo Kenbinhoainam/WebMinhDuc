@@ -1,5 +1,21 @@
 {
-  "video": "/WebMinhDuc/assets/minhduc-corporate-59381d80.mp4",
+  "video": "/WebMinhDuc/assets/hero/minhduc-hero-576p.mp4",
   "poster": "/WebMinhDuc/assets/minhduc-poster-1s.webp",
-  "webm": "/WebMinhDuc/assets/minhduc-corporate-1de77724.webm"
+  "webm": "/WebMinhDuc/assets/minhduc-corporate-1de77724.webm",
+  "mp4Sources": {
+    "576": "/WebMinhDuc/assets/hero/minhduc-hero-576p.mp4",
+    "480": "/WebMinhDuc/assets/hero/minhduc-hero-480p.mp4"
+  },
+  "posterSources": {
+    "avif": {
+      "640": "/WebMinhDuc/assets/minhduc-pub/hero-poster-640.avif",
+      "768": "/WebMinhDuc/assets/minhduc-pub/hero-poster-768.avif",
+      "1024": "/WebMinhDuc/assets/minhduc-pub/hero-poster-1024.avif"
+    },
+    "webp": {
+      "640": "/WebMinhDuc/assets/minhduc-pub/hero-poster-640.webp",
+      "768": "/WebMinhDuc/assets/minhduc-pub/hero-poster-768.webp",
+      "1024": "/WebMinhDuc/assets/minhduc-pub/hero-poster-1024.webp"
+    }
+  }
 }

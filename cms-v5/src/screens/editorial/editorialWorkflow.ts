@@ -166,6 +166,7 @@ export function buildPublishedSnapshot(
         categoryId: article.categoryId,
         categoryLabel: article.categoryLabel,
         tags: [...article.tags],
+        isFeatured: article.isFeatured ?? false,
         approvedTranslations: opts?.approvedTranslations ? { ...opts.approvedTranslations } : {},
         version,
         sourceVersion: version,

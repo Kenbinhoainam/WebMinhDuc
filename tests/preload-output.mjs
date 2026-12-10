@@ -1,17 +1,34 @@
-import {siteBase} from './pages-paths.mjs';
+import {siteBase, sitePath} from './pages-paths.mjs';
 import {existsSync} from 'node:fs';
 import {readFile} from 'node:fs/promises';
 import assert from 'node:assert/strict';
-const {poster:posterUrl}=JSON.parse(await readFile('src/hero-assets.json','utf8'));
-const escapedPoster=posterUrl.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+const desktopHeroPreloadUrl=sitePath('/assets/minhduc-v6/home-hero-1376.avif').replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+const mobileHeroPreloadUrl=sitePath('/assets/minhduc-v6/home-hero-mobile-640.avif').replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+const aboutHeroPreloadUrl=sitePath('/assets/minhduc-v6/about-reception-1024.avif').replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+const eduHeroPreloadUrl=sitePath('/assets/minhduc-v6/edu-facade-banner-1024.avif').replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+const beVietnamHref=sitePath('/assets/fonts/be-vietnam-pro-latin-400.woff2').replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+const montserratHref=sitePath('/assets/fonts/montserrat-latin-700.woff2').replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+const fontPreloadHref=sitePath('/assets/fonts/inter-latin-wght-normal.woff2').replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 for (const locale of ['', '/en', '/zh', '/ko', '/ja']) {
  const html=await readFile(`dist${locale}/index.html`,'utf8');
  const head=html.split('</head>')[0];
- const poster=new RegExp(`<link\\b(?=[^>]*\\brel="preload")(?=[^>]*\\bhref="${escapedPoster}")[^>]*>`,'gi');
- assert.equal([...html.matchAll(poster)].length,1,`${locale||'/'}: exactly one poster preload`);
- assert.equal([...head.matchAll(poster)].length,1,`${locale||'/'}: poster preload in head`);
- assert.match(head.match(poster)[0],/fetchpriority="high"/i,`${locale||'/'}: poster priority`);
+ const desktopHero=new RegExp(`<link\\b(?=[^>]*\\brel="preload")(?=[^>]*\\bas="image")(?=[^>]*\\bhref="${desktopHeroPreloadUrl}")[^>]*>`,'gi');
+ const mobileHero=new RegExp(`<link\\b(?=[^>]*\\brel="preload")(?=[^>]*\\bas="image")(?=[^>]*\\bhref="${mobileHeroPreloadUrl}")[^>]*>`,'gi');
+ assert.equal([...html.matchAll(desktopHero)].length,1,`${locale||'/'}: exactly one desktop hero-arch preload`);
+ assert.equal([...head.matchAll(desktopHero)].length,1,`${locale||'/'}: desktop hero-arch preload in head`);
+ assert.match(head.match(desktopHero)[0],/fetchpriority="high"/i,`${locale||'/'}: desktop hero priority`);
+ assert.equal([...html.matchAll(mobileHero)].length,1,`${locale||'/'}: exactly one mobile hero-arch preload`);
+ assert.match(head.match(mobileHero)[0],/media="\(max-width:\s*767px\)"/i,`${locale||'/'}: mobile hero media query`);
+ for (const [label, href] of [['Be Vietnam Pro', beVietnamHref], ['Montserrat', montserratHref], ['Inter', fontPreloadHref]]) {
+  const fontPreloads=[...head.matchAll(new RegExp(`<link\\b(?=[^>]*\\brel="preload")(?=[^>]*\\bas="font")(?=[^>]*\\bhref="${href}")[^>]*>`,'gi'))];
+  assert.equal(fontPreloads.length,1,`${locale||'/'}: exactly one ${label} latin font preload in head`);
+  assert.match(fontPreloads[0][0],/crossorigin/i,`${locale||'/'}: ${label} font preload includes crossorigin`);
+ }
  for(const n of [1,2,3,4])assert.doesNotMatch(html,new RegExp(`<link\\b(?=[^>]*\\brel="preload")(?=[^>]*\\bhref="[^"]*edge-${n}(?:-no-noise)?\\.png")[^>]*>`,'i'),`${locale||'/'}: decorative edge ${n} not preloaded`);
+ const aboutHead=(await readFile(`dist${locale}/about-us/index.html`,'utf8')).split('</head>')[0];
+ assert.ok(new RegExp(`<link\\b(?=[^>]*\\brel="preload")(?=[^>]*\\bas="image")(?=[^>]*\\bhref="${aboutHeroPreloadUrl}")[^>]*>`,'i').test(aboutHead),`${locale}/about-us: preloads about-reception AVIF`);
+ const eduHead=(await readFile(`dist${locale}/education/index.html`,'utf8')).split('</head>')[0];
+ assert.ok(new RegExp(`<link\\b(?=[^>]*\\brel="preload")(?=[^>]*\\bas="image")(?=[^>]*\\bhref="${eduHeroPreloadUrl}")[^>]*>`,'i').test(eduHead),`${locale}/education: preloads edu-facade-banner AVIF`);
 }
 console.log('PASS homepage preload output');
 const manifestPath=existsSync('dist/.vite/manifest.json')?'dist/.vite/manifest.json':'node_modules/.cache/vite-client-manifest.json';
@@ -28,6 +45,7 @@ for(const [entry,routes] of [
  ['src/pages/info/PartnersPage.tsx',['/partners']],
  ['src/EditorialPages.tsx',['/news','/news/ho-so-xin-viec','/events','/events/ngay-hoi-ket-noi-viec-lam','/privacy-policy','/terms-of-use']],
  ['src/JobsPages.tsx',['/careers','/jobs','/saved-jobs','/jobs/cong-nhan-lap-rap-bac-ninh']],
+ ['src/Contact.tsx',['/contact']],
  ['src/Consultation.tsx',['/consultation']],
  ['src/Education.tsx',['/education','/education/tu-xa-quan-tri']],
 ]) {

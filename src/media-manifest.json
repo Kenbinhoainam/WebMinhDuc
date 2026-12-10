@@ -50,8 +50,8 @@
     ]
   },
   "/WebMinhDuc/assets/minhduc-v16/team-yearend.webp": {
-    "width": 7728,
-    "height": 5152,
+    "width": 1600,
+    "height": 1066,
     "variants": [
       {
         "width": 480,
@@ -68,8 +68,8 @@
     ]
   },
   "/WebMinhDuc/assets/minhduc-v16/yearend-gifts.webp": {
-    "width": 7728,
-    "height": 5152,
+    "width": 1600,
+    "height": 1066,
     "variants": [
       {
         "width": 480,
@@ -86,8 +86,8 @@
     ]
   },
   "/WebMinhDuc/assets/minhduc-v16/culture-birthday.webp": {
-    "width": 4000,
-    "height": 1868,
+    "width": 1600,
+    "height": 748,
     "variants": [
       {
         "width": 480,
@@ -104,8 +104,8 @@
     ]
   },
   "/WebMinhDuc/assets/minhduc-v16/recruitment-field.webp": {
-    "width": 3000,
-    "height": 4000,
+    "width": 1600,
+    "height": 2134,
     "variants": [
       {
         "width": 480,
@@ -122,8 +122,8 @@
     ]
   },
   "/WebMinhDuc/assets/minhduc-v16/recruitment-event.webp": {
-    "width": 2560,
-    "height": 1706,
+    "width": 1600,
+    "height": 1066,
     "variants": [
       {
         "width": 480,
@@ -140,8 +140,8 @@
     ]
   },
   "/WebMinhDuc/assets/minhduc-v16/community.webp": {
-    "width": 2560,
-    "height": 1920,
+    "width": 1600,
+    "height": 1200,
     "variants": [
       {
         "width": 480,
@@ -158,8 +158,8 @@
     ]
   },
   "/WebMinhDuc/assets/minhduc-v18/industrial-campus.webp": {
-    "width": 1672,
-    "height": 941,
+    "width": 1600,
+    "height": 900,
     "variants": [
       {
         "width": 480,
@@ -176,8 +176,8 @@
     ]
   },
   "/WebMinhDuc/assets/minhduc-v18/learning-space.webp": {
-    "width": 1672,
-    "height": 941,
+    "width": 1600,
+    "height": 900,
     "variants": [
       {
         "width": 480,
@@ -194,8 +194,8 @@
     ]
   },
   "/WebMinhDuc/assets/minhduc-v18/about-team.webp": {
-    "width": 4000,
-    "height": 1868,
+    "width": 1600,
+    "height": 748,
     "variants": [
       {
         "width": 480,
@@ -212,8 +212,8 @@
     ]
   },
   "/WebMinhDuc/assets/minhduc-v18/contact-team.webp": {
-    "width": 3000,
-    "height": 4000,
+    "width": 1600,
+    "height": 2134,
     "variants": [
       {
         "width": 480,
@@ -230,8 +230,8 @@
     ]
   },
   "/WebMinhDuc/assets/minhduc-v18/field-team.webp": {
-    "width": 3840,
-    "height": 2160,
+    "width": 1600,
+    "height": 900,
     "variants": [
       {
         "width": 480,
@@ -248,8 +248,8 @@
     ]
   },
   "/WebMinhDuc/assets/minhduc-v18/birthday-gifts.webp": {
-    "width": 4000,
-    "height": 1868,
+    "width": 1600,
+    "height": 748,
     "variants": [
       {
         "width": 480,
@@ -266,8 +266,8 @@
     ]
   },
   "/WebMinhDuc/assets/minhduc-v18/red-gifts.webp": {
-    "width": 4000,
-    "height": 1868,
+    "width": 1600,
+    "height": 748,
     "variants": [
       {
         "width": 480,
@@ -284,8 +284,8 @@
     ]
   },
   "/WebMinhDuc/assets/minhduc-v18/event-hall.webp": {
-    "width": 2560,
-    "height": 1920,
+    "width": 1600,
+    "height": 1200,
     "variants": [
       {
         "width": 480,
@@ -418,6 +418,52 @@
       {
         "width": 480,
         "src": "/WebMinhDuc/assets/minhduc-r2/leader-do-thi-thu.webp"
+      }
+    ]
+  },
+  "/WebMinhDuc/assets/editorial/business-team.webp": {
+    "width": 960,
+    "height": 780,
+    "variants": [
+      {
+        "width": 480,
+        "src": "/WebMinhDuc/optimized/assets/editorial/business-team-480.webp"
+      },
+      {
+        "width": 960,
+        "src": "/WebMinhDuc/assets/editorial/business-team.webp"
+      }
+    ]
+  },
+  "/WebMinhDuc/assets/editorial/admissions-seminar.webp": {
+    "width": 960,
+    "height": 788,
+    "variants": [
+      {
+        "width": 480,
+        "src": "/WebMinhDuc/optimized/assets/editorial/admissions-seminar-480.webp"
+      },
+      {
+        "width": 960,
+        "src": "/WebMinhDuc/assets/editorial/admissions-seminar.webp"
+      }
+    ]
+  },
+  "/WebMinhDuc/assets/minhduc-v6/news-gifts-clean.webp": {
+    "width": 1184,
+    "height": 748,
+    "variants": [
+      {
+        "width": 480,
+        "src": "/WebMinhDuc/assets/minhduc-v6/news-gifts-clean-480.webp"
+      },
+      {
+        "width": 960,
+        "src": "/WebMinhDuc/assets/minhduc-v6/news-gifts-clean-960.webp"
+      },
+      {
+        "width": 1184,
+        "src": "/WebMinhDuc/assets/minhduc-v6/news-gifts-clean.webp"
       }
     ]
   }

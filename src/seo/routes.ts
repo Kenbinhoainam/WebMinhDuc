@@ -25,7 +25,7 @@ export const pages:Page[] = [
  page('/careers','Gia nhập Minh Đức','Khám phá môi trường làm việc và các cơ hội nội bộ minh họa tại Minh Đức.'),
  page('/news','Tin tức và cẩm nang','Đọc những gợi ý về tìm việc, tuyển dụng và nhân sự dành cho người lao động và doanh nghiệp.'),
  ...articles.map(article=>page(articleHref(article.slug),article.seo?.title ?? article.title,article.seo?.description ?? article.excerpt)),
- page('/events','Sự kiện','Khám phá các chương trình kết nối việc làm và trao đổi nhân lực minh họa của Minh Đức.'),
+ page('/events','Hoạt động của Minh Đức Vina','Cập nhật hoạt động văn hóa, kết nối nhân sự và đồng hành cùng doanh nghiệp của Minh Đức Vina.'),
  ...[['ngay-hoi-ket-noi-viec-lam','Ngày hội kết nối việc làm'],['toa-dam-ke-hoach-nhan-luc','Trao đổi kế hoạch nhân lực'],['hanh-trang-tim-viec','Hành trang tìm việc']].map(([slug,title])=>page('/events/'+slug,title,`Tìm hiểu nội dung chương trình minh họa ${title.toLowerCase()} cùng Minh Đức.`)),
  page('/partners','Đối tác','Tìm hiểu về kết nối và định hướng đồng hành cùng đối tác của Minh Đức.'),
  page('/education','Tuyển sinh','Tìm hiểu các chương trình học từ xa và chính quy cùng quy trình đăng ký minh họa.'),

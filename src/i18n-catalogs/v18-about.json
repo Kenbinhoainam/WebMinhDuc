@@ -120,10 +120,10 @@
     "ja": "会議室で話し合うミンドゥックのチーム"
   },
   "Đồng hành": {
-    "en": "Guidance",
-    "zh": "同行",
+    "en": "Companionship",
+    "zh": "携手同行",
     "ko": "동행",
-    "ja": "サポート"
+    "ja": "伴走"
   },
   "Người tư vấn cùng người tìm việc rà lại thông tin vị trí và các giấy tờ cần chuẩn bị cho buổi trao đổi.": {
     "en": "Advisers and jobseekers review the role and the documents to prepare for their conversation.",
@@ -365,12 +365,6 @@
     "ko": "하이퐁 지사",
     "ja": "ハイフォン支社"
   },
-  "Ông Hoàng Văn Trưởng": {
-    "en": "Mr. Hoàng Văn Trưởng",
-    "zh": "黄文长先生 (Hoàng Văn Trưởng)",
-    "ko": "호앙 반 쯔엉 (Hoàng Văn Trưởng)",
-    "ja": "ホアン・ヴァン・チュオン (Hoàng Văn Trưởng)"
-  },
   "Giám đốc Chi nhánh Quảng Ninh": {
     "en": "Director, Quảng Ninh Branch",
     "zh": "广宁分公司总监",
@@ -413,12 +407,6 @@
     "ko": "도 티 투 — 하이퐁 지사장(구 하이즈엉) 인물 사진",
     "ja": "ドー・ティ・トゥ — ハイフォン支社長（旧ハイズオン）のポートレート"
   },
-  "Chân dung ông Hoàng Văn Trưởng — Giám đốc Chi nhánh Quảng Ninh": {
-    "en": "Portrait of Mr. Hoàng Văn Trưởng — Director of Quảng Ninh Branch",
-    "zh": "黄文长先生肖像 — 广宁分公司总监",
-    "ko": "호앙 반 쯔엉 — 꽝닌 지사장 인물 사진",
-    "ja": "ホアン・ヴァン・チュオン — クアンニン支社長のポートレート"
-  },
   "Tập thể Công ty TNHH Nhân lực Minh Đức Vina trong buổi gặp gỡ cuối năm": {
     "en": "Minh Đức Vina team at the year-end gathering",
     "zh": "明德维纳人力资源有限公司团队年终聚会合影",
@@ -442,5 +430,773 @@
     "zh": "明德维纳企业实力简介中展示的代表性合作单位。",
     "ko": "Minh Đức Vina 회사 소개서에 안내된 주요 파트너 기업입니다.",
     "ja": "Minh Đức Vina の会社案内に掲載されている主なパートナー企業です。"
+  },
+  "Thư ngỏ": {
+    "en": "Open Letter",
+    "zh": "致客户与合作伙伴的公开信",
+    "ko": "인사말",
+    "ja": "ごあいさつ"
+  },
+  "Tầm nhìn & Sứ mệnh": {
+    "en": "Vision & Mission",
+    "zh": "愿景与使命",
+    "ko": "비전 및 미션",
+    "ja": "ビジョンとミッション"
+  },
+  "Lịch sử hình thành": {
+    "en": "Our Journey",
+    "zh": "发展历程",
+    "ko": "연혁 및 발전 과정",
+    "ja": "沿革・歩み"
+  },
+  "Giá trị cốt lõi": {
+    "en": "Core Values",
+    "zh": "核心价值观",
+    "ko": "핵심 가치",
+    "ja": "コアバリュー"
+  },
+  "Đội ngũ lãnh đạo": {
+    "en": "Leadership Team",
+    "zh": "领导团队",
+    "ko": "경영진 소개",
+    "ja": "経営陣紹介"
+  },
+  "Chứng nhận & Thành tựu": {
+    "en": "Certifications & Achievements",
+    "zh": "资质认证与成果",
+    "ko": "인증 및 성과",
+    "ja": "認証・実績"
+  },
+  "Đồng hành cùng doanh nghiệp trong tuyển dụng, cung ứng và quản lý nguồn nhân lực — nhanh chóng, chuyên nghiệp và bền vững.": {
+    "en": "Partnering with enterprises in recruitment, staffing supply, and workforce management — fast, professional, and sustainable.",
+    "zh": "携手企业在招聘、人力供应与人力资源管理领域协同前行——快速、专业、可持续。",
+    "ko": "채용, 인력 공급 및 인력 관리 분야에서 기업과 함께합니다 — 신속하고 전문적이며 지속 가능한 파트너십.",
+    "ja": "採用・人材供給・労務管理を通じて企業を支援します — 迅速・専門的・持続可能なパートナーシップ。"
+  },
+  "Từ các điểm kết nối tại Bắc Ninh và Quảng Ninh, Minh Đức cùng nhà máy làm rõ vị trí, ca làm và kỹ năng cần tuyển để tìm người phù hợp.": {
+    "en": "From our hubs in Bắc Ninh and Quảng Ninh, Minh Đức works closely with factories to clarify positions, shifts, and required skills before matching suitable workers.",
+    "zh": "依托北宁和广宁的联络网点，明德与工厂共同明确岗位职责、班次与技能要求，精准匹配合适员工。",
+    "ko": "박닌과 꽝닌의 거점을 통해 민득은 공장과 함께 직무, 교대 근무, 필요 역량을 명확히 확인하여 적합한 인재를 연결합니다.",
+    "ja": "バクニンとクアンニンの拠点を起点に、ミンドゥックは工場とともに職種・シフト・必要スキルを確認し、適材を紹介します。"
+  },
+  "THƯ NGỎ": {
+    "en": "OPEN LETTER",
+    "zh": "公开信",
+    "ko": "인사말",
+    "ja": "ごあいさつ"
+  },
+  "Kính gửi Quý Khách hàng và Quý Đối tác,": {
+    "en": "Dear Valued Clients and Partners,",
+    "zh": "尊敬的各位客户与合作伙伴：",
+    "ko": "존경하는 고객 및 파트너 여러분께,",
+    "ja": "お客様・お取引先様各位"
+  },
+  "Lời đầu tiên, thay mặt Công ty TNHH Nhân lực Minh Đức Vina, chúng tôi xin gửi tới Quý Khách hàng và Quý Đối tác lời chào trân trọng cùng lời chúc sức khỏe, an khang và thịnh vượng.": {
+    "en": "On behalf of Minh Đức Vina Human Resources Company Limited, we extend our warmest greetings and sincere wishes for your health, stability, and continued prosperity.",
+    "zh": "首先，谨代表明德Vina人力资源有限公司，向各位客户与合作伙伴致以最诚挚的问候，祝愿贵司健康、安康、繁荣兴旺。",
+    "ko": "먼저 민득비나 인력주식회사(유)를 대표하여 고객 및 파트너 여러분께 깊은 감사와 함께 건강과 번영을 기원하는 인사를 올립니다.",
+    "ja": "平素は格別のご高配を賜り、厚く御礼申し上げます。ミンドゥック・ビナ人材有限会社を代表し、皆様のご健勝とご発展を心よりお祈り申し上げます。"
+  },
+  "Với vai trò là cầu nối tin cậy giữa doanh nghiệp sản xuất, doanh nghiệp FDI và người lao động tại Bắc Ninh, Hải Phòng, Quảng Ninh cùng các khu công nghiệp phía Bắc, Minh Đức Vina luôn lắng nghe bài toán vận hành thực tế của từng nhà máy để đề xuất phương án nhân sự phù hợp.": {
+    "en": "Serving as a trusted bridge between manufacturing plants, FDI enterprises, and workers across Bắc Ninh, Hải Phòng, Quảng Ninh, and northern industrial parks, Minh Đức Vina listens closely to each factory’s real operational challenges to propose well-fitted staffing solutions.",
+    "zh": "作为北宁、海防、广宁及越南北部各大工业区制造企业、外资企业与劳动者之间值得信赖的桥梁，明德Vina始终倾听每家工厂的实际运营需求，提出切实契合的人力配置方案。",
+    "ko": "박닌, 하이퐁, 꽝닌 및 북부 산업단지의 제조 기업·외국인투자기업과 근로자를 잇는 신뢰의 가교로서, 민득비나는 각 공장의 실제 운영 과제를 경청하여 맞춤형 인력 방안을 제안합니다.",
+    "ja": "バクニン、ハイフォン、クアンニンをはじめ北部工業団地の製造企業・FDI企業と働き手を結ぶ信頼の架け橋として、各工場の実務課題に耳を傾け最適な人材プランをご提案しています。"
+  },
+  "Thấu hiểu rằng nhân sự là nguồn lực cốt lõi quyết định sự ổn định của dây chuyền sản xuất, chúng tôi kiên định với triết lý": {
+    "en": "Understanding that people are the core resource determining production stability, we stay committed to the philosophy",
+    "zh": "深知人力资源是决定生产线稳定的核心要素，我们始终秉持",
+    "ko": "인력이 생산라인의 안정을 좌우하는 핵심 자원임을 깊이 이해하며, 저희는",
+    "ja": "人材こそが生産ラインの安定を支える中核資源であると深く理解し、私たちは"
+  },
+  "“Nhân lực là tài sản”": {
+    "en": "“People are an asset”",
+    "zh": "“人力即资产”",
+    "ko": "“인력이 곧 자산입니다”",
+    "ja": "「人材は資産」"
+  },
+  "— giữ vững sự minh bạch, tận tâm trong hỗ trợ và trách nhiệm trong từng kết nối.": {
+    "en": "— upholding transparency, dedicated support, and accountability in every placement.",
+    "zh": "的理念——在每一次对接中坚守透明、尽心服务与高度责任感。",
+    "ko": "라는 철학 아래 모든 연결에서 투명성, 헌신적인 지원, 책임감을 지킵니다.",
+    "ja": "という理念のもと、すべてのつながりにおいて透明性・誠実な支援・責任ある対応を貫きます。"
+  },
+  "Rất hân hạnh được đồng hành và kiến tạo giá trị bền vững cùng Quý Khách hàng và Quý Đối tác.": {
+    "en": "It is our honor to partner with you and build lasting, sustainable value together.",
+    "zh": "我们深感荣幸能与各位客户及合作伙伴同行，共同创造可持续发展的长远价值。",
+    "ko": "고객 및 파트너 여러분과 함께 지속 가능한 가치를 만들어 갈 수 있어 영광입니다.",
+    "ja": "お客様・お取引先様とともに、持続的な価値を共創してまいります。"
+  },
+  "Trân trọng.": {
+    "en": "Sincerely,",
+    "zh": "此致敬礼。",
+    "ko": "감사합니다.",
+    "ja": "敬具"
+  },
+  "Trân trọng,": {
+    "en": "Sincerely,",
+    "zh": "此致敬礼，",
+    "ko": "감사합니다,",
+    "ja": "敬具"
+  },
+  "Đại diện Công ty TNHH Nhân lực Minh Đức Vina": {
+    "en": "Representative of Minh Đức Vina Human Resources Co., Ltd.",
+    "zh": "明德Vina人力资源有限公司代表",
+    "ko": "민득비나 인력 유한책임회사 대표",
+    "ja": "ミンドゥック・ビナ人材有限会社 代表"
+  },
+  "Ông Hà Ngọc Trung — Chủ tịch HĐTV kiêm Giám đốc điều hành": {
+    "en": "Mr. Hà Ngọc Trung — Chairman of the Members' Council & CEO",
+    "zh": "河玉忠先生 — 董事会主席兼首席执行官",
+    "ko": "하응옥쭝 대표이사 — 사원총회 의장 겸 CEO",
+    "ja": "ハ・ゴック・チュン氏 — 社員総会議長兼CEO"
+  },
+  "Chân dung đại diện ban lãnh đạo Công ty TNHH Nhân lực Minh Đức Vina": {
+    "en": "Leadership representative portrait of Minh Đức Vina Human Resources Co., Ltd.",
+    "zh": "明德Vina人力资源有限公司管理层代表肖像",
+    "ko": "민득비나 인력 유한책임회사 경영진 대표 프로필 사진",
+    "ja": "ミンドゥック・ビナ人材有限会社 経営陣代表のポートレート"
+  },
+  "Chặng đường phát triển": {
+    "en": "Development Milestones",
+    "zh": "发展阶段",
+    "ko": "성장 여정",
+    "ja": "発展の歩み"
+  },
+  "LỊCH SỬ HÌNH THÀNH": {
+    "en": "CORPORATE HISTORY",
+    "zh": "发展历程",
+    "ko": "기업 연혁",
+    "ja": "沿革"
+  },
+  "Từ việc lắng nghe nhu cầu tuyển dụng tại cơ sở đến xây dựng hệ sinh thái giải pháp nhân lực cho nhà máy phía Bắc.": {
+    "en": "From listening to local hiring needs to building a comprehensive workforce ecosystem for northern factories.",
+    "zh": "从倾听一线招聘需求起步，逐步构建服务北部工厂的综合人力资源解决方案体系。",
+    "ko": "현장의 채용 수요를 경청하는 것에서 시작해 북부 공장을 위한 종합 인력 솔루션 생태계를 구축하기까지.",
+    "ja": "現場の採用課題への傾聴から、北部工場向けの総合人材ソリューション体制の構築まで。"
+  },
+  "Các giai đoạn phát triển": {
+    "en": "Development Stages",
+    "zh": "发展阶段列表",
+    "ko": "발전 단계",
+    "ja": "発展ステージ"
+  },
+  "Giai đoạn 01": {
+    "en": "Stage 01",
+    "zh": "第一阶段",
+    "ko": "1단계",
+    "ja": "ステージ 01"
+  },
+  "Giai đoạn 02": {
+    "en": "Stage 02",
+    "zh": "第二阶段",
+    "ko": "2단계",
+    "ja": "ステージ 02"
+  },
+  "Giai đoạn 03": {
+    "en": "Stage 03",
+    "zh": "第三阶段",
+    "ko": "3단계",
+    "ja": "ステージ 03"
+  },
+  "Giai đoạn 04": {
+    "en": "Stage 04",
+    "zh": "第四阶段",
+    "ko": "4단계",
+    "ja": "ステージ 04"
+  },
+  "Khởi đầu kết nối": {
+    "en": "Initial Connection",
+    "zh": "建立连接起点",
+    "ko": "연결의 시작",
+    "ja": "つながりの原点"
+  },
+  "Khởi đầu từ kết nối trực tiếp": {
+    "en": "Starting with Direct Local Connections",
+    "zh": "从一线直接对接起步",
+    "ko": "현장 직접 연결에서 출발",
+    "ja": "現場との直接連携から出発"
+  },
+  "Tiếp nhận nhu cầu tìm việc và tuyển dụng tại Bắc Ninh, làm rõ vị trí và điều kiện để hai bên có cơ sở trao đổi.": {
+    "en": "Receiving hiring and job-seeking requests in Bắc Ninh while clarifying roles and working terms upfront.",
+    "zh": "在北宁受理用工与求职需求，明确岗位与条件，为供需双方搭建沟通基础。",
+    "ko": "박닌 지역 구인·구직 수요를 접수하고 직무와 근무 조건을 명확히 정리하여 소통 기반을 마련했습니다.",
+    "ja": "バクニンでの採用・求職ニーズを受け、職種と労働条件を明確化して双方の対話を支えました。"
+  },
+  "Doanh nghiệp mô tả vị trí, ca làm và nơi làm việc. Người lao động có thể hỏi kỹ về từng điều kiện trước khi quyết định nhận việc.": {
+    "en": "Employers outline positions, shift schedules, and plant locations so workers can verify every term before accepting.",
+    "zh": "企业详细说明岗位、班次与工作地点，劳动者可在上岗前充分确认各项条件。",
+    "ko": "기업이 직무, 교대 일정, 근무지를 상세히 안내하고 근로자는 입사 결정 전 조건을 꼼꼼히 확인할 수 있습니다.",
+    "ja": "企業が職種・シフト・勤務地を明示し、求職者は就業前に条件を十分確認できます。"
+  },
+  "Chuẩn hóa quy trình": {
+    "en": "Process Standardization",
+    "zh": "流程标准化",
+    "ko": "프로세스 표준화",
+    "ja": "プロセスの標準化"
+  },
+  "Chuẩn hóa quy trình đồng hành": {
+    "en": "Standardized Onboarding & Support",
+    "zh": "规范化入职与全程陪伴流程",
+    "ko": "표준화된 동행 프로세스 구축",
+    "ja": "標準化された伴走サポート体制"
+  },
+  "Hướng dẫn người lao động chuẩn bị hồ sơ, kiểm tra thông tin công việc và đồng hành trong suốt quá trình nhận ca.": {
+    "en": "Guiding applicants on required documents, job verification, and ongoing support through shift onboarding.",
+    "zh": "指导劳动者准备入职材料、核对岗位信息，并在上岗及适应期间持续提供协助。",
+    "ko": "근로자의 서류 준비와 직무 정보 확인을 안내하고 교대 배치 과정 전반을 함께합니다.",
+    "ja": "応募書類の準備や業務内容の確認を案内し、シフト配属まで継続的にサポートします。"
+  },
+  "Đội ngũ tư vấn cùng người tìm việc rà soát quy trình tiếp nhận, lịch đào tạo an toàn và các bước phối hợp tại xưởng.": {
+    "en": "Consultants review onboarding procedures, safety training schedules, and floor coordination together with workers.",
+    "zh": "顾问团队与求职者一同核对入职流程、安全培训安排及车间协调事项。",
+    "ko": "상담팀이 구직자와 함께 입사 절차, 안전 교육 일정, 현장 협업 단계를 사전 점검합니다.",
+    "ja": "コンサルタントが求職者とともに受入フローや安全教育スケジュールを確認します。"
+  },
+  "Mở rộng khu công nghiệp": {
+    "en": "Industrial Park Expansion",
+    "zh": "拓展重点工业区",
+    "ko": "산업단지 네트워크 확장",
+    "ja": "工業団地ネットワーク拡大"
+  },
+  "Mở rộng mạng lưới khu công nghiệp": {
+    "en": "Expanding Northern Industrial Park Coverage",
+    "zh": "拓展海防与广宁工业区服务网络",
+    "ko": "하이퐁·꽝닌 산업단지 거점 확대",
+    "ja": "ハイフォン・クアンニン工業団地網の拡大"
+  },
+  "Phát triển điều phối nhân lực tại Hải Phòng và Quảng Ninh, đáp ứng nhu cầu nhân sự sản xuất của nhiều nhà máy FDI.": {
+    "en": "Scaling workforce coordination across Hải Phòng and Quảng Ninh to serve growing FDI manufacturing demand.",
+    "zh": "在海防与广宁拓展人力调配网络，满足多家外资制造工厂的用工需求。",
+    "ko": "하이퐁과 꽝닌으로 인력 조율 거점을 넓혀 다양한 FDI 제조 공장의 생산 인력 수요에 대응합니다.",
+    "ja": "ハイフォン・クアンニンへ人材調整網を広げ、FDI製造工場の生産人員ニーズに対応しています。"
+  },
+  "Các chi nhánh địa bàn chủ động khảo sát hiện trường, phối hợp tuyển dụng theo đợt và duy trì đầu mối hỗ trợ ngay gần khu công nghiệp.": {
+    "en": "Local branches conduct on-site surveys, coordinate batch recruitment, and maintain support desks near industrial zones.",
+    "zh": "各地方分公司深入开展现场调研、组织分批招聘，并在工业区周边常设服务对接点。",
+    "ko": "지역 지사가 직접 현장 실사를 진행하고 기수별 채용을 조율하며 산업단지 인근에서 상시 지원합니다.",
+    "ja": "各地拠点が現場調査や募集連携を行い、工業団地近郊で常時支援体制を維持しています。"
+  },
+  "Hệ sinh thái nhân lực": {
+    "en": "Workforce Ecosystem",
+    "zh": "综合人力生态",
+    "ko": "종합 인력 생태계",
+    "ja": "人材エコシステム"
+  },
+  "Hệ sinh thái nhân lực toàn diện": {
+    "en": "Integrated Workforce Solutions Ecosystem",
+    "zh": "全方位人力资源解决方案体系",
+    "ko": "통합 인력 솔루션 생태계",
+    "ja": "総合人材ソリューション体制"
+  },
+  "Kết nối cung ứng lao động, cho thuê lại lao động, headhunt kỹ thuật, tuyển sinh cao đẳng – đại học và tư vấn nhân sự.": {
+    "en": "Integrating labor supply, labor leasing, technical headhunting, college/university admissions, and HR consulting.",
+    "zh": "整合劳务供应、劳务派遣、技术猎头、高校联合招生及人力资源管理咨询服务。",
+    "ko": "인력 공급, 인력 파견, 기술직 헤드헌팅, 대학·전문대 입학 연계 및 인사 컨설팅을 통합 제공합니다.",
+    "ja": "人材供給・派遣、技術職ヘッドハント、大学・短大進学支援、人事コンサルティングを統合提供しています。"
+  },
+  "Khi bài toán nhân lực thay đổi theo mùa vụ hoặc kế hoạch mở rộng dây chuyền, doanh nghiệp có thể lựa chọn phương án phù hợp trên cùng một đầu mối.": {
+    "en": "As staffing needs shift with seasonality or production-line expansion, companies can adjust solutions through one point of contact.",
+    "zh": "随着季节性波动或产线扩建带来的用工变化，企业可通过单一服务窗口灵活选用匹配方案。",
+    "ko": "계절성 수요나 생산라인 증설에 따라 인력 과제가 달라져도 단일 창구에서 최적의 방안을 선택할 수 있습니다.",
+    "ja": "季節変動や生産ライン増設に応じて課題が変わっても、単一窓口で最適なプランを選べます。"
+  },
+  "Xem chi tiết giai đoạn": {
+    "en": "View stage details",
+    "zh": "查看阶段详情",
+    "ko": "단계 상세 보기",
+    "ja": "ステージ詳細を見る"
+  },
+  "Các mốc năm cụ thể đang chờ PO xác nhận theo hồ sơ pháp lý chính thức.": {
+    "en": "Exact historical year markers are pending Product Owner confirmation against official corporate records.",
+    "zh": "具体年份节点将待产品负责人（PO）根据官方备案核实后正式标注。",
+    "ko": "구체적인 연도 표기는 공식 법인 기록에 기반해 PO 최종 확인 후 반영 예정입니다.",
+    "ja": "具体的な年号表記は公式記録に基づくPO確認後に確定予定です。"
+  },
+  "TẦM NHÌN": {
+    "en": "VISION",
+    "zh": "企业愿景",
+    "ko": "비전",
+    "ja": "ビジョン"
+  },
+  "Trở thành đối tác nhân lực tin cậy hàng đầu của các doanh nghiệp sản xuất và FDI tại Việt Nam, được khách hàng đánh giá cao bởi chất lượng phục vụ tận tâm và đồng thời tạo dựng cơ hội việc làm bền vững, ổn định cho người lao động.": {
+    "en": "To become a premier trusted workforce partner for manufacturing and FDI enterprises in Vietnam — recognized for dedicated service quality while creating stable, sustainable employment opportunities for workers.",
+    "zh": "成为越南制造企业及外商投资企业（FDI）信赖的一流人力资源合作伙伴，以用心的服务品质赢得客户认可，同时为劳动者创造稳定且可持续的就业机会。",
+    "ko": "베트남 제조 및 FDI 기업이 가장 신뢰하는 인력 파트너로 자리매김하며, 세심한 서비스 품질로 인정받고 근로자에게 안정적이고 지속 가능한 일자리를 제공합니다.",
+    "ja": "ベトナムの製造企業・FDI企業から厚く信頼される人材パートナーとなり、誠実なサービス品質で評価されるとともに、働き手に安定した雇用の機会を創出します。"
+  },
+  "Đội ngũ tư vấn Minh Đức Vina trao đổi phương án nhân sự cùng doanh nghiệp": {
+    "en": "Minh Đức Vina consultants discussing staffing solutions with corporate clients",
+    "zh": "明德Vina顾问团队与企业洽谈人力资源方案",
+    "ko": "기업 고객과 인력 방안을 논의하는 민득비나 컨설팅 팀",
+    "ja": "企業担当者様と人材プランを協議するミンドゥック・ビナのスタッフ"
+  },
+  "Nhân sự Minh Đức Vina hướng dẫn người lao động tại thực địa": {
+    "en": "Minh Đức Vina staff assisting workers on-site",
+    "zh": "明德Vina工作人员在现场为劳动者提供指引",
+    "ko": "현장에서 근로자를 안내하는 민득비나 스태프",
+    "ja": "現場で働き手をサポートするミンドゥック・ビナのスタッフ"
+  },
+  "Đội ngũ Minh Đức Vina trao đổi triển khai giải pháp nhân lực": {
+    "en": "Minh Đức Vina team coordinating workforce solutions",
+    "zh": "明德Vina团队协同推进人力资源解决方案",
+    "ko": "인력 솔루션 실행을 논의하는 민득비나 팀",
+    "ja": "人材ソリューションの展開を協議するミンドゥック・ビナのチーム"
+  },
+  "SỨ MỆNH": {
+    "en": "MISSION",
+    "zh": "企业使命",
+    "ko": "미션",
+    "ja": "ミッション"
+  },
+  "Với khách hàng": {
+    "en": "For Clients",
+    "zh": "对客户",
+    "ko": "고객을 위해",
+    "ja": "お客様へ"
+  },
+  "Cung ứng nhân lực kịp thời, đúng yêu cầu ca làm và vị trí, giúp doanh nghiệp ổn định vận hành sản xuất.": {
+    "en": "Supplying qualified workers on schedule and matched to shift and role requirements so plants maintain steady production.",
+    "zh": "按时精准提供符合班次与岗位要求的人力资源，助力企业保持生产稳定运行。",
+    "ko": "교대 시간과 직무 요건에 맞는 인력을 적시에 공급하여 기업의 안정적인 생산 운영을 지원합니다.",
+    "ja": "シフトや職務要件に合った人材をタイムリーに供給し、企業の安定稼働を支えます。"
+  },
+  "Với người lao động": {
+    "en": "For Workers",
+    "zh": "对劳动者",
+    "ko": "근로자를 위해",
+    "ja": "働き手へ"
+  },
+  "Kết nối cơ hội việc làm minh bạch, đồng hành từ bước hướng dẫn hồ sơ đến khi ổn định công việc.": {
+    "en": "Connecting workers to transparent job opportunities with clear guidance from application paperwork through steady onboarding.",
+    "zh": "提供透明清晰的就业机会，从材料准备指导到平稳适应岗位全程贴心陪伴。",
+    "ko": "투명한 일자리를 연결하고 서류 안내부터 안정적인 근무 정착까지 동행합니다.",
+    "ja": "透明性の高い求人をつなぎ、応募書類の案内から職場定着まで寄り添います。"
+  },
+  "Với xã hội": {
+    "en": "For Society",
+    "zh": "对社会",
+    "ko": "사회를 위해",
+    "ja": "社会へ"
+  },
+  "Góp phần xây dựng môi trường lao động chuyên nghiệp, văn minh và phát triển nguồn nhân lực bền vững.": {
+    "en": "Contributing to a professional, respectful labor ecosystem and long-term workforce development.",
+    "zh": "助力构建专业、文明的用工环境，推动人力资源的可持续发展。",
+    "ko": "전문적이고 건강한 노동 환경 조성과 지속 가능한 인적 자원 발전에 기여합니다.",
+    "ja": "専門的で公正な労働環境の構築と、持続可能な人材育成に貢献します。"
+  },
+  "GIÁ TRỊ CỐT LÕI": {
+    "en": "CORE VALUES",
+    "zh": "核心价值观",
+    "ko": "핵심 가치",
+    "ja": "コアバリュー"
+  },
+  "Tận tâm": {
+    "en": "Dedication",
+    "zh": "尽心尽责",
+    "ko": "헌신",
+    "ja": "誠実・献身"
+  },
+  "Chuyên nghiệp": {
+    "en": "Professionalism",
+    "zh": "专业规范",
+    "ko": "전문성",
+    "ja": "プロフェッショナリズム"
+  },
+  "Năng động": {
+    "en": "Dynamism",
+    "zh": "活力敏捷",
+    "ko": "역동성",
+    "ja": "機動力"
+  },
+  "Bền vững": {
+    "en": "Sustainability",
+    "zh": "可持续性",
+    "ko": "지속가능성",
+    "ja": "持続可能性"
+  },
+  "Lắng nghe thấu đáo, trách nhiệm trong từng kết nối": {
+    "en": "Attentive listening and responsibility in every placement",
+    "zh": "认真倾听需求，对每一次人岗对接负责到底",
+    "ko": "깊이 경청하고 모든 연결에 끝까지 책임을 다합니다",
+    "ja": "丁寧に耳を傾け、一つひとつのご縁に責任を持ちます"
+  },
+  "Quy trình rõ ràng, chuẩn mực và đúng cam kết": {
+    "en": "Clear, standardized processes and dependable delivery",
+    "zh": "流程规范透明，严谨履约守信",
+    "ko": "명확하고 표준화된 절차로 약속을 지킵니다",
+    "ja": "明確で標準化されたプロセスと確実な履行"
+  },
+  "Phản hồi linh hoạt theo nhịp sản xuất công nghiệp": {
+    "en": "Agile response aligned with industrial production schedules",
+    "zh": "灵活高效响应工业生产节奏变化",
+    "ko": "산업 생산 현장의 리듬에 맞춘 신속하고 유연한 대응",
+    "ja": "製造現場の稼働リズムに合わせた柔軟かつ迅速な対応"
+  },
+  "Sát cánh cùng doanh nghiệp và người lao động dài lâu": {
+    "en": "Standing beside businesses and workers for the long run",
+    "zh": "长期相伴企业发展与员工成长",
+    "ko": "기업과 근로자 곁에서 오래도록 함께 걸어갑니다",
+    "ja": "企業と働き手の双方に末永く寄り添います"
+  },
+  "Hướng tới giá trị ổn định và phát triển thực chất": {
+    "en": "Focused on lasting stability and substantive growth",
+    "zh": "追求稳健运营与扎实的长远价值",
+    "ko": "안정적인 정착과 실질적인 성장을 지향합니다",
+    "ja": "安定した定着と実効性ある成長を目指します"
+  },
+  "Ban điều hành": {
+    "en": "Executive Board",
+    "zh": "管理团队",
+    "ko": "경영진",
+    "ja": "経営チーム"
+  },
+  "ĐỘI NGŨ LÃNH ĐẠO": {
+    "en": "LEADERSHIP TEAM",
+    "zh": "领导团队",
+    "ko": "리더십 팀",
+    "ja": "経営陣"
+  },
+  "Đội ngũ điều hành và giám đốc các chi nhánh trực tiếp đồng hành cùng nhà máy tại Bắc Ninh, Hải Phòng và Quảng Ninh.": {
+    "en": "Executive leaders and branch directors directly supporting factories in Bắc Ninh, Hải Phòng, and Quảng Ninh.",
+    "zh": "公司管理层与各地分公司负责人直接扎根北宁、海防和广宁，与制造工厂并肩协作。",
+    "ko": "경영진과 각 지사장이 박닌, 하이퐁, 꽝닌 현장의 공장과 직접 소통하며 지원합니다.",
+    "ja": "経営陣および各拠点長がバクニン・ハイフォン・クアンニンの工場を直接支援しています。"
+  },
+  "Đối tác tin cậy của doanh nghiệp": {
+    "en": "Trusted Enterprise Partner",
+    "zh": "值得企业信赖的合作伙伴",
+    "ko": "기업이 신뢰하는 파트너",
+    "ja": "企業から信頼されるパートナー"
+  },
+  "Những chứng nhận, giấy phép và thành tựu là minh chứng cho năng lực và cam kết của Minh Đức Vina": {
+    "en": "Licenses, registrations, and milestones demonstrating Minh Đức Vina’s legal compliance and commitment",
+    "zh": "各项法定许可、企业资质与服务成果彰显明德Vina的专业实力与合规承诺",
+    "ko": "각종 인허가와 등록 증명 및 성과는 민득비나의 역량과 약속을 증명합니다",
+    "ja": "許認可・登録証・実績はミンドゥック・ビナの対応力と誠実な約束の証です"
+  },
+  "Mỗi hồ sơ pháp lý và nguyên tắc vận hành được chuẩn hóa nhằm bảo vệ quyền lợi của doanh nghiệp và người lao động.": {
+    "en": "Every compliance record and operating standard is structured to safeguard both enterprises and workers.",
+    "zh": "每项合规资质与运营准则均规范管理，切实保障企业与劳动者的合法权益。",
+    "ko": "모든 법적 서류와 운영 원칙을 체계적으로 관리하여 기업과 근로자의 권익을 보호합니다.",
+    "ja": "すべての法令記録と運用基準を標準化し、企業と働き手双方の権利を守ります。"
+  },
+  "Chứng nhận trước": {
+    "en": "Previous credential",
+    "zh": "上一项资质",
+    "ko": "이전 인증",
+    "ja": "前の認証へ"
+  },
+  "Chứng nhận tiếp theo": {
+    "en": "Next credential",
+    "zh": "下一项资质",
+    "ko": "다음 인증",
+    "ja": "次の認証へ"
+  },
+  "Chứng nhận và giấy phép doanh nghiệp": {
+    "en": "Corporate Certifications & Licenses",
+    "zh": "企业资质与经营许可",
+    "ko": "기업 인증 및 인허가 현황",
+    "ja": "企業認証および許認可一覧"
+  },
+  "GP-CLLĐ": {
+    "en": "LICENSE 02/2026",
+    "zh": "派遣许可 02/2026",
+    "ko": "파견허가 02/2026",
+    "ja": "派遣許可 02/2026"
+  },
+  "Giấy phép hoạt động cho thuê lại lao động": {
+    "en": "Labor Subleasing Operating License",
+    "zh": "劳务派遣经营许可证",
+    "ko": "근로자 파견 사업 허가증",
+    "ja": "労働者派遣事業許可証"
+  },
+  "UBND tỉnh Bắc Ninh · Mã số 02/2026/SBN · Hiệu lực 36 tháng (từ 01/2026)": {
+    "en": "Bac Ninh People's Committee · No. 02/2026/SBN · Valid 36 months (from 01/2026)",
+    "zh": "北宁省人民委员会 · 编号 02/2026/SBN · 有效期36个月（自2026年1月起）",
+    "ko": "박닌성 인민위원회 · 제02/2026/SBN호 · 유효기간 36개월(2026년 1월부터)",
+    "ja": "バクニン省人民委員会 · 番号 02/2026/SBN · 有効期間36か月（2026年1月より）"
+  },
+  "Đã cấp phép hoạt động": {
+    "en": "Licensed & Active",
+    "zh": "已获准依法执业",
+    "ko": "정식 인가 완료",
+    "ja": "営業許可取得済み"
+  },
+  "Giấy phép hoạt động cho thuê lại lao động số 02/2026/SBN do UBND tỉnh Bắc Ninh cấp (đã che thông tin cá nhân)": {
+    "en": "Labor Subleasing Operating License No. 02/2026/SBN issued by Bac Ninh People's Committee (personal details redacted)",
+    "zh": "北宁省人民委员会签发的第02/2026/SBN号劳务派遣经营许可证（个人信息已脱敏）",
+    "ko": "박닌성 인민위원회 발급 근로자 파견 사업 허가증 제02/2026/SBN호(개인정보 비식별 처리)",
+    "ja": "バクニン省人民委員会発行 労働者派遣事業許可証 02/2026/SBN（個人情報マスク済み）"
+  },
+  "GCN-ĐKDN": {
+    "en": "ERC 2400877085",
+    "zh": "营业执照 2400877085",
+    "ko": "사업자등록 2400877085",
+    "ja": "企業登録 2400877085"
+  },
+  "Giấy chứng nhận đăng ký doanh nghiệp": {
+    "en": "Enterprise Registration Certificate",
+    "zh": "企业营业执照",
+    "ko": "사업자 등록 증명서",
+    "ja": "企業登録証明書"
+  },
+  "Sở Tài chính tỉnh Bắc Giang · MST 2400877085 · Thay đổi lần 4 (05/2025)": {
+    "en": "Bac Giang Department of Finance · Tax ID 2400877085 · 4th Amendment (05/2025)",
+    "zh": "北江省财政厅 · 税号 2400877085 · 第4次变更（2025年5月）",
+    "ko": "박장성 재무국 · 사업자번호 2400877085 · 4차 변경(2025년 5월)",
+    "ja": "バクザン省財務局 · 税コード 2400877085 · 第4回変更（2025年5月）"
+  },
+  "Thông tin doanh nghiệp đã xác minh": {
+    "en": "Verified Corporate Registration",
+    "zh": "企业登记信息已核验",
+    "ko": "법인 등록 정보 확인 완료",
+    "ja": "法人登録情報確認済み"
+  },
+  "Giấy chứng nhận đăng ký doanh nghiệp Công ty TNHH Nhân lực Minh Đức Vina MST 2400877085 (đã che thông tin cá nhân)": {
+    "en": "Enterprise Registration Certificate of Minh Đức Vina Human Resources Co., Ltd. Tax ID 2400877085 (personal details redacted)",
+    "zh": "明德Vina人力资源有限公司企业营业执照 税号 2400877085（个人信息已脱敏）",
+    "ko": "민득비나 인력 유한책임회사 사업자등록증 사업자번호 2400877085(개인정보 비식별 처리)",
+    "ja": "ミンドゥック・ビナ人材有限会社 企業登録証明書 税コード 2400877085（個人情報マスク済み）"
+  },
+  "GCN-KQ": {
+    "en": "ESCROW 300M VND",
+    "zh": "保证金 3亿越南盾",
+    "ko": "보증금 예치증명",
+    "ja": "保証金預託証明"
+  },
+  "Giấy chứng nhận ký quỹ hoạt động dịch vụ việc làm": {
+    "en": "Employment Service Escrow Deposit Certificate",
+    "zh": "职业介绍服务保证金存管证明",
+    "ko": "직업소개 서비스 보증금 예치 증명서",
+    "ja": "職業紹介事業保証金預託証明書"
+  },
+  "Vietcombank CN Bắc Giang · Ký quỹ 300.000.000 VNĐ theo Nghị định 23/2021/NĐ-CP": {
+    "en": "Vietcombank Bac Giang Branch · 300,000,000 VND escrow per Decree 23/2021/ND-CP",
+    "zh": "越南外贸银行北江分行 · 依法依第23/2021/ND-CP号议定存管300,000,000越南盾",
+    "ko": "비엣콤뱅크 박장지점 · 시행령 제23/2021/ND-CP호에 따른 300,000,000 VND 예치",
+    "ja": "ベトコムバンク・バクザン支店 · 政令23/2021/ND-CPに基づく300,000,000 VND預託"
+  },
+  "Đã xác nhận tiền ký quỹ": {
+    "en": "Escrow Deposit Confirmed",
+    "zh": "法定保证金已确认存管",
+    "ko": "법정 보증금 예치 확인",
+    "ja": "法定保証金預託確認済み"
+  },
+  "Giấy chứng nhận tiền ký quỹ hoạt động dịch vụ việc làm 300.000.000 VNĐ tại Vietcombank CN Bắc Giang (đã che số tài khoản)": {
+    "en": "Employment service escrow deposit certificate of 300,000,000 VND at Vietcombank Bac Giang Branch (account number redacted)",
+    "zh": "越南外贸银行北江分行300,000,000越南盾职业介绍保证金存管证明（账号已脱敏）",
+    "ko": "비엣콤뱅크 박장지점 직업소개사업 보증금 300,000,000 VND 예치증명서(계좌번호 비식별 처리)",
+    "ja": "ベトコムバンク・バクザン支店 職業紹介事業保証金300,000,000 VND預託証明書（口座番号マスク済み）"
+  },
+  "Xem tài liệu": {
+    "en": "View document",
+    "zh": "查看证书",
+    "ko": "문서 보기",
+    "ja": "書類を表示"
+  },
+  "Thông tin cá nhân và số tài khoản đã được che để bảo vệ quyền riêng tư khi công bố.": {
+    "en": "Personal details and bank account numbers are redacted for public privacy.",
+    "zh": "为保障公开展示期间的隐私安全，个人信息及银行账号已作脱敏遮盖处理。",
+    "ko": "공개 게시 시 개인정보 보호를 위해 인적사항과 계좌번호는 가림 처리되었습니다.",
+    "ja": "公開掲載にあたりプライバシー保護のため個人情報および口座番号をマスキングしています。"
+  },
+  "Chuyên môn phụ trách": {
+    "en": "Specialized Teams",
+    "zh": "专业分工团队",
+    "ko": "전담 지원 분야",
+    "ja": "専門担当チーム"
+  },
+  "Văn hóa doanh nghiệp": {
+    "en": "Corporate Culture",
+    "zh": "企业文化风采",
+    "ko": "기업 문화",
+    "ja": "企業文化・活動"
+  },
+  "Rất hân hạnh được đồng hành và kiến tạo những giá trị thịnh vượng cùng Quý Khách hàng và Quý Đối tác.": {
+    "en": "We are honored to accompany you and create lasting value together with our valued Clients and Partners.",
+    "zh": "非常荣幸与各位客户和合作伙伴携手同行，共创繁荣价值。",
+    "ko": "소중한 고객사 및 파트너와 함께 번영의 가치를 만들어 가게 되어 영광입니다.",
+    "ja": "大切なお客様およびパートナーの皆様とともに発展と価値を創造できることを光栄に存じます。"
+  },
+  "Ông Hà Ngọc Trung — Chủ tịch HĐTV kiêm Tổng Giám đốc": {
+    "en": "Mr. Hà Ngọc Trung — Chairman & General Director",
+    "zh": "Hà Ngọc Trung 先生 — 董事会主席兼总经理",
+    "ko": "Hà Ngọc Trung 대표이사 겸 총괄이사",
+    "ja": "ハ・ゴック・チュン氏 — 取締役会長兼総裁"
+  },
+  "Chân dung ông Hà Ngọc Trung — Chủ tịch HĐTV kiêm Tổng Giám đốc Minh Đức Vina": {
+    "en": "Portrait of Mr. Hà Ngọc Trung — Chairman & General Director of Minh Đức Vina",
+    "zh": "Minh Đức Vina 董事会主席兼总经理 Hà Ngọc Trung 先生肖像",
+    "ko": "Minh Đức Vina 하 응옥 쭝 대표이사 인물 사진",
+    "ja": "Minh Đức Vina ハ・ゴック・チュン会長兼総裁の肖像"
+  },
+  "Chân dung bà Dương Thị Luyên — Giám đốc chi nhánh Bắc Ninh (trước là Bắc Giang)": {
+    "en": "Portrait of Ms. Dương Thị Luyên — Director of Bắc Ninh Branch (formerly Bắc Giang)",
+    "zh": "北宁分公司（原北江分公司）总监 Dương Thị Luyên 女士肖像",
+    "ko": "박닌 지사(구 박장 지사) 즈엉 티 루옌 지사장 인물 사진",
+    "ja": "バクニン支店（旧バクザン）支店長 ズオン・ティ・ルエン氏の肖像"
+  },
+  "Chân dung bà Đỗ Thị Thu — Giám đốc chi nhánh Hải Dương": {
+    "en": "Portrait of Ms. Đỗ Thị Thu — Director of Hải Dương Branch",
+    "zh": "海阳分公司总监 Đỗ Thị Thu 女士肖像",
+    "ko": "하이즈엉 지사 도 티 투 지사장 인물 사진",
+    "ja": "ハイズオン支店 支店長 ド・ティ・トゥ氏の肖像"
+  },
+  "Chủ tịch HĐTV kiêm Tổng Giám đốc": {
+    "en": "Chairman & General Director",
+    "zh": "董事会主席兼总经理",
+    "ko": "이사회 의장 겸 대표이사",
+    "ja": "取締役会長兼総裁"
+  },
+  "Ms. Dương Thị Luyên": {
+    "en": "Ms. Dương Thị Luyên",
+    "zh": "Dương Thị Luyên 女士",
+    "ko": "Dương Thị Luyên 지사장",
+    "ja": "ズオン・ティ・ルエン氏"
+  },
+  "Thành lập Minh Đức Vina": {
+    "en": "Founding of Minh Đức Vina",
+    "zh": "创立 Minh Đức Vina",
+    "ko": "Minh Đức Vina 설립",
+    "ja": "Minh Đức Vina 設立"
+  },
+  "Tiếp nhận nhu cầu tuyển dụng và kết nối việc làm tại Bắc Ninh với sự minh bạch, tận tâm.": {
+    "en": "Receiving recruitment requests and connecting jobs in Bắc Ninh with transparency and dedication.",
+    "zh": "以透明与专注的态度承接招聘需求，并在北宁省开展用工对接。",
+    "ko": "투명성과 진정성을 바탕으로 박닌 지역 채용 수요를 접수하고 일자리를 연결했습니다.",
+    "ja": "透明性と誠意をもってバクニン省での採用ニーズを受け付け、就労マッチングを開始。"
+  },
+  "Hướng dẫn người lao động chuẩn bị hồ sơ, kiểm tra thông tin công việc và đồng hành nhận ca.": {
+    "en": "Guiding workers on document preparation, verifying job terms, and supporting onboarding.",
+    "zh": "指导劳动者准备入职材料、核实岗位信息并陪同上岗。",
+    "ko": "근로자의 서류 준비를 안내하고 근무 조건을 확인하며 입사 적응을 지원했습니다.",
+    "ja": "求職者の書類準備・求人条件の確認を支援し、初日着任まで伴走。"
+  },
+  "Phát triển điều phối nhân lực tại Hải Phòng và Quảng Ninh, phục vụ nhiều nhà máy FDI.": {
+    "en": "Expanding workforce coordination in Hải Phòng and Quảng Ninh to serve FDI factories.",
+    "zh": "在海防与广宁拓展人力调配网络，服务多家外商投资工厂。",
+    "ko": "하이퐁과 꽝닌으로 인력 조율 거점을 확대해 다수의 FDI 공장을 지원했습니다.",
+    "ja": "ハイフォンおよびクアンニンへ人材コーディネーション網を拡大し、FDI工場を支援。"
+  },
+  "Hiện tại": {
+    "en": "Present",
+    "zh": "至今",
+    "ko": "현재",
+    "ja": "現在"
+  },
+  "Kết nối cung ứng, cho thuê lại lao động, headhunt kỹ thuật, tuyển sinh và tư vấn doanh nghiệp.": {
+    "en": "Integrating labor supply, staffing, technical headhunting, admissions advising, and business setup consulting.",
+    "zh": "整合劳务派遣、用工供应、技术猎头、升学招生咨询与企业管理架构辅导。",
+    "ko": "인력 공급, 파견, 기술직 헤드헌팅, 입학 상담 및 기업 운영 컨설팅을 통합 제공합니다.",
+    "ja": "人材紹介・労働者派遣・技術職ヘッドハント・進学相談・企業体制構築コンサルティングを連携展開。"
+  },
+  "Các mốc năm chi tiết được đối chiếu theo hồ sơ doanh nghiệp chính thức.": {
+    "en": "Detailed milestone dates are cross-checked against official corporate registration records.",
+    "zh": "各年度发展节点均已对照企业正式备案档案。",
+    "ko": "세부 연혁 시점은 공식 기업 등록 서류를 기준으로 대조 확인되었습니다.",
+    "ja": "各年の沿革は公式な企業登録資料と照合しています。"
+  },
+  "Trở thành đối tác chiến lược tin cậy của doanh nghiệp trên cả nước, được người lao động tin tưởng và xã hội ghi nhận; dẫn đầu thị trường cung ứng lao động chất lượng cao, tạo giá trị bền vững cho doanh nghiệp và xã hội.": {
+    "en": "Become a trusted strategic partner for businesses nationwide, trusted by workers and recognized by society; lead the high-quality workforce supply market and generate sustainable value.",
+    "zh": "成为全国企业信赖的战略合作伙伴，赢得劳动者信任与社会认可；引领高质量人力资源供应市场，为企业与社会创造可持续价值。",
+    "ko": "전국 기업의 신뢰받는 전략적 파트너로 자리매김하고 근로자의 신뢰와 사회적 인정을 받으며, 고품질 인력 공급 시장을 선도해 지속 가능한 가치를 창출합니다.",
+    "ja": "全国の企業から信頼される戦略的パートナーとして、働き手と社会に認められ、質の高い人材供給市場を牽引し持続可能な価値を創出します。"
+  },
+  "Cung ứng lao động chất lượng, kịp thời và đề xuất giải pháp nhân sự linh hoạt để doanh nghiệp an tâm phát triển.": {
+    "en": "Provide qualified workers promptly and propose flexible staffing solutions so businesses grow with peace of mind.",
+    "zh": "及时供应优质劳动力，提供灵活的人力解决方案，助力企业安心发展。",
+    "ko": "우수한 인력을 적시에 공급하고 유연한 인력 솔루션을 제안하여 기업이 안심하고 성장할 수 있도록 돕습니다.",
+    "ja": "質の高い人材を適時に供給し、柔軟な人事ソリューションを提案して企業の安心ある成長を支えます。"
+  },
+  "Kết nối việc làm, đào tạo nghề và đồng hành cùng người lao động cải thiện đời sống.": {
+    "en": "Connect workers with employment opportunities, vocational training, and ongoing support to improve livelihoods.",
+    "zh": "对接就业机会与职业培训，陪伴劳动者不断改善生活品质。",
+    "ko": "일자리 연결과 직업 교육을 지원하며 근로자의 삶의 질 향상을 함께합니다.",
+    "ja": "雇用機会と職業訓練をつなぎ、働き手の暮らしの向上に伴走します。"
+  },
+  "Góp phần xây dựng thị trường lao động văn minh, hiện đại thông qua việc làm và tư vấn hướng nghiệp.": {
+    "en": "Contribute to building a transparent, modern labor market through ethical placement and career guidance.",
+    "zh": "通过规范就业与职业指导，助力建设文明、现代化的劳动力市场。",
+    "ko": "일자리 연결과 진로 상담을 통해 건전하고 현대적인 노동시장 조성에 기여합니다.",
+    "ja": "雇用紹介とキャリア指導を通じて、透明で近代的な労働市場の構築に貢献します。"
+  },
+  "ĐỐI TÁC TIN CẬY CỦA DOANH NGHIỆP": {
+    "en": "TRUSTED PARTNER OF ENTERPRISES",
+    "zh": "企业值得信赖的合作伙伴",
+    "ko": "기업이 신뢰하는 파트너",
+    "ja": "企業の信頼できるパートナー"
+  },
+  "Những chứng nhận, giấy phép và thành tựu": {
+    "en": "Licenses, certifications and achievements",
+    "zh": "资质许可、认证与成果",
+    "ko": "보유 인허가, 인증 및 성과",
+    "ja": "許認可・認証および実績"
+  },
+  "là minh chứng cho năng lực và cam kết của Minh Đức Vina": {
+    "en": "demonstrate the operational capability and commitment of Minh Đức Vina",
+    "zh": "印证了 Minh Đức Vina 的服务实力与合规承诺",
+    "ko": "Minh Đức Vina의 역량과 책임감을 증명합니다",
+    "ja": "Minh Đức Vinaの実行力と誠実な取り組みの証です"
+  },
+  "(trong lĩnh vực nhân sự)": {
+    "en": "(in human resources)",
+    "zh": "（人力资源服务领域）",
+    "ko": "(인적자원 서비스 분야)",
+    "ja": "（人材サービス分野）"
+  },
+  "Nhân sự Minh Đức trao đổi và rà soát tài liệu hỗ trợ tại văn phòng": {
+    "en": "Minh Đức Vina staff reviewing support documentation in the office",
+    "zh": "Minh Đức 员工在办公室交流并核对支持文件",
+    "ko": "사무실에서 지원 문서를 검토하며 협의하는 민득 직원들",
+    "ja": "オフィスで支援資料を確認・協議するMinh Đứcのスタッフ"
+  },
+  "Bà Dương Thị Luyên — Đại diện Ban Lãnh đạo": {
+    "en": "Ms. Dương Thị Luyên — Leadership Representative",
+    "zh": "Dương Thị Luyên 女士 — 管理层代表",
+    "ko": "Dương Thị Luyên 이사 — 경영진 대표",
+    "ja": "Dương Thị Luyên氏 — 経営陣代表"
+  },
+  "Thu gọn": {
+    "en": "Collapse",
+    "zh": "收起",
+    "ko": "접기",
+    "ja": "閉じる"
+  },
+  "Định hướng chiến lược hợp tác dài hạn cùng các doanh nghiệp sản xuất và FDI, luôn lắng nghe nhu cầu vận hành thực tế của nhà máy để đề xuất phương án nhân lực phù hợp.": {
+    "en": "Guiding long-term strategic partnerships with manufacturing and FDI enterprises, closely listening to factory operational needs to propose tailored workforce solutions.",
+    "zh": "引领与制造及外商投资企业的长期战略合作，深入倾听工厂实际运营需求，提供契合的人力资源解决方案。",
+    "ko": "제조 및 FDI 기업과의 장기적 전략 파트너십을 이끌며, 공장의 실제 운영 수요를 경청해 최적의 인력 솔루션을 제안합니다.",
+    "ja": "製造業およびFDI企業との長期的な戦略的パートナーシップを牽引し、工場の実際の運用ニーズに寄り添い最適な人材ソリューションを提案します。"
+  },
+  "Điều phối trực tiếp hoạt động tuyển dụng, sàng lọc và đồng hành cùng người lao động tại các khu công nghiệp khu vực Bắc Ninh và vùng lân cận.": {
+    "en": "Directly coordinating recruitment, candidate screening, and worker support across industrial parks in Bắc Ninh and surrounding areas.",
+    "zh": "直接统筹北宁及周边工业园区的招聘、简历筛选与劳动者入职陪伴工作。",
+    "ko": "박닌 및 인근 산업단지의 채용, 후보자 선별 및 근로자 현장 지원을 직접 총괄합니다.",
+    "ja": "バクニン省および周辺工業団地における採用・選考・求職者サポートを直接統括しています。"
+  },
+  "Phụ trách kết nối doanh nghiệp và mở rộng mạng lưới cung ứng nhân lực chất lượng cho các khu công nghiệp trục Hải Phòng – Quảng Ninh.": {
+    "en": "Leading enterprise outreach and expanding the qualified workforce supply network across industrial parks along the Hải Phòng – Quảng Ninh corridor.",
+    "zh": "负责企业对接，并持续拓展海防—广宁工业走廊沿线园区的高素质人力资源供应网络。",
+    "ko": "하이퐁–꽝닌 산업단지 축을 중심으로 기업 연계 및 우수 인력 공급 네트워크 확장을 담당합니다.",
+    "ja": "ハイフォン〜クアンニン工業回廊の工業団地に向けた企業連携と質の高い人材供給ネットワークの拡大を担当しています。"
+  },
+  "Chân dung bà Dương Thị Luyên — Giám đốc Chi nhánh Bắc Ninh (Bắc Giang cũ)": {
+    "en": "Portrait of Ms. Dương Thị Luyên — Director, Bắc Ninh Branch (formerly Bắc Giang)",
+    "zh": "北宁分公司（原北江）总监杨氏恋女士肖像",
+    "ko": "박닌 지사(구 박장) 즈엉 티 루옌 지사장 인물 사진",
+    "ja": "バクニン支店（旧バクザン）支店長 ズオン・ティ・ルエン氏の肖像"
+  },
+  "Chân dung bà Đỗ Thị Thu — Giám đốc Chi nhánh Hải Phòng (Hải Dương cũ)": {
+    "en": "Portrait of Ms. Đỗ Thị Thu — Director, Hải Phòng Branch (formerly Hải Dương)",
+    "zh": "海防分公司（原海阳）总监杜氏秋女士肖像",
+    "ko": "하이퐁 지사(구 하이즈엉) 도 티 투 지사장 인물 사진",
+    "ja": "ハイフォン支店（旧ハイズオン）支店長 ド・ティ・トゥ氏の肖像"
+  },
+  "Mở rộng mạng lưới chi nhánh": {
+    "en": "Expanding Our Branch Network",
+    "zh": "拓展分公司服务网络",
+    "ko": "지사 네트워크 확장",
+    "ja": "支店ネットワークの拡大"
   }
 }

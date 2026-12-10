@@ -20,17 +20,26 @@ import {
     StatusBadge,
     mdvToast,
 } from "@/components/mdv";
-import { maskPhone, type ExportRunRecord, type LeadRecord } from "@/data/fixture";
+import {
+    buildLeadExportRow,
+    summarizeLeadExportScope,
+    type ExportDatasetScope,
+    type ExportPiiMode,
+} from "@/data/exportPipeline";
+import { type ExportRunRecord } from "@/data/fixture";
 import { FORM_META, FORM_ORDER, getStatusMeta, type FormCode } from "@/data/lifecycles";
+import {
+    ROLE_LABELS,
+    ROLE_SHORT_LABELS,
+    SIMULATED_ROLE_ORDER,
+    hasPiiPermission,
+    maskPhoneForStorage,
+    type SimulatedRole,
+} from "@/data/piiPolicy";
 import { useCmsStore } from "@/data/store";
 import { PageHeader } from "@/shell";
-import {
-    buildCsvContent,
-    createXlsxBlob,
-    neutralizeSpreadsheetString,
-} from "@/utils/xlsxExport";
+import { neutralizeSpreadsheetString } from "@/utils/xlsxExport";
 
-type ExportDatasetScope = "ALL" | FormCode;
 type ManualExportFormat = "CSV" | "XLSX";
 
 const FORMULA_EXAMPLES = [
@@ -42,32 +51,6 @@ const FORMULA_EXAMPLES = [
 
 export function neutralizeFormulaCell(raw: string): string {
     return neutralizeSpreadsheetString(raw);
-}
-
-const EXPORT_HEADERS = [
-    "reference_code",
-    "form_code",
-    "contact_name",
-    "phone_masked",
-    "company",
-    "status",
-    "received_at",
-    "context",
-    "note",
-];
-
-function leadToExportRow(lead: LeadRecord): string[] {
-    return [
-        lead.referenceCode,
-        lead.formCode,
-        lead.contactName,
-        maskPhone(lead.phoneE164),
-        lead.company,
-        getStatusMeta(lead.formCode, lead.status).label,
-        lead.receivedDisplay,
-        lead.context,
-        lead.note,
-    ];
 }
 
 function triggerBlobDownload(filename: string, blob: Blob) {
@@ -92,14 +75,33 @@ const EXPORT_STATUS_META: Record<
 
 export function ExportsScreen() {
     const navigate = useNavigate();
-    const { leads, exportRuns, currentAdmin, clock, addExportRun } = useCmsStore();
+    const {
+        leads,
+        exportRuns,
+        clock,
+        simulatedRole,
+        setSimulatedRole,
+        executeAuthorizedExport,
+        recordPiiSync,
+    } = useCmsStore();
 
     const [scope, setScope] = useState<ExportDatasetScope>("ALL");
     const [format, setFormat] = useState<ManualExportFormat>("CSV");
+    const [piiMode, setPiiMode] = useState<ExportPiiMode>("MASKED");
     const [piiConfirmed, setPiiConfirmed] = useState(true);
     const [confirmError, setConfirmError] = useState<string | null>(null);
+    const [exportPermissionError, setExportPermissionError] = useState<string | null>(null);
+    const [syncBanner, setSyncBanner] = useState<{ tone: "info" | "error"; message: string } | null>(null);
     const [sheetsModalOpen, setSheetsModalOpen] = useState(false);
     const [sheetsActiveTab, setSheetsActiveTab] = useState<FormCode>("F01");
+
+    const canExportFullSynthetic = hasPiiPermission(simulatedRole, "PII_EXPORT");
+    const canSyncSheets = hasPiiPermission(simulatedRole, "PII_SYNC");
+
+    const roleOptions = useMemo(
+        () => SIMULATED_ROLE_ORDER.map((r) => ({ id: r, label: ROLE_LABELS[r] })),
+        [],
+    );
 
     const datasetOptions = useMemo(
         () => [
@@ -113,25 +115,14 @@ export function ExportsScreen() {
     );
 
     const preflight = useMemo(() => {
-        const scopedAll = leads.filter((l) => scope === "ALL" || l.formCode === scope);
-        const nonErased = scopedAll.filter((l) => !l.erasedAt);
-        const heldDuplicateLeads = nonErased.filter((l) => l.exportHold === "DUPLICATE_REVIEW");
-        const mergedSkippedLeads = nonErased.filter(
-            (l) => l.status === "MERGED" || l.exportHold === "MERGED_SKIP",
-        );
-        const exportableLeads = nonErased.filter(
-            (l) =>
-                l.exportHold !== "DUPLICATE_REVIEW" &&
-                l.status !== "MERGED" &&
-                l.exportHold !== "MERGED_SKIP",
-        );
-
+        const scoped = summarizeLeadExportScope(leads, scope);
         return {
-            totalInScope: nonErased.length,
-            erasedExcluded: scopedAll.length - nonErased.length,
-            heldDuplicateLeads,
-            mergedSkippedLeads,
-            exportableLeads,
+            totalInScope: scoped.summary.exportableCount + scoped.summary.heldDuplicateCount + scoped.summary.mergedSkippedCount,
+            erasedExcluded: scoped.summary.erasedExcluded,
+            heldDuplicateLeads: scoped.heldDuplicateLeads,
+            mergedSkippedLeads: scoped.mergedSkippedLeads,
+            exportableLeads: scoped.exportableLeads,
+            summary: scoped.summary,
         };
     }, [leads, scope]);
 
@@ -140,52 +131,91 @@ export function ExportsScreen() {
 
     const handleExport = () => {
         if (!piiConfirmed) {
-            const msg = "Vui lòng xác nhận đã kiểm tra quy tắc che PII và giữ trùng F03 trước khi xuất.";
+            const msg = "Vui lòng xác nhận đã kiểm tra quy tắc bảo vệ PII và giữ trùng F03 trước khi xuất.";
             setConfirmError(msg);
             mdvToast.error("Chưa xác nhận kiểm tra PII", msg);
             return;
         }
         setConfirmError(null);
+        setExportPermissionError(null);
 
-        const dateSlug = clock.todayIso().replaceAll("-", "");
-        const rows = preflight.exportableLeads.map(leadToExportRow);
-        if (format === "CSV") {
-            const csvString = buildCsvContent(EXPORT_HEADERS, rows);
-            const filename = `minhduc-leads-${scope.toLowerCase()}-${dateSlug}.csv`;
-            triggerBlobDownload(filename, new Blob([csvString], { type: "text/csv;charset=utf-8;" }));
-        } else {
-            const sheets =
-                scope === "ALL"
-                    ? FORM_ORDER.map((fc) => ({
-                          name: `${fc}_${FORM_META[fc].shortLabel}`,
-                          headers: EXPORT_HEADERS,
-                          rows: preflight.exportableLeads.filter((l) => l.formCode === fc).map(leadToExportRow),
-                      }))
-                    : [
-                          {
-                              name: `${scope}_${FORM_META[scope].shortLabel}`,
-                              headers: EXPORT_HEADERS,
-                              rows,
-                          },
-                      ];
-            const xlsxBlob = createXlsxBlob(sheets);
-            const filename = `minhduc-leads-${scope.toLowerCase()}-${dateSlug}.xlsx`;
-            triggerBlobDownload(filename, xlsxBlob);
+        const result = executeAuthorizedExport({
+            scope,
+            mode: piiMode,
+            format,
+            datasetLabel,
+            heldCount: preflight.heldDuplicateLeads.length,
+        });
+
+        if (!result.ok) {
+            setExportPermissionError(result.message);
+            mdvToast.error("Từ chối xuất dữ liệu PII", result.message);
+            return;
         }
 
-        addExportRun({
-            format,
-            dataset: datasetLabel,
-            rowCount: preflight.exportableLeads.length,
-            heldCount: preflight.heldDuplicateLeads.length,
-            status: "COMPLETED",
-            actor: currentAdmin.name,
-        });
+        const dateSlug = clock.todayIso().replaceAll("-", "");
+        const modeSuffix = result.mode === "FULL_SYNTHETIC" ? "synthetic" : "masked";
+        if (format === "CSV") {
+            const filename = `minhduc-leads-${scope.toLowerCase()}-${modeSuffix}-${dateSlug}.csv`;
+            triggerBlobDownload(filename, new Blob([result.csvContent], { type: "text/csv;charset=utf-8;" }));
+        } else {
+            const filename = `minhduc-leads-${scope.toLowerCase()}-${modeSuffix}-${dateSlug}.xlsx`;
+            triggerBlobDownload(filename, result.xlsxBlob);
+        }
 
         mdvToast.success(
             format === "CSV" ? "Đã tạo tệp xuất CSV" : "Đã tạo tệp Excel (.xlsx) thực tế",
-            `Xuất ${preflight.exportableLeads.length} hồ sơ hợp lệ (loại trừ ${preflight.heldDuplicateLeads.length} giữ trùng F03).`,
+            `Xuất ${result.summary.exportableCount} hồ sơ (${result.summary.syntheticCount} tổng hợp, ${result.summary.maskedOnlyCount} giữ che · loại trừ ${preflight.heldDuplicateLeads.length} giữ trùng F03).`,
         );
+    };
+
+    const handleDownloadSheetsWorkbook = () => {
+        if (!piiConfirmed) {
+            const msg = "Vui lòng xác nhận đã kiểm tra quy tắc bảo vệ PII và giữ trùng F03 trước khi xuất.";
+            setConfirmError(msg);
+            mdvToast.error("Chưa xác nhận kiểm tra PII", msg);
+            return;
+        }
+        setConfirmError(null);
+        setExportPermissionError(null);
+
+        const result = executeAuthorizedExport({
+            scope: "ALL",
+            mode: piiMode,
+            format: "XLSX",
+            datasetLabel: "Workbook 6 tab F01–F06 (Sheets mô phỏng)",
+            heldCount: preflight.heldDuplicateLeads.length,
+        });
+
+        if (!result.ok) {
+            setExportPermissionError(result.message);
+            mdvToast.error("Từ chối xuất workbook 6 tab", result.message);
+            return;
+        }
+
+        const dateSlug = clock.todayIso().replaceAll("-", "");
+        const modeSuffix = result.mode === "FULL_SYNTHETIC" ? "synthetic" : "masked";
+        triggerBlobDownload(`minhduc-sheets-6tabs-${modeSuffix}-${dateSlug}.xlsx`, result.xlsxBlob);
+        mdvToast.success(
+            "Đã tải workbook 6 tab (.xlsx)",
+            `${result.summary.exportableCount} hồ sơ hợp lệ (${result.mode === "FULL_SYNTHETIC" ? "tổng hợp cho bản mẫu, giữ che bản công khai" : "che PII chuẩn"}).`,
+        );
+    };
+
+    const handleSheetsSync = () => {
+        const res = recordPiiSync({
+            datasetLabel: "Đồng bộ mô phỏng Google Sheets 6 tab F01–F06",
+            rowCount: sheetsPreviewTabs.reduce((s, t) => s + t.rows.length, 0),
+            heldCount: preflight.heldDuplicateLeads.length,
+            mode: piiMode,
+        });
+        if (!res.ok) {
+            setSyncBanner({ tone: "error", message: res.message });
+            mdvToast.error("Từ chối đồng bộ mô phỏng", res.message);
+            return;
+        }
+        setSyncBanner({ tone: "info", message: res.message });
+        mdvToast.success("Đã ghi nhận đồng bộ mô phỏng", res.message);
     };
 
     const sheetsPreviewTabs = useMemo(
@@ -330,12 +360,26 @@ export function ExportsScreen() {
 
                     {/* Configurator + Formula Injection Security Callout */}
                     <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-                        <Card>
+                        <Card className="min-w-0">
                             <CardHeader
                                 title="Cấu hình xuất tệp thủ công"
-                                subtitle="Sinh tệp trực tiếp trong trình duyệt với dữ liệu đã che SĐT một phần"
+                                subtitle="Chọn chế độ bảo vệ PII (che mặc định hoặc tổng hợp đầy đủ cho vai trò được phép)"
                             />
                             <CardBody className="flex flex-col gap-5" data-mdv-field>
+                                <Select
+                                    label="Vai trò mô phỏng (Kiểm soát PII)"
+                                    size="sm"
+                                    selectedKey={simulatedRole}
+                                    onSelectionChange={(k) => {
+                                        setSimulatedRole(String(k) as SimulatedRole);
+                                        setExportPermissionError(null);
+                                        setSyncBanner(null);
+                                    }}
+                                    items={roleOptions}
+                                >
+                                    {(item) => <Select.Item id={item.id}>{item.label}</Select.Item>}
+                                </Select>
+
                                 <Select
                                     label="Phạm vi biểu mẫu"
                                     size="sm"
@@ -345,6 +389,31 @@ export function ExportsScreen() {
                                 >
                                     {(item) => <Select.Item id={item.id}>{item.label}</Select.Item>}
                                 </Select>
+
+                                <div className="flex flex-col gap-2">
+                                    <p className="text-[14px] leading-[20px] font-medium text-secondary">
+                                        Chế độ dữ liệu PII
+                                    </p>
+                                    <RadioGroup
+                                        aria-label="Chọn chế độ dữ liệu PII khi xuất"
+                                        value={piiMode}
+                                        onChange={(val) => {
+                                            setPiiMode(val as ExportPiiMode);
+                                            setExportPermissionError(null);
+                                        }}
+                                    >
+                                        <RadioButton
+                                            value="MASKED"
+                                            label="Chuẩn đã che PII (MASKED)"
+                                            hint="Mặc định an toàn — chỉ xuất SĐT dạng +84 ••• ••• XXX và email che."
+                                        />
+                                        <RadioButton
+                                            value="FULL_SYNTHETIC"
+                                            label="Tổng hợp đầy đủ cho người được cấp quyền (FULL_SYNTHETIC)"
+                                            hint={`Xuất SĐT dạng chuỗi giữ số 0 đầu (09000000xx) cho hồ sơ mẫu (${preflight.summary.syntheticCount}); hồ sơ công khai (${preflight.summary.maskedOnlyCount}) luôn giữ che một phần. Yêu cầu quyền PII_EXPORT (${canExportFullSynthetic ? "ĐƯỢC PHÉP" : "BỊ HẠN CHẾ"}).`}
+                                        />
+                                    </RadioGroup>
+                                </div>
 
                                 <div className="flex flex-col gap-2">
                                     <p className="text-[14px] leading-[20px] font-medium text-secondary">
@@ -363,9 +432,15 @@ export function ExportsScreen() {
                                         <RadioButton
                                             value="XLSX"
                                             label="XLSX (Excel .xlsx)"
-                                            hint="Tải tệp Excel (.xlsx OOXML) kèm bảo vệ chống tiêm công thức."
+                                            hint="Tải tệp Excel (.xlsx OOXML) giữ SĐT dạng chuỗi an toàn."
                                         />
                                     </RadioGroup>
+                                </div>
+
+                                <div className="rounded-lg bg-[var(--mdv-surface-subtle)] p-3 text-[12px] leading-[18px] text-secondary ring-1 ring-secondary ring-inset">
+                                    Phân loại hỗn hợp trong phạm vi:{" "}
+                                    <strong className="text-primary">{preflight.summary.syntheticCount}</strong> hồ sơ tổng hợp (Demo) ·{" "}
+                                    <strong className="text-primary">{preflight.summary.maskedOnlyCount}</strong> hồ sơ công khai giữ che một phần (Dữ liệu gốc không được lưu trong môi trường demo).
                                 </div>
 
                                 <Checkbox
@@ -375,7 +450,7 @@ export function ExportsScreen() {
                                         setPiiConfirmed(checked);
                                         if (checked && confirmError) setConfirmError(null);
                                     }}
-                                    label="Xác nhận đã rà soát thông tin PII được che một phần (SĐT che)"
+                                    label="Xác nhận đã rà soát thông tin PII (che mặc định hoặc tổng hợp có kiểm soát)"
                                     hint="Hồ sơ giữ trùng F03 và hồ sơ đã gộp (MERGED) tự động không xuất hiện trong tệp."
                                 />
 
@@ -383,6 +458,14 @@ export function ExportsScreen() {
                                     <p role="alert" className="text-[13px] font-medium text-error-primary">
                                         {confirmError}
                                     </p>
+                                ) : null}
+
+                                {exportPermissionError ? (
+                                    <InlineAlert
+                                        compact
+                                        variant="error"
+                                        title={exportPermissionError}
+                                    />
                                 ) : null}
 
                                 <div className="flex flex-wrap items-center justify-between gap-3 border-t border-secondary pt-4">
@@ -401,14 +484,14 @@ export function ExportsScreen() {
                             </CardBody>
                         </Card>
 
-                        <Card>
+                        <Card className="min-w-0">
                             <CardHeader
                                 title="An toàn bảng tính (Chống tiêm công thức)"
                                 subtitle="Mọi ô bắt đầu bằng =, +, -, @, tab hoặc CR đều tự động thêm dấu nháy đơn '"
                                 badge={<ShieldTick className="size-5 text-success-primary" aria-hidden="true" />}
                             />
-                            <CardBody className="flex flex-col gap-4">
-                                <div className="overflow-hidden rounded-lg ring-1 ring-secondary ring-inset">
+                            <CardBody className="flex min-w-0 flex-col gap-4">
+                                <div className="overflow-x-auto rounded-lg ring-1 ring-secondary ring-inset">
                                     <table className="w-full border-collapse text-left text-[13px]">
                                         <thead>
                                             <tr className="h-10 border-b border-secondary bg-[var(--mdv-surface-subtle)]">
@@ -439,20 +522,27 @@ export function ExportsScreen() {
                                     </table>
                                 </div>
 
-                                <div className="rounded-lg bg-[var(--mdv-surface-subtle)] p-3.5 ring-1 ring-secondary ring-inset">
+                                <div className="min-w-0 rounded-lg bg-[var(--mdv-surface-subtle)] p-3.5 ring-1 ring-secondary ring-inset">
                                     <p className="text-[12px] font-medium text-secondary">
-                                        Xem trước 3 dòng đầu sẽ xuất ({scope}):
+                                        Xem trước 3 dòng đầu sẽ xuất ({scope} · {piiMode === "FULL_SYNTHETIC" && canExportFullSynthetic ? "Tổng hợp đầy đủ" : "Che PII"}):
                                     </p>
-                                    <ul className="mt-2 flex flex-col gap-1.5">
-                                        {preflight.exportableLeads.slice(0, 3).map((lead) => (
-                                            <li
-                                                key={lead.id}
-                                                className="font-mono-code truncate text-[12px] text-secondary"
-                                            >
-                                                {lead.referenceCode}, {lead.formCode}, {neutralizeFormulaCell(lead.contactName)},{" "}
-                                                {maskPhone(lead.phoneE164)}
-                                            </li>
-                                        ))}
+                                    <ul className="mt-2 flex min-w-0 flex-col gap-1.5">
+                                        {preflight.exportableLeads.slice(0, 3).map((lead) => {
+                                            const built = buildLeadExportRow(
+                                                lead,
+                                                piiMode === "FULL_SYNTHETIC" && canExportFullSynthetic ? "FULL_SYNTHETIC" : "MASKED",
+                                                simulatedRole,
+                                            );
+                                            return (
+                                                <li
+                                                    key={lead.id}
+                                                    className="font-mono-code truncate text-[12px] text-secondary"
+                                                >
+                                                    {lead.referenceCode}, {lead.formCode}, {neutralizeFormulaCell(lead.contactName)},{" "}
+                                                    {built.row[3]} [{built.provenance}]
+                                                </li>
+                                            );
+                                        })}
                                     </ul>
                                 </div>
                             </CardBody>
@@ -463,50 +553,34 @@ export function ExportsScreen() {
                     <Card>
                         <CardHeader
                             title="Đồng bộ Google Sheets (Mô phỏng 1 chiều · 6 tab F01–F06)"
-                            subtitle="Upsert theo reference_code với valueInputOption='RAW', che SĐT và bỏ qua hồ sơ giữ trùng/đã xóa"
+                            subtitle="Upsert theo reference_code với valueInputOption='RAW', bảo vệ PII theo vai trò và bỏ qua hồ sơ giữ trùng/đã xóa"
                             badge={<ScopeBadge kind="DEMO" label="Mô phỏng bảng đồng bộ 6 tab (không gọi API Google)" />}
                         />
-                        <CardBody className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                            <p className="max-w-[720px] text-[14px] leading-[20px] text-secondary">
-                                Kênh đồng bộ Google Sheets tự động chạy ở chế độ mô phỏng 6 tab chuẩn hóa (F01–F06) trong bản trình diễn. Quý khách có thể xem trước bảng 6 tab trực tiếp hoặc tải xuống workbook Excel (.xlsx) 6 sheet ngay tại đây.
-                            </p>
-                            <div className="flex shrink-0 flex-wrap items-center gap-2">
-                                <Button color="secondary" size="sm" iconLeading={Eye} onClick={() => setSheetsModalOpen(true)}>
-                                    Xem mô phỏng 6 tab
-                                </Button>
-                                <Button
-                                    color="primary"
-                                    size="sm"
-                                    iconLeading={Download01}
-                                    onClick={() => {
-                                        if (!piiConfirmed) {
-                                            const msg = "Vui lòng xác nhận đã kiểm tra quy tắc che PII và giữ trùng F03 trước khi xuất.";
-                                            setConfirmError(msg);
-                                            mdvToast.error("Chưa xác nhận kiểm tra PII", msg);
-                                            return;
-                                        }
-                                        setConfirmError(null);
-                                        const sheets = sheetsPreviewTabs.map((t) => ({
-                                            name: `${t.formCode}_${FORM_META[t.formCode].shortLabel}`,
-                                            headers: EXPORT_HEADERS,
-                                            rows: t.rows.map(leadToExportRow),
-                                        }));
-                                        const dateSlug = clock.todayIso().replaceAll("-", "");
-                                        triggerBlobDownload(`minhduc-sheets-6tabs-${dateSlug}.xlsx`, createXlsxBlob(sheets));
-                                        addExportRun({
-                                            format: "XLSX",
-                                            dataset: "Workbook 6 tab F01–F06 (Sheets mô phỏng)",
-                                            rowCount: sheetsPreviewTabs.reduce((s, t) => s + t.rows.length, 0),
-                                            heldCount: preflight.heldDuplicateLeads.length,
-                                            status: "COMPLETED",
-                                            actor: currentAdmin.name,
-                                        });
-                                        mdvToast.success("Đã tải workbook 6 tab (.xlsx)", "Phản ánh đầy đủ cấu trúc 6 tab F01–F06 đã che PII.");
-                                    }}
-                                >
-                                    Tải workbook 6 tab (.xlsx)
-                                </Button>
+                        <CardBody className="flex flex-col gap-4">
+                            <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+                                <p className="max-w-[720px] text-[14px] leading-[20px] text-secondary">
+                                    Kênh đồng bộ Google Sheets tự động chạy ở chế độ mô phỏng 6 tab chuẩn hóa (F01–F06) trong bản trình diễn. Vai trò {ROLE_SHORT_LABELS[simulatedRole]} ({canSyncSheets ? "được phép PII_SYNC" : "bị giới hạn PII_SYNC"}) có thể xem trước bảng 6 tab, ghi nhận lượt đồng bộ hoặc tải xuống workbook Excel (.xlsx) 6 sheet.
+                                </p>
+                                <div className="flex flex-wrap items-center gap-2 lg:shrink-0">
+                                    <Button color="secondary" size="sm" iconLeading={Eye} onClick={() => setSheetsModalOpen(true)}>
+                                        Xem mô phỏng 6 tab
+                                    </Button>
+                                    <Button color="secondary" size="sm" onClick={handleSheetsSync}>
+                                        Ghi nhận đồng bộ mô phỏng
+                                    </Button>
+                                    <Button
+                                        color="primary"
+                                        size="sm"
+                                        iconLeading={Download01}
+                                        onClick={handleDownloadSheetsWorkbook}
+                                    >
+                                        Tải workbook 6 tab (.xlsx)
+                                    </Button>
+                                </div>
                             </div>
+                            {syncBanner ? (
+                                <InlineAlert compact variant={syncBanner.tone} title={syncBanner.message} />
+                            ) : null}
                         </CardBody>
                     </Card>
 
@@ -558,7 +632,7 @@ export function ExportsScreen() {
                                                     <tr key={row.id}>
                                                         <td className="font-mono-code px-3 py-2 whitespace-nowrap">{row.referenceCode}</td>
                                                         <td className="px-3 py-2">{neutralizeSpreadsheetString(row.contactName)}</td>
-                                                        <td className="tabular px-3 py-2 whitespace-nowrap">{maskPhone(row.phoneE164)}</td>
+                                                        <td className="tabular px-3.5 py-2 whitespace-nowrap">{maskPhoneForStorage(row.phoneE164)}</td>
                                                         <td className="px-3 py-2 whitespace-nowrap">{getStatusMeta(row.formCode, row.status).label}</td>
                                                         <td className="max-w-[260px] truncate px-3 py-2">{neutralizeSpreadsheetString(row.context)}</td>
                                                     </tr>

@@ -236,6 +236,7 @@ export interface PublishedArticleSnapshot {
     categoryId?: "LABOR_NEWS" | "CORPORATE_ACTIVITIES";
     categoryLabel?: string;
     tags?: string[];
+    isFeatured?: boolean;
     approvedTranslations?: Partial<Record<Exclude<LocaleCode, "vi">, PublishedSnapshotTranslation>>;
     version: number;
     sourceVersion?: number;
@@ -1724,6 +1725,7 @@ const SEED_INITIAL_ARTICLES: ArticleRecord[] = [
             categoryId: "LABOR_NEWS",
             categoryLabel: "Thông tin về lao động",
             tags: ["Thị trường lao động", "Bắc Ninh", "Hải Phòng"],
+            isFeatured: true,
             version: 1,
             sourceVersion: 1,
             publishedAt: "01/12/2026 09:00",
