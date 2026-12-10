@@ -28,7 +28,7 @@ import {AttachmentPicker} from './AttachmentPicker';
 import './Careers.css';
 
 const EVENT_IMAGE = '/WebMinhDuc/assets/editorial/business-team.webp';
-const EVENT_ALT = 'Nhân sự Minh Đức trao đổi và rà soát tài liệu hỗ trợ tại văn phòng';
+const EVENT_ALT = 'Hình minh họa nhóm nhân sự văn phòng trao đổi công việc bên bàn họp';
 
 export function JobTitle({job}: {job: PublicJob}) {
   return job.localized ? <LocaleProvider value="vi">
@@ -334,7 +334,8 @@ export default function CareersSections({
 }) {
   const openPositions = positions.filter(job => job.internal && job.status === 'active');
   const [photoHidden, setPhotoHidden] = useState(false);
-  const eventPhotoMedia = responsiveImage(EVENT_IMAGE, '(max-width: 767px) calc(100vw - 40px), 520px');
+  const careerPhotoSizes = '(max-width: 640px) calc(100vw - 28px), (max-width: 1023px) min(960px, calc(100vw - 48px)), 528px';
+  const eventPhotoMedia = responsiveImage(EVENT_IMAGE, careerPhotoSizes);
 
   return (
     <div className="careers-page">
@@ -368,7 +369,7 @@ export default function CareersSections({
               <img
                 src={eventPhotoMedia?.src ?? EVENT_IMAGE}
                 srcSet={eventPhotoMedia?.srcSet}
-                sizes={eventPhotoMedia?.sizes ?? '(max-width: 767px) calc(100vw - 40px), 520px'}
+                sizes={eventPhotoMedia?.sizes ?? careerPhotoSizes}
                 width={eventPhotoMedia?.width ?? 960}
                 height={eventPhotoMedia?.height ?? 780}
                 alt={EVENT_ALT}

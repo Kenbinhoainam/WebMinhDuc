@@ -195,6 +195,44 @@ export function HomeAbout() {
 
   return (
     <section id="about" className="section-home-about pub-about pub-type" aria-labelledby="home-about-title">
+      <picture
+        className="pub-about-arch-edge"
+        aria-hidden="true"
+        style={{
+          position: 'absolute',
+          inset: '0 0 auto auto',
+          maxWidth: 'min(30%, 420px)',
+          maxHeight: 'min(100%, 520px)',
+          pointerEvents: 'none',
+          zIndex: 0,
+        }}
+      >
+        <source
+          media="(max-width: 767px)"
+          srcSet="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
+        />
+        <source
+          type="image/avif"
+          media="(min-width: 768px)"
+          srcSet={[480, 720, 941].map(w => `/WebMinhDuc/assets/minhduc-v6/home-about-arch-edge-${w}.avif ${w}w`).join(', ')}
+          sizes="(min-width: 1400px) 420px, 30vw"
+        />
+        <source
+          type="image/webp"
+          media="(min-width: 768px)"
+          srcSet={[480, 720, 941].map(w => `/WebMinhDuc/assets/minhduc-v6/home-about-arch-edge-${w}.webp ${w}w`).join(', ')}
+          sizes="(min-width: 1400px) 420px, 30vw"
+        />
+        <img
+          src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
+          alt=""
+          width={941}
+          height={1160}
+          loading="lazy"
+          decoding="async"
+          fetchPriority="low"
+        />
+      </picture>
       <div className="home-content-width pub-about-content">
         <div className="pub-about-intro">
           <RevealFrame effect="left" delayMs={300} className="pub-about-copy-col">

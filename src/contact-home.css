@@ -367,7 +367,7 @@ html:is([lang="zh-Hans"], [lang="ko"], [lang="ja"]) .pub-contact-card-eyebrow {
   width: 100%;
   min-height: 50px;
   margin-top: 16px;
-  background: var(--cb-grad-cta, linear-gradient(105deg, #0D5BD7 0%, #1974EC 55%, #2383F5 100%));
+  background: linear-gradient(105deg, #0B4AB5 0%, #1054C2 55%, #1764C7 100%);
   border-color: #103E8D;
   color: #ffffff;
   font-size: 15px;

@@ -363,6 +363,12 @@
   pointer-events: none;
 }
 
+@media (max-width: 639px) {
+  .education-form-section .cb-brand-flow-wave {
+    display: none;
+  }
+}
+
 .education-form-layout {
   position: relative;
   z-index: 1;
@@ -452,7 +458,7 @@ section.education-form-section .education-intake-sub {
   width: 72px;
   height: 72px;
   border-radius: 50%;
-  background: linear-gradient(155deg, #F59E0B 0%, #B84B07 100%);
+  background: linear-gradient(155deg, #B45309 0%, #8C3404 100%);
   border: 2px solid rgba(255, 255, 255, 0.45);
   box-shadow: 0 8px 18px rgba(4, 15, 38, 0.25);
   color: #ffffff;

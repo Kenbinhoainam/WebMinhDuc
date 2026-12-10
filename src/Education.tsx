@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } fro
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { ArrowRight, ChevronRight } from 'lucide-react';
 import { PageMasthead } from './PageMasthead';
-import { ArchBannerBackdrop } from './CorporateLayers';
+import { ArchBannerBackdrop, BrandFlowWave } from './CorporateLayers';
 import { learningSpace, learningAlt } from './pages/info/data';
 import { responsiveImage } from './media';
 import { RevealFrame } from './motion';
@@ -133,6 +133,58 @@ type CompanionTrack = {
   alt: string;
 };
 
+const EDU_TRACK_WIDTHS = [480, 720, 1024, 1200, 1448] as const;
+const EDU_RECRUIT_WIDTHS = [480, 720, 1200, 1448] as const;
+const EDU_CARD_SIZES =
+  '(max-width: 767px) calc(100vw - 38px), (max-width: 1023px) calc((100vw - 68px) / 2), min(298px, calc((100vw - 98px) / 4))';
+
+const EDU_APPROVED_STEMS: Record<string, string> = {
+  'tu-xa-ke-toan': 'edu-track-accounting',
+  'chinh-quy-ky-thuat-dien': 'edu-track-electrical',
+  'tu-xa-thuong-mai-dien-tu': 'edu-track-ecommerce',
+  'tu-xa-logistics': 'edu-track-logistics',
+  'chinh-quy-quan-tri-san-xuat': 'edu-track-production-ops',
+};
+
+function ApprovedTrackPicture({
+  stem,
+  widths,
+  sizes,
+  alt,
+  className = 'hr2b-zoom-media',
+}: {
+  stem: string;
+  widths: readonly number[];
+  sizes: string;
+  alt: string;
+  className?: string;
+}) {
+  return (
+    <picture>
+      <source
+        type="image/avif"
+        srcSet={widths.map(w => `/WebMinhDuc/assets/minhduc-v6/${stem}-${w}.avif ${w}w`).join(', ')}
+        sizes={sizes}
+      />
+      <source
+        type="image/webp"
+        srcSet={widths.map(w => `/WebMinhDuc/assets/minhduc-v6/${stem}-${w}.webp ${w}w`).join(', ')}
+        sizes={sizes}
+      />
+      <img
+        src={`/WebMinhDuc/assets/minhduc-v6/${stem}-1200.webp`}
+        sizes={sizes}
+        className={className}
+        width={1200}
+        height={900}
+        alt={alt}
+        loading="lazy"
+        decoding="async"
+      />
+    </picture>
+  );
+}
+
 const companionTracks: readonly CompanionTrack[] = [
   {
     slug: 'chinh-quy-tieng-anh',
@@ -145,29 +197,29 @@ const companionTracks: readonly CompanionTrack[] = [
     slug: 'chinh-quy-ky-thuat-dien',
     mode: 'Chính quy',
     title: 'Kỹ thuật điện — tự động hóa',
-    image: '/WebMinhDuc/assets/minhduc-v18/industrial-campus.webp',
-    alt: 'Khu vực thực hành sản xuất công nghiệp minh họa',
+    image: '/WebMinhDuc/assets/minhduc-v6/edu-track-electrical-1200.webp',
+    alt: 'Hình minh họa phòng thực hành kỹ thuật điện và tủ điều khiển tự động hóa',
   },
   {
     slug: 'chinh-quy-quan-tri-san-xuat',
     mode: 'Chính quy',
     title: 'Quản lý vận hành sản xuất',
-    image: '/WebMinhDuc/assets/minhduc-meeting-10s.webp',
-    alt: 'Trao đổi kế hoạch điều hành tại bàn họp minh họa',
+    image: '/WebMinhDuc/assets/minhduc-v6/edu-track-production-ops-1200.webp',
+    alt: 'Hình minh họa kỹ thuật viên vận hành và kiểm tra quy trình sản xuất công nghiệp',
   },
   {
     slug: 'tu-xa-thuong-mai-dien-tu',
     mode: 'Từ xa',
     title: 'Thương mại điện tử',
-    image: '/WebMinhDuc/assets/minhduc-v16/recruitment-event.webp',
-    alt: 'Ứng dụng công nghệ thông tin trong kinh doanh trực tuyến',
+    image: '/WebMinhDuc/assets/minhduc-v6/edu-track-ecommerce-1200.webp',
+    alt: 'Hình minh họa không gian làm việc thương mại điện tử và phân tích số liệu trực tuyến',
   },
   {
     slug: 'tu-xa-logistics',
     mode: 'Từ xa',
     title: 'Logistics & Quản lý chuỗi cung ứng',
-    image: '/WebMinhDuc/assets/minhduc-v18/field-team.webp',
-    alt: 'Đội ngũ điều phối kho vận và giao nhận khu công nghiệp',
+    image: '/WebMinhDuc/assets/minhduc-v6/edu-track-logistics-1200.webp',
+    alt: 'Hình minh họa hoạt động quản lý kho vận hiện đại và điều phối chuỗi cung ứng',
   },
 ];
 
@@ -246,37 +298,28 @@ function ProgramDirectory({
               <ul>
                 {linked.map(program => {
                   const isRecruitCard = program.slug === 'tu-xa-quan-tri';
+                  const approvedStem = EDU_APPROVED_STEMS[program.slug];
                   const photo = programPhotos[program.slug] ?? {src: learningSpace, width: 1600, height: 900};
-                  const eduCardSizes = '(max-width: 767px) calc(100vw - 36px), 440px';
-                  const responsive = isRecruitCard ? undefined : responsiveImage(photo.src, eduCardSizes);
-                  const recruitWidths = [480, 720, 1200, 1448] as const;
+                  const responsive = isRecruitCard || approvedStem ? undefined : responsiveImage(photo.src, EDU_CARD_SIZES);
                   return (
                     <li key={program.slug} data-program={program.slug}>
                       <Link to={`/education/${program.slug}${demoPreview ? '?demoPreview=1' : ''}`}>
                         <div className="education-program-media">
                           {isRecruitCard ? (
-                            <picture>
-                              <source
-                                type="image/avif"
-                                srcSet={recruitWidths.map(w => `/WebMinhDuc/assets/minhduc-v6/svc-recruit-wide-${w}.avif ${w}w`).join(', ')}
-                                sizes={eduCardSizes}
-                              />
-                              <source
-                                type="image/webp"
-                                srcSet={recruitWidths.map(w => `/WebMinhDuc/assets/minhduc-v6/svc-recruit-wide-${w}.webp ${w}w`).join(', ')}
-                                sizes={eduCardSizes}
-                              />
-                              <img
-                                src="/WebMinhDuc/assets/minhduc-v6/svc-recruit-wide-1200.webp"
-                                sizes={eduCardSizes}
-                                className="hr2b-zoom-media education-program-photo--recruit"
-                                width={1200}
-                                height={900}
-                                alt=""
-                                loading="lazy"
-                                decoding="async"
-                              />
-                            </picture>
+                            <ApprovedTrackPicture
+                              stem="svc-recruit-wide"
+                              widths={EDU_RECRUIT_WIDTHS}
+                              sizes={EDU_CARD_SIZES}
+                              alt=""
+                              className="hr2b-zoom-media education-program-photo--recruit"
+                            />
+                          ) : approvedStem ? (
+                            <ApprovedTrackPicture
+                              stem={approvedStem}
+                              widths={EDU_TRACK_WIDTHS}
+                              sizes={EDU_CARD_SIZES}
+                              alt=""
+                            />
                           ) : (
                             <img
                               src={responsive?.src ?? photo.src}
@@ -304,7 +347,8 @@ function ProgramDirectory({
                   );
                 })}
                 {companions.map(track => {
-                  const responsive = responsiveImage(track.image, '(max-width: 767px) calc(100vw - 40px), 560px');
+                  const approvedStem = EDU_APPROVED_STEMS[track.slug];
+                  const responsive = approvedStem ? undefined : responsiveImage(track.image, EDU_CARD_SIZES);
                   return (
                     <li key={track.slug}>
                       <button
@@ -313,17 +357,26 @@ function ProgramDirectory({
                         onClick={() => jumpToForm('other', `${track.title} (${track.mode})`)}
                       >
                         <div className="education-program-media">
-                          <img
-                            src={responsive?.src ?? track.image}
-                            srcSet={responsive?.srcSet}
-                            sizes={responsive?.sizes}
-                            className="hr2b-zoom-media"
-                            width={responsive?.width ?? 960}
-                            height={responsive?.height ?? 600}
-                            alt={track.alt}
-                            loading="lazy"
-                            decoding="async"
-                          />
+                          {approvedStem ? (
+                            <ApprovedTrackPicture
+                              stem={approvedStem}
+                              widths={EDU_TRACK_WIDTHS}
+                              sizes={EDU_CARD_SIZES}
+                              alt={track.alt}
+                            />
+                          ) : (
+                            <img
+                              src={responsive?.src ?? track.image}
+                              srcSet={responsive?.srcSet}
+                              sizes={responsive?.sizes}
+                              className="hr2b-zoom-media"
+                              width={responsive?.width ?? 960}
+                              height={responsive?.height ?? 600}
+                              alt={track.alt}
+                              loading="lazy"
+                              decoding="async"
+                            />
+                          )}
                         </div>
                         <div className="education-program-body">
                           <strong>{track.title}</strong>
@@ -381,10 +434,7 @@ function EducationForm({program, noteHint, selectionSeq = 0, programs}: {
     }
   }, [program, selectionSeq]);
   return <section className="section education-form-section pub-on-dark" id="dang-ky" tabIndex={-1}>
-    <svg className="education-form-wave" viewBox="0 0 1440 220" preserveAspectRatio="none" aria-hidden="true">
-      <path d="M0,136 C280,210 540,40 880,118 C1130,174 1310,92 1440,56 L1440,220 L0,220 Z" fill="rgba(56, 152, 240, 0.16)" />
-      <path d="M0,172 C340,104 680,214 1060,136 C1250,98 1365,128 1440,148 L1440,220 L0,220 Z" fill="rgba(147, 209, 255, 0.12)" />
-    </svg>
+    <BrandFlowWave className="education-form-wave" />
     <div className="container education-form-layout">
     <div className="education-intake-copy">
       <h2>TIẾP NHẬN HỒ SƠ &amp; TƯ VẤN LỘ TRÌNH HỌC</h2>

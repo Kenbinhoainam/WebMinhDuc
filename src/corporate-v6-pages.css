@@ -199,10 +199,41 @@
 /* Deep Corporate Blue Interactive 6-Step Process Stepper (Services 01-03) */
 .cb-process-band {
   position: relative;
+  isolation: isolate;
   padding-block: clamp(48px, 5.5vw, 84px);
   background: var(--cb-grad-navy, linear-gradient(145deg, #09234F 0%, #0E3476 52%, #134A9E 100%));
   color: #ffffff;
   overflow: hidden;
+}
+
+.cb-process-band > .cb-container {
+  position: relative;
+  z-index: 1;
+}
+
+.cb-brand-flow-wave {
+  position: absolute;
+  inset: auto 0 0 0;
+  width: 100%;
+  height: 56%;
+  min-height: 110px;
+  max-height: 260px;
+  z-index: 0;
+  pointer-events: none;
+  display: block;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cb-brand-flow-wave {
+    animation: none;
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .cb-brand-flow-wave {
+    display: none;
+  }
 }
 
 .cb-process-band::before {
@@ -335,6 +366,16 @@
 .cb-process-tab.is-active {
   background: transparent;
   border-color: transparent;
+}
+
+@media (forced-colors: active) {
+  .cb-process-tab.is-active {
+    border-color: Highlight;
+  }
+
+  .cb-process-tab.is-active .cb-process-icon {
+    border-color: Highlight;
+  }
 }
 
 .cb-process-panel {
@@ -706,10 +747,16 @@
 /* Vibrant Full-Width Corporate Blue CTA Banner + Prev/All/Next Pager */
 .cb-service-cta-band {
   position: relative;
+  isolation: isolate;
   overflow: hidden;
   padding-block: clamp(36px, 4.5vw, 56px);
-  background: var(--cb-grad-cta, linear-gradient(105deg, #0D5BD7 0%, #1974EC 55%, #2383F5 100%));
+  background: var(--cb-grad-navy, linear-gradient(145deg, #09234F 0%, #0E3476 54%, #134A9E 100%));
   color: #ffffff;
+}
+
+.cb-service-cta-band > .cb-container {
+  position: relative;
+  z-index: 1;
 }
 
 .cb-service-cta-band::after {
@@ -720,8 +767,9 @@
   width: 320px;
   height: 320px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 255, 255, 0.16) 0%, transparent 70%);
+  background: radial-gradient(circle, rgba(147, 209, 255, 0.10) 0%, transparent 70%);
   pointer-events: none;
+  z-index: 0;
 }
 
 .cb-service-cta-row {
@@ -751,7 +799,7 @@
   margin: 0;
   font-size: 16px;
   line-height: 1.6;
-  color: rgba(235, 245, 255, 0.92);
+  color: rgba(241, 247, 255, 0.96);
 }
 
 .cb-service-cta-actions {

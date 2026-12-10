@@ -28,6 +28,7 @@ import {SectionHeading, useContact} from '../../shared';
 import {PageMasthead} from '../../PageMasthead';
 import {
   ArchBannerBackdrop,
+  BrandFlowWave,
   BusinessSetupDiagram,
   ServiceProcessStepper,
 } from '../../CorporateLayers';
@@ -877,17 +878,42 @@ export function ServicePage() {
                   ))}
                 </div>
                 <figure className="cb-setup-center-photo">
-                  <img
-                    src={capPhotoResponsive?.src ?? bp.capabilitiesPhoto}
-                    srcSet={capPhotoResponsive?.srcSet}
-                    sizes={capPhotoResponsive?.sizes}
-                    className="hr2b-zoom-media"
-                    width={capPhotoResponsive?.width ?? 1280}
-                    height={capPhotoResponsive?.height ?? 720}
-                    alt={bp.capabilitiesPhotoAlt}
-                    loading="lazy"
-                    decoding="async"
-                  />
+                  {consulting ? (
+                    <picture>
+                      <source
+                        type="image/avif"
+                        srcSet={[480, 720, 1200, 1600, 1672].map(w => `/WebMinhDuc/assets/minhduc-v6/svc-hrconsult-landscape-${w}.avif ${w}w`).join(', ')}
+                        sizes="(max-width: 767px) calc(100vw - 58px), (max-width: 1023px) calc(100vw - 82px), 380px"
+                      />
+                      <source
+                        type="image/webp"
+                        srcSet={[480, 720, 1200, 1600, 1672].map(w => `/WebMinhDuc/assets/minhduc-v6/svc-hrconsult-landscape-${w}.webp ${w}w`).join(', ')}
+                        sizes="(max-width: 767px) calc(100vw - 58px), (max-width: 1023px) calc(100vw - 82px), 380px"
+                      />
+                      <img
+                        src="/WebMinhDuc/assets/minhduc-v6/svc-hrconsult-landscape-1200.webp"
+                        sizes="(max-width: 767px) calc(100vw - 58px), (max-width: 1023px) calc(100vw - 82px), 380px"
+                        className="hr2b-zoom-media"
+                        width={1200}
+                        height={675}
+                        alt={bp.capabilitiesPhotoAlt}
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    </picture>
+                  ) : (
+                    <img
+                      src={capPhotoResponsive?.src ?? bp.capabilitiesPhoto}
+                      srcSet={capPhotoResponsive?.srcSet}
+                      sizes={capPhotoResponsive?.sizes}
+                      className="hr2b-zoom-media"
+                      width={capPhotoResponsive?.width ?? 1280}
+                      height={capPhotoResponsive?.height ?? 720}
+                      alt={bp.capabilitiesPhotoAlt}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  )}
                 </figure>
                 <div className="cb-setup-target-col">
                   {bp.benefits.slice(2, 4).map(b => (
@@ -1181,6 +1207,7 @@ export function ServicePage() {
           </section>
 
           <section className="cb-service-cta-band pub-on-dark">
+            <BrandFlowWave />
             <div className="cb-container cb-service-cta-row">
               <div className="cb-service-cta-copy">
                 <h2>{bp.ctaHeading}</h2>

@@ -340,7 +340,7 @@
 .career-workplace-photo img {
   display: block;
   width: 100%;
-  aspect-ratio: 960 / 780;
+  aspect-ratio: 16 / 10;
   object-fit: cover;
 }
 

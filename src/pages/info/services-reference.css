@@ -1186,6 +1186,10 @@
   box-shadow: var(--pub-shadow-card);
 }
 
+.cb-setup-center-photo picture {
+  display: contents;
+}
+
 .cb-setup-center-photo img {
   display: block;
   width: 100%;

@@ -60,6 +60,45 @@ export function HeroCurveDivider() {
   );
 }
 
+export function BrandFlowWave({className = ''}: {className?: string}) {
+  const uid = useId().replace(/:/g, '');
+  const gradA = `cb-wave-a-${uid}`;
+  const gradB = `cb-wave-b-${uid}`;
+  const gradC = `cb-wave-c-${uid}`;
+  const mergedClass = className ? `cb-brand-flow-wave ${className}` : 'cb-brand-flow-wave';
+
+  return (
+    <svg
+      className={mergedClass}
+      viewBox="0 0 1440 360"
+      preserveAspectRatio="none"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <defs>
+        <linearGradient id={gradA} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#0B2E6B" stopOpacity="0.10" />
+          <stop offset="55%" stopColor="#1A58B8" stopOpacity="0.34" />
+          <stop offset="100%" stopColor="#288AE2" stopOpacity="0.22" />
+        </linearGradient>
+        <linearGradient id={gradB} x1="0.15" y1="0" x2="0.95" y2="1">
+          <stop offset="0%" stopColor="#06193B" stopOpacity="0.06" />
+          <stop offset="50%" stopColor="#0E3B82" stopOpacity="0.46" />
+          <stop offset="100%" stopColor="#1E6AD1" stopOpacity="0.30" />
+        </linearGradient>
+        <linearGradient id={gradC} x1="0" y1="0.2" x2="1" y2="1">
+          <stop offset="0%" stopColor="#051636" stopOpacity="0.24" />
+          <stop offset="65%" stopColor="#09234F" stopOpacity="0.62" />
+          <stop offset="100%" stopColor="#103E8D" stopOpacity="0.48" />
+        </linearGradient>
+      </defs>
+      <path d="M0,250 C260,210 520,165 820,192 C1080,215 1270,138 1440,104 L1440,360 L0,360 Z" fill={`url(#${gradA})`} />
+      <path d="M0,286 C300,256 610,198 930,224 C1160,242 1320,188 1440,162 L1440,360 L0,360 Z" fill={`url(#${gradB})`} />
+      <path d="M0,318 C340,296 700,256 1050,274 C1230,283 1360,246 1440,228 L1440,360 L0,360 Z" fill={`url(#${gradC})`} />
+    </svg>
+  );
+}
+
 export function IndustrialSkyline() {
   const uid = useId().replace(/:/g, '');
   const fadeId = `cb-sky-fade-${uid}`;
@@ -306,6 +345,7 @@ export function ServiceProcessStepper({
 
   return (
     <section id={id} className="cb-process-band pub-on-dark" aria-labelledby={`${uid}-heading`}>
+      <BrandFlowWave />
       <div className="cb-container">
         <div className="cb-process-head">
           <p className="cb-process-eyebrow">{eyebrow}</p>

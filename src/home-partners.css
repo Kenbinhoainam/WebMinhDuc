@@ -12,6 +12,52 @@
   text-align: center;
 }
 
+.pub-partners-panorama {
+  display: none;
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.pub-partners-panorama::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(246, 250, 254, 0.96) 0%,
+    rgba(238, 247, 254, 0.82) 44%,
+    rgba(246, 250, 254, 0.24) 76%,
+    rgba(246, 250, 254, 0.08) 100%
+  );
+  pointer-events: none;
+}
+
+.pub-partners-panorama img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  object-position: 50% 100%;
+}
+
+@media (min-width: 640px) {
+  .pub-partners-panorama {
+    display: block;
+  }
+
+  .pub-partners > .pub-skyline {
+    display: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .pub-partners-panorama {
+    display: none;
+  }
+}
+
 .pub-partners .pub-partners-inner {
   position: relative;
   z-index: 2;

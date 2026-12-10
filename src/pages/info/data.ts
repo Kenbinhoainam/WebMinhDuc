@@ -426,7 +426,7 @@ export const serviceBlueprints: Record<string, ServiceBlueprint> = {
     capabilitiesHeading: 'Phạm vi đồng hành đa lĩnh vực',
     capabilitiesAccent: 'theo thực tế từng doanh nghiệp.',
     capabilitiesPhoto: '/WebMinhDuc/assets/minhduc-working-60s.webp',
-    capabilitiesPhotoAlt: 'Đội ngũ Minh Đức trao đổi thiết lập quy trình cùng doanh nghiệp',
+    capabilitiesPhotoAlt: 'Hình minh họa buổi tư vấn thiết lập cơ cấu tổ chức và quy trình vận hành doanh nghiệp',
     capabilities: [
       {title: 'Tư vấn thực tế, bám sát quy mô', text: 'Không áp đặt mô hình cồng kềnh; tập trung đúng khâu doanh nghiệp đang vướng mắc.'},
       {title: 'Kết hợp con người và công cụ', text: 'Vừa làm rõ mô tả công việc, vừa đánh giá phần mềm hỗ trợ nhập liệu và theo dõi.'},
