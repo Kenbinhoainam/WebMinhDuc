@@ -575,42 +575,40 @@ function AboutLeadership({preview}: {preview?: BridgeAboutCorporateData['leaders
   return (
     <section id="leadership" className="section about-leadership" aria-labelledby="about-leadership-heading">
       <div className="container">
-        <RevealFrame effect="up">
-          <div className="about-leadership-panel">
-            <div className="pub-section-head pub-section-head--center about-leadership-head">
-              <h2 id="about-leadership-heading">{heading}</h2>
-              <span className="about-red-rule" aria-hidden="true" />
-            </div>
-            <div className="about-leadership-grid">
-              {members.map(leader => (
-                <div key={leader.name}>
-                  <button
-                    type="button"
-                    className="leader-card info-team-card"
-                    aria-haspopup="dialog"
-                    onClick={() => setActiveLeader(leader)}
-                  >
-                    <div className="leader-card-media hr2b-zoom-media">
-                      <img
-                        src={leader.image}
-                        width={480}
-                        height={600}
-                        alt={leader.alt}
-                        loading="lazy"
-                        decoding="async"
-                      />
-                    </div>
-                    <div className="leader-card-scrim" aria-hidden="true" />
-                    <div className="leader-card-body">
-                      <h3>{leader.name}</h3>
-                      <p className="leader-card-role">{leader.role}</p>
-                    </div>
-                  </button>
-                </div>
-              ))}
-            </div>
+        <RevealFrame effect="zoom" delayMs={300}>
+          <div className="pub-section-head pub-section-head--center about-leadership-head">
+            <h2 id="about-leadership-heading">{heading}</h2>
+            <span className="about-red-rule" aria-hidden="true" />
           </div>
         </RevealFrame>
+        <div className="about-leadership-grid">
+          {members.map((leader, index) => (
+            <RevealFrame key={leader.name} effect="up" delayMs={index * 120}>
+              <button
+                type="button"
+                className="leader-card info-team-card"
+                aria-haspopup="dialog"
+                onClick={() => setActiveLeader(leader)}
+              >
+                <div className="leader-card-media hr2b-zoom-media">
+                  <img
+                    src={leader.image}
+                    width={480}
+                    height={600}
+                    alt={leader.alt}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </div>
+                <div className="leader-card-scrim" aria-hidden="true" />
+                <div className="leader-card-body">
+                  <h3>{leader.name}</h3>
+                  <p className="leader-card-role">{leader.role}</p>
+                </div>
+              </button>
+            </RevealFrame>
+          ))}
+        </div>
       </div>
       {activeLeader && (
         <Modal title={activeLeader.name} onClose={() => setActiveLeader(null)}>

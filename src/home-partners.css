@@ -411,10 +411,6 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .pub-partner-logo {
-    filter: grayscale(100%) contrast(1.04) opacity(0.84);
-    transition: filter 240ms var(--pub-ease-std), transform 240ms var(--pub-ease-std);
-  }
   .pub-partner-tile:hover {
     border-color: var(--cb-blue-primary, #1764C7);
     box-shadow: var(--pub-shadow-tile-hover);
@@ -423,15 +419,6 @@
       box-shadow 240ms var(--pub-ease-std),
       transform 240ms var(--pub-ease-std);
     transition-delay: 0ms;
-  }
-  .pub-partner-tile:is(:hover, :focus-within) .pub-partner-logo {
-    filter: grayscale(0%) contrast(1) opacity(1);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .pub-partner-logo {
-    transition: none;
   }
 }
 
