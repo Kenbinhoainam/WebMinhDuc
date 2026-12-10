@@ -282,21 +282,19 @@ function CompactSetupContact({service}: {service: string}) {
                   <input name="company" type="text" autoComplete="organization" />
                 </label>
               </div>
-              <div className="cb-compact-row">
-                <label className="cb-compact-field">
-                  <span>Địa điểm làm việc <span className="mdv-required-star" aria-hidden="true">*</span></span>
-                  <input name="location" type="text" required placeholder="Tỉnh thành / KCN" {...errProps('location')} />
-                  {errors.location && <small id={`${id}-location-error`} className="cb-field-err" role="alert">{errors.location}</small>}
-                </label>
-                <label className="cb-compact-field">
-                  <span>Dịch vụ quan tâm</span>
-                  <select name="service" defaultValue={service}>
-                    {services.map(item => (
-                      <option key={item.slug} value={item.title}>{item.title}</option>
-                    ))}
-                  </select>
-                </label>
-              </div>
+              <label className="cb-compact-field">
+                <span>Địa điểm làm việc <span className="mdv-required-star" aria-hidden="true">*</span></span>
+                <input name="location" type="text" required placeholder="Tỉnh thành / KCN" {...errProps('location')} />
+                {errors.location && <small id={`${id}-location-error`} className="cb-field-err" role="alert">{errors.location}</small>}
+              </label>
+              <label className="cb-compact-field">
+                <span>Dịch vụ quan tâm</span>
+                <select name="service" defaultValue={service}>
+                  {services.map(item => (
+                    <option key={item.slug} value={item.title}>{item.title}</option>
+                  ))}
+                </select>
+              </label>
               <label className="cb-compact-field">
                 <span>Nhu cầu cụ thể <span className="mdv-required-star" aria-hidden="true">*</span></span>
                 <textarea name="notes" rows={3} required {...errProps('notes')} />

@@ -125,6 +125,12 @@
   font: 800 clamp(26px, 2.7vw, 38px)/1.2 var(--pub-font-heading, sans-serif);
   letter-spacing: -0.02em;
   color: var(--cb-navy, #09234F);
+  text-wrap: balance;
+}
+
+.education-pages .md-page-masthead h1 {
+  max-width: 26ch;
+  text-wrap: pretty;
 }
 
 .education-directory header p:not(.pub-eyebrow),
@@ -378,6 +384,7 @@
   margin: 0 0 8px;
   color: #ffffff;
   font: 800 clamp(24px, 2.5vw, 32px)/1.22 var(--pub-font-heading, sans-serif);
+  text-wrap: balance;
 }
 
 section.education-form-section .education-intake-sub {
@@ -507,7 +514,7 @@ section.education-form-section .education-intake-sub {
   box-shadow: 0 22px 48px rgba(4, 18, 46, 0.34);
 }
 
-.education-form-tabs {
+section.education-form-section .education-form-card .education-form-tabs {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
@@ -518,7 +525,7 @@ section.education-form-section .education-intake-sub {
   margin-bottom: 24px;
 }
 
-.education-form-tabs button {
+section.education-form-section .education-form-card .education-form-tabs button {
   flex: 1 1 auto;
   border: 0;
   border-radius: 8px;
@@ -531,7 +538,7 @@ section.education-form-section .education-intake-sub {
   transition: background-color 160ms ease, color 160ms ease, box-shadow 160ms ease;
 }
 
-.education-form-tabs button[aria-pressed='true'] {
+section.education-form-section .education-form-card .education-form-tabs button[aria-pressed='true'] {
   background: #154E9E;
   color: #ffffff;
   font-weight: 700;
@@ -542,6 +549,7 @@ section.education-form-section .education-intake-sub {
   font: 800 clamp(21px, 2vw, 27px)/1.25 var(--pub-font-heading, sans-serif);
   margin: 0 0 12px;
   color: var(--cb-navy, #09234F);
+  text-wrap: pretty;
 }
 
 section.education-form-section .education-form-card .form-requirements {
@@ -612,7 +620,7 @@ section.education-form-section .education-form-card .education-error {
   font-weight: 600;
 }
 
-.education-form-card [type='submit'] {
+section.education-form-section .education-form-card button[type='submit'] {
   margin-top: 22px;
   width: 100%;
   min-height: 48px;
@@ -626,7 +634,7 @@ section.education-form-section .education-form-card .education-error {
   box-shadow: 0 10px 24px rgba(245, 158, 11, 0.28);
 }
 
-.education-form-card [type='submit']:hover {
+section.education-form-section .education-form-card button[type='submit']:hover {
   background: #FBBF24;
   border-color: #FBBF24;
   color: #09234F;
@@ -644,7 +652,7 @@ section.education-form-section .education-form-card .education-error {
   gap: 12px;
 }
 
-.education-success p {
+section.education-form-section .education-form-card .education-success[role='status'] p {
   margin: 0;
   font-size: 15.5px;
   line-height: 1.65;
@@ -693,7 +701,7 @@ section.education-form-section .education-form-card .education-error {
     width: 84px;
     height: 84px;
   }
-  .education-form-card {
+  section.education-form-section .education-form-card {
     padding: 20px 18px;
   }
   .education-program-body {
@@ -702,12 +710,12 @@ section.education-form-section .education-form-card .education-error {
 }
 
 @media (max-width: 520px) {
-  .education-form-tabs {
+  section.education-form-section .education-form-card .education-form-tabs {
     display: grid;
     grid-template-columns: 1fr 1fr;
   }
-  .education-form-tabs button {
-    padding-inline: 8px;
-    font-size: 14px;
+  section.education-form-section .education-form-card .education-form-tabs button {
+    padding-inline: 6px;
+    font-size: 13px;
   }
 }

@@ -220,14 +220,14 @@
   color: #9cc7ff;
 }
 
-.pub-footer .footer-phone {
+.pub-footer .footer-direct > a.footer-phone {
   color: #ffffff;
   font-size: 16px;
   font-weight: 700;
   font-variant-numeric: tabular-nums lining-nums;
 }
 
-.pub-footer .footer-email {
+.pub-footer .footer-direct > a.footer-email {
   font-size: 13px;
   white-space: nowrap;
 }
@@ -346,10 +346,6 @@
     color: var(--pub-surface-navy);
     text-decoration: none;
   }
-
-  .pub-footer .footer-legal a {
-    min-height: 28px;
-  }
 }
 
 .pub-footer .footer-legal-copy {
@@ -379,6 +375,12 @@
 
 .pub-footer .footer-legal a:hover {
   color: #ffffff;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .pub-footer .footer-legal a {
+    min-height: 28px;
+  }
 }
 
 .newsletter-dialog {

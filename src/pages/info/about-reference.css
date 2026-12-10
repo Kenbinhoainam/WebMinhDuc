@@ -462,20 +462,20 @@
   padding-block: clamp(32px, 3.2vw, 44px) clamp(28px, 2.8vw, 40px);
 }
 
-.about-openletter-copy p {
+.about-page .section .about-openletter-copy p {
   margin: 0 0 12px;
   max-width: 64ch;
   font-size: 15.5px;
   line-height: 1.64;
 }
 
-.about-letter-salutation,
-.about-letter-signoff {
+.about-page .section p.about-letter-salutation,
+.about-page .section p.about-letter-signoff {
   font-weight: 700;
   color: var(--about-blue);
 }
 
-.about-openletter-copy .about-letter-signoff {
+.about-page .section .about-openletter-copy p.about-letter-signoff {
   margin-top: 16px;
   margin-bottom: 0;
 }
@@ -799,12 +799,12 @@
   margin-bottom: 0;
 }
 
-.about-history-spotlight.is-compact h3 {
+.about-page .section .about-history-spotlight.is-compact h3 {
   margin-bottom: 0;
   font-size: 16px;
 }
 
-.about-history-spotlight.is-compact p {
+.about-page .section .about-history-spotlight.is-compact p {
   margin: 0;
   flex: 1 1 320px;
   font-size: 14px;
@@ -855,7 +855,7 @@
   font-weight: 700;
 }
 
-.about-history-spotlight-copy h3 {
+.about-page .section .about-history-spotlight-copy h3 {
   margin-bottom: 10px;
 }
 
@@ -940,7 +940,7 @@
   color: var(--about-blue);
 }
 
-.about-vm-card p {
+.about-page .section .about-vm-card p {
   margin: 0;
   font-size: 14.5px;
   line-height: 1.62;
