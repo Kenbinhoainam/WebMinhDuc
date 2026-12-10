@@ -563,7 +563,7 @@
   text-wrap: balance;
 }
 
-.cb-svc-setup-intro .cb-svc-band-head--center h2 {
+.cb-svc-page section.cb-svc-setup-intro .cb-svc-band-head--center h2 {
   max-width: 24ch;
   margin-inline: auto;
   text-wrap: pretty;
