@@ -958,7 +958,6 @@
     gap: 14px;
   }
 
-  .cb-services-index .cb-svc-metrics .cb-svc-metric-item:not(:first-child)::before,
   .cb-services-index .cb-svc-metrics .cb-svc-metric-item::before {
     content: none;
   }
